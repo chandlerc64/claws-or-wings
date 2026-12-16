@@ -35,6 +35,13 @@ def marks(x):
     amp = (1 + 0.6 * x["amp"])[:, None]
     # darker socks on all four legs
     legs = (x["part"]("LegFL") | x["part"]("LegFR") | x["part"]("LegBL") | x["part"]("LegBR")) & M["FUR"]
+    # leg tops (limb_root fillet) blend into the body coat with NO upward-facing lighten, so the fillet's top edge
+    # doesn't read as a pale lip in poseB. Body-exit heights from build_boar.py: front 0.709, hind 0.783.
+    front = x["part"]("LegFL") | x["part"]("LegFR")
+    ex = np.where(front, 0.709, 0.783)
+    k = L.smooth(ex - 0.26, ex - 0.10, P[:, 2])
+    body_tone = x["fur_col"]("FUR", -0.30 * x["nz"] - 0.12)     # cancel the +0.30*nz lighten, sit at underside tone
+    col = np.where(legs[:, None], col + (body_tone - col) * k[:, None], col)
     col = np.where(legs[:, None], col + (SOCK * amp - col) * L.smooth(0.46, 0.24, P[:, 2])[:, None], col)
     # darker face/muzzle top, lighter cheeks below the eye line
     head = x["part"]("Head") & M["FUR"]

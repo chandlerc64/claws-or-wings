@@ -52,9 +52,17 @@ def marks(x):
     # legs: one lengthwise ramp (paler low, a touch darker at the top) painted straight over any UV seam
     col = mix(col, x["fur_col"]("FUR", 0.10), 0.85, legs)
     col = mix(col, CREAM * amp, 0.35 * L.smooth(0.55 * S, 0.25 * S, P[:, 2]) * L.smooth(-0.2, 0.5, N[:, 1]), legs)
+    # leg tops take the pale underside colour over ~0.15 studs so the leg/body line carries no colour step
+    fl = part("LegFL") | part("LegFR")
+    col = mix(col, CREAM * amp, 0.75 * L.smooth(0.54 * S, 0.66 * S, P[:, 2]), legs & fl)
+    col = mix(col, CREAM * amp, 0.55 * L.smooth(0.74 * S, 0.86 * S, P[:, 2]) * L.smooth(0.2, -0.4, N[:, 0] * np.sign(P[:, 0])), legs & ~fl)
     # strong charcoal saddle: back, shoulders and the top of the ruff, fading down into the tawny flanks
     saddle = L.smooth(0.05, 0.60, nz) * L.smooth(-1.05 * S, -0.75 * S, P[:, 1])
-    col = mix(col, CHAR * amp, 0.92 * saddle, body)
+    # the head's ruff (y < ~0.8 S) crosses Body1, so it takes the BODY's rules (saddle by normal, pale front by
+    # position) with a 0.14 S ramp: where the two shells intersect they carry the same colour, no torn edge
+    ruff = head & (P[:, 1] < 0.95 * S)
+    wr = np.where(body, 1.0, np.where(ruff, L.smooth(0.88 * S, 0.74 * S, P[:, 1]), 0.0))
+    col = mix(col, CHAR * amp, 0.92 * saddle * wr, body | ruff)
     ruff_top = L.smooth(0.10, 0.65, nz) * L.smooth(0.45 * S, 0.70 * S, P[:, 1]) * L.smooth(0.92 * S, 0.80 * S, P[:, 1])
     col = mix(col, CHAR * amp, 0.85 * ruff_top * L.smooth(1.20 * S, 1.45 * S, P[:, 2]), head)
     # tail top: by height above the tail axis (not by normal, which flips at each ball joint and painted bands)
@@ -62,17 +70,19 @@ def marks(x):
     off = ((P - TAIL_P0) * up).sum(1)
     col = mix(col, CHAR * amp, 0.85 * L.smooth(-0.05 * S, 0.20 * S, off), tail)
     # cream throat and chest
-    throat = L.smooth(0.30 * S, 0.62 * S, P[:, 1]) * L.smooth(0.0, 0.5, N[:, 1]) * L.smooth(1.10 * S, 0.85 * S, P[:, 2])
-    col = mix(col, CREAM * amp, throat, body)
+    # by position (not normal) so it meets the head's bib with no edge; every ramp spans >= 0.15 studs
+    pale_front = L.smooth(0.25 * S, 0.50 * S, P[:, 1]) * L.smooth(1.26 * S, 1.04 * S, P[:, 2]) * L.smooth(0.40 * S, 0.22 * S, np.abs(P[:, 0]))
+    col = mix(col, CREAM * amp, pale_front * wr, body | ruff)
     # darker cap between the ears and down the forehead to the stop
     cap = L.smooth(0.55, 0.90, nz) * L.smooth(0.80 * S, 0.90 * S, P[:, 1]) * L.smooth(1.16 * S, 1.06 * S, P[:, 1]) * L.smooth(0.20 * S, 0.08 * S, np.abs(P[:, 0]))
     col = mix(col, CHAR * amp, 0.80 * cap, head)
     # pale mask: muzzle sides, chin, cheeks under the eyes and an eyebrow spot over each eye
     muzzle = L.smooth(1.10 * S, 1.22 * S, P[:, 1]) * L.smooth(0.60, 0.05, nz)
-    cheek = L.smooth(1.34 * S, 1.22 * S, P[:, 2]) * L.smooth(0.62 * S, 0.80 * S, P[:, 1])
+    cheek = L.smooth(1.34 * S, 1.22 * S, P[:, 2]) * L.smooth(0.74 * S, 0.88 * S, P[:, 1])   # in front of the ruff only
+    bib = np.zeros(len(P))   # the bib now comes from pale_front, shared with the chest
     chin = L.smooth(-0.2, -0.6, nz) * L.smooth(0.85 * S, 1.00 * S, P[:, 1])
     brows = np.maximum(blob(P, (0.14 * S, 1.03 * S, 1.60 * S), 0.05 * S), blob(P, (-0.14 * S, 1.03 * S, 1.60 * S), 0.05 * S))
-    col = mix(col, CREAM * amp, np.maximum.reduce([muzzle, cheek, chin, 0.55 * brows]), head)
+    col = mix(col, CREAM * amp, np.maximum.reduce([muzzle, cheek, bib, chin, 0.55 * brows]), head)
     # ears: pale inside, dark backs and rims
     ears = (part("EarL") | part("EarR")) & fur
     inner = L.smooth(0.10, 0.50, N[:, 1]) * L.smooth(2.62, 2.42, P[:, 2])
@@ -80,7 +90,7 @@ def marks(x):
     col = mix(col, DARK, np.maximum(L.smooth(0.0, -0.45, N[:, 1]) * 0.75, L.smooth(2.52, 2.66, P[:, 2])), ears)
     # dark tail tip: by distance along the tail line, so it blends across the end cap
     s = ((P - TAIL_P0) * TAIL_D).sum(1) / S
-    col = mix(col, DARK * amp, L.smooth(0.86, 1.00, s), tail)
+    col = mix(col, DARK * amp, L.smooth(0.77, 1.10, s), tail)   # fades in over the last 30% of the tail
     # amber eyes: dark pupil facing front-out
     eye = x["masks"]["EYE"]
     sx = np.where(P[:, 0] >= 0, 1.0, -1.0)

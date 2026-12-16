@@ -1,3 +1,4 @@
+leg body-exit heights: front 0.709, hind 0.783
 Body1   quads  340  tris 0  ngons 0  boundary 0  non-manifold 0  OK
 Body2   quads  356  tris 0  ngons 0  boundary 0  non-manifold 0  OK
 Head    quads  452  tris 0  ngons 0  boundary 0  non-manifold 0  OK

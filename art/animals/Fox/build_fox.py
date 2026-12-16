@@ -115,7 +115,7 @@ for i, (name, parent, s0, s1) in enumerate(SEG):
     if i == 0:
         ss = [(0.0, 0.08), (0.15, 0.18), (0.30, 0.25)]
     else:
-        ss = [(s0 - 0.10, 0.45 * rad(s0)), (s0 - 0.05, 0.80 * rad(s0)), (s0, rad(s0)), (s0 + 0.12, rad(s0 + 0.12))]
+        ss = [(s0 - 0.10, 0.45 * rad(s0)), (s0 - 0.05, 0.80 * rad(s0)), (s0, 0.955 * rad(s0)), (s0 + 0.12, rad(s0 + 0.12))]  # rim just inside the 0.99 dome -> no raised lip when bent
     if s1 >= TAIL_END:
         # tip: rounded off over several rings into a point-sized cap (no visible end ring)
         ss += [(1.04, rad(1.04)), (1.10, 0.095), (1.15, 0.06), (1.19, 0.018)]

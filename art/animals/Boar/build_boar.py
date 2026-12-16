@@ -158,10 +158,10 @@ def body_exit(rings, x, y):
 FX, FY = 0.28, 0.55
 # exit height taken where the flare's OUTER edge meets the belly (the belly curves up toward the sides), so the swell
 # tucks under the coat instead of showing as a rounded cap below it
-f_exit = Vector((FX, FY, body_exit(B1, FX + 0.8 * 1.25 * 0.145 * 0.92, FY)))
+f_exit = Vector((FX, FY, body_exit(B1, FX + 0.8 * 1.15 * 0.145 * 0.92, FY) + 0.03))   # +0.03: swell stays under the coat in poseB
 p = K.part("LegFL", (FX, FY, 0.62), "Body1")
 deep = [(Vector((FX, FY, 1.10)), DOWN, 0.12, 1.0, 1.0)]          # rule 6: sink ring 0.48 above the pivot, deep in the chest
-root = limb_root(f_exit, DOWN, 0.145, flare=1.25, inside=0.16, su=0.92, sv=1.05)   # r = 1.15x v2 at the exit
+root = limb_root(f_exit, DOWN, 0.145, flare=1.15, inside=0.16, su=0.92, sv=1.05)   # r = 1.15x v2 at the exit
 z0 = root[-1][0].z
 low = [(Vector((FX, FY + 0.01, 0.31)), DOWN, 0.118, 1.0, 1.0),
        (Vector((FX, FY + 0.035, 0.26)), DOWN, 0.13, 1.0, 1.10),      # knee: bulge, bent a little forward
@@ -188,6 +188,7 @@ rs = lathe2(K, p, deep + root + [q for q in low if q[0].z < z0 - 0.02], N_LEG, "
 paw(K, p, Vector((0.28, -0.94, 0.066)), 0.22, 0.18, 0.13, "Dark")
 p.sink = rs[0]
 K.mirror("LegBL", "LegBR", parent="Body2")
+K.log("leg body-exit heights: front %.3f, hind %.3f" % (f_exit.z, h_exit.z))
 
 # ---- tail: short (visible part ~0.26, about 40% of v2), thin, ending in a small round dark tuft (rule 8).
 #      Tail1 is rooted 0.7 inside the rump so the three joints still lift the tip in tailUp (Body2 tips the rump down).
