@@ -1,0 +1,117 @@
+{
+  "note": "Open Cloud Model uploads (Chandler's account, 2026-12-17) of Forge's packages, zero-metal applied. Tavern = forge/town-photoreal 0be8710 (00/03/04 changed; 01/02 reuse ServerStorage.GildedRaven_v3_nometal_geo). Village = 6a1fa55..7c9a74c. GildedRaven 00/03/04 ids are the table-fixed re-uploads (v4b); the first v4 uploads 123902625703319/82877972681498/117359463375349 are unused.",
+  "placements": {
+    "GildedRaven": {
+      "origin": [
+        8,
+        7,
+        152
+      ],
+      "yaw_deg": 0
+    }
+  },
+  "buildings": {
+    "GildedRaven": {
+      "gildedraven_00.glb": 75663469256577,
+      "gildedraven_03.glb": 83248691981977,
+      "gildedraven_04.glb": 128846185721575
+    },
+    "Smithy": {
+      "smithy_00.glb": 102229160202611
+    },
+    "Apothecary": {
+      "apothecary_00.glb": 88580992961371,
+      "door_FrontDoor_00.glb": 113555490889256
+    },
+    "ChapelRuin": {
+      "chapelruin_00.glb": 134985333688149,
+      "chapelruin_01.glb": 130413452169213
+    },
+    "House1": {
+      "house1_00.glb": 131119192045337
+    },
+    "House2": {
+      "house2_00.glb": 118850094941484
+    },
+    "House3": {
+      "house3_00.glb": 80462865292699
+    },
+    "House4": {
+      "house4_00.glb": 84180914918608
+    },
+    "Well": {
+      "well_00.glb": 90963627192940
+    },
+    "NoticeBoard": {
+      "noticeboard_00.glb": 99338746067038
+    }
+  },
+  "fix": {
+    "GildedRaven": {
+      "why": "0be8710 left the card table + 4 stools under the bard stage (stage move e32e2a8 carried the stage but not the table). Moved to mid-hall (local 31,-29) like the live v31 tavern, with glb_move_pieces.py on 00/03/04 before upload. Bard stool and stand on the stage stay.",
+      "boxes": [
+        [
+          11.25,
+          -0.2,
+          -47.75,
+          16.75,
+          4.5,
+          -42.25
+        ],
+        [
+          16.9,
+          -0.2,
+          -46.0,
+          18.5,
+          2.0,
+          -44.4
+        ],
+        [
+          12.9,
+          -0.2,
+          -49.5,
+          14.5,
+          2.0,
+          -47.9
+        ],
+        [
+          9.5,
+          -0.2,
+          -45.6,
+          11.1,
+          2.0,
+          -44.0
+        ],
+        [
+          13.7,
+          -0.2,
+          -42.1,
+          15.3,
+          2.0,
+          -40.5
+        ]
+      ],
+      "exclude": [
+        {
+          "box": [
+            11.5,
+            1.4,
+            -46.2,
+            13.25,
+            4.6,
+            -43.35
+          ],
+          "names": [
+            "Wood",
+            "Timber"
+          ]
+        }
+      ],
+      "offset": [
+        17,
+        0,
+        16
+      ]
+    }
+  }
+}
