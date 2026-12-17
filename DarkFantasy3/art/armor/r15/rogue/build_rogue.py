@@ -18,10 +18,10 @@ PI = math.pi
 
 # ---------------------------------------------------------------- Rogue palette (sRGB file values: shadow / mid / light)
 palette({HORN: [(0.035, 0.024, 0.017), (0.150, 0.098, 0.064), (0.330, 0.225, 0.148)],         # dark oiled leather
-         CLOTH: [(0.020, 0.023, 0.021), (0.072, 0.080, 0.074), (0.185, 0.198, 0.186)],        # charcoal wool, a breath of green
+         CLOTH: [(0.026, 0.029, 0.027), (0.095, 0.102, 0.096), (0.230, 0.240, 0.230)],        # charcoal wool, a breath of green
          PLATE: [(0.040, 0.040, 0.044), (0.190, 0.188, 0.196), (0.460, 0.455, 0.465)],        # dark steel (studs, hilt, chape)
          TRIM: [(0.060, 0.045, 0.025), (0.250, 0.185, 0.100), (0.530, 0.420, 0.250)],         # dull brass buckles
-         UNDER: [(0.018, 0.016, 0.016), (0.058, 0.053, 0.050), (0.135, 0.125, 0.118)]},       # eye band, linings, trousers
+         UNDER: [(0.010, 0.009, 0.009), (0.032, 0.029, 0.028), (0.085, 0.078, 0.074)]},       # eye band, linings, trousers: near black so the eye band reads against the hood
         pale=(0.520, 0.470, 0.410))
 LEATHER_R = HORN
 
@@ -30,17 +30,18 @@ HEAD, TORSO, ARMS, LEGS = suits("RG")
 # ================================================================= hood + mask: close, no peak; only an eye band is deep and dark
 def build_hood(S):
     S.piece("RG_Hood", "Head")
-    # (z, rx, ry, cy, face depth): the mask (shallow 0.05-0.08) covers the lower face, the eye band (0.40) is the dark void
+    # (z, rx, ry, cy, face depth): the mask (shallow 0.05-0.08) covers the lower face, the eye band (0.50, ramped through
+    # 0.30 above and below so it curves in instead of reading as a letterbox) is the dark void
     hood(S, [(5.02, 1.02, 0.82, 0.04, 0.0), (5.14, 0.86, 0.76, 0.04, 0.03), (5.34, 0.68, 0.71, 0.03, 0.06), (5.56, 0.65, 0.70, 0.03, 0.08),
-             (5.70, 0.65, 0.70, 0.03, 0.40), (5.90, 0.65, 0.70, 0.05, 0.40), (6.08, 0.61, 0.67, 0.08, 0.14), (6.24, 0.52, 0.58, 0.12, 0.0),
+             (5.64, 0.65, 0.70, 0.03, 0.30), (5.72, 0.65, 0.70, 0.03, 0.50), (5.88, 0.65, 0.70, 0.05, 0.50), (5.97, 0.64, 0.69, 0.06, 0.30), (6.08, 0.61, 0.67, 0.08, 0.14), (6.24, 0.52, 0.58, 0.12, 0.0),
              (6.36, 0.38, 0.44, 0.17, 0.0), (6.44, 0.22, 0.26, 0.22, 0.0), (6.48, 0.06, 0.07, 0.26, 0.0)],
-         th=0.045, open_w=0.85, N=32, sq=1.95, reg=CLOTH, void_at=0.5, label="hood")
+         th=0.045, open_w=0.85, N=32, sq=1.95, reg=CLOTH, void_at=0.5, void_min=0.2, label="hood")
 
 # ================================================================= torso: jerkin + baldric, belt with a dagger across the back
 def build_torso(S):
     S.piece("RG_Jerkin", "UpperTorso")
     zs = [5.04, 4.70, 4.30, 3.90, 3.55, 3.36]
-    rings = [fr("UpperTorso", min(z, 4.95), 0.09, g) for z, g in zip(zs, (0.0, 0.03, 0.04, 0.03, 0.02, 0.02))]
+    rings = [fr("UpperTorso", min(z, 4.95), 0.09, g) for z, g in zip(zs, (0.0, 0.03, 0.09, 0.05, 0.0, 0.0))]   # broad chest under the pauldron, drawn-in waist
     S.band((0, 0), rings, N=32, sq=2.15, reg=LEATHER_R, inner_reg=HID, th=0.05, label="jerkin")   # no keel: the straps lie on its plain surface
     # a high leather collar under the hood's drape
     S.band((0, 0.04), [(5.22, .58, .46), (5.12, .74, .56), (5.02, .90, .64)], N=32, sq=2.15, reg=LEATHER_R, inner_reg=UNDER, th=0.04, label="collar")
@@ -59,14 +60,14 @@ def build_torso(S):
     S.sweep([(-0.40, 0.70, 3.34), (-0.56, 0.68, 3.37), (-0.70, 0.66, 3.40)], 0.035, 0.035, N=8, reg=PLATE, label="hilt", power=1.0)
     S.stud((-0.72, 0.66, 3.40), (-1, 0, 0.1), r=0.055, h=0.04, reg=PLATE, label="pommel")
     S.piece("RG_Skirt", "LowerTorso")
-    S.band((0, 0.02), [(3.20, .90, .66), (3.02, .93, .69), (2.86, .96, .72)], N=32, sq=2.1, hem=hems(vhem(0.05, 0, 0.7), vhem(0.05, PI, 0.7)), hemw=[0, 0, 1],
+    S.band((0, 0.02), [(3.20, .90, .66), (3.02, .95, .71), (2.84, 1.02, .78)], N=32, sq=2.1, hem=hems(vhem(0.05, 0, 0.7), vhem(0.05, PI, 0.7)), hemw=[0, 0, 1],
            reg=LEATHER_R, inner_reg=UNDER, th=0.045, label="hip skirt")
     # coat tails: two long leather tails behind, split up the middle, flared clear of the thighs' backward swing
     for k, a in enumerate((PI - 0.36, PI + 0.36)):
         S.piece("RG_Tail%d" % (k + 1), "LowerTorso")
-        out = V((math.sin(a), -math.cos(a), 0)); root = V((0, 0.02, 3.02)) + V((math.sin(a) * 0.86, -math.cos(a) * 0.70, 0))
+        out = V((math.sin(a), -math.cos(a), 0)); root = V((0, 0.02, 3.02)) + V((math.sin(a) * 0.92, -math.cos(a) * 0.76, 0))
         prof = lambda f: 1.0 if f < 0.8 else max(0.15, 1 - (f - 0.8) / 0.2 * 0.85)
-        S.plate(leaf(root, V((0, 0, -1)) + out * 0.26, out, L=1.05, W=0.56, R=8, C=7, wprof=prof, bow=0.16, keel=0.02, curl=5), thin(0.045, 0.56, prof, 8),
+        S.plate(leaf(root, V((0, 0, -1)) + out * 0.22, out, L=1.30, W=0.60, R=8, C=7, wprof=prof, bow=0.16, keel=0.02, curl=5), thin(0.045, 0.60, prof, 8),
                 reg=LEATHER_R, rim=LEATHER_R, root_rim=LEATHER_R, under=UNDER, label="coat tail%d" % (k + 1), away=V((0, 0, 2.6)))
 
 # ================================================================= arms: ONE pauldron (left), arm straps, bracers

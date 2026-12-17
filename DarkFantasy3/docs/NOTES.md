@@ -1871,7 +1871,8 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
 - Next: Atlas re-uploads Ironbound v2 + pushes HideBody + shoots it; Chandler's OK; then Wizard in engine; then Rogue.
 - Rogue first pass (`art/armor/r15/rogue/`, held, not shown): close hood with cloth mask + dark eye band, jerkin +
   baldric (`garments.strap`: a strap lying on a band's own superellipse) + collar, belt with a dagger across the back,
-  hip skirt + coat tails, ONE left pauldron, bracers, thigh flaps, tall strapped boots. 13 GLBs (hands bare), 15,172
-  tris, QA pass 0 errors, coverage 0.48 %. `AvatarConfig.HideUnderArmour.Rogue` filled (all but the hands).
-  To improve before showing: eye band contrast, jerkin taper, coat tails' read.
+  hip skirt + coat tails, ONE left pauldron, bracers, thigh flaps, tall strapped boots. 13 GLBs (hands bare), 15,428
+  tris, QA pass 0 errors, coverage 0.55 %. `AvatarConfig.HideUnderArmour.Rogue` filled (all but the hands).
+  Tuned since: warmer leather + charcoal cloth, eye band ramps in (rounded recess), `hood(void_min=)` keeps a shallow
+  mask ring cloth (not void), coverage.py output path made absolute. Still to judge: the hood reads a little helm-like.
 - Atlas has piece 1470: Ironbound v2 upload + HideBody live + v2_ reshoot (square AND lantern light).

@@ -13,7 +13,7 @@ from armour_set import hidden_parts
 from qkit import R15, body_mesh
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
-SET, OUT = ARGS[0], ARGS[1]
+SET, OUT = ARGS[0], os.path.abspath(ARGS[1])  # absolute: Blender resolves a relative render path differently from os
 VIEWS = (("front", (0, -40, 3.4)), ("back", (0, 40, 3.4)), ("side", (40, 0, 3.4)), ("side2", (-40, 0, 3.4)), ("q34", (24, -30, 8)), ("q34b", (-24, 30, 8)))
 RES = (360, 440)
 GATE = 0.01      # share of the hidden body silhouette

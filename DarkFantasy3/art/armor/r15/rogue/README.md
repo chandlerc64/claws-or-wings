@@ -8,7 +8,7 @@ Chandler OKs Ironbound in engine; not shown yet.
 ```
 blender -b --factory-startup --python-exit-code 1 -P build_rogue.py -- [fast] [export] [shots]
 ../kit/qa.sh Rogue RG                                          # last run: QA pass True, 0 errors
-blender -b Rogue.blend -P ../kit/coverage.py -- Rogue <out>     # last run: worst 0.48 %
+blender -b Rogue.blend -P ../kit/coverage.py -- Rogue <out>     # last run: worst 0.55 %
 ```
 
 - **Pieces:**
@@ -23,7 +23,7 @@ blender -b Rogue.blend -P ../kit/coverage.py -- Rogue <out>     # last run: wors
   - tall boot shafts with two straps, and boots.
 - **Hidden body:** `AvatarConfig.HideUnderArmour.Rogue` lists everything but the hands. The bare hands are under-suit
   dark oiled leather, which reads as gloves.
-- **Export:** 13 GLBs (no hand pieces), 15,172 tris, plus `RG_*.png` and `parts.json`.
+- **Export:** 13 GLBs (no hand pieces), 15,428 tris, plus `RG_*.png` and `parts.json`.
 - **To improve before showing:**
   - the eye band reads faintly at full-body distance (make it deeper, or give it a bone or brass rim);
   - the jerkin is a straight tube (taper it to the waist and flare it over the hips);

@@ -43,16 +43,17 @@ def shell(S, L, th, reg=CLOTH, inner_reg=UNDER, rim_reg=None, label="shell", sof
     return dict(part=part, O=O, I=I)
 
 
-def hood(S, rings, th=0.05, open_w=0.95, N=32, sq=2.1, reg=CLOTH, void=UNDER, void_at=0.45, label="hood"):
+def hood(S, rings, th=0.05, open_w=0.95, N=32, sq=2.1, reg=CLOTH, void=UNDER, void_at=0.45, void_min=0.0, label="hood"):
     """rings = [(z, rx, ry, cy, depth)] from the drape (bottom) to the tip. The front sector (|angle| < open_w) is pushed back by
-    depth (the face opening); where the push is deeper than void_at of a ring's depth the cloth is painted as the dark void"""
+    depth (the face opening); where the push is deeper than void_at of a ring's depth (on rings at least void_min deep: a
+    shallow ring is a cloth mask, not void) the cloth is painted as the dark void"""
     L, deep = [], []
     for z, rx, ry, cy, d in rings:
         r, m = [], []
         for i in range(N):
             a = 2 * PI * (i + 0.5) / N; p = ring_pt((0.0, cy), rx, ry, a, sq, 1.0, z)
             f = math.sin(0.5 * PI * max(0.0, 1 - abs(wrap(a)) / open_w)) ** 0.8 if d > 0 else 0.0   # a rounded cavity, not a flat recess
-            p.y += d * f; r.append(p); m.append(f > void_at)
+            p.y += d * f; r.append(p); m.append(f > void_at and d >= void_min)
         L.append(r); deep.append(m)
     h = shell(S, L, th, reg=reg, inner_reg=UNDER, label=label)
     O = h["O"]; dv = {O[k][i] for k in range(len(L)) for i in range(N) if deep[k][i]}
