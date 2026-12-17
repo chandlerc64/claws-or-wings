@@ -8,7 +8,8 @@ Built from scratch on the Man R15 body Atlas locked (`../reference/`). Nothing o
 
 ```
 blender -b --factory-startup --python-exit-code 1 -P build_ironbound.py -- [fast] [export] [shots]
-./qa.sh        # blender-asset-qa, roblox profile: must say "QA pass True" (last run: 0 errors, 4 warnings, all harmless)
+../kit/qa.sh Ironbound IB                     # blender-asset-qa, roblox profile: "QA pass True" (last run: 0 errors)
+blender -b Ironbound.blend -P ../kit/coverage.py -- Ironbound <out>   # no see-through holes where the body is hidden
 ```
 
 - **Method:** the RobloxKit plate toolkit (`../kit/qkit.py`, a copy of the kit's Hollow Errant q1 kit). Plates are
@@ -17,6 +18,17 @@ blender -b --factory-startup --python-exit-code 1 -P build_ironbound.py -- [fast
 - **Fitted to the real body:** every limb and torso band takes its rings from cross-sections of `../reference/parts/<Part>.obj`
   (`qkit.slice_of`) plus a clearance. Plates split at the real joint pivots (neck 5.24, shoulder 4.81, elbow 4.07,
   wrist 3.12, waist 3.25, hip 2.75, knee 1.38, ankle 0.57 in Blender z).
+- **The body under it is hidden:** the Man body's limbs and torso are chamfered BOXES, and a rounded plate fitted to
+  them left the box corners standing out along every limb and down the torso (seen run 887 by rendering the body in
+  flat red). So the set ships a slim rounded dark under-layer (`armour_set.under_layer`: one tube per torso / arm / leg
+  part, past each joint so the tubes overlap) and the game hides every body part while Ironbound is worn
+  (`AvatarConfig.HideUnderArmour.Ironbound`: all 15; hands and feet are the gauntlets and sabatons).
+  `../kit/coverage.py` renders the hidden body against the set to prove nothing is see-through.
+- **v2 (after Atlas's in-engine pass, run 889):** iron warmed slightly (the violet ambient read the neutral charcoal as
+  violet-black in the open square) and softer worn edges (edge_s 0.5; at 0.75 they were lilac outlines), eye slit 0.14
+  tall (0.085 vanished at full-body distance), cape to the hips (knee-long it stood out like a board in swings), ONE
+  short bevor lame ending at the neck pivot (two flaring lames hit the pauldron and the breastplate), plus the
+  under-layer and hidden body.
 - **Look:**
   - The iron is blackened and matte: a neutral, faintly warm charcoal, never lilac. Trim is aged brass, the cape is
     oxblood, and the belt is dark leather.
@@ -28,7 +40,7 @@ blender -b --factory-startup --python-exit-code 1 -P build_ironbound.py -- [fast
 
 ## Export (`export/`)
 
-- `Ironbound_<Part>.glb`: 15 files, ONE MeshPart per body part, 21,352 tris in all. The biggest is UpperTorso at 3,532,
+- `Ironbound_<Part>.glb`: 15 files, ONE MeshPart per body part, 24,536 tris in all with the under-layer (v2). The biggest is UpperTorso,
   far under the 19,500 cap.
   - Each file is in its body part's space, in Roblox axes (+X right, +Y up, -Z forward), with the origin at the part
     centre.
@@ -47,5 +59,5 @@ blender -b --factory-startup --python-exit-code 1 -P build_ironbound.py -- [fast
    - attribute `Offset` = `CFrame.new(c)`, with the same half-turn check as build_outfits;
    - Massless, and no collide, query or touch.
    Material is SmoothPlastic; if a SurfaceAppearance comes in, set its metalness to 0.
-3. `AvatarService.Dress` welds them. `AvatarConfig.HideUnderHelm` hides the head, face and hair while the helm is worn,
-   because the dynamic head's corners would otherwise stand out of the round helm.
+3. `AvatarService.Dress` welds them, then `AvatarService.HideBody` hides the body parts in
+   `AvatarConfig.HideUnderArmour.Ironbound` (all 15, the head with its face and hair).
