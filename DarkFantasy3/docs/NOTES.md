@@ -929,3 +929,7 @@ Class, pick Wizard + rejoin keeps it, vitals, 2-player run shows the party panel
   - The chip drain.
   - The HUD gold count-up: the attribute was 420, the label sat at 200.
   - TODO: re-check these with the Studio window visible.
+- **Round 2 (place v67):**
+  - **Vitals checked with Drive.** Player attribute `PerfStats = "Drive"` makes the Scheduler run Render jobs on Heartbeat, so it works in a minimized Studio. As a Wizard the bars read Health 90 / 90, Mana 100 / 100 and Stamina (no number), group at bottom centre (0.5, 0.98). After a hit + spend: fill 0.51 / 0.40 / 0.25 with text 46 / 90, 40 / 100.
+  - **Chip bug fixed (VitalsController `Set`).** Health regen ticks the fill up every frame, and the old "rise ≥ Chipped → chip = share" branch snapped the chip to the fill 0.35 s after a hit. With frames it would also have fought the drain tween. Now a rise only moves the chip when it passes the chip (a heal), and a new drop or heal cancels a running drain. Re-test: the chip holds at 1.00 while the fill regens 0.33 → 0.36.
+  - Still frozen here: tweens (the chip slide, the HUD gold count-up). A multiplayer test client renders 0 frames too (TweenService value stuck at 0 after 2 s).
