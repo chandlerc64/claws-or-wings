@@ -2006,3 +2006,30 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     vs `rog_pc_04`). Hood unchanged: grey-green bell helm with box slot + black specks (`v4_pc_rog_04`). Square: near-black.
   - Clipping (unchanged meshes): Ironbound swing 1 cape tongues stand straight out (`v4_pc_ib_06`); Wizard walk thigh panel kicks
     up showing its open hem (`v4_pc_wiz_05`); Rogue walk shows the glossy black under-layer thighs (`v4_pc_rog_05`).
+
+## Session 23d (2026-12-17): HUD colour pass live; gorget dropped (Atlas, run 884 integration), place v107
+- **Rook's HUD pass (relay/885, b9101e0) pushed into DF3.** Studio now matches the branch for all 6 files: UiPackConfig 18538:1093215618, VitalsConfig 2090:1643248579, SettingsConfig 3085:1780222984, UiPack/Core 9288:785874879, PackViews/UpgradesView 10052:850065437, SettingsMenu 3660:1702604987.
+- In-game shots are in `docs/shots/hud_run885/ingame_*`. The old files there are Rook's painted previews.
+  - `ingame_pc_01_vitals`: health is rust, stamina amber, mana steel blue.
+  - `ingame_pc_02_settings`: the value buttons are iron with an ember rim.
+  - `ingame_phone_01_hud_strike_skill`: SKILL now reads as dark iron next to the oxblood STRIKE.
+  - `ingame_phone_02_settings`
+- **Settings descriptions are one size:** measured from TextBounds, all three render at 17 px on PC and 11 px on iPhone 13 landscape. No errors in the playtest.
+- **Leftovers for a later UI pass:**
+  - The mana numbers are still pink-magenta on the steel bar.
+  - The Settings window header is still the kit's silver gear-pattern strip, and its close X is pink.
+- **Forge's gorget (forge/ironbound-gorget, a62e77f) is not integrated.** It changes the blocky `Ironbound_UpperTorso_1/2` GLBs. That whole blocky set was rejected and parked in run 887 (`ServerStorage.DF3_ParkedPass3`), and players now wear the R15 `ClassArmour` sets. The art stays on Forge's branch.
+- **icon_512 is not retaken:** it shows the parked blocky Ironbound. Retake the icon and thumbnails once Chandler OKs the R15 Ironbound (plan item 23).
+- **Earlier this round (run 884, 2-player HANDCHECK done by Atlas):**
+  - Party gather, landing together and enemy scaling (1.25x regular, 1.6x boss) passed.
+  - On a boss kill, both players got the banner, then Results, gold, and the return home. The Ossuary run passed too.
+  - Per-player Music/Sounds/Camera settings applied and persisted after a restart.
+  - The tavern ambience crossfade measured about 2.5 s each way, and the crypt bed plays in the Ossuary.
+  - Results was up only 2.3 s. It now closes `Results.CloseBeforeReturn` = 0.4 s before the return portal, with `ReturnDelay` set to 10, which gives about 6.9 s.
+- **Publishing is not done.** The Open Cloud scopes for the listing text, thumbnails and going public (`universe.place:write`, `universe.thumbnail:write`, `legacy-universe:manage`, `universe-places:write`) aren't granted. The Studio permission request went unanswered, and the universe is still PRIVATE.
+
+### 23e. Playtest video (run 884, for Chandler)
+- `docs/video/DF3_playtest_run884.mp4` (88 s, 9 MB): village -> CryptGate portal -> Sunken Crypt fight -> Ghoul Brute boss -> CRYPT CLEARED -> Results -> back at the gate. Ironbound, scripted nearest-enemy walk plus the real Attack InputAction; HP was raised to 600 for the recording.
+- Finding: at the stock 156 HP with 0 potions, a solo Ironbound died in the Brute room. Balance TODO for the solo crypt (Brute damage or starter potions).
+- Finding: the Results window is still the kit's lime/sky-blue style. Reskin it along with the window art (piece 1482).
+- How it was made: the Roblox_Studio `video_capture` caps each clip at about 30 s, so record one clip per beat. ffmpeg (winget Gyan.FFmpeg 9.1) joins the clips and re-encodes them under Relay's 10 MB file cap (two-pass, 760k, 1280 wide). The robloxstudio `capture_video` also needs ffmpeg on PATH or `ROBLOX_STUDIO_FFMPEG`.

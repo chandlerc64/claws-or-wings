@@ -44,6 +44,11 @@ function Vital.new(def, width: number, parent: Frame, order: number)
 		text.Size, text.ZIndex = UDim2.fromScale(0.9, Config.TextShare), 5
 		text.TextXAlignment = Enum.TextXAlignment.Center
 		text.Color.TextXAlignment = Enum.TextXAlignment.Center
+		UiPack.TextGradient(text, Config.Text.Gradient)
+		text.TextColor3 = Config.Text.Ink
+		for _, stroke in { text:FindFirstChild("Outer"), text.Color:FindFirstChild("Outer") } do
+			(stroke :: UIStroke).Color = Config.Text.Ink
+		end
 		text.Parent = bar
 		self.Text = text
 	end

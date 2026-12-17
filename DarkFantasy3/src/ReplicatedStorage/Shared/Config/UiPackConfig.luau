@@ -112,6 +112,7 @@ return {
 		Gold = { rgb(255, 249, 165), rgb(255, 151, 2) },
 		White = { rgb(255, 255, 255), rgb(255, 255, 255) },
 		Red = { rgb(255, 120, 120), rgb(255, 20, 20) },
+		Bone = { rgb(244, 238, 222), rgb(214, 202, 176) }, -- DF3 vitals numbers: bone / off-white over a near-black outline
 		Rainbow = { Stops = { rgb(234, 0, 255), rgb(255, 0, 140), rgb(255, 234, 0), rgb(0, 238, 255), rgb(234, 0, 255) }, Rotation = -160 }, -- OfflineController's title
 	},
 
@@ -140,6 +141,14 @@ return {
 		-- The window body (the pack's is black at 0.5: busy 3D scenes showed through every row and read as messy,
 		-- Find the Rubber Duck 2026-10-30, Preston "too messy"). Rows keep their own lighter fill on top.
 		Body = { Color = Color3.fromRGB(24, 26, 44), Transparency = 0 }, -- even 0.08 let a bright scene show through
+		-- Dark Fantasy 3 window chrome (Forge, art/ui/window/): an iron header strip and an iron close plate replace the
+		-- pack's silver stud header and pink X on every window (UiPack/Window.chrome). nil = the pack look.
+		-- Header: 1024 x 118, 9-sliced (Slice keeps the rivet caps, worn top edge and lip at their size on any window
+		-- shape; SliceScale follows Top's height). Close: 256 x 256, Pressed on hover / press.
+		Chrome = {
+			Header = "rbxassetid://95646595760532", Slice = Rect.new(40, 14, 984, 104), Height = 118,
+			Close = "rbxassetid://117092301583256", Pressed = "rbxassetid://78600676973996",
+		},
 	},
 
 	-- Item art (UiPack/Art): ViewportFrame model piles / an icon on the pack's sunburst rays.
@@ -216,14 +225,14 @@ return {
 		-- PackViews a game can use for its own systems (RebirthView / IndexView / UpgradesView):
 		Index = { Source = "Index", Color = "Blue", Title = "Index", Icon = ICONS.Index, Tabs = true },
 		Upgrades = { Source = "Upgrades", Color = "Green", Title = "Upgrades", Icon = ICONS.Upgrades },
-		Settings = { Source = "Upgrades", Color = "Gray", Title = "Settings", Icon = ICONS.Gear }, -- grey header (Preston, both SAHE and Log Rolling)
-		Gear = { Source = "Upgrades", Color = "Purple", Title = "Gear", Icon = ICONS.Backpack }, -- Dark Fantasy 3: bag + equip (GearController)
+		Settings = { Source = "Upgrades", Color = "Iron", Title = "Settings", Icon = ICONS.Gear }, -- grey header (Preston, both SAHE and Log Rolling)
+		Gear = { Source = "Upgrades", Color = "Iron", Title = "Gear", Icon = ICONS.Backpack }, -- Dark Fantasy 3: bag + equip (GearController)
 		-- Dark Fantasy 3 village traders (ShopController, ShopConfig.Shops): mode tabs (Buy / Sell / Upgrade / Rest) on the right
-		Smith = { Source = "Upgrades", Color = "Red", Title = "Smith", Icon = ICONS.Upgrades, Tabs = true },
-		Apothecary = { Source = "Upgrades", Color = "Purple", Title = "Apothecary", Icon = ICONS.Shop, Tabs = true },
-		Inn = { Source = "Upgrades", Color = "Orange", Title = "Inn", Icon = ICONS.Clock, Tabs = true },
-		Class = { Source = "Upgrades", Color = "Blue", Title = "Class", Icon = "rbxassetid://113713604650252" }, -- Dark Fantasy 3: class pick (ClassController)
-		Results = { Source = "Daily", Color = "Green", Title = "Crypt Cleared", Icon = ICONS.Gift }, -- Dark Fantasy 3: dungeon results (DungeonController)
+		Smith = { Source = "Upgrades", Color = "Iron", Title = "Smith", Icon = ICONS.Upgrades, Tabs = true },
+		Apothecary = { Source = "Upgrades", Color = "Iron", Title = "Apothecary", Icon = ICONS.Shop, Tabs = true },
+		Inn = { Source = "Upgrades", Color = "Iron", Title = "Inn", Icon = ICONS.Clock, Tabs = true },
+		Class = { Source = "Upgrades", Color = "Iron", Title = "Class", Icon = "rbxassetid://113713604650252" }, -- Dark Fantasy 3: class pick (ClassController)
+		Results = { Source = "Daily", Color = "Iron", Title = "Crypt Cleared", Icon = ICONS.Gift }, -- Dark Fantasy 3: dungeon results (DungeonController)
 	},
 
 	-- HUD guis a purchase / claim celebration flies into, by kind (paths under PlayerGui: the Hud system's
