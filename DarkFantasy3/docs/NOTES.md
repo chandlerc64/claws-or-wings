@@ -1922,3 +1922,60 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   where `os` looked for it).
 - Next: Atlas re-uploads the 4 Ironbound textures / 15 meshes as v3 and reshoots square + lantern; Wizard and Rogue
   uploaded and built in ServerStorage alongside, shot walking / jumping, held for Chandler's OK on Ironbound.
+
+## Session 23a (2026-12-17): Ironbound v3, Wizard, Rogue live in DF3 and shot in-engine (Atlas, run 891), place v105
+- **Uploads** (Chandler, 43/43 Approved, Open Cloud `open_cloud_invoke`): Ironbound v3 15 (`DF3 IronboundR15v3 <Part>`),
+  Wizard 15, Rogue 13 (no hands). Ids + c/s in `art/armor/r15/{ironbound,wizard,rogue}/export/roblox_ids.json`
+  (wizard + rogue new); `outfit_data_r15.luau` regenerated with all three (`outfit_data.py --r15 Ironbound Wizard Rogue`).
+- **Built** in `ServerStorage.ClassArmour.{Ironbound,Wizard,Rogue}`: every piece theta=180, sizeErr 0, posErr <= 0.0001,
+  all textured. v2 parked as `ServerStorage.DF3_ParkedPass3.Ironbound_v2`.
+- **Scripts**: Studio AvatarConfig had `Rogue = {}` (0dc6116); diffed and pushed Rook's Rogue list, Studio == branch.
+  AvatarService unchanged. `shotcam_r15.luau`: swings are now per class (`S.SWINGS`, `S.loadSwings(class)`; Wizard
+  Bolt/Nova, Rogue 4 stabs), loaded from the character's `Outfit` attribute.
+- **Playtest checks** (server evals): Wizard 15 pieces / 13 hidden, hands visible, hair 1; Rogue 13 / 13, hands visible;
+  Ironbound 15 / 15; round trip Wizard -> Rogue -> Ironbound -> Wizard -> Ironbound leaves 0 pieces of other classes;
+  Smith 15/15; real death -> respawn 15/15. Logs: no script errors (one HTTP 500 warning on an unrelated asset).
+  Player restored to Wizard, CameraMode Classic.
+- **Shots** `docs/shots/r15_armor/`: PC `v3_pc_01..12`, `wiz_pc_01..10` (+ `06b` hood backlight test), `rog_pc_01..10`;
+  iPhone 13 landscape `v3_phone_01..12`, `wiz_phone_01..10`, `rog_phone_01..10` (square front/back/3/4, lantern front/back,
+  head close-up, walk, jump, swing (Ironbound all 3, Wizard Nova, Rogue stab 1), first person). HUD hidden.
+- Gotchas: `capture_screenshot` "minimized or not rendering" = the display had gone to sleep; a 1px mouse nudge +
+  SetForegroundWindow fixed it. Textures stream in late after a class switch: PreloadAsync the MeshParts before shooting.
+  `Humanoid.Jump = true` did nothing in a frozen shot rig; `ChangeState(Jumping)` + 0.3 s works.
+- **Findings for Rook (meshes unchanged):**
+  - Ironbound v3: square = near-black violet, detail lost (`v3_pc_01..03`). Lantern = dark grey-brown iron, far darker
+    than v2's silver-beige; mottle calmer but still visible on the breastplate and helm dome close up (`v3_pc_06`).
+    Cape still reads saturated scarlet under the lantern, not oxblood (`v3_pc_05`, `v3_phone_05`). Gorget band still
+    pale/blotchy (`v3_pc_06`). Brow band saturated orange brass. Eye slit + breath holes read under the lantern, lost in
+    the square. Swing 1: cape tongues stand straight out when the body bends (`v3_pc_09`, `v3_phone_09`). Swing 3: left
+    pauldron top lame touches the helm's lower side, minor (`v3_pc_11`). Walk/jump: no holes, only the dark under-layer
+    at joints. First person: forearm, gauntlet, sword; open elbow end of the forearm tube is the dark cap.
+  - Wizard: square = navy/violet-black, glossy. Lantern = plum purple with reddish hem blotches; the cream chest double
+    band ("M") is the brightest thing. Front crotch tabard reads like a loincloth (`wiz_pc_04`). Boots/shins plain tan
+    tubes. Robe is split per leg into rigid thigh + shin panels; in the walk the forward thigh panel kicks up like a
+    plate and shows its open bottom edge, no skin/holes (`wiz_pc_07`). Nova wind-up: raised left sleeve presses into the
+    hood side, minor (`wiz_pc_09`). Hood: face is a dark void recessed inside the hidden head volume; a lit plate behind
+    the head does NOT show through (`wiz_pc_06b`), so no see-through. Black specks on the hood = texture marks.
+  - Rogue: square = very dark, coat brown-rust. Lantern = flat orange-tan coat and boots, all one value. The "hood"
+    reads as a grey-green glossy bell helmet with a rectangular slot, like a welding mask, with black specks
+    (`rog_pc_06`); the slot is a shallow box with a visible inner edge. Single left pauldron present, 3 lames, sits clear
+    of the hood in stance and stab. Coat tails are two short rigid flaps on LowerTorso: they don't follow the thighs in
+    the walk, and the black under-layer shows between the tails and behind the waist (`rog_pc_05`, `rog_pc_07`). Thighs
+    are bare black under-layer (no thigh armour). Jump: with the left arm raised the pauldron's dark underside shows
+    behind the shoulder (`rog_pc_08`). Stab 1: right dagger blade passes through the left pauldron (weapon/anim, not
+    mesh). First person: you look straight down the open end of the right bracer, a big dark hollow tube (`rog_pc_10`).
+    Hands = default blocky R15 hands (visible by design) read as brown mittens.
+- Next: Chandler's OK on Ironbound v3 (demo); Rook reviews Wizard + Rogue from these shots.
+
+## Session 23b (2026-12-17): Rook reviews Atlas's v3 / Wizard / Rogue shots (23a) and repaints (run 887)
+- Ironbound v3 in game: dark grey-brown iron under the lanterns, no blotch camouflage. Ready for Chandler's OK. Cape still scarlet
+  under a lantern -> CLOTH now wine-black `(0.026,.010,.011)/(0.090,.030,.030)/(0.180,.070,.060)`.
+- Root cause of Wizard "plum" and Rogue "orange-tan": `paint(median=)` LIFTS any atlas darker than the median with a gamma
+  curve, which also saturates it. Dark sets need a low median: Wizard 0.085 -> 0.05, Rogue 0.10 -> 0.055 (Ironbound 0.08 reads right).
+- Wizard: front tabard removed (read as a loincloth; back one kept, `WZ_Tabard2`), bone trim darkened (the cream chest band
+  was the brightest thing on the set), pale edges neutral grey. 15 GLBs, 16,224 tris, QA pass 0 errors, coverage 0.29 %.
+- Rogue: leather darker and cooler. 13 GLBs, 15,428 tris, QA pass 0 errors, coverage 0.55 %. Still weak: the hood reads as
+  a bell helmet (its hem ends flat at the collar like a bucket); needs a draped cowl over the shoulders, next Rogue pass.
+- Open from 23a, not fixed yet: Wizard thigh panel shows its open hem in the walk, sleeve into hood in the Nova wind-up;
+  Rogue coat tails rigid with under-layer gaps, first-person view into the right bracer end.
+- Next: Atlas re-uploads all three (Ironbound textures/cape, Wizard, Rogue) and reshoots lantern front/back per set.

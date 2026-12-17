@@ -2,13 +2,13 @@
  "creator": {
   "userId": 10093357044
  },
- "uploaded": "2026-12-17 (v2)",
- "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space; the Roblox importer turns each mesh half a turn about Y, build_outfits checks it per piece",
+ "uploaded": "2026-12-17 (v3)",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space; the Roblox importer turns each mesh half a turn about Y, build_armour_r15 checks it per piece",
  "sets": {
   "Ironbound": {
    "Ironbound_Head": {
-    "assetId": 76284550178714,
-    "displayName": "DF3 IronboundR15v2 Head",
+    "assetId": 76792829921521,
+    "displayName": "DF3 IronboundR15v3 Head",
     "moderation": "Approved",
     "part": "Head",
     "tris": 2624,
@@ -27,100 +27,49 @@
      1.7268
     ]
    },
-   "Ironbound_UpperTorso": {
-    "assetId": 76925140570926,
-    "displayName": "DF3 IronboundR15v2 UpperTorso",
+   "Ironbound_LeftFoot": {
+    "assetId": 130247372197147,
+    "displayName": "DF3 IronboundR15v3 LeftFoot",
     "moderation": "Approved",
-    "part": "UpperTorso",
-    "tris": 3968,
+    "part": "LeftFoot",
+    "tris": 668,
     "pieces": [
-     "IB_Gorget",
-     "IB_Breastplate",
-     "IB_Lame1",
-     "IB_Cape",
-     "IB_UnderUpperTorso"
+     "IB_L_Sabaton"
     ],
     "c": [
-     0.0,
-     0.1922,
-     0.0284
+     -0.0,
+     -0.1765,
+     -0.0016
     ],
     "s": [
-     2.1448,
-     2.1,
-     2.082
+     0.8298,
+     0.6058,
+     1.423
     ]
    },
-   "Ironbound_LowerTorso": {
-    "assetId": 129557304168986,
-    "displayName": "DF3 IronboundR15v2 LowerTorso",
+   "Ironbound_LeftHand": {
+    "assetId": 96938332005908,
+    "displayName": "DF3 IronboundR15v3 LeftHand",
     "moderation": "Approved",
-    "part": "LowerTorso",
-    "tris": 1544,
+    "part": "LeftHand",
+    "tris": 888,
     "pieces": [
-     "IB_Belt",
-     "IB_Fauld1",
-     "IB_Fauld2",
-     "IB_UnderLowerTorso"
+     "IB_L_Gauntlet"
     ],
     "c": [
-     0.0,
-     -0.0497,
-     0.0182
+     0.0288,
+     -0.0397,
+     0.0463
     ],
     "s": [
-     1.98,
-     0.86,
-     1.54
-    ]
-   },
-   "Ironbound_LeftUpperArm": {
-    "assetId": 72155505510609,
-    "displayName": "DF3 IronboundR15v2 LeftUpperArm",
-    "moderation": "Approved",
-    "part": "LeftUpperArm",
-    "tris": 2708,
-    "pieces": [
-     "IB_L_Pauldron",
-     "IB_L_Rerebrace",
-     "IB_L_UnderUpperArm"
-    ],
-    "c": [
-     -0.194,
-     0.3433,
-     -0.0203
-    ],
-    "s": [
-     1.3752,
-     1.6787,
-     1.44
-    ]
-   },
-   "Ironbound_RightUpperArm": {
-    "assetId": 93880106913723,
-    "displayName": "DF3 IronboundR15v2 RightUpperArm",
-    "moderation": "Approved",
-    "part": "RightUpperArm",
-    "tris": 2708,
-    "pieces": [
-     "IB_R_Pauldron",
-     "IB_R_Rerebrace",
-     "IB_R_UnderUpperArm"
-    ],
-    "c": [
-     0.1939,
-     0.3433,
-     -0.0203
-    ],
-    "s": [
-     1.3752,
-     1.6787,
-     1.44
+     1.0315,
+     0.8,
+     1.0952
     ]
    },
    "Ironbound_LeftLowerArm": {
-    "assetId": 106487552385174,
-    "displayName": "DF3 IronboundR15v2 LeftLowerArm",
+    "assetId": 122376141350655,
+    "displayName": "DF3 IronboundR15v3 LeftLowerArm",
     "moderation": "Approved",
     "part": "LeftLowerArm",
     "tris": 1508,
@@ -140,71 +89,53 @@
      1.1495
     ]
    },
-   "Ironbound_RightLowerArm": {
-    "assetId": 98976987480012,
-    "displayName": "DF3 IronboundR15v2 RightLowerArm",
+   "Ironbound_LeftLowerLeg": {
+    "assetId": 107959081511613,
+    "displayName": "DF3 IronboundR15v3 LeftLowerLeg",
     "moderation": "Approved",
-    "part": "RightLowerArm",
-    "tris": 1508,
+    "part": "LeftLowerLeg",
+    "tris": 1208,
     "pieces": [
-     "IB_R_Couter",
-     "IB_R_Vambrace",
-     "IB_R_UnderLowerArm"
+     "IB_L_Poleyn",
+     "IB_L_Greave",
+     "IB_L_UnderLowerLeg"
     ],
     "c": [
-     0.0006,
-     -0.0146,
-     0.0075
+     -0.0612,
+     0.124,
+     -0.0724
     ],
     "s": [
-     1.0452,
-     1.24,
-     1.1495
+     0.8713,
+     1.1576,
+     1.2145
     ]
    },
-   "Ironbound_LeftHand": {
-    "assetId": 117947057486141,
-    "displayName": "DF3 IronboundR15v2 LeftHand",
+   "Ironbound_LeftUpperArm": {
+    "assetId": 103489125256809,
+    "displayName": "DF3 IronboundR15v3 LeftUpperArm",
     "moderation": "Approved",
-    "part": "LeftHand",
-    "tris": 888,
+    "part": "LeftUpperArm",
+    "tris": 2708,
     "pieces": [
-     "IB_L_Gauntlet"
+     "IB_L_Pauldron",
+     "IB_L_Rerebrace",
+     "IB_L_UnderUpperArm"
     ],
     "c": [
-     0.0288,
-     -0.0397,
-     0.0463
+     -0.194,
+     0.3433,
+     -0.0203
     ],
     "s": [
-     1.0315,
-     0.8,
-     1.0952
-    ]
-   },
-   "Ironbound_RightHand": {
-    "assetId": 114987819018275,
-    "displayName": "DF3 IronboundR15v2 RightHand",
-    "moderation": "Approved",
-    "part": "RightHand",
-    "tris": 888,
-    "pieces": [
-     "IB_R_Gauntlet"
-    ],
-    "c": [
-     -0.0288,
-     -0.0397,
-     0.0463
-    ],
-    "s": [
-     1.0315,
-     0.8,
-     1.0952
+     1.3752,
+     1.6787,
+     1.44
     ]
    },
    "Ironbound_LeftUpperLeg": {
-    "assetId": 83623337117679,
-    "displayName": "DF3 IronboundR15v2 LeftUpperLeg",
+    "assetId": 91160365271594,
+    "displayName": "DF3 IronboundR15v3 LeftUpperLeg",
     "moderation": "Approved",
     "part": "LeftUpperLeg",
     "tris": 1220,
@@ -225,9 +156,138 @@
      1.2687
     ]
    },
+   "Ironbound_LowerTorso": {
+    "assetId": 109177624964801,
+    "displayName": "DF3 IronboundR15v3 LowerTorso",
+    "moderation": "Approved",
+    "part": "LowerTorso",
+    "tris": 1544,
+    "pieces": [
+     "IB_Belt",
+     "IB_Fauld1",
+     "IB_Fauld2",
+     "IB_UnderLowerTorso"
+    ],
+    "c": [
+     0.0,
+     -0.0497,
+     0.0182
+    ],
+    "s": [
+     1.98,
+     0.86,
+     1.54
+    ]
+   },
+   "Ironbound_RightFoot": {
+    "assetId": 90864146641395,
+    "displayName": "DF3 IronboundR15v3 RightFoot",
+    "moderation": "Approved",
+    "part": "RightFoot",
+    "tris": 668,
+    "pieces": [
+     "IB_R_Sabaton"
+    ],
+    "c": [
+     -0.0,
+     -0.1765,
+     -0.0015
+    ],
+    "s": [
+     0.8298,
+     0.6058,
+     1.423
+    ]
+   },
+   "Ironbound_RightHand": {
+    "assetId": 92710071855300,
+    "displayName": "DF3 IronboundR15v3 RightHand",
+    "moderation": "Approved",
+    "part": "RightHand",
+    "tris": 888,
+    "pieces": [
+     "IB_R_Gauntlet"
+    ],
+    "c": [
+     -0.0288,
+     -0.0397,
+     0.0463
+    ],
+    "s": [
+     1.0315,
+     0.8,
+     1.0952
+    ]
+   },
+   "Ironbound_RightLowerArm": {
+    "assetId": 128107692906968,
+    "displayName": "DF3 IronboundR15v3 RightLowerArm",
+    "moderation": "Approved",
+    "part": "RightLowerArm",
+    "tris": 1508,
+    "pieces": [
+     "IB_R_Couter",
+     "IB_R_Vambrace",
+     "IB_R_UnderLowerArm"
+    ],
+    "c": [
+     0.0006,
+     -0.0146,
+     0.0075
+    ],
+    "s": [
+     1.0452,
+     1.24,
+     1.1495
+    ]
+   },
+   "Ironbound_RightLowerLeg": {
+    "assetId": 74969721332721,
+    "displayName": "DF3 IronboundR15v3 RightLowerLeg",
+    "moderation": "Approved",
+    "part": "RightLowerLeg",
+    "tris": 1208,
+    "pieces": [
+     "IB_R_Poleyn",
+     "IB_R_Greave",
+     "IB_R_UnderLowerLeg"
+    ],
+    "c": [
+     0.0612,
+     0.124,
+     -0.0724
+    ],
+    "s": [
+     0.8713,
+     1.1576,
+     1.2145
+    ]
+   },
+   "Ironbound_RightUpperArm": {
+    "assetId": 71603835089193,
+    "displayName": "DF3 IronboundR15v3 RightUpperArm",
+    "moderation": "Approved",
+    "part": "RightUpperArm",
+    "tris": 2708,
+    "pieces": [
+     "IB_R_Pauldron",
+     "IB_R_Rerebrace",
+     "IB_R_UnderUpperArm"
+    ],
+    "c": [
+     0.1939,
+     0.3433,
+     -0.0203
+    ],
+    "s": [
+     1.3752,
+     1.6787,
+     1.44
+    ]
+   },
    "Ironbound_RightUpperLeg": {
-    "assetId": 78222850088244,
-    "displayName": "DF3 IronboundR15v2 RightUpperLeg",
+    "assetId": 93877781895361,
+    "displayName": "DF3 IronboundR15v3 RightUpperLeg",
     "moderation": "Approved",
     "part": "RightUpperLeg",
     "tris": 1220,
@@ -248,88 +308,28 @@
      1.2687
     ]
    },
-   "Ironbound_LeftLowerLeg": {
-    "assetId": 125422601051756,
-    "displayName": "DF3 IronboundR15v2 LeftLowerLeg",
+   "Ironbound_UpperTorso": {
+    "assetId": 119425273826994,
+    "displayName": "DF3 IronboundR15v3 UpperTorso",
     "moderation": "Approved",
-    "part": "LeftLowerLeg",
-    "tris": 1208,
+    "part": "UpperTorso",
+    "tris": 3968,
     "pieces": [
-     "IB_L_Poleyn",
-     "IB_L_Greave",
-     "IB_L_UnderLowerLeg"
+     "IB_Gorget",
+     "IB_Breastplate",
+     "IB_Lame1",
+     "IB_Cape",
+     "IB_UnderUpperTorso"
     ],
     "c": [
-     -0.0612,
-     0.124,
-     -0.0724
+     0.0,
+     0.1922,
+     0.0284
     ],
     "s": [
-     0.8713,
-     1.1576,
-     1.2145
-    ]
-   },
-   "Ironbound_RightLowerLeg": {
-    "assetId": 77607496409337,
-    "displayName": "DF3 IronboundR15v2 RightLowerLeg",
-    "moderation": "Approved",
-    "part": "RightLowerLeg",
-    "tris": 1208,
-    "pieces": [
-     "IB_R_Poleyn",
-     "IB_R_Greave",
-     "IB_R_UnderLowerLeg"
-    ],
-    "c": [
-     0.0612,
-     0.124,
-     -0.0724
-    ],
-    "s": [
-     0.8713,
-     1.1576,
-     1.2145
-    ]
-   },
-   "Ironbound_LeftFoot": {
-    "assetId": 139443126745152,
-    "displayName": "DF3 IronboundR15v2 LeftFoot",
-    "moderation": "Approved",
-    "part": "LeftFoot",
-    "tris": 668,
-    "pieces": [
-     "IB_L_Sabaton"
-    ],
-    "c": [
-     -0.0,
-     -0.1765,
-     -0.0016
-    ],
-    "s": [
-     0.8298,
-     0.6058,
-     1.423
-    ]
-   },
-   "Ironbound_RightFoot": {
-    "assetId": 138578881430343,
-    "displayName": "DF3 IronboundR15v2 RightFoot",
-    "moderation": "Approved",
-    "part": "RightFoot",
-    "tris": 668,
-    "pieces": [
-     "IB_R_Sabaton"
-    ],
-    "c": [
-     -0.0,
-     -0.1765,
-     -0.0015
-    ],
-    "s": [
-     0.8298,
-     0.6058,
-     1.423
+     2.1448,
+     2.1,
+     2.082
     ]
    }
   }
