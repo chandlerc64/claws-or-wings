@@ -19,7 +19,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
-local StarterPlayer = game:GetService("StarterPlayer")
 
 local AvatarConfig = require(ReplicatedStorage.Shared.Config.AvatarConfig)
 
@@ -119,8 +118,16 @@ function AvatarService.Respawn(player: Player)
 	player:LoadCharacterWithHumanoidDescriptionAsync(description)
 end
 
+local warnedRig = false
+
 local function watchDeath(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	-- StarterPlayer.GameSettingsAvatar is RobloxScript-only (game scripts error reading it), so the rig check
+	-- looks at the character that actually loaded.
+	if humanoid.RigType ~= AvatarConfig.RigType and not warnedRig then
+		warnedRig = true
+		warn(`[AvatarService] characters load as {humanoid.RigType.Name}: set Game Settings > Avatar to R15`)
+	end
 	humanoid.Died:Once(function()
 		task.wait(AvatarConfig.RespawnDelay)
 		if player.Character == character then
@@ -135,17 +142,17 @@ local function onPlayerAdded(player: Player)
 		watchDeath(player, character)
 		wearOutfit(character, outfits[player])
 	end)
-	while player.Presence ~= Enum.PlayerPresence.Connected do
-		player:GetPropertyChangedSignal("Presence"):Wait()
+	while player.Presence ~= Enum.PlayerPresence.Connected and player.Parent == Players do
+		task.wait(0.1)
+	end
+	if player.Parent ~= Players then
+		return
 	end
 	descriptions[player] = AvatarService.Blocky(player.UserId)
 	AvatarService.Respawn(player)
 end
 
 function AvatarService.Start()
-	if StarterPlayer.GameSettingsAvatar ~= Enum.GameAvatarType.R15 then
-		warn(`[AvatarService] Game Settings > Avatar is {StarterPlayer.GameSettingsAvatar.Name}: set it to R15`)
-	end
 	Players.CharacterAutoLoads = false
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player)

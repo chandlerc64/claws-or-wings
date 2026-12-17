@@ -16,9 +16,9 @@
 import numpy as np
 
 AO_WEIGHT = 0.25  # share of the baked AO multiplied into the colour
-METAL_BASE = 0.22  # linear luminance a metal texel starts from (0.22 = sRGB 0.51)
+METAL_BASE = 0.12  # linear luminance a metal texel starts from (0.12 = sRGB 0.38)
 METAL_GAIN = 0.8  # how much of the baked metal luminance is kept on top of the base
-METAL_MAX = 0.75  # linear cap for metal (sRGB 0.88)
+METAL_MAX = 0.45  # linear cap for metal (sRGB 0.70); 0.22/0.75 read cream-white under DF3 lamps
 DARK_LIFT = 0.035  # linear lift added to a black dielectric texel (black -> sRGB 0.2)
 DARK_END = 0.2  # linear luminance where the lift has faded to zero (sRGB 0.48)
 

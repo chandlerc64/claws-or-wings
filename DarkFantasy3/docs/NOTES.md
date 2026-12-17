@@ -30,3 +30,19 @@
   - Studio import test: needs an upload go-ahead.
   - Cap the Gambeson's openings.
   - Material pass: the bakes read darker and flatter than the Blender originals.
+
+## Class outfits in the place (2026-12-17, Rook, branch relay/754)
+
+- **Live in DF3:** ServerStorage.DF3_Outfits/{Ironbound,Wizard,Rogue} holds 18 layered Accessories. The pushed
+  scripts are AvatarService, AvatarConfig, CmdrTypes/outfit, Commands/outfit(+Server) and AvatarController.
+- **What a player gets:** every spawn wears Ironbound, and `outfit Wizard` / `outfit Rogue` (F2) swaps it. Checked
+  in a DF3 playtest: wear, swap, respawn and first-person arms.
+- **BLOCKER:** the textures and meshes were uploaded from Preston's account, and DF3 returns them as
+  ContentProvider `Failure` (asset privacy). The outfits show as untextured shapes. Fix: re-upload as Chandler,
+  then run `art/avatar_fit/studio/build_outfits.luau`.
+- **Gotcha:** DF3 is LockFirstPerson. The default camera hides the whole character, so AvatarController re-shows
+  the arms and gauntlets after the camera step.
+- **Gotcha:** Studio here blocks HttpService to 127.0.0.1 ("private/reserved IP"). Push scripts as an .rbxmx through
+  robloxstudio `import_rbxm` and copy the Source across.
+- **TODO:** the Wizard hood loses its peak. Check walk and jump clipping once the textures load. Gauntlets are only
+  in view when the player looks down: a first-person viewmodel or weapon pose would bring them up.

@@ -92,16 +92,38 @@ blender -b --factory-startup --python-exit-code 1 -P package.py -- bodies Ironbo
   The source is any collection on a skinned R15 body. Atlas's Wizard and Rogue use the same body as Ironbound and
   plug straight in.
 
-## Studio import (not done yet)
+## Into Studio (`studio/`)
 
-1. Use the 3D Importer on each FBX, with Scale Unit Studs and Uses Cage on. Each FBX becomes a MeshPart with a
-   WrapLayer.
-2. Add a SurfaceAppearance using the `T_<Item>_{BC,N,R,M}.png` maps.
-3. Put the MeshPart in an `Accessory` and set `WrapLayer.Order` to the layer order above.
-4. Wear it through `Humanoid:AddAccessory` or a `HumanoidDescription`.
-5. Check it with the Accessory Fitting Tool.
+1. **Upload as the place owner.** Each `export/<Set>/<Item>.fbx` goes up as an Open Cloud **Model** asset, and its
+   `T_<Item>_BC.png` as an **Image** (`studio/upload.sh`, or the Studio Assistant's `open_cloud_invoke`). Roblox's
+   FBX import keeps the cages: the Model holds a MeshPart with a **WrapLayer** (cage + reference mesh), a
+   SurfaceAppearance (normal, roughness and metal maps from the FBX) and the `_Att` marker.
+2. **Build the accessories:** `studio/build_outfits.luau` (Edit mode) turns each Model into
+   `ServerStorage.DF3_Outfits/<Class>/<Item>`: an Accessory with a `Handle` MeshPart, `WrapLayer.Order` from the
+   table above, the re-levelled colour map, and the body attachment (`BodyFront`/`WaistCenter`/`HatAttachment`).
+3. **Wear:** `AvatarService` adds `AvatarConfig.DefaultOutfit` to every character with `Humanoid:AddAccessory`.
+   `outfit <class>` (Cmdr, F2) swaps it, and the swap is kept on respawn. `AvatarController` keeps the arms and the
+   outfit's `FirstPerson` items drawn in first person (DF3 is LockFirstPerson).
 
-This step uploads meshes and images to Roblox, so it waits for a person's go-ahead.
+**Asset privacy.** Images and meshes owned by another account come back `Failure` in DF3, and their Model won't
+load ("Requester does not have permission for Asset"). Upload with the owner's credentials (Chandler, userId
+10093357044), or grant the DF3 universe Use permission. `studio/assets.json` holds the first upload, made from
+Preston's account. It works in a private Baseplate and is useless in DF3.
+
+## Colour levels (`roblox_levels.py`): the "baked maps look black" fix
+
+`package.py bake()` runs every colour map through `roblox_levels.levels`. To re-level exported maps, run
+`py roblox_levels.py export/<Set>`, always on the original bakes. The fix does three things:
+
+- **Metal:** lifted into a worn-steel albedo of about 0.38-0.70 sRGB. It was baked at about 0.26 with metalness
+  0.95, and Roblox renders that black at night.
+- **AO:** folded in at 25% instead of 50%.
+- **Dark cloth:** lifted toward a 0.2 sRGB floor. Wizard and Rogue cloth baked at 0.08-0.13 sRGB.
+- **Too far is cream-white:** metal at 0.51-0.88 sRGB read cream-white under DF3's warm lamps. Those were the
+  first levels I tried.
+- **Atlas's bake stand-in:** `bake_maps.py` on relay/708 baked base colour with the DIFFUSE COLOR pass, which
+  darkens anything with sheen, coat or metal. Use the skill's emission-routed `bake_maps.py` instead; `package.py`
+  already imports that one.
 
 ## Gotchas learned here
 
