@@ -1,0 +1,80 @@
+{
+ "creator": {
+  "userId": 409532794,
+  "note": "Preston (SwickV2) Open Cloud key; meshes/images are Open Use"
+ },
+ "items": {
+  "IB_Arms": {
+   "model": 104080968629728,
+   "colorMap": 139222382159054
+  },
+  "IB_Cuirass": {
+   "model": 84209478556879,
+   "colorMap": 89126489139287
+  },
+  "IB_Gambeson": {
+   "model": 134504870278290,
+   "colorMap": 131851055889876
+  },
+  "IB_Helm": {
+   "model": 101291344273407,
+   "colorMap": 133213197701072
+  },
+  "IB_LegPlate": {
+   "model": 83342687842262,
+   "colorMap": 127372866075805
+  },
+  "IB_Sabatons": {
+   "model": 106541609340831,
+   "colorMap": 110453736111469
+  },
+  "WZ_BeltKit": {
+   "model": 75724324104975,
+   "colorMap": 107141681737634
+  },
+  "WZ_Boots": {
+   "model": 111631261089686,
+   "colorMap": 104350800110841
+  },
+  "WZ_Gloves": {
+   "model": 103610929791600,
+   "colorMap": 108704733388583
+  },
+  "WZ_Hood": {
+   "model": 109087852546047,
+   "colorMap": 100556870818674
+  },
+  "WZ_Mantle": {
+   "model": 117508241388312,
+   "colorMap": 133621544171336
+  },
+  "WZ_Robe": {
+   "model": 108158079162160,
+   "colorMap": 75769534585172
+  },
+  "RG_Arms": {
+   "model": 132722711778908,
+   "colorMap": 75983392028482
+  },
+  "RG_Boots": {
+   "model": 88062581766918,
+   "colorMap": 102540695891627
+  },
+  "RG_Gear": {
+   "model": 78351284630757,
+   "colorMap": 114571196083274
+  },
+  "RG_Hood": {
+   "model": 95805903720085,
+   "colorMap": 95826425008955
+  },
+  "RG_Jerkin": {
+   "model": 80190247420694,
+   "colorMap": 117942288918998
+  },
+  "RG_Underlayer": {
+   "model": 104116839968269,
+   "colorMap": 119171174466743
+  }
+ }
+}

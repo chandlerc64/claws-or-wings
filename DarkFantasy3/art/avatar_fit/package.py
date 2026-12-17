@@ -15,6 +15,7 @@ import numpy as np
 from mathutils import Vector as V, Matrix
 import fit_lib as F
 import fit_armor as FA
+import roblox_levels as RL
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 STAGE, SET = (ARGS + ["", ""])[:2]
@@ -96,15 +97,19 @@ def bake(low, high, name):
     importlib.reload(bake_maps)
     r = bake_maps.run(low=low.name, high=[high.name], maps=["basecolor", "roughness", "metallic", "normal", "ao"],
                       res=TEX, samples=16, margin_px=8, extrusion=0.03, out=OUT, name=name)
-    # Roblox has no AO slot: fold half of it into the colour so creases stay dark in game
+    # Roblox has no AO slot and lights metal very differently from Cycles: roblox_levels folds a little AO in and
+    # lifts metal / dark cloth so the map reads in game like the Blender render (the "black bake" fix)
     bc = bpy.data.images.load(bpy.path.abspath(r["maps"]["basecolor"]), check_existing=True)
     ao = bpy.data.images.load(bpy.path.abspath(r["maps"]["ao"]), check_existing=True)
+    me = bpy.data.images.load(bpy.path.abspath(r["maps"]["metallic"]), check_existing=True)
     a = np.empty(TEX * TEX * 4, np.float32)
     o = np.empty(TEX * TEX * 4, np.float32)
+    m = np.empty(TEX * TEX * 4, np.float32)
     bc.pixels.foreach_get(a)
     ao.pixels.foreach_get(o)
+    me.pixels.foreach_get(m)
     a = a.reshape(-1, 4)
-    a[:, :3] *= (0.5 + 0.5 * o.reshape(-1, 4)[:, :1])
+    a[:, :3] = RL.levels(a[:, :3].astype(np.float64), m.reshape(-1, 4)[:, 0], o.reshape(-1, 4)[:, 0])
     bc.pixels.foreach_set(a.ravel())
     bc.save()
     os.remove(bpy.path.abspath(ao.filepath_raw))
