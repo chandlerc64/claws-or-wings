@@ -72,6 +72,39 @@ the materials stay real.
 - Taste: keep the realism lane, and get the fantasy from the night palette, the big moon, warm-against-cool light
   and gothic silhouettes. Never from stylised textures.
 
+## Session 4 (2026-12-17): hyperreal dark fantasy, explorable
+Chandler: "amp up the dark fantasy vibe even more ... a hyperrealistic dark fantasy world you can explore, hang out in,
+and play our core gameplay loop in". 4 new refs: mushroom-capped towers on a cliff under a dense violet starfield,
+a black gothic castle under a blood moon with purple mist, a glowing blue flower meadow with a castle in the mist, a
+forest trail to a dolomite spire.
+- **Real scanned vegetation** (`hyper.py`, Poly Haven CC0 glTF via `ph_models.py` into `C:/Users/Chandler/df3_dl/models`
+  (1k) and `models2k`): `fir_tree_01` replaces the procedural card pines (3,600 instanced), `jacaranda_tree` graded deep
+  violet replaces the card violet trees, plus grass_medium_01/02, fern_02, periwinkle, rock_moss sets, boulder_01,
+  roots / stumps / dead trunks. Materials get `grade_material` (hue/sat/value + multiply) and `add_fog` (alpha-weighted
+  haze, so leaf cards stay cut out in the distance; the old `fog_out` turned distant card pines into foggy squares).
+- **Ground cover with Geometry Nodes** on the hero terrain mesh: per-vertex density attributes (`d_grass`, `d_fern`,
+  `d_glow`, `d_peri`, `d_rock`) from the masks, faded by distance to each camera (radius per shot). Instanced, so it is
+  cheap in Cycles. For Roblox this becomes a near-player grass system, not baked geometry.
+- **Bioluminescent flower drifts** (ref 3): tiny emissive bell clusters, saturated blue to violet, strength 0.8-4.5,
+  `emission_sampling = NONE`. Higher strength blooms them to white "snow" patches: keep them saturated.
+- **Jagged peaks** (`valley_core.PEAKS`): massif + ridged spires + broken-rock noise beyond ~520 studs from the river,
+  kept clear of Ravencrest's crag (radius 330). The far ring is now a 3-stud grid. Frost / pale rock on high ledges
+  catches the moon. A 5-8 stud grid made the spires look like folded paper.
+- **Cliffside hamlet** (`hamlet.py`, ref 1): a promontory at `V.HAMLET` (280, -400, top 172) with a sheer south wall,
+  6 round fieldstone towers with broad mushroom caps (shingle courses + glowing pink/amber lichen dots), lit lancets,
+  a parapet, and 26 scanned cliff faces (mountainside / namaqualand drone scans, 2k, graded cool grey) set into the wall.
+- **Ravencrest**: needle spires (x1.55) with flared skirts and corner pinnacles, a second great tower and 5 stair
+  turrets. Violet crag mist and a far-valley mist bank.
+- **Sky**: a richer violet gradient, nebula x1.9, a third dense faint star layer. Per shot: `Blood` / `CloudAmt`
+  (the ref-2 blood moon: crimson sky, red moon, lit cloud banks), set via `MOON[shot][4]`.
+- **Lanes** are cobbled only in town (`M2.z` town mask); beyond that they are dirt trails. The north trail was extended
+  up the slope.
+- Trees are cleared from each camera's spot and its near view cone (`clear_views`).
+- New shots: `meadow`, `trail`, `hamlet`, `blood` (+ castle, lane, town). Renders: `art/map/renders/df4_*.jpg`, with a
+  ref-vs-render sheet in `df4_refs.jpg`. Preview with `DF3_RES=800x450 DF3_SAMPLES=48` (about 10 s a shot on 2x 4070).
+- Roblox reality check: fir_tree_01 is 2.3M tris per variant and the jacaranda is 3.9M. These are the look target;
+  the Studio versions need decimated LODs (about 5-20k tris, alpha-card canopies baked from these scans).
+
 ## Gotchas
 - The script push needs Game Settings > Security > **Allow HTTP Requests** ON. Neither MCP plugin can toggle HttpEnabled,
   and the built-in Assistant MCP blocks localhost entirely. After it is on, run the PUSH.md snippet through the

@@ -62,7 +62,7 @@ def reset():
         sc.view_settings.look = "AgX - Medium High Contrast"
     except Exception:
         pass
-    sc.view_settings.exposure = float(os.environ.get("DF3_EXPOSURE", "0.9"))
+    sc.view_settings.exposure = float(os.environ.get("DF3_EXPOSURE", "1.15"))
     return sc
 
 
@@ -216,7 +216,7 @@ def terrain_material():
     mat = bpy.data.materials.new("Terrain")
     nt = NT(mat)
     rock_m, bank_m, path_m, forest_m = nt.attr("M1")
-    bed_m, moss_m, _, _ = nt.attr("M2")
+    bed_m, moss_m, town_m, _ = nt.attr("M2")
     grass = texset(nt, "leafy_grass", 7.0, antitile=True, tint=(0.46, 0.80, 0.74))
     forest = texset(nt, "forest_ground_04", 9.0, rot=23, antitile=True, tint=(0.72, 0.74, 0.90))
     mud = texset(nt, "brown_mud_leaves_01", 7.0, rot=61, tint=(0.80, 0.78, 0.82))
@@ -235,7 +235,18 @@ def terrain_material():
     s = hmix(nt, s, rock, rock_m, 0.12, 0.8)
     moss_on_rock = nt.math("MULTIPLY", nt.math("MULTIPLY", rock_m, nt.math("ADD", moss_m, 0.35)), up)
     s = hmix(nt, s, mossy, moss_on_rock, 0.3)
-    s = hmix(nt, s, cobble, path_m, 0.10, 0.9)
+    # frost / pale lichen on the high spires so they catch the moon (the references' pale dolomite peaks)
+    psep = nt.node("ShaderNodeSeparateXYZ")
+    nt.link(geo.outputs["Position"], psep.inputs[0])
+    alt = nt.maprange(nt.math("ADD", psep.outputs[2], nt.math("MULTIPLY", nt.noise(0.01, 3.0), 120.0)), 330.0, 520.0)
+    frost_m = nt.math("MULTIPLY", alt, nt.maprange(sep.outputs[2], 0.35, 0.8))
+    frost = (nt.mix_rgb(1.0, rock[0], (2.2, 2.3, 2.7), "MULTIPLY"), nt.math("ADD", rock[1], 0.1), rock[2])
+    # bare grey rock on all the high ground (no grass on the spires), then frost on its up-facing ledges
+    s = hmix(nt, s, rock, nt.math("MULTIPLY", alt, 0.9), 0.2, 0.6)
+    s = hmix(nt, s, frost, frost_m, 0.2)
+    trail = texset(nt, "brown_mud_leaves_01", 6.0, rot=17, tint=(0.62, 0.58, 0.66))
+    s = hmix(nt, s, trail, nt.math("MULTIPLY", path_m, nt.math("SUBTRACT", 1.0, town_m)), 0.12, 0.8)
+    s = hmix(nt, s, cobble, nt.math("MULTIPLY", path_m, town_m), 0.10, 0.9)
     col, rough, disp = s
     # macro variation (no two fields the same) + wet banks
     macro = nt.maprange(nt.noise(0.012, 3.0), 0.3, 0.7, 0.78, 1.12)
@@ -393,7 +404,8 @@ def grid_mesh(name, X, Z, H, mats=None, extra_attrs=None, uv=None):
 def mask_attrs(X, Z, H, spacing):
     m = V.masks(X, Z, H, spacing)
     M1 = np.stack([m["rock"], m["bank"], m["path"], m["forest"]], -1)
-    M2 = np.stack([m["bed"], m["moss"], np.zeros_like(X), np.ones_like(X)], -1)
+    town = V._smooth(400.0, 280.0, np.hypot(X - 0.0, Z - 60.0))  # cobbles in town, dirt trails beyond
+    M2 = np.stack([m["bed"], m["moss"], town, np.ones_like(X)], -1)
     return {"M1": M1, "M2": M2}
 
 
@@ -403,9 +415,10 @@ def build_terrain(mat):
     X, Z = V.grid(x0, x1, z0, z1, sp)
     H = V.height(X, Z)
     hero = grid_mesh("Terrain_Hero", X, Z, H, [mat], mask_attrs(X, Z, H, sp))
+    hero["grid"] = (x0, x1, z0, z1, sp)
     # backdrop ring: dips under the hero area so the two never fight
     fx0, fx1, fz0, fz1 = FAR
-    sp2 = 8.0
+    sp2 = float(os.environ.get("DF3_FARSP", "3.0"))
     X2, Z2 = V.grid(fx0, fx1, fz0, fz1, sp2)
     H2 = V.height(X2, Z2, detail=False)
     inset = np.minimum.reduce([X2 - x0, x1 - X2, Z2 - z0, z1 - Z2])
@@ -584,26 +597,34 @@ def build_world():
 
 
 SHOT_DEFS = {
-    # name: (camera Roblox pos, look-at Roblox pos, focal mm)
+    # name: (camera Roblox pos, look-at Roblox pos, focal mm); pos y None = ground + EYES.get(name, EYE)
     "overview": ((140, 85, 360), (-330, 70, -170), 26),
     "falls": ((-515, 18, -38), (-664, 44, -80), 24),
     "north": ((-120, 22, 70), (180, 150, -560), 24),
     "town": ((-10, 13, 150), (-60, 20, -120), 22),
     "castle": ((150, None, -30), (950, 690, -1050), 32),
     "lane": ((330, None, 22), (-150, 14, 18), 24),
+    # session 4: explorable eye-level shots matched to Chandler's new references
+    "meadow": ((470, None, 30), (950, 380, -1050), 24),       # ref 3: glowing flower meadow, castle in the mist
+    "trail": ((-322, None, -186), (-560, 300, -640), 24),     # ref 4: forest trail toward the spires
+    "hamlet": ((382, None, -302), (262, 205, -404), 22),      # ref 1: mushroom-capped towers on the cliff
+    "blood": ((150, None, -30), (950, 720, -1050), 46),       # ref 2: Ravencrest under a blood moon
 }
 EYE = 6.5
-# moon framing per shot: (screen x, screen y in -1..1, size in degrees, key-light yaw off the moon)
+EYES = {"meadow": 3.2, "trail": 5.8}
+# moon framing per shot: (screen x, screen y in -1..1, size in degrees, key-light yaw off the moon, blood 0..1)
 MOON = {
     "overview": (-0.62, 0.62, 6.5, 70), "falls": (0.5, 0.62, 6.0, -70), "north": (-0.55, 0.6, 7.0, 75),
     "town": (0.45, 0.62, 7.0, -65), "castle": (-0.42, 0.55, 8.0, 55), "lane": (0.12, 0.58, 7.0, 80),
+    "meadow": (-0.45, 0.62, 7.5, 60), "trail": (0.38, 0.62, 7.0, -60), "hamlet": (-0.55, 0.62, 7.0, 150),
+    "blood": (-0.42, 0.52, 9.0, 55, 1.0),
 }
 
 
 def camera(name):
     pos, look, focal = SHOT_DEFS[name]
     if pos[1] is None:
-        pos = (pos[0], float(V.height(np.array([pos[0]]), np.array([pos[2]]))[0]) + EYE, pos[2])
+        pos = (pos[0], float(V.height(np.array([pos[0]]), np.array([pos[2]]))[0]) + EYES.get(name, EYE), pos[2])
     cd = bpy.data.cameras.new(name)
     cd.lens = focal
     cd.clip_start = 0.3
@@ -616,6 +637,33 @@ def camera(name):
     return co
 
 
+def clear_views(cols, radius=55.0, cone_len=170.0, cone_deg=24.0):
+    """Remove instances standing on a camera or in the near part of its view cone (canopies are ~80 studs wide)."""
+    gone = 0
+    cams = []
+    for s in SHOT_DEFS:
+        co = bpy.data.objects.get("Cam_" + s)
+        if co is None:
+            continue
+        fwd = co.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+        f2 = Vector((fwd.x, fwd.y, 0))
+        cams.append((co.location.copy(), f2.normalized() if f2.length > 1e-4 else Vector((1, 0, 0))))
+    for cn in cols:
+        col = bpy.data.collections.get(cn)
+        if not col:
+            continue
+        for ob in list(col.objects):
+            p = ob.location
+            for (c, f) in cams:
+                d = Vector((p.x - c.x, p.y - c.y, 0))
+                L = d.length
+                if L < radius or (L < cone_len and d.normalized().dot(f) > math.cos(math.radians(cone_deg))):
+                    bpy.data.objects.remove(ob)
+                    gone += 1
+                    break
+    return gone
+
+
 def build():
     sc = reset()
     tm = terrain_material()
@@ -623,13 +671,12 @@ def build():
     build_water(water_material())
     build_falls(falls_material())
     n = scatter_rocks(rock_material())
-    import trees
+    import trees, hyper, hamlet
+    veg = hyper.setup_vegetation()
     if os.environ.get("DF3_TREES", "1") == "1":
-        bark = trees.bark_material(NT, texset, fog_out)
-        ndl = trees.needle_material(NT, fog_out)
-        pines = [trees.pine_mesh(500 + i, bark, ndl) for i in range(6)]
-        npine = trees.scatter_pines(pines, HERO, FAR, int(os.environ.get("DF3_PINES", "3200")))
-        print("[valley] pines", npine)
+        # real scanned fir forest (Poly Haven fir_tree_01, 3 variants, normalised to 1 unit tall)
+        npine = trees.scatter_pines(veg["fir"], HERO, FAR, int(os.environ.get("DF3_PINES", "3600")))
+        print("[valley] firs", npine)
     import mood
     hdri = os.path.join(TEX, "qwantani_night_puresky", "qwantani_night_puresky.hdr")
     mood.build_sky(NT, hdri)
@@ -638,16 +685,26 @@ def build():
         camera(s)
     cams = [tuple(SHOT_DEFS[s][0]) for s in SHOT_DEFS]
     print("[valley] pines cleared near cameras", mood.clear_pines_near(cams))
+    print("[valley] trees cleared from views", clear_views(["Pines"]))
     if os.environ.get("DF3_MOOD_FX", "1") == "1":
         mood.build_mist(NT, HERO)
         print("[valley] wisps", mood.build_wisps(NT, HERO, cams))
         print("[valley] lanterns", mood.build_lanterns(NT, HERO))
-        bark2 = trees.bark_material(NT, texset, fog_out)
-        leaves = mood.leaf_material(NT, fog_out)
-        vt = [mood.violet_tree_mesh(900 + i, bark2, leaves) for i in range(6)]
-        print("[valley] violet trees", mood.scatter_violet_trees(vt, HERO, cams))
+        print("[valley] violet trees", mood.scatter_violet_trees(veg["jac"], HERO, cams))
+        print("[valley] violet trees cleared from views", clear_views(["VioletTrees"], 70.0))
         _, castle_at = mood.build_castle(NT, texset, fog_out)
         print("[valley] Ravencrest at", castle_at)
+        hamlet.build_hamlet(NT, texset, fog_out)
+        print("[valley] hamlet cliffs", hyper.hamlet_cliffs())
+    if os.environ.get("DF3_COVER", "1") == "1":
+        x0, x1, z0, z1 = HERO
+        X, Z = V.grid(x0, x1, z0, z1, 1.5)
+        H = V.height(X, Z)
+        radii = {"overview": 160, "meadow": 260, "trail": 200, "hamlet": 180, "lane": 220, "town": 200,
+                 "castle": 180, "blood": 180, "falls": 160, "north": 180}
+        gcams = [(SHOT_DEFS[s][0][0], SHOT_DEFS[s][0][2], radii.get(s, 180)) for s in SHOT_DEFS]
+        hyper.ground_cover(veg, hero, X, Z, H, 1.5, gcams)
+        print("[valley] debris", hyper.forest_debris(veg, HERO, [(c[0], c[2]) for c in cams]))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "valley.blend"), compress=True)
     print(f"[valley] built: hero {len(hero.data.vertices)} verts, far {len(far.data.vertices)} verts, rocks {n}")
     return sc

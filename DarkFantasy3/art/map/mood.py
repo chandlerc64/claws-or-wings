@@ -47,7 +47,7 @@ def build_sky(NT, hdri_path):
     cr.elements[0].color = (0.42, 0.09, 0.50, 1)
     cr.elements[1].position = 1.0
     cr.elements[1].color = (0.006, 0.003, 0.028, 1)
-    for pos, col in ((0.05, (0.20, 0.05, 0.42, 1)), (0.16, (0.075, 0.025, 0.22, 1)), (0.45, (0.022, 0.010, 0.085, 1))):
+    for pos, col in ((0.05, (0.26, 0.05, 0.55, 1)), (0.16, (0.12, 0.03, 0.34, 1)), (0.45, (0.035, 0.012, 0.13, 1))):
         el = cr.elements.new(pos)
         el.color = col
     base = ramp.outputs[0]
@@ -68,7 +68,7 @@ def build_sky(NT, hdri_path):
     hue = nt.maprange(n2.outputs["Fac"], 0.35, 0.65)
     nebc = nt.mix_rgb(hue, (0.30, 0.06, 0.62), (0.55, 0.07, 0.38))
     nebc = nt.mix_rgb(nt.maprange(n1.outputs["Fac"], 0.7, 0.9), nebc, (0.10, 0.16, 0.70))
-    neb = nt.mix_rgb(nt.math("MULTIPLY", dens, float(os.environ.get("DF3_NEB", "1.2"))), (0, 0, 0), nebc)
+    neb = nt.mix_rgb(nt.math("MULTIPLY", dens, float(os.environ.get("DF3_NEB", "1.9"))), (0, 0, 0), nebc)
     # dark dust lanes cut the nebula so it reads as gas, not fog
     n3 = nt.node("ShaderNodeTexNoise")
     n3.inputs["Scale"].default_value = 4.5
@@ -92,10 +92,12 @@ def build_sky(NT, hdri_path):
         tint = nt.mix_rgb(sc.outputs[2], (0.75, 0.82, 1.0), (1.0, 0.86, 0.70))
         return nt.mix_rgb(s, (0, 0, 0), tint), s
 
-    st1, _ = stars(150.0, 0.72, 90.0)
-    st2, _ = stars(480.0, 0.45, 14.0)
+    st1, _ = stars(150.0, 0.62, 110.0)
+    st2, _ = stars(480.0, 0.30, 20.0)
+    st3, _ = stars(1100.0, 0.35, 6.0)  # the dense dust of faint stars in refs 1 and 4
     starfade = nt.maprange(e, 0.0, 0.12)
     st = nt.mix_rgb(1.0, st1, st2, "ADD")
+    st = nt.mix_rgb(1.0, st, st3, "ADD")
     st = nt.mix_rgb(starfade, (0, 0, 0), st)
     # the real milky way from the Poly Haven night HDRI, tinted violet, faint
     env = nt.node("ShaderNodeTexEnvironment")
@@ -120,6 +122,33 @@ def build_sky(NT, hdri_path):
     sky = nt.mix_rgb(1.0, sky, st, "ADD")
     sky = nt.mix_rgb(1.0, sky, mw, "ADD")
     sky = nt.mix_rgb(1.0, sky, halo_c, "ADD")
+    # per-shot controls (set in aim_moon): Blood 0..1 = the ref-2 blood moon, CloudAmt 0..1 = torn cloud banks
+    blood = nt.node("ShaderNodeValue")
+    blood.name = "Blood"
+    blood.outputs[0].default_value = 0.0
+    camt = nt.node("ShaderNodeValue")
+    camt.name = "CloudAmt"
+    camt.outputs[0].default_value = 0.0
+    sky = nt.mix_rgb(nt.math("MULTIPLY", blood.outputs[0], 0.55), sky,
+                     nt.mix_rgb(1.0, sky, (1.6, 0.35, 0.55), "MULTIPLY"))  # blood: the whole sky slides crimson
+    cn = nt.node("ShaderNodeTexNoise")
+    cn.inputs["Scale"].default_value = 2.2
+    cn.inputs["Detail"].default_value = 10.0
+    cn.inputs["Roughness"].default_value = 0.6
+    cn.inputs["Distortion"].default_value = 0.35
+    cmp = nt.node("ShaderNodeMapping")
+    cmp.inputs["Scale"].default_value = (1.0, 1.0, 3.2)  # flattened: long horizontal banks
+    nt.link(d, cmp.inputs["Vector"])
+    nt.link(cmp.outputs[0], cn.inputs["Vector"])
+    cd_ = nt.math("MULTIPLY", nt.maprange(cn.outputs["Fac"], 0.5, 0.72), nt.math("MULTIPLY", nt.maprange(e, 0.0, 0.08), nt.maprange(e, 0.6, 0.25)))
+    cd_ = nt.math("MULTIPLY", cd_, camt.outputs[0])
+    lit = nt.math("ADD", nt.math("MULTIPLY", nt.math("POWER", c, 18.0), 2.2), nt.math("MULTIPLY", nt.math("POWER", c, 3.0), 0.35))
+    edge = nt.maprange(cn.outputs["Fac"], 0.5, 0.62, 1.0, 0.25)  # thin cloud edges catch the most light
+    cl = nt.math("MULTIPLY", lit, edge)
+    ccol = nt.mix_rgb(blood.outputs[0], (0.30, 0.22, 0.55), (1.0, 0.22, 0.10))
+    cloud = nt.mix_rgb(nt.math("MINIMUM", cl, 3.0), (0.012, 0.006, 0.03), ccol)
+    cloud = nt.mix_rgb(nt.maprange(cl, 1.0, 4.0), cloud, nt.mix_rgb(1.0, ccol, (2.5, 2.5, 2.5), "MULTIPLY"))
+    sky = nt.mix_rgb(cd_, sky, cloud)
     # what the camera / reflections see vs. what lights the scene (a smooth violet-teal dome, no star noise)
     lp = nt.node("ShaderNodeLightPath")
     seen = nt.math("MAXIMUM", lp.outputs["Is Camera Ray"], lp.outputs["Is Glossy Ray"])
@@ -154,6 +183,10 @@ def moon_objects(NT):
     gam.inputs["Gamma"].default_value = 1.9  # the LRO map is flat-lit: deepen the maria
     nt.link(tex.outputs["Color"], gam.inputs["Color"])
     col = nt.mix_rgb(1.0, gam.outputs[0], (0.70, 0.86, 1.25), "MULTIPLY")
+    mb = nt.node("ShaderNodeValue")
+    mb.name = "MoonBlood"
+    mb.outputs[0].default_value = 0.0
+    col = nt.mix_rgb(mb.outputs[0], col, nt.mix_rgb(1.0, gam.outputs[0], (1.9, 0.42, 0.22), "MULTIPLY"))
     lw = nt.node("ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = 0.35
     limb = nt.maprange(lw.outputs["Facing"], 0.0, 1.0, 1.0, 0.55)
@@ -170,12 +203,12 @@ def moon_objects(NT):
     # key light (moonlight) + a weak cool fill from the opposite side so shadow sides are never black
     key = bpy.data.lights.new("MoonKey", "SUN")
     key.energy = float(os.environ.get("DF3_MOON", "1.1"))
-    key.color = (0.62, 0.78, 1.0)
+    key.color = (0.56, 0.66, 1.0)
     key.angle = math.radians(0.6)
     ko = bpy.data.objects.new("MoonKey", key)
     bpy.context.scene.collection.objects.link(ko)
     fill = bpy.data.lights.new("MoonFill", "SUN")
-    fill.energy = float(os.environ.get("DF3_FILL", "0.12"))
+    fill.energy = float(os.environ.get("DF3_FILL", "0.3"))
     fill.color = (0.55, 0.35, 1.0)
     fill.angle = math.radians(25)
     fill.use_shadow = False
@@ -186,7 +219,12 @@ def moon_objects(NT):
 
 def aim_moon(sc, cam, spec):
     """spec = (sx, sy, size_deg, key_yaw_deg): moon at screen (sx, sy) in -1..1, key light yawed off it."""
-    sx, sy, size, kyaw = spec
+    sx, sy, size, kyaw = spec[:4]
+    blood = spec[4] if len(spec) > 4 else 0.0
+    sc.world.node_tree.nodes["Blood"].outputs[0].default_value = blood
+    sc.world.node_tree.nodes["CloudAmt"].outputs[0].default_value = blood
+    bpy.data.materials["MoonSurface"].node_tree.nodes["MoonBlood"].outputs[0].default_value = blood
+    bpy.data.objects["MoonKey"].data.color = (0.56, 0.66, 1.0) if blood < 0.5 else (0.85, 0.55, 0.95)
     cd = cam.data
     mw = cam.matrix_world
     fwd = (mw.to_quaternion() @ Vector((0, 0, -1))).normalized()
@@ -259,6 +297,10 @@ def build_mist(NT, hero):
     lip = V.falls_lip_x()
     zr = float(V.river_z(np.array(lip)))
     box("FallsMist", lip + 30, 25, zr, 110, 55, 120, 0.05 * md, 2.5, 6.0, (0.80, 0.86, 1.0))
+    # session 4: violet mist pooled round Ravencrest's crag (ref 2) and banks lying in the far valleys (refs 3, 4)
+    cg = float(V.height(np.array([950.0]), np.array([-1050.0]))[0])
+    box("CragMist", 950, cg - 150, -1050, 760, 170, 620, 0.010 * md, 2.2, 1.2, (0.62, 0.48, 1.0))
+    box("FarMistN", 0, 260, -900, 2600, 200, 500, 0.0035 * md, 2.5, 0.9, (0.60, 0.52, 1.0))
 
 
 def build_wisps(NT, hero, cams=(), n=260, seed=5):
@@ -551,7 +593,7 @@ def scatter_violet_trees(meshes, hero, cams, n=170, seed=21):
         if any((x - c[0]) ** 2 + (z - c[2]) ** 2 < 30 ** 2 for c in cams):
             continue
         ob = bpy.data.objects.new(f"VTree_{len(placed)}", meshes[rng.randrange(len(meshes))])
-        s = rng.uniform(26, 44)
+        s = rng.uniform(40, 62)
         ob.location = B(x, g - 0.4, z)
         ob.rotation_euler = (0, 0, rng.uniform(0, 6.283))
         ob.scale = (s * rng.uniform(0.9, 1.2), s * rng.uniform(0.9, 1.2), s)
@@ -646,7 +688,15 @@ def build_castle(NT, texset, fog_out, cx=950.0, cz=-1050.0, S=1.55):
         for k in range(12):
             a = 2 * math.pi * k / 12
             box("stone", (c[0] + math.cos(a) * r * 1.1, c[1] + math.sin(a) * r * 1.1, c[2] + h + 4.2), (2.6, 1.8, 2.6), a)
-        cone("slate", (c[0], c[1], c[2] + h + 2.5), r * 1.05, 0.15, spire, 20)
+        spire = spire * 1.55  # session 4: needle spires (ref 2 silhouette)
+        cone("slate", (c[0], c[1], c[2] + h + 2.5), r * 1.0, 0.08, spire, 20)
+        # a flared skirt at the spire foot and four corner pinnacles
+        cone("slate", (c[0], c[1], c[2] + h + 1.0), r * 1.22, r * 0.95, 3.5, 20)
+        for k in range(4):
+            a = 2 * math.pi * k / 4 + 0.4
+            px, py = c[0] + math.cos(a) * r * 1.12, c[1] + math.sin(a) * r * 1.12
+            cone("stone", (px, py, c[2] + h + 2.0), 1.3, 1.1, 5.0, 8)
+            cone("slate", (px, py, c[2] + h + 7.0), 1.4, 0.05, spire * 0.28, 8)
         windows(c, r * 1.01, c[2] + h * 0.3, c[2] + h * 0.9, 3, 4, lit)
 
     def gable(c, sx, sy, h, roof_h, rotz=0.0, lit=0.5):
@@ -702,6 +752,10 @@ def build_castle(NT, texset, fog_out, cx=950.0, cz=-1050.0, S=1.55):
         p = Matrix.Rotation(0.25, 4, "Z") @ Vector((dx, dy, 0))
         tower((kx + p.x, ky + p.y, oz), 5.5, 86, 34, 0.5)
     tower((kx - 6, ky - 30, oz), 11, 112, 58, 0.5)
+    # session 4: more verticals - a second great tower and slim stair turrets clustered round the keep
+    tower((kx + 22, ky - 22, oz), 8, 96, 48, 0.5)
+    for dx, dy, hh in ((-40, 6, 74), (8, 34, 80), (40, 14, 70), (-24, -46, 88), (30, -48, 64)):
+        tower((kx + dx, ky + dy, oz), rng.uniform(4.0, 5.5), hh, rng.uniform(26, 34), 0.45)
     # chapel hall across the courtyard
     gable((ox + 30, oy - 26, oz), 40, 16, 40, 20, -0.9, 0.4)
     # the crag plinth the castle stands on (stone footing blending into the rock)
@@ -792,6 +846,9 @@ def post(sc, exr_path, png_path):
     lum2 = (rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
     sh = np.clip(1.0 - lum2 / 0.05, 0, 1)
     rgb = rgb + sh * np.array([0.0035, 0.0012, 0.0080], np.float32)
+    # saturation: the references are deep, saturated violet/blue - push chroma (not luminance)
+    lum3 = (rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    rgb = np.maximum(lum3 + (rgb - lum3) * float(os.environ.get("DF3_SAT", "1.25")), 0.0)
     # vignette
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     rr = ((xx / w - 0.5) ** 2 + (yy / h - 0.5) ** 2 * 0.8) * 2.2
