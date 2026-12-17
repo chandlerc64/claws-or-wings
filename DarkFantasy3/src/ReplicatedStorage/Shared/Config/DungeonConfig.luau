@@ -44,6 +44,7 @@ return {
 	MainRooms = { Min = 4, Max = 6 }, -- rooms between the descent and the sanctum (plus any side shrines)
 	MaxRooms = 10, -- a layout with more rooms in total (descent + main + shrines + sanctum) is rejected and re-rolled
 	SafeRooms = 2, -- the first N main rooms stay empty: archers further in still see down a straight corridor (48 studs)
+	RoomHeight = 24, -- studs above the floor a room's leash box reaches (EnemyConfig.Leash): every enemy stays in its room
 	Attempts = 40, -- layout retries before giving up
 
 	Source = {

@@ -748,3 +748,23 @@ Atlas, run 795, branch `relay/795-dark-fantasy-3-place-81079930569057-plan` (mer
   on a NumberValue; the attribute was 92 while the label read 0) can't be seen until the window is visible.
 - **TODO:** a CryptWraith reached the arrival room 4 s into one run (player 140 -> 91): wraiths path through the 2 safe
   rooms; leash them to their room or give the first rooms a no-aggro zone.
+
+## Session 17 (2026-12-17): dungeon-run enemies stay in their room (plan item 4 follow-up), place **v62**
+Atlas, run 798. Cause of the item-6 hit at the arrival (seed 5151): a dead-end Shrine sits straight north of the safe
+Tee, 48 studs down the arrival corridor; its wraith (NoticeRange 45, WalkSpeed 20) saw the player and ran in.
+- **Room leash** (`EnemyConfig.Leash`, `EnemyService.Spawn(type, cf, parent, room)`): DungeonService passes each enemy
+  its placement's box (`Run:roomBox(p)`: the union of the room's 16-stud cells, floor to `DungeonConfig.RoomHeight` 24).
+  A leashed enemy only notices players inside its room (Margin 1), moves to targets clamped Inset 1.5 inside its walls,
+  lunges stop LungeInset 3.5 inside (the wraith slid 0.56 past the wall at 1.5), holds at the wall when the target
+  leaves and gives up after GiveUp 3 s (walks home, keeps its health: Heal false). A player who hurts it from outside
+  can be hit back from inside for GiveUp s. Pushed > Stray 4 outside -> home. No room (the placed SunkenCrypt areas) =
+  the old LeashRange behaviour, unchanged; the boss gets the Sanctum box.
+- **Death v2 anims:** Forge 162e412 (ghoul/wraith death above the floor) published as Chandler: CryptGhoul death
+  91758928680288 (also the boss), CryptWraith death 70495295221575, both Approved, round-trip 5/5 and 4/4 keyframes;
+  `art/enemies/*/<Name>_death_v2.rbxm`, `roblox_ids.json` updated.
+- **Playtest (final build):** 3 runs (seeds 5151 / 4242 / 9090 -> 17009): standing at the arrival 20 s from full HP =
+  156/156 throughout, 0 enemy samples inside Descent + the 2 safe rooms, 0 enemies chasing; then in the nearest enemy
+  room the ghoul / archer chased and attacked (156 -> 113 / 129); back at the arrival it walked home and idled at 50 %
+  health; no enemy ever left its room (max 0.00 studs). Wraith in the 5151 shrine: fought inside (156 -> 126), gave up
+  3.8 s after the player stepped 4 studs out of the doorway, provoked 3 times from outside -> attacked from inside,
+  0.00 past the wall, health 52 -> 49 -> 46 (no heal). Placed SunkenCrypt: 6 enemies, no leash, still fight.

@@ -70,7 +70,22 @@ When the AI breaks the joints on death, the parts tumble.
 ```
 blender -b --factory-startup --python-exit-code 1 -P build_enemies.py -- <Name> [preview|full]
 blender -b <SunkenCrypt.blend> -P render_crypt.py -- <Name> <r15_blocky_official.json>
+blender -b --factory-startup --python-exit-code 1 -P build_enemies.py -- <Name> anims [--write]
 ```
+
+**`anims` mode** refreshes only the animations; the GLB, maps and rig stay untouched.
+- It rebuilds the rig and asserts it matches the committed `<Name>_rig.json` within 0.001.
+- It re-runs the motor-maths check.
+- It runs `floor_check`, which replays the anim JSON the way Roblox plays it: lerp/slerp with Cubic InOut between
+  keyframes, sampled at 30 fps. It prints the lowest vertex per animation.
+- `--write` rewrites `<Name>_anims.json` and `<Name>Data.luau`. The `rig` section stays byte-identical.
+
+**Death floor fix (2026-12-17).** Lowest point at any frame of `death`:
+- **CryptGhoul:** -0.031, the standing soles at t=0, the same as idle. It was -1.19 (hands). The elbows now fold so
+  the forearms land flat and the palms plant.
+- **CryptWraith:** +0.023. It was -1.76 (tatters and claws). The robe settles on the floor (root drop -1.98 instead
+  of -3.05), each tatter swings out or under to lie flat, and the claws plant.
+- **BoneArcher:** unchanged. Its death dips a foot 0.26 under at t=0.43, mid-fall.
 
 How the models are built:
 
