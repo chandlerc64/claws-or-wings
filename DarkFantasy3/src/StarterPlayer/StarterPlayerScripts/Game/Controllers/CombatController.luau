@@ -6,9 +6,10 @@
 	The press is predicted locally (slash / dash / sound right away when the local cooldown and the replicated
 	stamina / mana allow it) and sent to the server as CombatAction { Action, Aim }.
 
-	Feedback from CombatEvent: slashes for other players' swings, wizard bolts and their bursts, the nova ring,
-	damage numbers, a white hit flash on what was hit, a crimson telegraph on enemies winding up, camera shake,
-	a red screen edge when you are hurt (steel blue when the block took it).
+	Feedback from CombatEvent: slashes for other players' swings, wizard bolts, the nova ring, damage numbers, a white
+	hit flash on what was hit, a crimson telegraph on enemies winding up, camera shake, a red screen edge when you are
+	hurt (steel blue when the block took it). Every sound and impact burst is CombatFxController's (CombatFxConfig):
+	each payload is handed to CombatFx.OnCombat, and your own presses to CombatFx.Predict.
 	The health / mana / stamina bars are VitalsController's (VitalsConfig).
 ]]
 local Debris = game:GetService("Debris")
@@ -22,7 +23,7 @@ local Config = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
 local Scheduler = require(ReplicatedStorage.Shared.Modules.Scheduler)
-local SoundController = require(script.Parent.SoundController)
+local CombatFx = require(script.Parent.CombatFxController)
 local ClientState = require(script.Parent.Parent.State.ClientState)
 
 local CombatController = {}
@@ -51,10 +52,6 @@ local function classOf(character: Model): string
 	return if type(class) == "string" and Config.Classes[class] then class else Config.DefaultClass
 end
 
-local function sound(name: string, at: Instance?, pitch: number?)
-	SoundController.Play(Config.Feel.Sounds[name] or name, at, pitch)
-end
-
 -- Camera shake: decaying random tilt applied after the camera scripts each frame.
 local shake = 0
 local function addShake(amount: number)
@@ -72,26 +69,6 @@ local function effectPart(props, life: number): Part
 	part.Parent = effects
 	Debris:AddItem(part, life)
 	return part
-end
-
-local function burst(position: Vector3, color: Color3, count: number, speed: number)
-	local part = effectPart({ Size = Vector3.one * 0.2, Transparency = 1, Position = position }, 1.5)
-	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Brightness = color, 12, 4
-	light.Parent = part
-	TweenService:Create(light, TweenInfo.new(0.35), { Brightness = 0 }):Play()
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
-	emitter.LightEmission = 1
-	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0) })
-	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
-	emitter.Lifetime = NumberRange.new(0.2, 0.45)
-	emitter.Speed = NumberRange.new(speed * 0.5, speed)
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Drag = 6
-	emitter.Rate = 0
-	emitter.Parent = part
-	emitter:Emit(count)
 end
 
 -- A damage number that pops, floats up and fades.
@@ -301,9 +278,9 @@ local function onAttack()
 				slash(character, look, combo, stats.Color, attack.Range)
 			end
 		end)
-		sound("Swing", nil, if combo == #attack.Chain then 0.85 else 0.95 + math.random() * 0.15)
+		CombatFx.Predict("Swing", { Class = classOf(character), Combo = combo })
 	else
-		sound("Swing", nil, 1.5)
+		CombatFx.Predict("Swing", { Class = classOf(character) })
 	end
 	action:Fire({ Action = "Attack", Aim = look })
 end
@@ -332,6 +309,7 @@ local function onAbility(pressed: boolean)
 	abilityReady = now + ability.Cooldown
 	if ability.Kind == "Dodge" then
 		dash(character, ability)
+		CombatFx.Predict("Dodge")
 	end
 	action:Fire({ Action = "Ability", Aim = aim() })
 end
@@ -401,13 +379,13 @@ local function onEvent(payload)
 	if type(payload) ~= "table" then
 		return
 	end
+	CombatFx.OnCombat(payload)
 	local kind = payload.Kind
 	local mine = player.Character
 	if kind == "Swing" then
 		if payload.Character ~= mine and payload.Character then
 			local stats = Config.Classes[payload.Class] or Config.Classes[Config.DefaultClass]
 			slash(payload.Character, payload.Aim, payload.Combo, stats.Color, stats.Attack.Range or 6)
-			sound("Swing", payload.Character:FindFirstChild("Head"))
 		end
 	elseif kind == "Bolt" then
 		local color = Config.Classes.Wizard.Color
@@ -418,12 +396,10 @@ local function onEvent(payload)
 			entry.alive = false
 			bolts[payload.Id] = nil
 		end
-		burst(payload.Position, Config.Classes.Wizard.Color, 18, 14)
 	elseif kind == "Nova" then
 		local color = Config.Classes.Wizard.Color
 		local ring = effectPart({ Shape = Enum.PartType.Cylinder, Color = color, Transparency = 0.2, Size = Vector3.new(0.3, 2, 2), CFrame = CFrame.new(payload.Position - Vector3.new(0, 2.4, 0)) * CFrame.Angles(0, 0, math.rad(90)) }, 0.8)
 		TweenService:Create(ring, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.3, payload.Radius * 2, payload.Radius * 2), Transparency = 1 }):Play()
-		burst(payload.Position, color, 30, 20)
 		if payload.Character == mine then
 			addShake(Config.Feel.Shake * 2)
 		end
@@ -431,11 +407,9 @@ local function onEvent(payload)
 		local target = payload.Target
 		if target then
 			flash(target, Color3.new(1, 1, 1), Config.Feel.FlashTime, 0.25)
-			sound("Hit", target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart"), 0.9 + math.random() * 0.2)
 		end
 		local color = if payload.Crit then Color3.fromRGB(255, 70, 90) else Color3.fromRGB(240, 232, 220)
 		number(payload.Position, tostring(payload.Amount), color, payload.Crit)
-		burst(payload.Position, if payload.Crit then Color3.fromRGB(200, 20, 40) else Color3.fromRGB(230, 220, 200), 10, 12)
 		if payload.Attacker == player then
 			addShake(Config.Feel.Shake * (if payload.Crit then 1.8 else 1))
 		end
@@ -454,9 +428,6 @@ local function onEvent(payload)
 		end
 		if payload.Amount > 0 and target ~= mine then
 			number(payload.Position, tostring(payload.Amount), Color3.fromRGB(255, 60, 60), false)
-		end
-		if payload.Blocked then
-			burst(payload.Position + Vector3.new(0, 0.5, 0), Color3.fromRGB(190, 210, 255), 14, 16)
 		end
 	elseif kind == "Dodged" then
 		number(payload.Position, "dodged", Color3.fromRGB(200, 190, 255), false)

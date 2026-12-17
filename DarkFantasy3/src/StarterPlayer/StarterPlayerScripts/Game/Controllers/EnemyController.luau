@@ -1,7 +1,8 @@
 --[[
 	EnemyController - client feedback for crypt enemies (EnemyConfig; EnemyService decides everything).
-	EnemyEvent: arrows in flight and where they land, the wraith's lunge whoosh, and deaths (after the death animation
-	the broken body fades out in a puff of grave dust). The wind-up telegraph and hit / hurt feedback come from CombatController.
+	EnemyEvent: arrows in flight and where they land, and deaths (after the death animation the broken body fades out in
+	a puff of grave dust). Every payload also goes to CombatFx.OnEnemy (arrow, lunge and death sounds and bursts,
+	CombatFxConfig). The wind-up telegraph and hit / hurt feedback come from CombatController.
 ]]
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,7 +10,7 @@ local TweenService = game:GetService("TweenService")
 
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local Scheduler = require(ReplicatedStorage.Shared.Modules.Scheduler)
-local SoundController = require(script.Parent.SoundController)
+local CombatFx = require(script.Parent.CombatFxController)
 
 local EnemyController = {}
 
@@ -79,7 +80,6 @@ local function arrow(id: number, origin: Vector3, dir: Vector3, speed: number, r
 		local at = origin + dir * travelled
 		shaft.CFrame = CFrame.lookAt(at, at + dir)
 	end)
-	SoundController.Play("Swing", nil, 1.8)
 end
 
 local function fadeOut(model: Model)
@@ -96,6 +96,7 @@ local function onEvent(payload)
 	if type(payload) ~= "table" then
 		return
 	end
+	CombatFx.OnEnemy(payload)
 	local kind = payload.Kind
 	if kind == "Arrow" then
 		arrow(payload.Id, payload.Origin, payload.Dir, payload.Speed, payload.Range)
@@ -106,11 +107,6 @@ local function onEvent(payload)
 			arrows[payload.Id] = nil
 		end
 		dust(payload.Position, 6, Color3.fromRGB(110, 100, 95), 0.8)
-	elseif kind == "Lunge" then
-		local target = payload.Target
-		if target then
-			SoundController.Play("Swing", target.PrimaryPart, 0.7)
-		end
 	elseif kind == "Death" then
 		-- the server plays the death animation first (Delay s); the dust and the fade follow the collapse
 		local target = payload.Target
