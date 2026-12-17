@@ -95,6 +95,23 @@ def lathe(bm, profile, seg, c, uvl, mat_index):
     return rings
 
 
+WIN_W = 1.4    # window width along the tower wall (studs)
+WIN_GAP = 2.0  # minimum clear wall between two windows in a row (studs)
+
+
+def spaced_angles(rng, n, radius, width, gap):
+    """n window angles around a drum of this radius, never closer than (width + gap) of arc.
+    Evenly spaced from a random start, each jittered only inside its own slot, so no two can overlap
+    (the old independent uniform draws put 4 pairs on top of each other with seed 404)."""
+    slot = 2 * math.pi / n
+    min_a = (width + gap) / radius
+    if min_a > slot:  # drum too small for n windows at this spacing: fall back to exact even spacing
+        min_a = slot
+    jit = (slot - min_a) / 2
+    base = rng.uniform(0, 2 * math.pi)
+    return [base + k * slot + rng.uniform(-jit, jit) for k in range(n)]
+
+
 def build_hamlet(NT, texset, fog_out):
     stone = bpy.data.materials.get("CastleStone")
     if stone is None:
@@ -159,11 +176,10 @@ def build_hamlet(NT, texset, fog_out):
         rows = max(2, int(h / 13))
         for rr_ in range(rows):
             zz = 12 + (h - 18) * rr_ / max(1, rows - 1)
-            for k in range(3):
-                a = rng.uniform(0, 2 * math.pi)
+            for k, a in enumerate(spaced_angles(rng, 3, r * 0.99, WIN_W, WIN_GAP)):
                 p = c + Vector((math.cos(a) * r * 0.99, math.sin(a) * r * 0.99, zz))
                 res = bmesh.ops.create_cube(bm, size=1.0)
-                M = Matrix.Translation(p) @ Matrix.Rotation(a + math.pi / 2, 4, "Z") @ Matrix.Diagonal((1.4, 0.9, 3.4, 1))
+                M = Matrix.Translation(p) @ Matrix.Rotation(a + math.pi / 2, 4, "Z") @ Matrix.Diagonal((WIN_W, 0.9, 3.4, 1))
                 bmesh.ops.transform(bm, matrix=M, verts=res["verts"])
                 lit = rng.random() < 0.35
                 for f in {f for v in res["verts"] for f in v.link_faces}:
