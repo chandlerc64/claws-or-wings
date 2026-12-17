@@ -44,3 +44,15 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
   open_yaw_deg, start_open, hinge_from_center. `DoorService` + `DoorConfig` (tag SwingDoor, ProximityPrompt Open/Close).
 - Clearance check over the collider boxes (stair foot, stair headroom, walkway, door swings, doorways, aisles, front door): all clear.
 - TODO in Studio: re-import GildedRaven.fbx + the 5 door FBX, tag the doors SwingDoor with their attributes.
+
+## 2026-12-17 Crypt enemy bodies (Forge, plan item 4)
+
+- `art/enemies/`: CryptGhoul (19.4k tris), BoneArcher (18.8k), CryptWraith (13.8k). Each is rigid R15-named parts on
+  Motor6Ds, with one baked 1024 atlas, 6 animations, `<Name>Data.luau`, and `studio/EnemyRigBuilder.luau` for the
+  import. See `art/enemies/README.md`.
+- Gotcha: smart UV on decimated metaball meshes fragments into hundreds of islands at 60 deg. 80 deg works.
+- Gotcha: bake cage extrusion over 0.03 reaches through thin cones (claws, teeth) and leaves speckles in the normal map.
+- Gotcha: snap animation key times to whole frames. A key at 13.5 frames rounded differently in the keyframing and
+  in the JSON check.
+- TODO (Atlas): EnemyService breaks the joints at once, so the death animation needs a delay. The Arrow part should
+  show only from `nock` to `release`.
