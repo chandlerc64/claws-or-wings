@@ -186,7 +186,7 @@ def stone_wall(A, L, H, T=2.0, openings=(), inner="stone", seed=1, frame_m=1.25,
     if inner == "plaster":
         A.panel("Plaster", [(0.05, 0.02), (L - 0.05, 0.02), (L - 0.05, H - 0.02), (0.05, H - 0.02)], holes,
                 T - 0.3, T + 0.08, faces=(False, True))
-    A.collider((L / 2, T / 2, H / 2), (L, T, H))      # coarse; openings are cut by the builder (see wall_colliders)
+    add_wall_colliders(A, L, H, T, ops)               # boxes around the openings - doors stay walkable
 
     faces = ["out"] + (["in"] if inner == "stone" else [])
     quoin_m = 1.0
@@ -307,6 +307,13 @@ def wall_colliders(L, H, T, openings):
     if cur < L:
         out.append(((cur + L) / 2, T / 2, H / 2, L - cur, T, H))
     return out
+
+
+def add_wall_colliders(A, L, H, T, openings):
+    """record a wall's collision boxes, cut around its openings.  stone_wall / timber_storey call this themselves,
+    so builders must NOT add wall_colliders again (that used to leave a whole-wall box sealing every door)."""
+    for c in wall_colliders(L, H, T, openings):
+        A.collider((c[0], c[1], c[2]), (c[3], c[4], c[5]))
 
 
 # ------------------------------------------------------------------ windows and doors
@@ -452,7 +459,7 @@ def timber_storey(A, L, H, T=1.2, openings=(), seed=1, braces=True, jetty=0.0):
     ops = [dict(o) for o in openings]
     holes = [opening_poly(o) for o in ops]
     A.panel("Plaster", [(0, 0), (L, 0), (L, H), (0, H)], holes, 0.0, T)
-    A.collider((L / 2, T / 2, H / 2), (L, T, H))
+    add_wall_colliders(A, L, H, T, ops)
     pd = 0.25                              # how far timbers stand proud of the plaster
     tw = 0.75
     def beam_h(xa, xb, z, h=0.8):

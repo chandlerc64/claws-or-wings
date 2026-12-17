@@ -78,9 +78,7 @@ def stone_storey(A):
             kit.window(A, o, T, seed=310 + i * 7 + int(o["x"]), depth_in=T * 0.55, glow=o["glow"])
         for k, bx in enumerate(buts):
             kit.buttress(A, bx, G, d=3.4, w=2.8, seed=330 + i * 5 + k)
-        for c in kit.wall_colliders(L, G, T, ops):
-            A.collider((c[0], c[1], c[2]), (c[3], c[4], c[5]))
-        A.pop()
+        A.pop()                                  # (stone_wall records its own cut colliders)
         out[nm] = (p0, d, L, ops)
     # front door: one oversized strapped plank leaf swung well open into the hall (warm hall light spills out)
     A.push(wall_xf((LX, LY), (-1, 0)))
@@ -107,8 +105,6 @@ def upper_storey(A):
                        strings=(), cornice=True)
         for o in ops:
             kit.window(A, o, T, seed=370 + i * 7 + int(o["x"]), depth_in=T * 0.55, glow=o["glow"])
-        for c in kit.wall_colliders(L, U, T, ops):
-            A.collider((c[0], c[1], c[2] + G), (c[3], c[4], c[5]))
         A.pop()
 
 
@@ -193,8 +189,6 @@ def floors(A):
     kit.timber_storey(A, LX - 2 * T, U - 0.5, 0.8, ops, seed=400, braces=False)
     for i, o in enumerate(ops):
         kit.door_leaf(A, o["x"], o["w"], 0.0, o["h"], arch=False, y=0.2, seed=410 + i, open_deg=(70 if i == 2 else 0))
-    for c in kit.wall_colliders(LX - 2 * T, U - 0.5, 0.8, ops):
-        A.collider((c[0], c[1], c[2]), (c[3], c[4], c[5]))
     A.pop()
     # room dividers (plaster) between the 5 inn rooms
     for i in range(1, rooms):
