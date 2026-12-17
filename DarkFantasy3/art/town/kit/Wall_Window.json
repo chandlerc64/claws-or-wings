@@ -10,9 +10,9 @@
   "Wall_Window_WindowGlow": 64
  },
  "size_studs": [
-  16.21,
+  16.15,
   3.42,
-  14.18
+  14.17
  ],
  "colliders": [
   {
@@ -43,7 +43,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [

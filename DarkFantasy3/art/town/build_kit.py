@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
 import bpy
 from mathutils import Vector, Matrix
-import hm, kit
+import hm, kit, props
 import nightrender as NR
 from kit import M
 
@@ -144,7 +144,7 @@ def Cap_WitchHat(A):
 @piece
 def Cap_Mushroom(A):
     kit.mushroom_cap(A, r=8.2, h=6.0, seed=117, stem_r=5.6)
-    return dict(about="mushroom-dome cap with gills and glowing MagicGlow spots (fits Tower_Round)")
+    return dict(about="mushroom-dome cap: lumpy asymmetric fungal cap with a curled margin, subsurface skin, wavy gills, veil scales (fits Tower_Round)")
 
 
 @piece
@@ -157,6 +157,18 @@ def Cobble_Tile(A):
 def Lantern_Post(A):
     kit.lantern_post(A, h=11.0, seed=119)
     return dict(about="iron lantern post 11 high with scrolled bracket and caged amber lantern + light")
+
+
+@piece
+def Prop_Crates(A):
+    props.crate_stack(A, seed=120)
+    return dict(about="street clutter: stacked plank crates with battens and braces, a standing and a lying barrel")
+
+
+@piece
+def Prop_Cart(A):
+    props.cart(A, seed=121)
+    return dict(about="two-wheeled hand cart resting on its shafts: plank bed, spoked iron-tyred wheels, a crate load")
 
 
 def bbox(objs):
@@ -215,49 +227,45 @@ def main():
     print("built + exported in", round(time.time() - t0, 1), "s")
     if "norender" in ARGS:
         return
-    NR.setup(samples=96, res=(900, 700))
+    NR.setup(samples=int(os.environ.get("KIT_SAMPLES", "160")), res=(900, 700), exposure=0.7, moon_strength=2.2, sky_strength=0.10)
     bpy.data.objects['Moon'].rotation_euler = (math.radians(58), 0, math.radians(-35))
+    NR.street(kit.cobble_tile, -500, 500, -500, 500, cobble_rects=[(-24.0, -40.0, 4, 2)], seed=300)
+    NR.wet()
+    NR.hills()
+    NR.haze((-500, -500, -1), (500, 500, 70), density=0.0012, colour=(0.55, 0.48, 0.78), anisotropy=0.3, name="Mist")
+    NR.no_card_shadows()
     person = add_person()
+    only = [x for x in os.environ.get("KIT_ONLY", "").split(",") if x]
     for root, objs, coll, mn, mx in built:
+        if only and root.name not in only:
+            continue
+        cap = root.name.startswith("Cap_")
+        tower = next(b for b in built if b[0].name == "Tower_Round")
         for r2, o2, c2, *_ in built:
-            c2.hide_render = (c2 is not coll)
-        lights = [o for o in bpy.context.scene.objects if o.name.startswith("L") and o.type == "LIGHT"]
-        for o in lights:
+            c2.hide_render = not (c2 is coll or (cap and c2 is tower[2]))
+        root.location.z = 18.0 if cap else 0.0
+        if cap:
+            mn, mx = Vector((min(mn.x, tower[3].x), min(mn.y, tower[3].y), 0.0)), Vector((max(mx.x, tower[4].x), max(mx.y, tower[4].y), mx.z + 18.0))
+        for o in [o for o in bpy.context.scene.objects if (o.name.startswith("L") and o.type == "LIGHT") or o.name.startswith("MoonDisc")]:
             bpy.data.objects.remove(o)
-        NR.add_asset_lights(root, scale=4.0)
+        NR.add_asset_lights(root, scale=3.0)
         c = (mn + mx) / 2; size = (mx - mn).length
         person.location = (mx.x + 1.8, (mn.y + mx.y) / 2, 0)
-        cam = NR.camera(c + Vector((size * 0.75, -size * 1.35, size * 0.42)), c, lens=40)
+        cam = NR.camera(c + Vector((size * 0.75, -size * 1.35, size * 0.36)), c + Vector((0, 0, size * 0.06)), lens=40)
+        NR.moon_in_view(cam, right=0.62, up=0.62, size_deg=6.0)
         NR.render(os.path.join(REN, root.name + ".png"))
-    sheet()
+        root.location.z = 0.0
 
 
 def add_person():
     """a 5.8-stud scale figure (plain dark capsule) so every render shows true scale."""
     A = hm.Asset("ScaleFigure")
-    A.lathe("Cloth", [(0.01, 0), (0.7, 0.2), (0.85, 2.5), (0.75, 4.2), (0.45, 4.6), (0.5, 5.2), (0.42, 5.7), (0.01, 5.8)], segs=16)
+    # a hooded, cloaked traveller silhouette (5.8 studs) - scale reference, not a character model
+    A.lathe("Soot", [(0.01, 0), (1.05, 0.05), (0.95, 1.5), (0.8, 3.2), (0.72, 4.3), (0.55, 4.7), (0.52, 5.2), (0.38, 5.65), (0.01, 5.8)],
+            segs=24, lean=(0.06, 0.0))
     root, objs = A.finish()
     return root
 
 
-def sheet():
-    try:
-        from PIL import Image, ImageDraw
-    except ImportError:
-        return
-    names = [fn.__name__ for fn in PIECES]
-    cols = 5; tw, th = 450, 350
-    rows = (len(names) + cols - 1) // cols
-    S = Image.new("RGB", (cols * tw, rows * (th + 28)), (18, 12, 30))
-    d = ImageDraw.Draw(S)
-    for i, n in enumerate(names):
-        p = os.path.join(REN, n + ".png")
-        if not os.path.exists(p):
-            continue
-        im = Image.open(p).convert("RGB").resize((tw, th))
-        x, y = (i % cols) * tw, (i // cols) * (th + 28)
-        S.paste(im, (x, y + 28)); d.text((x + 8, y + 8), n, fill=(230, 220, 255))
-    S.save(os.path.join(REN, "KitSheet.png"))
-
-
+# contact sheet: run compose_sheets.py with system Python (Blender ships without PIL)
 main()

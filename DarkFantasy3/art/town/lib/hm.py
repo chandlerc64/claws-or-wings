@@ -18,13 +18,13 @@ from mathutils.geometry import tessellate_polygon
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TEX = os.path.join(ROOT, "textures")
+TEX_DIRS = [TEX]          # searched in order; other kits (art/gothic) insert their own texture folder first
 
 ATLAS = {"StoneAtlas", "CobbleAtlas", "TerracottaAtlas", "SlateAtlas"}
 STUDS = {"Mortar": 6.0, "Timber": 5.0, "Wood": 4.0, "Planks": 9.6, "Plaster": 8.0, "Iron": 3.0, "Dirt": 10.0,
          "Felt": 4.0, "DoorPlanks": 4.0, "MushroomSkin": 6.0, "MushroomGill": 3.0, "Cloth": 5.0, "Soot": 6.0, "Wax": 2.0, "Sign": 1.0}
 # emissive / plain materials (no texture set): name -> (rgb, emission strength, roblox setup)
 PLAIN = {
-    "WindowGlow": ((1.0, 0.52, 0.16), 1.25, "Neon, Color #FFB347"),
     "Flame": ((1.0, 0.42, 0.08), 2.4, "Neon, Color #FF8C26 + PointLight"),
     "Ember": ((1.0, 0.30, 0.05), 3.5, "Neon, Color #FF4D0D"),
     "MagicGlow": ((0.75, 0.30, 1.0), 8.0, "Neon, Color #B04CFF"),
@@ -32,8 +32,22 @@ PLAIN = {
     "BottleGlass": ((0.20, 0.45, 0.25), 0.0, "Glass, Transparency 0.35"),
     "Ale": ((0.55, 0.32, 0.08), 0.0, "SmoothPlastic, Color #8C5214"),
 }
+STUDS.update({"WindowGlow": 3.0, "LampGlass": 1.5, "Bark": 4.0})
+# textured materials whose maps live under another name
+TEX_ALIAS = {"WindowGlow": "AmberGlass", "LampGlass": "AmberGlass"}
+# textured emissive materials: emission colour = colour map, strength for Cycles (Roblox setup in materials.json)
+EMIT = {"WindowGlow": 0.85, "LampGlass": 1.6, "FlameCard": 1.9}
+NORMAL_STRENGTH = {"MushroomSkin": 0.3, "Plaster": 0.6}
+ALPHA_MATS = {"FlameCard", "GrimeStreak", "GrimeBase"}
+ROBLOX_NOTE = {
+    "WindowGlow": "leaded amber glass: SurfaceAppearance with AmberGlass maps (ColorMap also as emissive), PointLight inside",
+    "LampGlass": "lantern glass: AmberGlass maps, Material Neon or emissive SurfaceAppearance, PointLight at the lamp",
+    "FlameCard": "fire cards: SurfaceAppearance AlphaMode Transparency + a Fire/ParticleEmitter using FlameCard_Color.png",
+    "GrimeStreak": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off",
+    "GrimeBase": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off",
+}
 TRI_LIMIT = 20000          # Roblox MeshPart triangle limit
-OPEN_MATS = {"Sign"}       # single-sided sheets: keep authored winding
+OPEN_MATS = {"Sign", "FlameCard", "GrimeStreak", "GrimeBase"}   # single-sided / authored-winding sheets
 
 
 # ------------------------------------------------------------------ scene / materials
@@ -65,9 +79,12 @@ def material(name):
             bsdf.inputs["Roughness"].default_value = 0.08
             bsdf.inputs["Transmission Weight"].default_value = 0.6
     else:
+        src = TEX_ALIAS.get(name, name)
+
         def img(suffix, noncolor):
-            p = os.path.join(TEX, f"{name}_{suffix}.png")
-            if not os.path.exists(p):
+            p = next((os.path.join(d, f"{src}_{suffix}.png") for d in TEX_DIRS
+                      if os.path.exists(os.path.join(d, f"{src}_{suffix}.png"))), None)
+            if p is None:
                 return None
             t = nt.nodes.new("ShaderNodeTexImage")
             t.image = bpy.data.images.load(p, check_existing=True)
@@ -76,7 +93,20 @@ def material(name):
             return t
         c = img("Color", False)
         if c:
-            nt.links.new(c.outputs["Color"], bsdf.inputs["Base Color"])
+            if name == "FlameCard":                                 # pure light: black base, emission only
+                bsdf.inputs["Base Color"].default_value = (0, 0, 0, 1)
+                bsdf.inputs["Roughness"].default_value = 1.0
+            else:
+                nt.links.new(c.outputs["Color"], bsdf.inputs["Base Color"])
+            if name in ALPHA_MATS:                                  # decals and flame cards
+                nt.links.new(c.outputs["Alpha"], bsdf.inputs["Alpha"])
+            if name in EMIT:                                        # textured emissive: leaded glass, flame cards
+                nt.links.new(c.outputs["Color"], bsdf.inputs["Emission Color"])
+                bsdf.inputs["Emission Strength"].default_value = EMIT[name]
+        if name == "MushroomSkin":                                  # fungal flesh: soft subsurface glow at the rim
+            bsdf.inputs["Subsurface Weight"].default_value = 0.35
+            bsdf.inputs["Subsurface Radius"].default_value = (0.9, 0.35, 0.5)
+            bsdf.inputs["Subsurface Scale"].default_value = 0.25
         r = img("Roughness", True)
         if r:
             nt.links.new(r.outputs["Color"], bsdf.inputs["Roughness"])
@@ -86,7 +116,7 @@ def material(name):
         nmi = img("Normal", True)
         if nmi:
             nm = nt.nodes.new("ShaderNodeNormalMap")
-            nm.inputs["Strength"].default_value = 0.8
+            nm.inputs["Strength"].default_value = NORMAL_STRENGTH.get(name, 0.8)
             nt.links.new(nmi.outputs["Color"], nm.inputs["Color"])
             nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
     _mats[name] = m

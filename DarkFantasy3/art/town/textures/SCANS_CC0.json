@@ -63,5 +63,45 @@
   "use": "cobble bed / ground",
   "source": "https://polyhaven.com/a/dirt_floor",
   "license": "CC0"
+ },
+ "rock_face_03": {
+  "use": "fieldstone faces, natural grey-brown",
+  "source": "https://polyhaven.com/a/rock_face_03",
+  "license": "CC0"
+ },
+ "brown_mud_leaves_01": {
+  "use": "mortar joints: mud with moss",
+  "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+  "license": "CC0"
+ },
+ "old_planks_02": {
+  "use": "weathered structural timber",
+  "source": "https://polyhaven.com/a/old_planks_02",
+  "license": "CC0"
+ },
+ "worn_mossy_plasterwall": {
+  "use": "stained timber-frame plaster",
+  "source": "https://polyhaven.com/a/worn_mossy_plasterwall",
+  "license": "CC0"
+ },
+ "forest_ground_04": {
+  "use": "street dirt / ground",
+  "source": "https://polyhaven.com/a/forest_ground_04",
+  "license": "CC0"
+ },
+ "rock_face": {
+  "use": "fungal skin base (mushroom cap)",
+  "source": "https://polyhaven.com/a/rock_face",
+  "license": "CC0"
+ },
+ "bark_brown_02": {
+  "use": "logs in the hearth",
+  "source": "https://polyhaven.com/a/bark_brown_02",
+  "license": "CC0"
+ },
+ "qwantani_night_puresky": {
+  "use": "night sky with moon (graded violet in the renders)",
+  "source": "https://polyhaven.com/a/qwantani_night_puresky",
+  "license": "CC0"
  }
 }

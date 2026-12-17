@@ -2,3 +2,5 @@ _test/
 _preview_*.png
 __pycache__/
 *.blend1
+_refs_dl/
+_compare/

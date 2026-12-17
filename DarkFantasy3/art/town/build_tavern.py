@@ -269,9 +269,9 @@ def interior_props(A, rw):
     for x in (9.0, 21.0, 37.0, 49.0):
         A.tube("Iron", [(x, GAL_Y - 0.3, G - 2.1), (x, GAL_Y - 0.3, G - 3.6)], 0.05, segs=4)
         A.lathe("Iron", [(0.05, 0.9), (0.5, 0.45), (0.55, 0.32)], segs=8, center=(x, GAL_Y - 0.3, G - 5.0), cap_top=False)
-        A.lathe("WindowGlow", [(0.36, 0), (0.44, 0.5), (0.4, 0.95)], segs=8, center=(x, GAL_Y - 0.3, G - 5.95))
+        A.lathe("LampGlass", [(0.36, 0), (0.44, 0.5), (0.4, 0.95)], segs=8, center=(x, GAL_Y - 0.3, G - 5.95))
         A.lathe("Iron", [(0.5, 0), (0.45, 0.15), (0.15, 0.22)], segs=8, center=(x, GAL_Y - 0.3, G - 6.2))
-        A.light((x, GAL_Y - 0.3, G - 5.5), power=110, roblox_range=20, brightness=1.3)
+        A.light((x, GAL_Y - 0.3, G - 5.5), power=230, roblox_range=22, brightness=1.5)
     # walkway railing along the gallery edge (gap for the stairs at the east end)
     put(props.railing, (T + 0.4, GAL_Y + 0.2, G), L=LX - 2 * T - 8.0)
     # inn rooms: bed, chest, side table in each
@@ -315,10 +315,40 @@ def main():
         renders(root)
 
 
+def street_dressing():
+    """render-only set dressing around the tavern (the props are exported as kit pieces Prop_Crates / Prop_Cart):
+    crates and barrels by the front wall, a cart in the square, barrels and a crate stack in the back yard."""
+    D = hm.Asset("StreetDressing", seed=77)
+    def put(fn, loc, rz=0.0, **kw):
+        D.push(M(loc, rz=rz)); fn(D, **kw); D.pop()
+    put(props.crate_stack, (LX - 12.0, LY + 3.0, 0.0), rz=0.1, seed=900)
+    put(props.cart, (13.0, LY + 17.0, 0.0), rz=2.6, seed=901)
+    put(props.barrel, (LX / 2 - 11.5, LY + 2.2, 0.0), seed=902)
+    put(props.barrel, (LX / 2 - 13.6, LY + 2.6, 0.0), r=1.15, h=2.9, seed=903)
+    put(props.crate_stack, (10.0, -6.0, 0.0), rz=2.9, seed=904)
+    put(props.barrel, (24.0, -3.4, 0.0), seed=905)
+    put(props.barrel, (27.0, -4.6, 0.0), seed=906, lying=True)
+    coll = bpy.data.collections.new("StreetDressing"); bpy.context.scene.collection.children.link(coll)
+    D.finish(coll)
+
+
 def renders(root):
-    NR.setup(samples=int(os.environ.get("TAV_SAMPLES", "128")), res=(1600, 1000))
-    NR.add_asset_lights(root, scale=4.0)
+    NR.setup(samples=int(os.environ.get("TAV_SAMPLES", "160")), res=(1600, 1000), moon_strength=2.4, sky_strength=0.10)
+    # the square in front (north, +Y) is cobbled; a dirt yard behind and to the sides
+    NR.street(kit.cobble_tile, -500, 500, -500, 500, cobble_rects=[(-16.0, LY + 0.5, 6, 3), (-16.0, -16.0, 1, 4)], seed=400)
+    street_dressing()
+    NR.wet()
+    NR.hills()
+    NR.no_card_shadows()
+    lights_ext = []
+    mist = NR.haze((-500, -500, -1), (500, 500, 70), density=0.0012, colour=(0.55, 0.48, 0.78), anisotropy=0.3, name="Mist")
+    smoke = NR.haze((T + 0.1, T + 0.1, 0.05), (LX - T - 0.1, LY - T - 0.1, EAVE + 6), density=0.0035, colour=(0.95, 0.82, 0.66),
+                    anisotropy=0.55, name="Smoke")
+    NR.add_asset_lights(root, scale=3.0, kinds=("int", "spill"))
     moon = bpy.data.objects["Moon"]
+    glass = bpy.data.materials["WindowGlow"]
+    gb = next(n for n in glass.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    gcol = gb.inputs["Base Color"].links[0].from_socket
     shots = {
         "ext_front_34": ((LX + 40, LY + 70, 22), (LX / 2, LY / 2, 18), 30),
         "ext_front_street": ((LX / 2 - 22, LY + 34, 5.5), (LX / 2, LY, 13), 24),
@@ -333,12 +363,25 @@ def renders(root):
     for name, (loc, tgt, lens) in shots.items():
         if only and name not in only.split(","):
             continue
+        ext = name.startswith("ext")
+        for o in [o for o in bpy.data.objects if o.name.startswith("MoonDisc")]:
+            bpy.data.objects.remove(o)
         # moon from behind the camera's side for exteriors (the front faces north)
         az = 160.0 if loc[1] > LY / 2 else -55.0
-        moon.rotation_euler = (math.radians(90 - 32), 0, math.radians(az))
-        bpy.context.scene.view_settings.exposure = 0.6 if name.startswith("ext") else 1.1
-        NR.camera(loc, tgt, lens=lens)
+        moon.rotation_euler = (math.radians(90 - 30), 0, math.radians(az))
+        mist.hide_render = not ext
+        smoke.hide_render = ext
+        # night glass: lit from inside seen from the street, dark (reflecting the room) seen from inside
+        gb.inputs["Emission Strength"].default_value = hm.EMIT["WindowGlow"] if ext else 0.0
+        if ext and not gb.inputs["Base Color"].links:
+            glass.node_tree.links.new(gcol, gb.inputs["Base Color"])
+        elif not ext and gb.inputs["Base Color"].links:
+            glass.node_tree.links.remove(gb.inputs["Base Color"].links[0])
+            gb.inputs["Base Color"].default_value = (0.03, 0.025, 0.02, 1)       # night outside: dark leaded glass
+        bpy.context.scene.view_settings.exposure = float(os.environ.get("TAV_EXP_EXT" if ext else "TAV_EXP_INT", "0.75" if ext else "1.65"))
+        cam = NR.camera(loc, tgt, lens=lens)
+        if ext:
+            NR.moon_in_view(cam, right=-0.5 if name == "ext_back_34" else 0.66, up=0.62, size_deg=5.0)
         NR.render(os.path.join(REN, name + ".png"))
-
 
 main()

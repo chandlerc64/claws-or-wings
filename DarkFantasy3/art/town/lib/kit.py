@@ -66,6 +66,24 @@ def free_intervals(L, blocks):
 
 
 # ------------------------------------------------------------------ stones
+def stone_cell(A, rnd, x, z):
+    """atlas cell for a stone at local (x, z): cells 12-15 are damp mossy base stones, given to the lowest courses
+    (by WORLD height, so a wall set on a plinth or a chimney high up stays clean); 0-11 are clean natural stone."""
+    wz = (A.xf @ Vector((x, 0.0, z))).z
+    p = 0.85 if wz < 1.7 else 0.45 if wz < 3.0 else 0.12 if wz < 4.5 else 0.0
+    return rnd.randrange(12, 16) if rnd.random() < p else rnd.randrange(12)
+
+
+def decal(A, mat, x0, x1, z_top, z_bot, y=-0.025, tile=8.0):
+    """grime decal card on a flat outer face (facing -Y): GrimeStreak (image top = the drip line) or GrimeBase
+    (image bottom = the ground).  Tiles along x every `tile` studs with a random offset."""
+    if z_top - z_bot < 0.2 or x1 - x0 < 0.2:
+        return
+    u0 = A.rnd.random()
+    A.P(mat).add_face([A.T((x0, y, z_bot)), A.T((x1, y, z_bot)), A.T((x1, y, z_top)), A.T((x0, y, z_top))],
+                      [(u0, 0.0), (u0 + (x1 - x0) / tile, 0.0), (u0 + (x1 - x0) / tile, 1.0), (u0, 1.0)])
+
+
 def face_stone(A, x0, x1, z0, z1, face, T, rnd, depth=None, mat="StoneAtlas"):
     """one irregular dressed fieldstone on a wall face.  face 'out' (y=0, facing -Y) or 'in' (y=T, facing +Y)."""
     d = depth if depth is not None else rnd.uniform(0.10, 0.22)
@@ -83,7 +101,7 @@ def face_stone(A, x0, x1, z0, z1, face, T, rnd, depth=None, mat="StoneAtlas"):
               (x0 + j(js), yf + j(0.04), z1 + j(js)), (x1 + j(js), yf + j(0.04), z1 + j(js))]
         B_ = [(x1, yb, z0), (x0, yb, z0), (x0, yb, z1), (x1, yb, z1)]
     bev = min(0.11, w * 0.12, h * 0.12)
-    A.slab(mat, A_, B_, bevA=bev, bevB=0.0, cell=rnd.randrange(16), capB=True)
+    A.slab(mat, A_, B_, bevA=bev, bevB=0.0, cell=stone_cell(A, rnd, (x0 + x1) / 2, z0), capB=True)
 
 
 def through_stone(A, x0, x1, z0, z1, T, rnd, out_d=0.32, in_d=0.32, mat="StoneAtlas", ext_in=True):
@@ -92,7 +110,7 @@ def through_stone(A, x0, x1, z0, z1, T, rnd, out_d=0.32, in_d=0.32, mat="StoneAt
     A_ = [(x0, yf, z0), (x1, yf, z0), (x1, yf, z1), (x0, yf, z1)]
     B_ = [(x0, yb, z0), (x1, yb, z0), (x1, yb, z1), (x0, yb, z1)]
     bev = min(0.12, (x1 - x0) * 0.15, (z1 - z0) * 0.15)
-    A.slab(mat, A_, B_, bevA=bev, bevB=bev if ext_in else 0.0, cell=rnd.randrange(16))
+    A.slab(mat, A_, B_, bevA=bev, bevB=bev if ext_in else 0.0, cell=stone_cell(A, rnd, (x0 + x1) / 2, z0))
 
 
 def wedge_stone(A, pts2d, T, rnd, out_d=0.34, in_d=0.34, mat="StoneAtlas", ext_in=True):
@@ -100,7 +118,7 @@ def wedge_stone(A, pts2d, T, rnd, out_d=0.34, in_d=0.34, mat="StoneAtlas", ext_i
     yf, yb = -out_d, (T + in_d) if ext_in else T - SINK
     A_ = [(x, yf, z) for x, z in pts2d]
     B_ = [(x, yb, z) for x, z in pts2d]
-    A.slab(mat, A_, B_, bevA=0.1, bevB=0.1 if ext_in else 0.0, cell=rnd.randrange(16))
+    A.slab(mat, A_, B_, bevA=0.1, bevB=0.1 if ext_in else 0.0, cell=stone_cell(A, rnd, pts2d[0][0], min(z for _, z in pts2d)))
 
 
 # ------------------------------------------------------------------ the fieldstone wall
@@ -197,9 +215,9 @@ def frame_opening(A, o, T, rnd, m=1.25, both=True):
         through_stone(A, x0 - m * 0.9, x1 + m * 0.9, z1 + GAP_V / 2, z1 + 1.25, T, rnd, out_d=0.4, ext_in=both)   # lintel
     if o.get("sill"):
         A.box("StoneAtlas", ((x0 + x1) / 2, T / 2 - 0.25, z0 - 0.35), (o["w"] + 1.4, T + 1.3, 0.62), bev=0.1,
-              cell=rnd.randrange(16))
+              cell=stone_cell(A, rnd, x0, z0))
     elif o.get("threshold"):
-        A.box("StoneAtlas", ((x0 + x1) / 2, T / 2, 0.08), (o["w"] + 0.6, T + 0.9, 0.3), bev=0.08, cell=rnd.randrange(16))
+        A.box("StoneAtlas", ((x0 + x1) / 2, T / 2, 0.08), (o["w"] + 0.6, T + 0.9, 0.3), bev=0.08, cell=stone_cell(A, rnd, x0, 0.0))
 
 
 def wall_colliders(L, H, T, openings):
@@ -280,7 +298,7 @@ def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False):
             w = o["w"] / 2
             xs = x0 - w / 2 - 0.15 if side == 0 else x1 + w / 2 + 0.15
             shutter(A, xs, z0, z1, w, rnd)
-    A.light(((x0 + x1) / 2, yg + 1.5, (z0 + z1) / 2), power=40, roblox_range=14, brightness=0.9)
+    A.light(((x0 + x1) / 2, yg + 1.5, (z0 + z1) / 2), power=40, roblox_range=14, brightness=0.9, kind="win")
     # warm spill outside the window (the amber pools on the stone in the references); Roblox: shadowless, short range
     A.light(((x0 + x1) / 2, -1.8, z0 + (z1 - z0) * 0.4), power=22, roblox_range=9, brightness=0.5, kind="spill")
 
@@ -377,6 +395,13 @@ def timber_storey(A, L, H, T=1.2, openings=(), seed=1, braces=True, jetty=0.0):
             mid = (p0 + p1) / 2; dv = p1 - p0
             A.box("Timber", (mid.x, -pd / 2 + 0.05, mid.y), (dv.length, pd + 0.3, 0.6), rot=(0, -math.atan2(dv.y, dv.x), 0),
                   bev=0.06)
+    # weathering decals on the plaster: rising damp along the foot, water streaks under every sill and under the
+    # head plate (rain off the eaves)
+    decal(A, "GrimeBase", 0.0, L, 2.4 + rnd.uniform(0, 0.6), 0.82)
+    decal(A, "GrimeStreak", 0.0, L, H - 0.88, H - 0.88 - rnd.uniform(2.2, 3.2))
+    for o in ops:
+        zt = o["z"] - 0.66
+        decal(A, "GrimeStreak", o["x"] - 0.4, o["x"] + o["w"] + 0.4, zt, max(0.9, zt - rnd.uniform(2.5, 4.0)), y=-0.03)
     # inner face timbers too (posts only) so the inside reads the same
     for x in xs:
         if any(o["x"] - 0.5 < x < o["x"] + o["w"] + 0.5 for o in ops):
@@ -549,7 +574,7 @@ def chimney(A, x, y, z0, h, w=3.4, d=3.0, seed=9, pots=2):
                 xx += sl
             z += ch
         A.pop()
-    A.box("StoneAtlas", (x, y, z0 + h + 0.25), (w + 0.8, d + 0.8, 0.55), bev=0.1, cell=rnd.randrange(16), front_axis="z")
+    A.box("StoneAtlas", (x, y, z0 + h + 0.25), (w + 0.8, d + 0.8, 0.55), bev=0.1, cell=rnd.randrange(12), front_axis="z")
     for i in range(pots):
         px = x + (i - (pots - 1) / 2) * 1.3
         A.lathe("TerracottaAtlas" if False else "Soot", [(0.42, 0), (0.48, 0.4), (0.36, 1.2), (0.42, 1.5), (0.3, 1.5)], segs=12,
@@ -619,48 +644,79 @@ def witch_hat(A, r=7.0, h=16.0, mat="SlateAtlas", seed=11, flare=2.0, bend=(4.5,
     A.collider((0, 0, h * 0.3), (r * 1.6, r * 1.6, h * 0.6))
 
 
-def mushroom_cap(A, r=7.5, h=5.5, seed=13, stem_r=5.2, spots=26):
-    """mushroom-dome roof: a fat domed cap overhanging its tower, gills underneath, glowing magic spots (MagicGlow
-    emissive, its own MeshPart) and a scatter of small shingle-like scales.  Base (gill ring) at z=0."""
+def mushroom_cap(A, r=7.5, h=5.5, seed=13, stem_r=5.2, spots=34):
+    """mushroom-dome roof, built like a real fungus (photoreal pass): an asymmetric, lumpy cap whose margin curls
+    under, fungal skin with subsurface (MushroomSkin), fine wavy gills beneath, and small irregular veil scales
+    (pale, flattened, clustered toward the crown).  A faint violet glow from the gills (light only).  Base at z=0."""
     rnd = random.Random(seed)
-    prof = []
-    for i in range(13):
-        a = math.pi / 2 * i / 12
-        prof.append((r * math.cos(a) * (1 + 0.06 * math.sin(a * 2)), h * math.sin(a) ** 0.85))
-    prof[-1] = (0.0, h)
-    # cap skin: reuse terracotta atlas cells as a mottled toadstool skin? -> Cloth-free: dedicated tint via SlateAtlas
-    A.lathe("TerracottaAtlas" if False else "MushroomSkin", [(r + 0.25, -0.35)] + prof, segs=40, cap_bot=False, cap_top=False)
-    # underside gills: thin radial plates from stem to rim
-    n = 48
+    ph = [rnd.uniform(0, 2 * math.pi) for _ in range(6)]
+    lean = Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25)))
+
+    def lump(a, t):
+        return (0.055 * math.sin(3 * a + ph[0]) + 0.035 * math.sin(5 * a + ph[1]) + 0.02 * math.sin(9 * a + ph[2])) * (1 - 0.55 * t)
+
+    # profile (radius factor, z) from the curled lip to the crown
+    prof = [(0.90, -0.62), (0.965, -0.48), (1.0, -0.22)]
+    for k in range(1, 15):
+        t = k / 14.0
+        a = math.pi / 2 * t
+        prof.append((math.cos(a) ** 0.92 * (1 + 0.05 * math.sin(a * 2)), h * math.sin(a) ** 0.8))
+    prof[-1] = (0.0, h * 1.0)
+    S = 56
+
+    def surf(i, j):
+        f, z = prof[i]
+        a = 2 * math.pi * j / S
+        t = max(0.0, z / h)
+        rr = r * f * (1 + lump(a, t))
+        z = z + 0.18 * math.sin(4 * a + ph[3]) * math.sin(math.pi * min(1, t * 1.4)) + 0.08 * math.sin(7 * a + ph[4]) * (1 - t)
+        return Vector((math.cos(a) * rr + lean.x * t * r * 0.1, math.sin(a) * rr + lean.y * t * r * 0.1, z))
+
+    grid = [[surf(i, j) for j in range(S)] for i in range(len(prof))]
+    skin = A.P("MushroomSkin")
+    for i in range(len(prof) - 1):
+        for j in range(S):
+            j2 = (j + 1) % S
+            if i == len(prof) - 2:                       # crown: triangles to the top point
+                skin.face_tiled([A.T(grid[i][j]), A.T(grid[i][j2]), A.T(grid[i + 1][0])])
+            else:
+                skin.face_tiled([A.T(grid[i][j]), A.T(grid[i][j2]), A.T(grid[i + 1][j2]), A.T(grid[i + 1][j])])
+    # underside: gill ring from the lip to the stem, then 96 thin wavy gills
+    lip = grid[0]
+    for j in range(S):
+        j2 = (j + 1) % S
+        a0, a1 = 2 * math.pi * j / S, 2 * math.pi * j2 / S
+        ip0 = Vector((math.cos(a0) * stem_r, math.sin(a0) * stem_r, -0.25)); ip1 = Vector((math.cos(a1) * stem_r, math.sin(a1) * stem_r, -0.25))
+        A.P("MushroomGill").face_tiled([A.T(lip[j2]), A.T(lip[j]), A.T(ip0), A.T(ip1)])
+    n = 96
     for k in range(n):
-        a = 2 * math.pi * k / n
+        a = 2 * math.pi * (k + rnd.uniform(-0.2, 0.2)) / n
         c, s_ = math.cos(a), math.sin(a)
-        p0 = Vector((c * stem_r, s_ * stem_r, -0.2)); p1 = Vector((c * (r + 0.1), s_ * (r + 0.1), -0.3))
-        tang = Vector((-s_, c, 0)) * 0.05
-        A.slab("MushroomGill", [tuple(p0 - tang), tuple(p1 - tang), tuple(p1 - tang + Vector((0, 0, 0.5))), tuple(p0 - tang + Vector((0, 0, 1.2)))],
-               [tuple(p0 + tang), tuple(p1 + tang), tuple(p1 + tang + Vector((0, 0, 0.5))), tuple(p0 + tang + Vector((0, 0, 1.2)))])
-    A.lathe("MushroomGill", [(r + 0.25, -0.36), (stem_r - 0.2, -0.36)], segs=40, cap_top=False, cap_bot=False)
-    # glowing spots, raised domes on the skin
-    for i in range(spots):
-        u = rnd.random(); a = 2 * math.pi * rnd.random()
-        el = math.radians(15 + 60 * u)
-        rr = r * math.cos(el) * 1.0; zz = h * math.sin(el) ** 0.85
-        nrm = Vector((math.cos(a) * math.cos(el) * h, math.sin(a) * math.cos(el) * h, math.sin(el) * r)).normalized()
-        c = Vector((math.cos(a) * rr, math.sin(a) * rr, zz)) + nrm * 0.02
-        sr = rnd.uniform(0.35, 0.8)
-        u_ = nrm.orthogonal().normalized(); v_ = nrm.cross(u_)
-        rings = [(sr, 0.0), (sr * 0.7, 0.18), (0.02, 0.24)]
-        prev = None
-        pts_l = []
-        for (ra, off) in rings:
-            ring = [c + nrm * off + (u_ * math.cos(2 * math.pi * k / 10) + v_ * math.sin(2 * math.pi * k / 10)) * ra for k in range(10)]
-            pts_l.append(ring)
-        for ri in range(len(pts_l) - 1):
-            for k in range(10):
-                k2 = (k + 1) % 10
-                A.P("MagicGlow").face_tiled([A.T(pts_l[ri][k]), A.T(pts_l[ri][k2]), A.T(pts_l[ri + 1][k2]), A.T(pts_l[ri + 1][k])])
-        A.P("MagicGlow").face_tiled([A.T(p) for p in pts_l[0][::-1]])
-    A.light((0, 0, -1.5), colour=(0.75, 0.3, 1.0), power=80, roblox_range=18, brightness=1.0)
+        ro = r * 0.9 * (1 + lump(a, 0)) - 0.1
+        ri = stem_r + (0.0 if k % 2 == 0 else (ro - stem_r) * 0.45)          # short gills between the long ones
+        p0 = Vector((c * ri, s_ * ri, -0.27)); p1 = Vector((c * ro, s_ * ro, -0.6))
+        wob = Vector((-s_, c, 0)) * rnd.uniform(-0.12, 0.12)
+        tang = Vector((-s_, c, 0)) * 0.035
+        dz0, dz1 = 0.9, 0.25
+        q1 = p1 + wob
+        A.slab("MushroomGill", [tuple(p0 - tang), tuple(q1 - tang), tuple(q1 - tang + Vector((0, 0, dz1))), tuple(p0 - tang + Vector((0, 0, dz0)))],
+               [tuple(p0 + tang), tuple(q1 + tang), tuple(q1 + tang + Vector((0, 0, dz1))), tuple(p0 + tang + Vector((0, 0, dz0)))])
+    # veil scales: small flattened irregular patches, denser toward the crown
+    for _ in range(spots):
+        i = min(len(prof) - 3, max(4, int(len(prof) * (1 - rnd.random() ** 1.8))))
+        j = rnd.randrange(S)
+        c0 = grid[i][j]; cn = (grid[i + 1][j] - grid[i - 1][j]).cross(grid[i][(j + 1) % S] - grid[i][j - 1]).normalized()
+        if cn.dot(c0 - Vector((0, 0, h * 0.3))) < 0:
+            cn = -cn
+        u_ = (grid[i][(j + 1) % S] - grid[i][j - 1]).normalized(); v_ = cn.cross(u_)
+        sr = rnd.uniform(0.07, 0.2) * (1.3 if i > len(prof) * 0.7 else 1.0)
+        m = 7
+        ring = [c0 + cn * 0.03 + (u_ * math.cos(2 * math.pi * q / m) * rnd.uniform(0.7, 1.25) + v_ * math.sin(2 * math.pi * q / m) * rnd.uniform(0.6, 1.1)) * sr
+                for q in range(m)]
+        top = c0 + cn * rnd.uniform(0.03, 0.07)
+        for q in range(m):
+            A.P("MushroomGill").face_tiled([A.T(ring[q]), A.T(ring[(q + 1) % m]), A.T(top)])
+    A.light((0, 0, -1.5), colour=(0.75, 0.3, 1.0), power=35, roblox_range=14, brightness=0.6)
     A.collider((0, 0, h / 2), (r * 2, r * 2, h))
 
 
@@ -694,7 +750,7 @@ def lantern_post(A, h=11.0, seed=19, arm=2.2):
     """iron lantern post: stone footing, fluted post, scrolled bracket arm, hanging caged lantern with an amber
     glowing glass box (WindowGlow) and a flame; a warm light at the lantern."""
     rnd = random.Random(seed)
-    A.box("StoneAtlas", (0, 0, 0.35), (1.6, 1.6, 0.7), bev=0.12, cell=rnd.randrange(16), front_axis="z")
+    A.box("StoneAtlas", (0, 0, 0.35), (1.6, 1.6, 0.7), bev=0.12, cell=stone_cell(A, rnd, 0.0, 0.0), front_axis="z")
     A.lathe("Iron", [(0.42, 0.6), (0.42, 0.9), (0.3, 1.1), (0.22, 1.4), (0.18, h - 0.6), (0.26, h - 0.4), (0.3, h - 0.2), (0.12, h), (0.04, h + 0.5)],
             segs=10, cap_top=False)
     # bracket arm with a scroll under it
@@ -712,7 +768,7 @@ def lantern_post(A, h=11.0, seed=19, arm=2.2):
         A.tube("Iron", [(lx + 0.12 * math.cos(2 * math.pi * q / 8), 0, h - 1.15 - k * 0.32 + 0.14 * math.sin(2 * math.pi * q / 8)) for q in range(8)], 0.03, segs=4, closed=True)
     ly = h - 2.6
     A.lathe("Iron", [(0.05, 0.9), (0.55, 0.45), (0.62, 0.35), (0.6, 0.3)], segs=8, center=(lx, 0, ly + 0.6), cap_bot=True, cap_top=False)
-    A.lathe("WindowGlow", [(0.4, 0), (0.48, 0.5), (0.45, 1.0)], segs=8, center=(lx, 0, ly - 0.15), cap_top=True, cap_bot=True)
+    A.lathe("LampGlass", [(0.4, 0), (0.48, 0.5), (0.45, 1.0)], segs=8, center=(lx, 0, ly - 0.15), cap_top=True, cap_bot=True)
     for k in range(4):
         a = 2 * math.pi * k / 4 + math.pi / 4
         A.box("Iron", (lx + 0.5 * math.cos(a), 0.5 * math.sin(a), ly + 0.35), (0.07, 0.07, 1.3), bev=0.0)
@@ -763,7 +819,7 @@ def round_tower(A, r=6.0, h=18.0, T=1.6, seed=21, windows=(), lean=(0.0, 0.0)):
                 A_ = [P(a1 + j(0.01), ro + j(0.03), zb + j()), P(a0 + j(0.01), ro + j(0.03), zb + j()),
                       P(a0 + j(0.01), ro + j(0.03), zt + j()), P(a1 + j(0.01), ro + j(0.03), zt + j())]
                 B_ = [P(a1, ri, zb), P(a0, ri, zb), P(a0, ri, zt), P(a1, ri, zt)]
-                A.slab("StoneAtlas", A_, B_, bevA=min(0.1, sl * 0.1), cell=rnd.randrange(16))
+                A.slab("StoneAtlas", A_, B_, bevA=min(0.1, sl * 0.1), cell=stone_cell(A, rnd, 0.0, zb))
             s += sl
         z += ch; ci += 1
     for wv in windows:

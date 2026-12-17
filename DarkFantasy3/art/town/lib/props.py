@@ -428,25 +428,44 @@ def hearth(A, w=16.0, d=5.0, h_room=16.0, seed=1):
         x = sx * 1.8
         A.box("Iron", (x, yf + 1.7, 0.6), (0.18, 2.6, 0.18), bev=0.02)
         A.lathe("Iron", [(0.12, 0), (0.14, 0.9), (0.24, 1.0), (0.0, 1.25)], segs=8, center=(x, yf + 0.5, 0.3))
-    logs = [(-0.3, 0.75, 0.0), (0.4, 0.95, 0.15), (0.0, 1.35, -0.1)]
+    # fire (photoreal pass): bark logs with charred ends on an ember bed, crossed flame cards (FlameCard: a real
+    # flame texture, emissive + alpha), sparks of ember, a low flicker light under the main one
+    logs = [(-0.3, 0.72, 0.05), (0.45, 0.92, -0.12), (0.05, 1.32, 0.08), (-0.9, 0.6, 0.35)]
     for i, (ox, oz, a) in enumerate(logs):
-        A.lathe("Timber", [(0.34, 0), (0.38, 1.6), (0.32, 3.4)], segs=10, center=(ox - 1.7, yf + 1.7 + i * 0.2, oz), rot=(0, math.pi / 2, a))
-    # fire: broad red-orange Ember tongues around small bright Flame cores, all leaning and wavy (not cones)
-    for i in range(9):
-        ox = -1.7 + i * 0.42 + J(rnd, 0.15)
-        hh = rnd.uniform(1.1, 2.3) * (1.0 - abs(ox) * 0.18)
-        rr = rnd.uniform(0.35, 0.55)
-        A.lathe("Ember", [(rr * 0.7, 0), (rr, hh * 0.18), (rr * 0.75, hh * 0.45), (rr * 0.45, hh * 0.65), (rr * 0.3, hh * 0.8), (0.0, hh)],
-                segs=7, center=(ox, yf + 1.75 + J(rnd, 0.35), 0.95 + J(rnd, 0.15)), lean=(J(rnd, 0.45), J(rnd, 0.25)), twist=J(rnd, 1.0))
-    for i in range(5):
-        ox = -1.0 + i * 0.5 + J(rnd, 0.12)
-        hh = rnd.uniform(0.7, 1.3)
-        A.lathe("Flame", [(0.2, 0), (0.26, hh * 0.25), (0.15, hh * 0.6), (0.0, hh)], segs=6,
-                center=(ox, yf + 1.55 + J(rnd, 0.2), 1.0), lean=(J(rnd, 0.25), 0.0), twist=J(rnd, 1.0))
-    for i in range(14):
-        A.lathe("Ember", [(0.13, 0), (0.15, 0.06), (0.0, 0.12)], segs=5,
-                center=(J(rnd, 2.4), yf + 1.3 + rnd.uniform(-0.6, 1.2), 0.28))
-    A.light((0, yf + 1.2, 1.8), colour=(1.0, 0.5, 0.18), power=600, roblox_range=40, brightness=3.0, radius=1.2)
+        ln = rnd.uniform(3.0, 3.6)
+        cx, cy = ox - ln / 2, yf + 1.6 + i * 0.22
+        A.lathe("Bark", [(0.33, 0), (0.37, ln * 0.3), (0.35, ln * 0.7), (0.31, ln)], segs=12, center=(cx, cy, oz),
+                rot=(0, math.pi / 2, a), cap_top=False, cap_bot=False)
+        for end in (0.0, ln):                        # charred, glowing-rimmed end grain
+            ex = cx + math.cos(a) * end
+            ey = cy + math.sin(a) * end
+            A.disc("Soot", (ex, ey, oz), 0.34, normal=(math.cos(a) * (1 if end else -1), math.sin(a) * (1 if end else -1), 0), segs=12)
+    # ember bed: a heap of small charcoal lumps, the ones in the middle glowing
+    for k in range(70):
+        ex, ey = J(rnd, 1.9), yf + 1.7 + J(rnd, 0.9)
+        glow = (abs(ex) < 1.3 and rnd.random() < 0.55)
+        sz = rnd.uniform(0.12, 0.3)
+        A.box("Ember" if glow else "Soot", (ex, ey, 0.32 + sz * 0.3 + rnd.uniform(0, 0.12)), (sz, sz * rnd.uniform(0.6, 1.2), sz * 0.6),
+              rot=(J(rnd, 0.6), J(rnd, 0.6), rnd.uniform(0, 3)), bev=0.03)
+
+    def flame_card(x, y, z, w, hh, yaw, cell, lean=0.0):
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        for k, (dx, dy) in enumerate(((c, s_), (-s_, c))):          # two crossed cards, the top leaning
+            pa = (x - dx * w / 2, y - dy * w / 2, z); pb = (x + dx * w / 2, y + dy * w / 2, z)
+            u0, u1 = cell / 4.0 + 0.01, (cell + 1) / 4.0 - 0.01
+            lx, ly = lean * 0.8, lean * 0.3
+            A.P("FlameCard").add_face([A.T(pa), A.T(pb), A.T((pb[0] + lx, pb[1] + ly, z + hh)), A.T((pa[0] + lx, pa[1] + ly, z + hh))],
+                                      [(u0, 0.0), (u1, 0.0), (u1, 1.0), (u0, 1.0)])
+    for i in range(9):                                              # main body: tallest in the middle, scattered in depth
+        ox = J(rnd, 1.7)
+        hh = rnd.uniform(1.4, 2.4) + 1.8 * math.exp(-(ox / 1.1) ** 2) * rnd.uniform(0.6, 1.0)
+        flame_card(ox, yf + 1.7 + J(rnd, 0.6), 0.45 + J(rnd, 0.15), rnd.uniform(0.9, 2.2), hh, rnd.uniform(0, math.pi),
+                   rnd.randrange(4), lean=J(rnd, 0.5))
+    for i in range(8):                                              # small licks on the logs and ember bed
+        flame_card(J(rnd, 1.9), yf + 1.5 + J(rnd, 0.8), rnd.uniform(0.3, 1.1), rnd.uniform(0.4, 0.9), rnd.uniform(0.5, 1.2),
+                   rnd.uniform(0, math.pi), rnd.randrange(4), lean=J(rnd, 0.3))
+    A.light((0, yf - 0.3, 2.0), colour=(1.0, 0.5, 0.18), power=420, roblox_range=40, brightness=3.0, radius=1.0)
+    A.light((0, yf + 1.0, 0.8), colour=(1.0, 0.36, 0.1), power=90, roblox_range=16, brightness=1.2, radius=0.8)
     # crane + cauldron
     A.box("Iron", (-fw / 2 + 0.5, yf + fd - 0.6, fh / 2), (0.18, 0.18, fh - 0.6), bev=0.0)
     A.box("Iron", (-fw / 2 + 2.0, yf + fd - 0.6, fh - 1.0), (3.1, 0.16, 0.16), bev=0.0)
@@ -642,3 +661,80 @@ def notice_board(A, seed=1):
             lz = z + h / 2 - 0.32 - li * (h - 0.5) / nl
             lw = (w - 0.3) * rnd.uniform(0.5, 0.95) if li else (w - 0.3) * 0.6
             A.box("Soot", (x - (w - 0.3 - lw) / 2 + 0.0, -0.275 - i * 0.004, lz), (lw, 0.012, 0.06 if li else 0.11), bev=0.0)
+
+
+# ------------------------------------------------------------------ street clutter (photoreal pass, 2026-12-17)
+def crate(A, s=2.6, seed=1, x=0.0, y=0.0, z=0.0, yaw=0.0):
+    """plank crate: a boarded core with proud edge battens and a diagonal brace on each side.  Origin at its base."""
+    rnd = _r(seed)
+    A.push(Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, "Z"))
+    h = s * rnd.uniform(0.8, 1.0)
+    A.box("DoorPlanks", (0, 0, h / 2), (s - 0.1, s - 0.1, h - 0.1), bev=0.04, grain=(1, 0, 0))
+    b = 0.24
+    for sx in (-1, 1):                       # vertical corner battens
+        for sy in (-1, 1):
+            A.box("Wood", (sx * (s / 2 - b / 2), sy * (s / 2 - b / 2), h / 2), (b, b, h), bev=0.035, grain=(0, 0, 1))
+    for z_ in (b / 2, h - b / 2):            # top and bottom battens
+        for sx in (-1, 1):
+            A.box("Wood", (sx * (s / 2 - b / 2), 0, z_), (b, s - 2 * b, b), bev=0.035, grain=(0, 1, 0))
+            A.box("Wood", (0, sx * (s / 2 - b / 2), z_), (s - 2 * b, b, b), bev=0.035, grain=(1, 0, 0))
+    for k, (nx, ny) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0))):   # a diagonal brace per side
+        L = math.hypot(s - 2 * b, h - 2 * b)
+        ang = math.atan2(h - 2 * b, s - 2 * b) * (1 if k % 2 else -1)
+        A.push(Matrix.Rotation(math.atan2(ny, nx) + math.pi / 2, 4, "Z"))
+        A.box("Wood", (0, -s / 2 - 0.04, h / 2), (L, 0.12, 0.22), rot=(0, ang, 0), bev=0.03)
+        A.pop()
+    A.collider((0, 0, h / 2), (s, s, h))
+    A.pop()
+    return h
+
+
+def crate_stack(A, seed=1):
+    rnd = _r(seed)
+    h0 = crate(A, 2.8, seed, 0.0, 0.0, 0.0, J(rnd, 0.1))
+    crate(A, 2.6, seed + 1, 3.0, 0.3, 0.0, J(rnd, 0.25))
+    crate(A, 2.4, seed + 2, 0.4, 0.1, h0 + 0.02, J(rnd, 0.3))
+    A.push(Matrix.Translation((-2.6, 1.0, 0.0)))
+    barrel(A, r=1.05, h=2.8, seed=seed + 4)
+    A.pop()
+    A.push(Matrix.Translation((1.4, 3.4, 0.0)) @ Matrix.Rotation(1.2, 4, "Z"))
+    barrel(A, r=1.05, h=2.8, seed=seed + 5, lying=True)
+    A.pop()
+
+
+def cart(A, seed=1):
+    """two-wheeled hand cart, shafts resting on the ground: plank bed with side boards, spoked wheels with iron
+    tyres, axle.  Origin under the axle centre on the ground; the shafts point toward -X."""
+    rnd = _r(seed)
+    R = 2.3                                   # wheel radius (about 0.7 m)
+    bed_l, bed_w = 8.0, 4.6
+    tilt = math.atan2(R + 0.4, 6.5)           # bed tips forward so the shaft ends touch the ground
+    A.push(Matrix.Translation((0, 0, R)) @ Matrix.Rotation(-tilt, 4, "Y"))
+    # bed: planks along X on two bearers
+    for k in range(6):
+        y = -bed_w / 2 + (k + 0.5) * bed_w / 6
+        A.box("DoorPlanks", (0.6, y, 0.55), (bed_l, bed_w / 6 - 0.06, 0.22), rot=(J(rnd, 0.01), 0, 0), bev=0.03, grain=(1, 0, 0))
+    for sy in (-1, 1):
+        A.box("Wood", (0.6, sy * (bed_w / 2 - 0.4), 0.3), (bed_l + 0.4, 0.4, 0.34), bev=0.04, grain=(1, 0, 0))
+        A.box("DoorPlanks", (0.6, sy * (bed_w / 2 + 0.05), 1.1), (bed_l, 0.18, 1.0), bev=0.03, grain=(1, 0, 0))
+        for x in (-3.0, 0.6, 4.2):
+            A.box("Wood", (x, sy * (bed_w / 2 + 0.16), 1.0), (0.26, 0.2, 1.3), bev=0.03, grain=(0, 0, 1))
+        # shafts run out the front (-X)
+        A.box("Wood", (-6.2, sy * (bed_w / 2 - 0.4), 0.3), (6.0, 0.3, 0.3), bev=0.05, grain=(1, 0, 0))
+    A.box("DoorPlanks", (4.65, 0, 1.1), (0.18, bed_w + 0.1, 1.0), bev=0.03, grain=(0, 1, 0))
+    A.box("Iron", (0, 0, 0.0), (0.3, bed_w + 1.6, 0.3), bev=0.03, grain=(0, 1, 0))     # axle
+    A.pop()
+    for sy in (-1, 1):                        # wheels (stay upright)
+        y = sy * (bed_w / 2 + 0.75)
+        A.push(Matrix.Translation((0, y, R)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+        ring_o = [(R * math.cos(2 * math.pi * k / 28), R * math.sin(2 * math.pi * k / 28), 0) for k in range(28)]
+        A.tube("Iron", ring_o, 0.13, segs=6, closed=True)
+        A.tube("Wood", [(p[0] * 0.9, p[1] * 0.9, p[2]) for p in ring_o], 0.2, segs=6, closed=True)
+        A.lathe("Wood", [(0.45, -0.35), (0.5, 0.0), (0.45, 0.35)], segs=12, center=(0, 0, -0.35))
+        for k in range(10):
+            a = 2 * math.pi * (k + 0.5) / 10
+            A.tube("Wood", [(math.cos(a) * 0.45, math.sin(a) * 0.45, 0), (math.cos(a) * R * 0.86, math.sin(a) * R * 0.86, 0)], 0.09, segs=5)
+        A.pop()
+    # load: a crate and a lying barrel in the bed
+    crate(A, 2.2, seed + 7, 1.6, -0.6, R + 0.62, 0.3)
+    A.collider((0, 0, R), (bed_l + 6, bed_w + 2, R * 2))

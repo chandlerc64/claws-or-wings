@@ -1,8 +1,10 @@
 {
  "piece": "Timber_Storey",
  "about": "timber-frame upper storey module 16 x 12: oak frame proud of plaster infill, braces",
- "tris_total": 516,
+ "tris_total": 520,
  "meshparts": {
+  "Timber_Storey_GrimeBase": 2,
+  "Timber_Storey_GrimeStreak": 2,
   "Timber_Storey_Plaster": 12,
   "Timber_Storey_Timber": 504
  },

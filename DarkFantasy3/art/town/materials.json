@@ -1,12 +1,19 @@
 {
- "_about": "MeshPart names end in _<Material>[_<chunk>]. Give each MeshPart a SurfaceAppearance with the files below (ColorMap/NormalMap/RoughnessMap/MetalnessMap), or the plain setup. Tiling materials repeat every 'studs_per_tile' studs (UVs already scaled); atlas materials are 4x4 cells, one stone or shingle per cell.",
+ "_about": "MeshPart names end in _<Material>[_<chunk>]. Give each MeshPart a SurfaceAppearance with the files below (ColorMap/NormalMap/RoughnessMap/MetalnessMap), or the plain setup. Tiling materials repeat every 'studs_per_tile' studs (UVs already scaled); atlas materials are 4x4 cells, one stone or shingle per cell (stone/cobble cells 12-15 = damp mossy base stones). 'emissive' = the colour map also glows (Roblox: SurfaceAppearance emissive settings where available, else Neon + PointLight). 'alpha' = the colour map carries alpha (SurfaceAppearance AlphaMode Transparency/Overlay, DoubleSided, CastShadow off).",
  "materials": {
+  "Bark": {
+   "kind": "tiling",
+   "ColorMap": "textures/Bark_Color.png",
+   "NormalMap": "textures/Bark_Normal.png",
+   "RoughnessMap": "textures/Bark_Roughness.png",
+   "studs_per_tile": 4.0
+  },
   "Cloth": {
    "kind": "tiling",
    "ColorMap": "textures/Cloth_Color.png",
-   "studs_per_tile": 5.0,
    "NormalMap": "textures/Cloth_Normal.png",
-   "RoughnessMap": "textures/Cloth_Roughness.png"
+   "RoughnessMap": "textures/Cloth_Roughness.png",
+   "studs_per_tile": 5.0
   },
   "CobbleAtlas": {
    "kind": "atlas",
@@ -17,66 +24,97 @@
   "Dirt": {
    "kind": "tiling",
    "ColorMap": "textures/Dirt_Color.png",
-   "studs_per_tile": 10.0,
    "NormalMap": "textures/Dirt_Normal.png",
-   "RoughnessMap": "textures/Dirt_Roughness.png"
+   "RoughnessMap": "textures/Dirt_Roughness.png",
+   "studs_per_tile": 10.0
   },
   "DoorPlanks": {
    "kind": "tiling",
    "ColorMap": "textures/DoorPlanks_Color.png",
-   "studs_per_tile": 4.0,
    "NormalMap": "textures/DoorPlanks_Normal.png",
-   "RoughnessMap": "textures/DoorPlanks_Roughness.png"
+   "RoughnessMap": "textures/DoorPlanks_Roughness.png",
+   "studs_per_tile": 4.0
   },
   "Felt": {
    "kind": "tiling",
    "ColorMap": "textures/Felt_Color.png",
-   "studs_per_tile": 4.0,
    "NormalMap": "textures/Felt_Normal.png",
-   "RoughnessMap": "textures/Felt_Roughness.png"
+   "RoughnessMap": "textures/Felt_Roughness.png",
+   "studs_per_tile": 4.0
+  },
+  "FlameCard": {
+   "kind": "tiling",
+   "ColorMap": "textures/FlameCard_Color.png",
+   "emissive": true,
+   "alpha": true,
+   "roblox": "fire cards: SurfaceAppearance AlphaMode Transparency + a Fire/ParticleEmitter using FlameCard_Color.png"
+  },
+  "GrimeBase": {
+   "kind": "tiling",
+   "ColorMap": "textures/GrimeBase_Color.png",
+   "RoughnessMap": "textures/GrimeBase_Roughness.png",
+   "alpha": true,
+   "roblox": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off"
+  },
+  "GrimeStreak": {
+   "kind": "tiling",
+   "ColorMap": "textures/GrimeStreak_Color.png",
+   "RoughnessMap": "textures/GrimeStreak_Roughness.png",
+   "alpha": true,
+   "roblox": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off"
   },
   "Iron": {
    "kind": "tiling",
    "ColorMap": "textures/Iron_Color.png",
-   "studs_per_tile": 3.0,
    "MetalnessMap": "textures/Iron_Metalness.png",
    "NormalMap": "textures/Iron_Normal.png",
-   "RoughnessMap": "textures/Iron_Roughness.png"
+   "RoughnessMap": "textures/Iron_Roughness.png",
+   "studs_per_tile": 3.0
+  },
+  "LampGlass": {
+   "kind": "tiling",
+   "ColorMap": "textures/AmberGlass_Color.png",
+   "NormalMap": "textures/AmberGlass_Normal.png",
+   "RoughnessMap": "textures/AmberGlass_Roughness.png",
+   "maps_from": "AmberGlass",
+   "studs_per_tile": 1.5,
+   "emissive": true,
+   "roblox": "lantern glass: AmberGlass maps, Material Neon or emissive SurfaceAppearance, PointLight at the lamp"
   },
   "Mortar": {
    "kind": "tiling",
    "ColorMap": "textures/Mortar_Color.png",
-   "studs_per_tile": 6.0,
    "NormalMap": "textures/Mortar_Normal.png",
-   "RoughnessMap": "textures/Mortar_Roughness.png"
+   "RoughnessMap": "textures/Mortar_Roughness.png",
+   "studs_per_tile": 6.0
   },
   "MushroomGill": {
    "kind": "tiling",
    "ColorMap": "textures/MushroomGill_Color.png",
-   "studs_per_tile": 3.0,
    "NormalMap": "textures/MushroomGill_Normal.png",
-   "RoughnessMap": "textures/MushroomGill_Roughness.png"
+   "RoughnessMap": "textures/MushroomGill_Roughness.png",
+   "studs_per_tile": 3.0
   },
   "MushroomSkin": {
    "kind": "tiling",
    "ColorMap": "textures/MushroomSkin_Color.png",
-   "studs_per_tile": 6.0,
    "NormalMap": "textures/MushroomSkin_Normal.png",
-   "RoughnessMap": "textures/MushroomSkin_Roughness.png"
+   "RoughnessMap": "textures/MushroomSkin_Roughness.png",
+   "studs_per_tile": 6.0
   },
   "Planks": {
    "kind": "tiling",
    "ColorMap": "textures/Planks_Color.png",
-   "studs_per_tile": 9.6,
    "NormalMap": "textures/Planks_Normal.png",
-   "RoughnessMap": "textures/Planks_Roughness.png"
+   "RoughnessMap": "textures/Planks_Roughness.png",
+   "studs_per_tile": 9.6
   },
   "Plaster": {
    "kind": "tiling",
    "ColorMap": "textures/Plaster_Color.png",
-   "studs_per_tile": 8.0,
    "NormalMap": "textures/Plaster_Normal.png",
-   "RoughnessMap": "textures/Plaster_Roughness.png"
+   "RoughnessMap": "textures/Plaster_Roughness.png",
+   "studs_per_tile": 8.0
   },
   "Sign": {
    "kind": "tiling",
@@ -92,9 +130,9 @@
   "Soot": {
    "kind": "tiling",
    "ColorMap": "textures/Soot_Color.png",
-   "studs_per_tile": 6.0,
    "NormalMap": "textures/Soot_Normal.png",
-   "RoughnessMap": "textures/Soot_Roughness.png"
+   "RoughnessMap": "textures/Soot_Roughness.png",
+   "studs_per_tile": 6.0
   },
   "StoneAtlas": {
    "kind": "atlas",
@@ -111,33 +149,33 @@
   "Timber": {
    "kind": "tiling",
    "ColorMap": "textures/Timber_Color.png",
-   "studs_per_tile": 5.0,
    "NormalMap": "textures/Timber_Normal.png",
-   "RoughnessMap": "textures/Timber_Roughness.png"
+   "RoughnessMap": "textures/Timber_Roughness.png",
+   "studs_per_tile": 5.0
   },
   "Wax": {
    "kind": "tiling",
    "ColorMap": "textures/Wax_Color.png",
-   "studs_per_tile": 2.0,
    "NormalMap": "textures/Wax_Normal.png",
-   "RoughnessMap": "textures/Wax_Roughness.png"
+   "RoughnessMap": "textures/Wax_Roughness.png",
+   "studs_per_tile": 2.0
+  },
+  "WindowGlow": {
+   "kind": "tiling",
+   "ColorMap": "textures/AmberGlass_Color.png",
+   "NormalMap": "textures/AmberGlass_Normal.png",
+   "RoughnessMap": "textures/AmberGlass_Roughness.png",
+   "maps_from": "AmberGlass",
+   "studs_per_tile": 3.0,
+   "emissive": true,
+   "roblox": "leaded amber glass: SurfaceAppearance with AmberGlass maps (ColorMap also as emissive), PointLight inside"
   },
   "Wood": {
    "kind": "tiling",
    "ColorMap": "textures/Wood_Color.png",
-   "studs_per_tile": 4.0,
    "NormalMap": "textures/Wood_Normal.png",
-   "RoughnessMap": "textures/Wood_Roughness.png"
-  },
-  "WindowGlow": {
-   "kind": "plain",
-   "roblox": "Neon, Color #FFB347",
-   "rgb": [
-    1.0,
-    0.52,
-    0.16
-   ],
-   "blender_emission": 1.25
+   "RoughnessMap": "textures/Wood_Roughness.png",
+   "studs_per_tile": 4.0
   },
   "Flame": {
    "kind": "plain",

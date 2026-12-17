@@ -1,92 +1,92 @@
 {
  "StoneAtlas": {
   "src": "scan",
-  "lum_mean": 0.356,
-  "lum_min": 0.01,
-  "lum_max": 0.708,
-  "rough_mean": 0.797,
-  "rough_sd": 0.093,
+  "lum_mean": 0.179,
+  "lum_min": 0.009,
+  "lum_max": 0.345,
+  "rough_mean": 0.799,
+  "rough_sd": 0.079,
   "nan": false
  },
  "CobbleAtlas": {
   "src": "scan",
-  "lum_mean": 0.342,
-  "lum_min": 0.04,
-  "lum_max": 0.704,
-  "rough_mean": 0.797,
-  "rough_sd": 0.095,
+  "lum_mean": 0.183,
+  "lum_min": 0.012,
+  "lum_max": 0.325,
+  "rough_mean": 0.7,
+  "rough_sd": 0.101,
   "nan": false
  },
  "TerracottaAtlas": {
   "src": "scan",
-  "lum_mean": 0.303,
-  "lum_min": 0.066,
-  "lum_max": 0.474,
-  "rough_mean": 0.8,
-  "rough_sd": 0.03,
+  "lum_mean": 0.252,
+  "lum_min": 0.034,
+  "lum_max": 0.384,
+  "rough_mean": 0.78,
+  "rough_sd": 0.032,
   "nan": false
  },
  "SlateAtlas": {
   "src": "scan",
-  "lum_mean": 0.219,
-  "lum_min": 0.05,
-  "lum_max": 0.418,
-  "rough_mean": 0.616,
-  "rough_sd": 0.098,
+  "lum_mean": 0.134,
+  "lum_min": 0.02,
+  "lum_max": 0.272,
+  "rough_mean": 0.576,
+  "rough_sd": 0.107,
   "nan": false
  },
  "Mortar": {
   "src": "scan",
-  "lum_mean": 0.213,
-  "lum_min": 0.018,
-  "lum_max": 0.309,
-  "rough_mean": 0.916,
-  "rough_sd": 0.086,
+  "lum_mean": 0.114,
+  "lum_min": 0.009,
+  "lum_max": 0.18,
+  "rough_mean": 0.949,
+  "rough_sd": 0.051,
   "nan": false
  },
  "Timber": {
   "src": "scan",
-  "lum_mean": 0.168,
-  "lum_min": 0.04,
-  "lum_max": 0.256,
-  "rough_mean": 0.72,
-  "rough_sd": 0.028,
+  "lum_mean": 0.149,
+  "lum_min": 0.001,
+  "lum_max": 0.197,
+  "rough_mean": 0.8,
+  "rough_sd": 0.045,
   "nan": false
  },
  "Wood": {
   "src": "scan",
-  "lum_mean": 0.296,
-  "lum_min": 0.072,
-  "lum_max": 0.45,
-  "rough_mean": 0.66,
-  "rough_sd": 0.028,
+  "lum_mean": 0.256,
+  "lum_min": 0.062,
+  "lum_max": 0.39,
+  "rough_mean": 0.62,
+  "rough_sd": 0.032,
   "nan": false
  },
  "Planks": {
   "src": "scan",
-  "lum_mean": 0.218,
-  "lum_min": 0.044,
-  "lum_max": 0.317,
-  "rough_mean": 0.74,
-  "rough_sd": 0.089,
+  "lum_mean": 0.208,
+  "lum_min": 0.042,
+  "lum_max": 0.303,
+  "rough_mean": 0.72,
+  "rough_sd": 0.102,
   "nan": false
  },
  "DoorPlanks": {
   "src": "scan",
-  "lum_mean": 0.234,
-  "lum_min": 0.004,
-  "lum_max": 0.334,
-  "rough_mean": 0.779,
-  "rough_sd": 0.1,
+  "lum_mean": 0.147,
+  "lum_min": 0.003,
+  "lum_max": 0.209,
+  "rough_mean": 0.798,
+  "rough_sd": 0.111,
   "nan": false
  },
  "Plaster": {
   "src": "scan",
-  "lum_mean": 0.52,
-  "lum_min": 0.377,
-  "lum_max": 0.62,
-  "rough_mean": 0.92,
-  "rough_sd": 0.017,
+  "lum_mean": 0.265,
+  "lum_min": 0.049,
+  "lum_max": 0.346,
+  "rough_mean": 0.896,
+  "rough_sd": 0.058,
   "nan": false
  },
  "Iron": {
@@ -99,30 +99,38 @@
   "nan": false
  },
  "MushroomSkin": {
-  "src": "scan",
-  "lum_mean": 0.237,
-  "lum_min": 0.04,
-  "lum_max": 0.314,
-  "rough_mean": 0.55,
-  "rough_sd": 0.07,
+  "lum_mean": 0.151,
+  "lum_min": 0.059,
+  "lum_max": 0.377,
+  "rough_mean": 0.436,
+  "rough_sd": 0.034,
   "nan": false
  },
  "MushroomGill": {
   "src": "scan",
-  "lum_mean": 0.55,
-  "lum_min": 0.398,
-  "lum_max": 0.656,
+  "lum_mean": 0.32,
+  "lum_min": 0.232,
+  "lum_max": 0.381,
   "rough_mean": 0.85,
   "rough_sd": 0.017,
   "nan": false
  },
  "Dirt": {
   "src": "scan",
-  "lum_mean": 0.219,
-  "lum_min": 0.019,
-  "lum_max": 0.296,
-  "rough_mean": 0.95,
-  "rough_sd": 0.013,
+  "lum_mean": 0.155,
+  "lum_min": 0.005,
+  "lum_max": 0.231,
+  "rough_mean": 0.92,
+  "rough_sd": 0.045,
+  "nan": false
+ },
+ "Bark": {
+  "src": "scan",
+  "lum_mean": 0.168,
+  "lum_min": 0.0,
+  "lum_max": 0.267,
+  "rough_mean": 0.88,
+  "rough_sd": 0.067,
   "nan": false
  },
  "Felt": {
@@ -142,9 +150,9 @@
   "nan": false
  },
  "Soot": {
-  "lum_mean": 0.092,
-  "lum_min": 0.073,
-  "lum_max": 0.113,
+  "lum_mean": 0.052,
+  "lum_min": 0.041,
+  "lum_max": 0.064,
   "rough_mean": 0.95,
   "rough_sd": 0.004,
   "nan": false
@@ -162,5 +170,34 @@
    1024,
    512
   ]
+ },
+ "AmberGlass": {
+  "lum_mean": 0.58,
+  "lum_min": 0.226,
+  "lum_max": 0.783,
+  "rough_mean": 0.115,
+  "rough_sd": 0.021,
+  "nan": false
+ },
+ "FlameCard": {
+  "size": [
+   1024,
+   512
+  ],
+  "kind": "rgba emissive cards"
+ },
+ "GrimeStreak": {
+  "size": [
+   1024,
+   512
+  ],
+  "alpha_mean": 0.16
+ },
+ "GrimeBase": {
+  "size": [
+   1024,
+   512
+  ],
+  "alpha_mean": 0.221
  }
 }

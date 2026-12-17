@@ -1,60 +1,70 @@
 {
  "building": "The Gilded Raven",
- "tris_total": 266628,
+ "tris_total": 268208,
  "tris_by_material": {
   "Ale": 2426,
+  "Bark": 288,
   "BottleGlass": 3860,
   "Cloth": 260,
   "Dirt": 12,
   "DoorPlanks": 4060,
-  "Ember": 864,
+  "Ember": 980,
   "Felt": 124,
-  "Flame": 2042,
+  "Flame": 1872,
+  "FlameCard": 68,
   "Gold": 2296,
+  "GrimeBase": 10,
+  "GrimeStreak": 40,
   "Iron": 33552,
+  "LampGlass": 264,
   "Mortar": 1122,
   "Planks": 9474,
   "Plaster": 1938,
   "Sign": 4,
   "SlateAtlas": 11520,
-  "Soot": 770,
-  "StoneAtlas": 76280,
+  "Soot": 1830,
+  "StoneAtlas": 76616,
   "TerracottaAtlas": 61516,
-  "Timber": 28606,
+  "Timber": 28438,
   "Wax": 5928,
-  "WindowGlow": 1784,
+  "WindowGlow": 1520,
   "Wood": 18190
  },
  "meshparts": {
   "GildedRaven_Ale": 2426,
+  "GildedRaven_Bark": 288,
   "GildedRaven_BottleGlass": 3860,
   "GildedRaven_Cloth": 256,
   "GildedRaven_Dirt": 12,
   "GildedRaven_DoorPlanks": 4060,
-  "GildedRaven_Ember": 864,
+  "GildedRaven_Ember": 980,
   "GildedRaven_Felt": 124,
-  "GildedRaven_Flame": 2042,
+  "GildedRaven_Flame": 1872,
+  "GildedRaven_FlameCard": 68,
   "GildedRaven_Gold": 2294,
+  "GildedRaven_GrimeBase": 10,
+  "GildedRaven_GrimeStreak": 40,
   "GildedRaven_Iron_1": 19950,
   "GildedRaven_Iron_2": 13602,
+  "GildedRaven_LampGlass": 264,
   "GildedRaven_Mortar": 1122,
   "GildedRaven_Planks": 9474,
   "GildedRaven_Plaster": 1938,
   "GildedRaven_Sign": 4,
   "GildedRaven_SlateAtlas": 11520,
-  "GildedRaven_Soot": 770,
+  "GildedRaven_Soot": 1830,
   "GildedRaven_StoneAtlas_1": 19950,
   "GildedRaven_StoneAtlas_2": 19950,
   "GildedRaven_StoneAtlas_3": 19950,
-  "GildedRaven_StoneAtlas_4": 16430,
+  "GildedRaven_StoneAtlas_4": 16766,
   "GildedRaven_TerracottaAtlas_1": 19950,
   "GildedRaven_TerracottaAtlas_2": 19950,
   "GildedRaven_TerracottaAtlas_3": 19950,
   "GildedRaven_TerracottaAtlas_4": 1666,
   "GildedRaven_Timber_1": 19950,
-  "GildedRaven_Timber_2": 8656,
+  "GildedRaven_Timber_2": 8488,
   "GildedRaven_Wax": 5928,
-  "GildedRaven_WindowGlow": 1784,
+  "GildedRaven_WindowGlow": 1520,
   "GildedRaven_Wood": 18190
  },
  "footprint_studs": [
@@ -2203,7 +2213,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2233,7 +2243,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2263,7 +2273,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2293,7 +2303,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2323,7 +2333,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2353,7 +2363,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2383,7 +2393,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2413,7 +2423,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2443,7 +2453,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2473,7 +2483,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2503,7 +2513,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2533,7 +2543,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2563,7 +2573,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2593,7 +2603,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2623,7 +2633,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2653,7 +2663,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2683,7 +2693,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2713,7 +2723,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2743,7 +2753,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2773,7 +2783,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2803,7 +2813,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2833,7 +2843,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2863,7 +2873,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2893,7 +2903,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2923,7 +2933,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2953,7 +2963,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -2983,7 +2993,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3013,7 +3023,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3043,7 +3053,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3073,7 +3083,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3103,7 +3113,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3133,7 +3143,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3163,7 +3173,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3193,7 +3203,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3223,7 +3233,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3253,7 +3263,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3298,7 +3308,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3328,7 +3338,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3358,7 +3368,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [
@@ -3467,8 +3477,8 @@
   },
   {
    "pos": [
-    5.8,
-    1.8,
+    7.3,
+    2.0,
     -34.0
    ],
    "color": [
@@ -3478,6 +3488,21 @@
    ],
    "range": 40,
    "brightness": 3.0,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    6.0,
+    0.8,
+    -34.0
+   ],
+   "color": [
+    255,
+    91,
+    25
+   ],
+   "range": 16,
+   "brightness": 1.2,
    "kind": "int"
   },
   {
@@ -3776,8 +3801,8 @@
     158,
     76
    ],
-   "range": 20,
-   "brightness": 1.3,
+   "range": 22,
+   "brightness": 1.5,
    "kind": "int"
   },
   {
@@ -3791,8 +3816,8 @@
     158,
     76
    ],
-   "range": 20,
-   "brightness": 1.3,
+   "range": 22,
+   "brightness": 1.5,
    "kind": "int"
   },
   {
@@ -3806,8 +3831,8 @@
     158,
     76
    ],
-   "range": 20,
-   "brightness": 1.3,
+   "range": 22,
+   "brightness": 1.5,
    "kind": "int"
   },
   {
@@ -3821,8 +3846,8 @@
     158,
     76
    ],
-   "range": 20,
-   "brightness": 1.3,
+   "range": 22,
+   "brightness": 1.5,
    "kind": "int"
   },
   {

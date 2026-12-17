@@ -1,9 +1,11 @@
 {
  "piece": "Timber_Storey_Window",
  "about": "timber storey with a square mullioned window and plank shutters",
- "tris_total": 1236,
+ "tris_total": 1242,
  "meshparts": {
   "Timber_Storey_Window_DoorPlanks": 280,
+  "Timber_Storey_Window_GrimeBase": 2,
+  "Timber_Storey_Window_GrimeStreak": 4,
   "Timber_Storey_Window_Iron": 240,
   "Timber_Storey_Window_Plaster": 32,
   "Timber_Storey_Window_Timber": 672,
@@ -43,7 +45,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [

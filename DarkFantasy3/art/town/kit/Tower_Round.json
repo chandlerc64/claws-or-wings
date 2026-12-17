@@ -1,19 +1,19 @@
 {
  "piece": "Tower_Round",
  "about": "round fieldstone tower shell r6 x 18 with an arched window; caps sit on top",
- "tris_total": 7284,
+ "tris_total": 7084,
  "meshparts": {
   "Tower_Round_Iron": 144,
   "Tower_Round_Mortar": 48,
   "Tower_Round_Plaster": 48,
-  "Tower_Round_StoneAtlas": 6448,
+  "Tower_Round_StoneAtlas": 6248,
   "Tower_Round_Timber": 532,
   "Tower_Round_WindowGlow": 64
  },
  "size_studs": [
-  13.02,
-  13.57,
-  18.01
+  13.03,
+  13.61,
+  18.02
  ],
  "colliders": [
   {
@@ -44,7 +44,7 @@
    ],
    "range": 14,
    "brightness": 0.9,
-   "kind": "int"
+   "kind": "win"
   },
   {
    "pos": [

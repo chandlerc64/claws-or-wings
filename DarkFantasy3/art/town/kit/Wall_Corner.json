@@ -1,15 +1,15 @@
 {
  "piece": "Wall_Corner",
  "about": "outside corner: two walls at 90 deg, quoin stones wrap the corner",
- "tris_total": 3760,
+ "tris_total": 3880,
  "meshparts": {
   "Wall_Corner_Mortar": 24,
-  "Wall_Corner_StoneAtlas": 3736
+  "Wall_Corner_StoneAtlas": 3856
  },
  "size_studs": [
-  10.5,
+  10.48,
   10.56,
-  14.2
+  14.19
  ],
  "colliders": [
   {

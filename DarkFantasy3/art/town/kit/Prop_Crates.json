@@ -1,0 +1,84 @@
+{
+ "piece": "Prop_Crates",
+ "about": "street clutter: stacked plank crates with battens and braces, a standing and a lying barrel",
+ "tris_total": 2084,
+ "meshparts": {
+  "Prop_Crates_DoorPlanks": 100,
+  "Prop_Crates_Iron": 288,
+  "Prop_Crates_Wood": 1696
+ },
+ "size_studs": [
+  8.23,
+  6.27,
+  4.71
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    1.264,
+    -0.0
+   ],
+   "size": [
+    2.8,
+    2.528,
+    2.8
+   ],
+   "yaw_deg": 0.17
+  },
+  {
+   "pos": [
+    3.0,
+    1.063,
+    -0.3
+   ],
+   "size": [
+    2.6,
+    2.125,
+    2.6
+   ],
+   "yaw_deg": -8.92
+  },
+  {
+   "pos": [
+    0.4,
+    3.631,
+    -0.1
+   ],
+   "size": [
+    2.4,
+    2.165,
+    2.4
+   ],
+   "yaw_deg": 15.57
+  },
+  {
+   "pos": [
+    -2.6,
+    1.4,
+    -1.0
+   ],
+   "size": [
+    2.1,
+    2.8,
+    2.1
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    1.4,
+    1.05,
+    -3.4
+   ],
+   "size": [
+    2.1,
+    2.1,
+    2.8
+   ],
+   "yaw_deg": 68.75
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

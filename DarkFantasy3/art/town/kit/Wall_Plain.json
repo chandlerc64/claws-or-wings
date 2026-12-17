@@ -1,15 +1,15 @@
 {
  "piece": "Wall_Plain",
  "about": "fieldstone wall module 16 x 14 x 2, stone both faces, moss joints",
- "tris_total": 3292,
+ "tris_total": 3272,
  "meshparts": {
   "Wall_Plain_Mortar": 12,
-  "Wall_Plain_StoneAtlas": 3280
+  "Wall_Plain_StoneAtlas": 3260
  },
  "size_studs": [
-  16.18,
-  2.79,
-  14.18
+  16.15,
+  2.8,
+  14.19
  ],
  "colliders": [
   {

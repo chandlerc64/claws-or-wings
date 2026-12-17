@@ -1,16 +1,15 @@
 {
  "piece": "Cap_Mushroom",
- "about": "mushroom-dome cap with gills and glowing MagicGlow spots (fits Tower_Round)",
- "tris_total": 2904,
+ "about": "mushroom-dome cap: lumpy asymmetric fungal cap with a curled margin, subsurface skin, wavy gills, veil scales (fits Tower_Round)",
+ "tris_total": 3238,
  "meshparts": {
-  "Cap_Mushroom_MagicGlow": 1248,
-  "Cap_Mushroom_MushroomGill": 656,
-  "Cap_Mushroom_MushroomSkin": 1000
+  "Cap_Mushroom_MushroomGill": 1502,
+  "Cap_Mushroom_MushroomSkin": 1736
  },
  "size_studs": [
-  16.9,
-  16.9,
-  6.36
+  16.81,
+  16.53,
+  6.7
  ],
  "colliders": [
   {
@@ -39,8 +38,8 @@
     76,
     255
    ],
-   "range": 18,
-   "brightness": 1.0,
+   "range": 14,
+   "brightness": 0.6,
    "kind": "int"
   }
  ],

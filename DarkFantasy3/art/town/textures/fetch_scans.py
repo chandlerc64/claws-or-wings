@@ -21,7 +21,16 @@ SCANS = {
     "slate_floor": "slate shingle faces",
     "rusty_metal_02": "iron straps, lanterns, chandeliers",
     "dirt_floor": "cobble bed / ground",
+    # photoreal pass (2026-12-17): natural stone, mud-and-moss joints, weathered timber and plaster, ground
+    "rock_face_03": "fieldstone faces, natural grey-brown",
+    "brown_mud_leaves_01": "mortar joints: mud with moss",
+    "old_planks_02": "weathered structural timber",
+    "worn_mossy_plasterwall": "stained timber-frame plaster",
+    "forest_ground_04": "street dirt / ground",
+    "rock_face": "fungal skin base (mushroom cap)",
+    "bark_brown_02": "logs in the hearth",
 }
+HDRIS = {"qwantani_night_puresky": "night sky with moon (graded violet in the renders)"}
 MAPS = {"Diffuse": "col", "nor_gl": "nrm", "Rough": "rgh", "AO": "ao"}
 
 
@@ -48,4 +57,11 @@ if __name__ == "__main__":
                 open(out, "wb").write(get(url))
         credits[sid] = dict(use=use, source=f"https://polyhaven.com/a/{sid}", license="CC0")
         print("ok", sid)
+    for hid, use in HDRIS.items():
+        files = json.loads(get(f"https://api.polyhaven.com/files/{hid}"))
+        out = os.path.join(SRC, f"{hid}.hdr")
+        if not os.path.exists(out):
+            open(out, "wb").write(get(files["hdri"]["2k"]["hdr"]["url"]))
+        credits[hid] = dict(use=use, source=f"https://polyhaven.com/a/{hid}", license="CC0")
+        print("ok", hid)
     json.dump(credits, open(os.path.join(HERE, "SCANS_CC0.json"), "w"), indent=1)

@@ -5,8 +5,8 @@
  "meshparts": {
   "Lantern_Post_Flame": 24,
   "Lantern_Post_Iron": 710,
-  "Lantern_Post_StoneAtlas": 28,
-  "Lantern_Post_WindowGlow": 44
+  "Lantern_Post_LampGlass": 44,
+  "Lantern_Post_StoneAtlas": 28
  },
  "size_studs": [
   3.47,

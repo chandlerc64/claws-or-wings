@@ -1,4 +1,4 @@
-"""make_textures.py - painterly PBR texture library for the Hollowmere town kit (Dark Fantasy 3).
+"""make_textures.py - PBR texture library (scanned CC0 surfaces + procedural maps) for the Hollowmere town kit (Dark Fantasy 3).
 
 All textures are generated here from noise (no downloaded or third-party images).
 Two kinds:
@@ -215,7 +215,7 @@ def cloth(report):
 
 def soot(report):
     n1 = fbm(N, 5, 81); n2 = fbm(N, 40, 82, 4)
-    col = hexc("#1a1716")[None, None] * (1 + n1[..., None] * 0.3 + n2[..., None] * 0.2)
+    col = hexc("#0f0d0c")[None, None] * (1 + n1[..., None] * 0.3 + n2[..., None] * 0.2)
     save("Soot", np.broadcast_to(col, (N, N, 3)).copy(), n2 * 0.4, 0.95 + n2 * 0.03, 2.5, report=report)
 
 
@@ -351,20 +351,24 @@ def edge_mask(C):
     return np.minimum.reduce([xx, 1 - xx, yy, 1 - yy]), yy
 
 
-def atlas_from_scans(name, sids, tones, seed, kind, report, moss_sid="mossy_rock"):
-    """4x4 cells of 256: each cell a different crop of a scan, recoloured to its own tone, with a pillowed
-    bevel normal, a subtle worn rim, AO pits and (stone/cobble) moss on the top rim from the moss scan."""
+def atlas_from_scans(name, sids, tones, seed, kind, report, moss_sid="mossy_rock", damp_sids=None):
+    """4x4 cells of 256: each cell a different crop of a scan, levelled to its own natural tone (the scan's own
+    hue kept), AO multiplied in, slight grime toward the joints.  Photoreal pass (2026-12-17): no painted rims, no
+    pillow normals, no tint washes.  Stone / cobble cells 12-15 are DAMP BASE stones (darker, moss and lichen
+    creeping up from the bottom and in the cracks): kit.stone_cell() gives them to the lowest courses only."""
     C = 256
     rr = np.random.default_rng(seed)
     scans = [load_scan(s) for s in sids]
+    damp = [load_scan(s) for s in (damp_sids or sids)]
     moss = load_scan(moss_sid)
     col = np.zeros((N, N, 3)); nrm = np.zeros((N, N, 3)); rgh = np.zeros((N, N))
     edge, yy = edge_mask(C)
     for i in range(16):
         cy, cx = divmod(i, 4)
-        sc = scans[i % len(scans)]
+        is_damp = kind in ("stone", "cobble") and i >= 12
+        sc = (damp if is_damp else scans)[i % len(scans if not is_damp else damp)]
         H = sc["col"].shape[0]
-        crop = int(H * rr.uniform(0.18, 0.28))
+        crop = int(H * rr.uniform(0.22, 0.34))
         x0 = rr.integers(0, H - crop); y0 = rr.integers(0, H - crop)
         def cut(a, mode):
             if a is None:
@@ -374,45 +378,145 @@ def atlas_from_scans(name, sids, tones, seed, kind, report, moss_sid="mossy_rock
             return np.asarray(im).astype(np.float64) / 255.0
         c = cut(sc["col"], "RGB"); n = cut(sc["nrm"], "RGB"); r = cut(sc["rgh"], "L"); ao = cut(sc["ao"], "L")
         if ao is not None:
-            c = c * (1 - 0.6 * (1 - ao[..., None]))
+            c = c * (1 - 0.55 * (1 - ao[..., None]))
         tone = tones[i % len(tones)]
-        ml = rr.uniform(0.85, 1.15) * {"stone": 0.36, "cobble": 0.37, "terracotta": 0.31, "slate": 0.22}[kind]
-        c = level(c, tone, ml, sat=0.45 if kind == "terracotta" else 0.6)
-        # pillowed face: bevel height -> normal, blended with the scan normal
+        base_l = {"stone": 0.21, "cobble": 0.21, "terracotta": 0.27, "slate": 0.15}[kind]
+        ml = rr.uniform(0.80, 1.18) * base_l * (0.78 if is_damp else 1.0)
+        c = level(c, tone, ml, sat=0.8 if kind in ("stone", "cobble") else (0.45 if kind == "slate" else 0.7), keep=1.15)
+        # grime toward the joints: the edges of every stone / shingle hold dirt (no light rim)
+        g = 1 - np.clip(edge / 0.09, 0, 1)
+        nz = pnoise(C, 8, seed + i * 13)
+        c = c * (1 - (g * (0.28 + 0.12 * nz))[..., None])
         if kind in ("stone", "cobble"):
-            dome = 1 - (1 - np.clip(edge / (0.22 if kind == "stone" else 0.35), 0, 1)) ** 2
-            rimw = 0.10
+            if is_damp:
+                mc = level(cut(moss["col"], "RGB"), "#2f5a50", 0.13, sat=0.8)          # teal moss (gothic pass)
+                up = np.clip(((yy - 0.45) + nz * 0.25) / 0.55, 0, 1) ** 1.3           # creeps up from the bottom
+                cracks = np.clip((0.42 - (ao if ao is not None else 0.5)) * 4, 0, 1)   # and sits in the scan's cracks
+                mm = np.clip(np.maximum(up, cracks * 0.8) * (0.6 + 0.6 * np.clip(pnoise(C, 14, seed + i) + 0.4, 0, 1)), 0, 0.92)
+                c = c * (1 - mm[..., None]) + mc * mm[..., None]
+                r = r * (1 - mm) + 0.97 * mm
+                r = r - 0.08 * (1 - mm)                                               # wet stone, slightly glossier
+            if kind == "cobble":
+                r = r - 0.10 * np.clip(edge / 0.3, 0, 1)                              # worn tops polished by feet
         else:
-            dome = np.clip(edge / 0.06, 0, 1) * 0.5 + (1 - yy) * 0.0
-            rimw = 0.06
-        hn = normal_from_height(dome, 18.0 if kind in ("stone", "cobble") else 8.0)
-        nn = (n * 2 - 1) + (hn * 2 - 1) * np.array([1, 1, 0])
-        nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
-        n = nn * 0.5 + 0.5
-        rim = 1 - np.clip(edge / rimw, 0, 1)
-        c = c * (1 + rim[..., None] * 0.18)                       # subtle worn edge
-        if kind in ("stone", "cobble"):
-            mc = cut(moss["col"], "RGB")
-            mc = level(mc, "#3f8a62", 0.30, sat=1.0)
-            nz = pnoise(C, 10, seed + i * 7)
-            reach = 0.20 if kind == "stone" else 0.26
-            mm = np.clip((reach - (yy + nz * 0.08)) / reach, 0, 1) ** 1.5
-            mm = np.maximum(mm, np.clip((0.05 - edge) / 0.05, 0, 1) * np.clip(0.5 + nz, 0, 1) * 0.7)
-            if rr.random() < 0.3:
-                mm = np.maximum(mm, np.clip(pnoise(C, 4, seed + i) * 1.5, 0, 1) * 0.8)
-            c = c * (1 - mm[..., None] * 0.85) + mc * mm[..., None] * 0.85
-            r = r * (1 - mm) + 0.95 * mm
-        else:
-            # shingle butt edge (image bottom) darker, top tucked under the course above
-            c = c * (1 - (np.clip((yy - 0.82) / 0.18, 0, 1) * 0.35)[..., None])
-            if kind == "terracotta" and rr.random() < 0.4:
-                mc = level(cut(moss["col"], "RGB"), "#6f7f48", 0.32, sat=1.0)
-                lm = np.clip(pnoise(C, 5, seed + i * 3) * 1.6 - 0.3, 0, 1) * 0.6
+            # shingle butt edge (image bottom) darker / sooty, top tucked under the course above
+            c = c * (1 - (np.clip((yy - 0.80) / 0.20, 0, 1) * 0.35)[..., None])
+            lich = rr.random()
+            if lich < (0.45 if kind == "terracotta" else 0.3):
+                mc = level(cut(moss["col"], "RGB"), "#7a7c52" if kind == "terracotta" else "#4f6662", 0.24, sat=0.7)
+                lm = np.clip(pnoise(C, 6, seed + i * 3) * 1.8 - 0.45, 0, 1) * rr.uniform(0.35, 0.75)
                 c = c * (1 - lm[..., None]) + mc * lm[..., None]
-        r = 0.80 + (r - r.mean()) * 1.4 if kind != "slate" else 0.62 + (r - r.mean()) * 1.4
+        rmean = {"stone": 0.80, "cobble": 0.70, "terracotta": 0.78, "slate": 0.58}[kind]
+        r = rmean + (r - r.mean()) * 1.6
         sl = (slice(cy * C, (cy + 1) * C), slice(cx * C, (cx + 1) * C))
         col[sl] = c; nrm[sl] = n; rgh[sl] = r
     write_set(name, col, nrm, rgh, None, report)
+
+
+# ---------------------------------------------------------------- photoreal-pass procedural maps (no scan covers them)
+def amber_glass(report):
+    """leaded window glass: hand-blown amber, every quarry a slightly different tone, seeds (bubbles), ream streaks.
+    Colour = base colour AND emission colour (WindowGlow).  Kept below white so the bloom stays amber."""
+    big = fbm(N, 3, 701, 3); mid = fbm(N, 12, 702, 3); streak = pnoise(N, 40, 703, aniso=(1.0, 9.0))
+    pale, mid_c, deep = hexc("#f2b768"), hexc("#d9822b"), hexc("#9c4a14")
+    t = np.clip(0.5 + big * 0.9 + mid * 0.35, 0, 1)
+    col = mix(mix(pale[None, None], mid_c[None, None], smooth(0.0, 0.55, t)), deep[None, None], smooth(0.55, 1.0, t))
+    col = col * (1 + streak[..., None] * 0.10)
+    r = np.random.default_rng(704)
+    seeds = np.zeros((N, N))
+    for _ in range(900):
+        y, x = r.integers(0, N, 2); rad = r.uniform(1.2, 3.5)
+        yy, xx = np.ogrid[-6:7, -6:7]
+        d = np.clip(1 - np.sqrt(yy ** 2 + xx ** 2) / rad, 0, 1)
+        seeds[np.ix_((np.arange(-6, 7) + y) % N, (np.arange(-6, 7) + x) % N)] += d
+    col = col * (1 - np.clip(seeds, 0, 1)[..., None] * 0.35)
+    dirt = smooth(0.25, 0.8, fbm(N, 5, 705, 4))                     # grime film on old glass
+    col = mix(col, hexc("#3a2a18")[None, None], dirt * 0.35)
+    h = streak * 0.6 + mid * 0.4 - seeds * 0.5
+    save("AmberGlass", col, h, 0.10 + dirt * 0.35 + np.abs(streak) * 0.05, 3.0, report=report)
+
+
+def flame_cards(report):
+    """4 flame tongues side by side (256 x 512 each), RGBA: colour from temperature, alpha from density.
+    Used on crossed emissive cards in the hearth, candles and lanterns (Roblox: the same image on a Fire /
+    ParticleEmitter, or the cards with SurfaceAppearance AlphaMode Transparency)."""
+    W, H = 1024, 512
+    out = np.zeros((H, W, 4))
+    yy, xx = np.mgrid[0:H, 0:256]
+    y = 1 - yy / (H - 1.0)                                          # 0 bottom, 1 top
+    turb_full = fbm(1024, 10, 711, 5)
+    for k in range(4):
+        rr = np.random.default_rng(720 + k)
+        t1 = turb_full[:H, k * 256:(k + 1) * 256]
+        t2 = np.roll(turb_full, 300 * k, 0)[:H, :256]
+        sway = np.sin(y * rr.uniform(4, 7) + rr.uniform(0, 6)) * 0.08 * y + t1 * 0.14 * y
+        x = (xx / 255.0 - 0.5) - sway
+        width = 0.47 * np.clip(1 - y, 0, 1) ** 0.75 * (0.75 + 0.25 * np.sin(y * 3.1)) + 0.02
+        d = np.abs(x) / (width + 1e-6)
+        dens = np.clip(1 - d, 0, 1) ** 0.9 * smooth(0.0, 0.07, y)
+        dens = dens * smooth(0.25, 0.0, (y - 0.55) + t2 * 0.35 - 0.12)   # broken tongues at the top
+        dens = np.clip(dens * (0.85 + 0.45 * t2), 0, 1)
+        temp = np.clip(dens * 1.35 - y * 0.35, 0, 1)
+        c = np.where(temp[..., None] > 0.62, mix(hexc("#ffa53a")[None, None], hexc("#ffdc94")[None, None], smooth(0.62, 0.98, temp)),
+                     mix(hexc("#b8360a")[None, None], hexc("#ffa53a")[None, None], smooth(0.10, 0.62, temp)))
+        out[:, k * 256:(k + 1) * 256, :3] = c
+        out[:, k * 256:(k + 1) * 256, 3] = smooth(0.03, 0.45, dens)
+    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(HERE, "FlameCard_Color.png"))
+    report["FlameCard"] = dict(size=[W, H], kind="rgba emissive cards")
+    print("FlameCard", report["FlameCard"])
+
+
+def grime_decals(report):
+    """RGBA decal sheets for plaster and timber: GrimeStreak (water streaks under sills and eaves; image top =
+    the drip line) and GrimeBase (rising damp, mud splash and moss along the foot of a wall; image bottom = ground).
+    Tiles horizontally."""
+    for name, seed, down in (("GrimeStreak", 731, True), ("GrimeBase", 741, False)):
+        yy, xx = np.mgrid[0:512, 0:N]
+        y = yy / 511.0                                                  # 0 top, 1 bottom
+        cols = pnoise(N, 60, seed, aniso=(1.0, 40.0))[:512]             # vertical runs
+        n1 = fbm(N, 8, seed + 1, 4)[:512]
+        if down:
+            length = 0.35 + 0.65 * np.clip(cols * 0.9 + 0.45, 0, 1)
+            a = np.clip(1 - y / (length + 1e-6), 0, 1) ** 1.6 * np.clip(cols + 0.35, 0, 1) * 1.3
+            a = np.clip((a + (1 - smooth(0.0, 0.08, y)) * 0.55) * 1.7, 0, 1) * (0.7 + 0.3 * n1)
+            c = mix(hexc("#1c1e20")[None, None], hexc("#26443e")[None, None], smooth(0.0, 0.6, n1))
+        else:
+            h = 0.45 + 0.35 * n1 + 0.1 * cols
+            a = smooth(0.0, 1.0, (y - (1 - h)) / (h + 1e-6)) * 0.95
+            moss = smooth(0.1, 0.6, fbm(N, 14, seed + 2, 3)[:512]) * smooth(0.55, 1.0, y)
+            c = mix(hexc("#22252a")[None, None], hexc("#284a42")[None, None], moss)
+        rgba = np.concatenate([np.broadcast_to(c, (512, N, 3)), np.clip(a, 0, 0.92)[..., None]], -1)
+        Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(HERE, f"{name}_Color.png"))
+        Image.fromarray((np.full((512, N), 0.93) * 255).astype(np.uint8), "L").save(os.path.join(HERE, f"{name}_Roughness.png"))
+        report[name] = dict(size=[N, 512], alpha_mean=round(float(a.mean()), 3))
+        print(name, report[name])
+
+
+def fungal_skin(report):
+    """mushroom cap skin: the rock_face scan levelled to a plum-brown, broken by areolate cracking (Voronoi cell
+    borders) that shows the paler flesh underneath, fine radial fibrils, a moist sheen.  Tiles."""
+    s = load_scan("rock_face", N)
+    base = level(s["col"] * (1 - 0.4 * (1 - s["ao"][..., None])), "#55323d", 0.15, sat=0.4)
+    r = np.random.default_rng(801)
+    pts = r.random((70, 2)) * N
+    yy, xx = np.mgrid[0:N, 0:N]
+    d1 = np.full((N, N), 1e9); d2 = np.full((N, N), 1e9)
+    for (px, py) in pts:                                     # periodic F1/F2 distances
+        dx = np.abs(xx - px); dx = np.minimum(dx, N - dx)
+        dy = np.abs(yy - py); dy = np.minimum(dy, N - dy)
+        d = np.sqrt(dx * dx + dy * dy)
+        m = d < d1
+        d2 = np.where(m, d1, np.minimum(d2, d)); d1 = np.where(m, d, d1)
+    edge = d2 - d1
+    warp = fbm(N, 10, 802, 3)
+    crack = (1 - smooth(0.6, 2.6 + warp * 1.5, edge)) * smooth(-0.05, 0.25, fbm(N, 3, 805, 3))
+    flesh = hexc("#b59a86")
+    col = mix(base, flesh[None, None] * (0.7 + 0.2 * warp[..., None]), crack * 0.7)
+    fib = pnoise(N, 120, 803, aniso=(1.0, 14.0)) * 0.06
+    col = col * (1 + fib[..., None])
+    h = -crack * 1.0 + fbm(N, 30, 804, 3) * 0.2 + fib
+    rough = 0.42 + crack * 0.4 + np.abs(warp) * 0.1
+    save("MushroomSkin", col, h, rough, 5.0, report=report)
 
 
 def iron_metal(col):
@@ -422,22 +526,27 @@ def iron_metal(col):
 
 if __name__ == "__main__":
     rep = {}
-    # photo-real scan-based sets
-    atlas_from_scans("StoneAtlas", ["rock_pitted_mossy", "lichen_rock", "rock_pitted_mossy"],
-                     ["#4A4A55", "#6B6658", "#555b52", "#4c5262", "#6f6252", "#5d5a63", "#5a6158", "#666059"], 200, "stone", rep)
-    atlas_from_scans("CobbleAtlas", ["rock_pitted_mossy", "lichen_rock", "rock_pitted_mossy"], ["#4f4d5e", "#5b5866", "#46505a", "#625a5a", "#575f63", "#4a4658"], 300, "cobble", rep)
-    atlas_from_scans("TerracottaAtlas", ["clay_floor_001"], ["#8A4A2E", "#7a4430", "#8e5a3e", "#6e3a26", "#7f4c36", "#93583a"], 400, "terracotta", rep)
-    atlas_from_scans("SlateAtlas", ["slate_floor"], ["#2C2F3A", "#353849", "#2a2c35", "#3a3a4a", "#30343f", "#3b3550"], 500, "slate", rep)
-    tiling_from_scan("Mortar", "mossy_rock", "#2f7a5a", 0.22, 0.93, rep, sat=0.9)
-    tiling_from_scan("Timber", "fine_grained_wood", "#3a2a1e", 0.17, 0.72, rep, rot=1)
-    tiling_from_scan("Wood", "fine_grained_wood", "#6b4a30", 0.30, 0.66, rep, rot=1)
-    tiling_from_scan("Planks", "dark_wooden_planks", "#5a4030", 0.22, 0.74, rep)
-    tiling_from_scan("DoorPlanks", "weathered_brown_planks", "#5a3c28", 0.24, 0.78, rep)
-    tiling_from_scan("Plaster", "clay_plaster", "#a8946e", 0.52, 0.92, rep, sat=0.6)
+    # photo-real scan-based sets (photoreal pass 2026-12-17: natural stone, no tint washes, damp base cells)
+    # gothic pass (2026-12-17): dark blue-grey limestone / basalt, cool, never warm
+    stone_tones = ["#5d636b", "#545a62", "#666b70", "#4f555c", "#6a6e72", "#585e66", "#61666a", "#50565e"]
+    atlas_from_scans("StoneAtlas", ["rock_face_03", "rock_face", "rock_face_03"], stone_tones, 200, "stone", rep,
+                     damp_sids=["mossy_rock"])
+    atlas_from_scans("CobbleAtlas", ["rock_face_03", "rock_face"], ["#585c61", "#62666a", "#51555a", "#5e6166", "#56595d"], 300,
+                     "cobble", rep, damp_sids=["mossy_rock"])
+    atlas_from_scans("TerracottaAtlas", ["clay_floor_001"], ["#8a5038", "#7c4632", "#90603f", "#6e3d2b", "#84513a", "#975e40"], 400, "terracotta", rep)
+    atlas_from_scans("SlateAtlas", ["slate_floor"], ["#3c4249", "#353b42", "#454a50", "#3a3f44", "#32373d", "#41464b"], 500, "slate", rep)
+    tiling_from_scan("Mortar", "brown_mud_leaves_01", "#3a4442", 0.12, 0.95, rep, sat=0.6)
+    tiling_from_scan("Timber", "old_planks_02", "#3d342c", 0.15, 0.80, rep, rot=1, sat=0.7, rough_widen=1.6)
+    tiling_from_scan("Wood", "fine_grained_wood", "#6b4a30", 0.26, 0.62, rep, rot=1, rough_widen=1.6)
+    tiling_from_scan("Planks", "dark_wooden_planks", "#5a4030", 0.21, 0.72, rep, rough_widen=1.6)
+    tiling_from_scan("DoorPlanks", "weathered_brown_planks", "#45342a", 0.15, 0.80, rep, rough_widen=1.6)
+    tiling_from_scan("Plaster", "worn_mossy_plasterwall", "#8c8a84", 0.27, 0.90, rep, sat=0.6, rough_widen=1.6)
     tiling_from_scan("Iron", "rusty_metal_02", "#3a3836", 0.17, 0.6, rep, sat=0.25, metal=iron_metal)
-    tiling_from_scan("MushroomSkin", "rock_pitted_mossy", "#6b2e6e", 0.24, 0.55, rep, sat=0.35)
-    tiling_from_scan("MushroomGill", "clay_plaster", "#c3aecb", 0.55, 0.85, rep, sat=0.3)
-    tiling_from_scan("Dirt", "dirt_floor", "#3a3128", 0.22, 0.95, rep)
-    # procedural (no scan needed)
+    fungal_skin(rep)
+    tiling_from_scan("MushroomGill", "clay_plaster", "#9e8a78", 0.32, 0.85, rep, sat=0.3)
+    tiling_from_scan("Dirt", "forest_ground_04", "#3c3832", 0.16, 0.92, rep, sat=0.8)
+    tiling_from_scan("Bark", "bark_brown_02", "#4a3b2c", 0.18, 0.88, rep, sat=0.55)
+    # procedural (no scan covers them)
     felt(rep); cloth(rep); soot(rep); wax(rep); sign(rep)
+    amber_glass(rep); flame_cards(rep); grime_decals(rep)
     json.dump(rep, open(os.path.join(HERE, "texture_report.json"), "w"), indent=1)
