@@ -1,0 +1,293 @@
+{
+ "set": "Ironbound",
+ "body": "locked R15 Man (art/armor/r15/reference)",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space",
+ "meshes": {
+  "Ironbound_Head": {
+   "part": "Head",
+   "tris": 2960,
+   "c": [
+    0.0,
+    0.0671,
+    -0.0441
+   ],
+   "s": [
+    1.44,
+    1.72,
+    1.7268
+   ],
+   "texture": "IB_Head.png",
+   "pieces": [
+    "IB_Helm",
+    "IB_Bevor"
+   ]
+  },
+  "Ironbound_LeftFoot": {
+   "part": "LeftFoot",
+   "tris": 668,
+   "c": [
+    -0.0,
+    -0.1765,
+    -0.0016
+   ],
+   "s": [
+    0.8298,
+    0.6058,
+    1.423
+   ],
+   "texture": "IB_Legs.png",
+   "pieces": [
+    "IB_L_Sabaton"
+   ]
+  },
+  "Ironbound_LeftHand": {
+   "part": "LeftHand",
+   "tris": 888,
+   "c": [
+    0.0288,
+    -0.0397,
+    0.0463
+   ],
+   "s": [
+    1.0315,
+    0.8,
+    1.0952
+   ],
+   "texture": "IB_Arms.png",
+   "pieces": [
+    "IB_L_Gauntlet"
+   ]
+  },
+  "Ironbound_LeftLowerArm": {
+   "part": "LeftLowerArm",
+   "tris": 1152,
+   "c": [
+    -0.0006,
+    0.0245,
+    0.0075
+   ],
+   "s": [
+    1.0452,
+    1.1582,
+    1.1495
+   ],
+   "texture": "IB_Arms.png",
+   "pieces": [
+    "IB_L_Couter",
+    "IB_L_Vambrace"
+   ]
+  },
+  "Ironbound_LeftLowerLeg": {
+   "part": "LeftLowerLeg",
+   "tris": 892,
+   "c": [
+    -0.0612,
+    0.144,
+    -0.0724
+   ],
+   "s": [
+    0.8713,
+    1.1176,
+    1.2145
+   ],
+   "texture": "IB_Legs.png",
+   "pieces": [
+    "IB_L_Poleyn",
+    "IB_L_Greave"
+   ]
+  },
+  "Ironbound_LeftUpperArm": {
+   "part": "LeftUpperArm",
+   "tris": 2352,
+   "c": [
+    -0.1965,
+    0.5033,
+    -0.0203
+   ],
+   "s": [
+    1.3702,
+    1.3587,
+    1.44
+   ],
+   "texture": "IB_Arms.png",
+   "pieces": [
+    "IB_L_Pauldron",
+    "IB_L_Rerebrace"
+   ]
+  },
+  "Ironbound_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 864,
+   "c": [
+    -0.1614,
+    -0.0053,
+    -0.0996
+   ],
+   "s": [
+    1.0418,
+    1.366,
+    1.2687
+   ],
+   "texture": "IB_Legs.png",
+   "pieces": [
+    "IB_L_Tasset1",
+    "IB_L_Tasset2",
+    "IB_L_Cuisse"
+   ]
+  },
+  "Ironbound_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 1228,
+   "c": [
+    0.0,
+    -0.1697,
+    0.0182
+   ],
+   "s": [
+    1.98,
+    0.62,
+    1.54
+   ],
+   "texture": "IB_Torso.png",
+   "pieces": [
+    "IB_Belt",
+    "IB_Fauld1",
+    "IB_Fauld2"
+   ]
+  },
+  "Ironbound_RightFoot": {
+   "part": "RightFoot",
+   "tris": 668,
+   "c": [
+    -0.0,
+    -0.1765,
+    -0.0015
+   ],
+   "s": [
+    0.8298,
+    0.6058,
+    1.423
+   ],
+   "texture": "IB_Legs.png",
+   "pieces": [
+    "IB_R_Sabaton"
+   ]
+  },
+  "Ironbound_RightHand": {
+   "part": "RightHand",
+   "tris": 888,
+   "c": [
+    -0.0288,
+    -0.0397,
+    0.0463
+   ],
+   "s": [
+    1.0315,
+    0.8,
+    1.0952
+   ],
+   "texture": "IB_Arms.png",
+   "pieces": [
+    "IB_R_Gauntlet"
+   ]
+  },
+  "Ironbound_RightLowerArm": {
+   "part": "RightLowerArm",
+   "tris": 1152,
+   "c": [
+    0.0006,
+    0.0245,
+    0.0075
+   ],
+   "s": [
+    1.0452,
+    1.1582,
+    1.1495
+   ],
+   "texture": "IB_Arms.png",
+   "pieces": [
+    "IB_R_Couter",
+    "IB_R_Vambrace"
+   ]
+  },
+  "Ironbound_RightLowerLeg": {
+   "part": "RightLowerLeg",
+   "tris": 892,
+   "c": [
+    0.0612,
+    0.144,
+    -0.0724
+   ],
+   "s": [
+    0.8713,
+    1.1176,
+    1.2145
+   ],
+   "texture": "IB_Legs.png",
+   "pieces": [
+    "IB_R_Poleyn",
+    "IB_R_Greave"
+   ]
+  },
+  "Ironbound_RightUpperArm": {
+   "part": "RightUpperArm",
+   "tris": 2352,
+   "c": [
+    0.1964,
+    0.5033,
+    -0.0203
+   ],
+   "s": [
+    1.3702,
+    1.3587,
+    1.44
+   ],
+   "texture": "IB_Arms.png",
+   "pieces": [
+    "IB_R_Pauldron",
+    "IB_R_Rerebrace"
+   ]
+  },
+  "Ironbound_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 864,
+   "c": [
+    0.1614,
+    -0.0053,
+    -0.0995
+   ],
+   "s": [
+    1.0418,
+    1.366,
+    1.2687
+   ],
+   "texture": "IB_Legs.png",
+   "pieces": [
+    "IB_R_Tasset1",
+    "IB_R_Tasset2",
+    "IB_R_Cuisse"
+   ]
+  },
+  "Ironbound_UpperTorso": {
+   "part": "UpperTorso",
+   "tris": 3532,
+   "c": [
+    0.0072,
+    -0.0953,
+    0.0978
+   ],
+   "s": [
+    2.1591,
+    2.6751,
+    2.2209
+   ],
+   "texture": "IB_Torso.png",
+   "pieces": [
+    "IB_Gorget",
+    "IB_Breastplate",
+    "IB_Lame1",
+    "IB_Cape"
+   ]
+  }
+ }
+}

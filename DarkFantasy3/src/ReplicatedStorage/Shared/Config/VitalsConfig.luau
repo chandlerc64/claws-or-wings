@@ -19,11 +19,11 @@ return {
 	-- Number (show "value / max" on the bar).
 	Rows = {
 		{ Height = 0.5, Bars = {
-			{ Name = "Health", Palette = "Red", Icon = "VitalHealth", Value = "Health", Number = true },
+			{ Name = "Health", Palette = "Rust", Icon = "VitalHealth", Value = "Health", Number = true },
 		} },
 		{ Height = 0.34, Bars = {
-			{ Name = "Mana", Palette = "Blue", Icon = "VitalMana", Value = "Mana", Number = true },
-			{ Name = "Stamina", Palette = "Green", Icon = "VitalStamina", Value = "Stamina", Number = false },
+			{ Name = "Mana", Palette = "Steel", Icon = "VitalMana", Value = "Mana", Number = true },
+			{ Name = "Stamina", Palette = "Amber", Icon = "VitalStamina", Value = "Stamina", Number = false },
 		} },
 	},
 	Gap = 0.12, -- share of the group height between rows

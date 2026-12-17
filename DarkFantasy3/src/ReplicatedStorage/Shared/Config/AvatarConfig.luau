@@ -66,6 +66,14 @@ return {
 	},
 	DefaultClass = "Ironbound", -- class until the player picks one (ClassService) or `outfit <class>` (Cmdr)
 
+	-- Helms: when a worn set has a piece riding HelmPart, the head and everything on it (face, hair, hats) are hidden
+	-- (Transparency 1), so nothing pokes through the helm (the dynamic head's corners stand out of a round helm).
+	-- Taken off again when a set without a helm is worn. HiddenAttribute marks what was hidden, with its old value.
+	HideUnderHelm = {
+		HelmPart = "Head",
+		HiddenAttribute = "HiddenUnderHelm",
+	},
+
 	-- Under-suit: the body below the head is painted in the class colour (through the character's BodyColors; the head
 	-- keeps Skin) and any classic Shirt, Pants or ShirtGraphic is stripped, so no bare body shows between armour pieces
 	-- (or, while the armour is being rebuilt, at all). ShopService gives the shopkeepers the same suit. Reapplied on every
@@ -106,8 +114,9 @@ return {
 	ItemAttribute = "OutfitItem",
 
 	-- First person: the arm parts that stay drawn, with the outfit pieces riding on them (the default camera hides the
-	-- whole character when zoomed in).
-	FirstPersonParts = { "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand" },
+	-- whole character when zoomed in). Not the upper arms: on the locked Man body they sit beside the eye and, with
+	-- their armour hidden (FirstPersonHideOutfit), read as two flat bare slabs filling the bottom corners (run 889).
+	FirstPersonParts = { "LeftLowerArm", "LeftHand", "RightLowerArm", "RightHand" },
 	-- Outfit pieces (not the body parts under them) that are NOT drawn in first person, by the body part they ride on
 	-- (their attribute Part). Big shoulder plates and sleeves fill the screen from the eye; the forearms, hands, legs and
 	-- the weapon stay drawn because they are the combat read. Only this player's own view changes (LocalTransparencyModifier);

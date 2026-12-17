@@ -1718,7 +1718,39 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   - Atlas (piece 1459): integrates both.
 - Still on Chandler: HANDCHECK.md (2 players and audio), the blood on/off choice (`CombatFxConfig.Blood`), and publishing (PUBLISH.md).
 
-## Session 22t (2026-12-17): every character locked to ONE R15 body (Atlas, run 887), place v101
+## Session 22s (2026-12-17): HUD colour pass, no more simulator neon (Rook, run 885)
+
+**What changed**
+- **Vitals bars** (`VitalsConfig` palettes): health uses `Rust` (deep oxblood to rust, was the kit's hot-pink `Red`), stamina uses
+  `Amber` (dull bone-amber, was lime `Green`) and mana uses `Steel` (cold steel-blue, was cyan `Blue`). White value text keeps its ink outline.
+- **SKILL reads as blackened iron.** It looked silver because of the pack's `Container.Effect` (white diagonal stripes at 0.5 over the
+  face) and the white `Inner` rim stroke. Palettes can now set `Rim` and `Sheen = { Color, Transparency }` (`UiPackConfig.Colors`),
+  and `Core.Paint` applies them. A palette without them gets the pack's own look back (`UiPackConfig.Sheen`/`Rim`; a plain rim stroke's
+  original colour is recorded as attribute `PackColor`), so kit buttons are unchanged and a repaint never keeps a dull sheen.
+  `Iron` is darker with a dull sheen; `Blood` (STRIKE) got a dull warm sheen too.
+- **Settings value buttons**: On = `Ember` (iron face, ember rim and lip, warm glow), Off = `Iron`, SKIP = `Blood` (was Green / Gray / Red).
+- **Settings descriptions at one size**: `UpgradesView:EvenText()` finds the size TextScaled would give the hardest-to-fit visible
+  description (TextService:GetTextBoundsAsync, in the layout box at UIScale 1), then caps every description with a UITextSizeConstraint at
+  that size. It re-fits on resize. SettingsMenu calls it after each refresh. The Sounds line is now "Effects and ambience": at 30
+  characters, "Combat, footsteps and ambience" dragged all three down to a size too small to read on a phone.
+
+**Checked**: `node tools/check.js` passes. There was no free Studio on this PC (only another person's place was open), so the shots in
+`docs/shots/hud_run885/` are PREVIEWS: the pack's layer recipe (from `assets/ui/GameUI.json`), drawn with the real palettes over the run-872
+captures (`make_previews.py`). `recipe_check_old_palettes.png` redraws the OLD palettes and matches the real capture (silver SKILL, the same
+stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 after the push.
+
+**Gotcha**: over a dark face, the pack's white `Effect` stripes and `Inner` rim read as polished metal. Dark palettes need their own dull Sheen/Rim.
+- **Decision (Chandler, 2026-12-17):** blood stays ON (`CombatFxConfig.Blood = true`, the questionnaire answer is Mild). Agents may publish and run playtests without asking him.
+- **Run 885, round 2:** still no free Studio on Rook's PC (only another person's place, mid-playtest). The in-engine after shots and the
+  EvenText check move to Atlas's DF3 integration (piece 1459).
+
+## Session 22t (2026-12-17): armour + characters torn down, R15 lock (Rook lead, run 887)
+
+- Chandler rejected the pass-3 sets AND the blocky characters ("look like shit"). Seen in `docs/shots/armor_pass3/01` and `run872/05`: the plates are crate-like boxes on the classic blocky body, the metal is lilac-washed, and the textures are blobby noise.
+- Plan items: 1 is reopened. Item 22 (Atlas, piece 1464) locks every player, respawn and shopkeeper to ONE real R15 model, parks ClassOutfits in `ServerStorage.DF3_ParkedPass3`, and exports the base to `art/armor/r15/reference/` (r15_model.json and the part meshes). Item 23 (Rook, piece 1465, starts after Atlas) rebuilds the armour on that model, Ironbound first as the demo, judged in Studio under DF3 lighting.
+- `art/armor/blocky/` and `r15_blocky_official.json` are retired as design references. Forge's gorget is moot.
+- Lesson: the body itself has to read well before any armour goes on it. Check the base character in game lighting first.
+## Session 22u (2026-12-17): every character locked to ONE R15 body (Atlas, run 887), place v101
 - Chandler rejected the blocky R15 body and the pass-3 rigid sets ("look like shit"). **Every player, respawn and
   shopkeeper now loads the same R15 body**: Roblox's free **Man** bundle (238), body parts 86500008 (torso) /
   86500054 / 86500036 (arms) / 86500064 / 86500078 (legs), head 10725826963 (Man Face dynamic head), hair 62234425.
@@ -1749,3 +1781,63 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   to 0 (first person hides the body).
 - TODO (Rook, item 23): build the armour on this body into `ServerStorage.ClassArmour/<Class>` (attributes Part and
   Offset). The Man smirk face is cartoony: a helm covers it, or swap `AvatarConfig.Body.Head` (and re-export).
+
+## Session 22v (2026-12-17): Ironbound rebuilt on the locked R15 body (Rook, run 887 piece 1465)
+- New set, from scratch: `art/armor/r15/ironbound/` (build_ironbound.py, README, renders/ironbound_preview.jpg, export/).
+  - Method: the kit's plate toolkit (copied to `art/armor/r15/kit/`). Every band is fitted to cross-sections of the Man
+    body's real part meshes and splits at the real joint pivots.
+  - Look: blackened matte iron, aged brass trim, oxblood cape.
+  - 15 GLBs, one per body part, 21,352 tris. QA (blender-asset-qa, roblox profile) passes with 0 errors.
+  - GLB bboxes read back equal to parts.json.
+- Code: `AvatarConfig.HideUnderHelm` + `AvatarService.HideHead`. While a worn piece rides Head, the head, its face decals
+  and head accessories (the Man hair) go to Transparency 1, and they are restored when the helm comes off. HideHead
+  runs from Dress and again after Respawn's load, because the hair can arrive late.
+- Gotcha: the dynamic head's mesh can't be read (only its box was exported), and the box corners stand out of any
+  round helm. Hide the head under helms instead of fitting a helm around a box.
+- Lesson: the Blender previews were dim, flat-lit ortho shots; judge the set in Studio. At first the plates read as
+  boxes: high squircle powers (sq 2.5+) and five stacked waist bands. sq around 2.1, a forward peascod bulge and
+  fewer lames fixed it.
+- Next: Atlas uploads as Chandler, builds `ServerStorage.ClassArmour.Ironbound` and shoots it in DF3 (`docs/shots/r15_armor/`).
+  Then Chandler OKs it, and Wizard and Rogue are built the same way.
+
+## Session 22w (2026-12-17): Ironbound (R15 rebuild) live in DF3 and shot in-engine (Atlas, run 889), place v103
+- **Uploads** (Chandler, all 15 Approved, displayName `DF3 IronboundR15 <Part>`): ids in
+  `art/armor/r15/ironbound/export/roblox_ids.json`. The GLBs carry only a base-colour map, so the importer gives each
+  MeshPart a TextureID and no SurfaceAppearance: no metalness at all (nothing for the violet sky to tint).
+- **Built** `ServerStorage.ClassArmour.Ironbound` with `tools/studio_import/build_armour_r15.luau` + DATA from
+  `python -I tools/studio_import/outfit_data.py --r15 Ironbound` (writes `outfit_data_r15.luau`). All 15: theta=180,
+  sizeErr 0.0000, posErr 0.0000 (Head, LowerTorso, Upper/LeftRight arms, hands, RightUpperLeg, feet) or 0.0001
+  (UpperTorso, both LowerArms, LeftUpperLeg, both LowerLegs). Attributes Part/Offset/AssetId, Massless, no
+  collide/query/touch, SmoothPlastic.
+- **Scripts pushed** (Studio == branch): Rook's `HideUnderHelm` (AvatarConfig) + `HideHead` (AvatarService), and my
+  `FirstPersonParts` change (below). Pushed through a private `python -m http.server 35991` on `src/` (sync.js ports
+  may be in use by another run); robloxstudio MCP must use `localhost`, `127.0.0.1` is refused as a private IP.
+- **Checked in a playtest:**
+  - Ironbound: 15 pieces, all textured. Head + Hat1 (hair) Transparency 1; the Man head's face is FaceControls (no
+    Decal), so hiding the head hides it. After a respawn: 15 pieces, head/hair hidden at t = 0, 0.2, 0.5, 1, 2, 4 s.
+  - Class switch Ironbound -> Wizard (0 pieces, head 0, hair 0) -> Ironbound (15, head 1, hair 1).
+  - Smith wears the set (ShopConfig Look.Outfit Ironbound), head and hair hidden.
+  - First person: FirstPersonHideOutfit hides Head/UpperTorso/upper-arm pieces. But the Man body's own upper arms
+    (FirstPersonParts) then showed as two flat bare slabs in the bottom corners (`pc_10_first_person_before_fix.jpg`).
+    Fix: `FirstPersonParts` = lower arms + hands only. After: forearm armour, gauntlet and sword only (`pc_10`).
+  - No script errors; server/client ready.
+- **Shots** `docs/shots/r15_armor/`: PC `pc_01..10` (front, back, 3/4, helm, pauldron, walking + sheet, jumping, three
+  sword swings, Smith, first person) and iPhone 13 landscape `phone_01..07` (front, back, 3/4, helm, walking, jumping,
+  swing). Third person: ShotCam bound at RenderPriority.Last+5, AutoRotate off (the camera lock turns the body to face
+  the camera look, so with AutoRotate on every shot comes out as the back), walking = `hum:Move` bound at
+  RenderPriority.Last (a Heartbeat Move is overwritten by the default controls), poses frozen with AdjustSpeed(0).
+- **Findings for Rook (meshes unchanged):**
+  - Helm: no hair or face through it, ever. The eye slit reads only in the close-up; at full-body distance on PC and
+    phone the visor reads as a plain dark face with no slit (`pc_01`, `phone_01`).
+  - Iron colour: violet-black in the open plaza (violet ambient; `pc_01`, `pc_03`, `phone_01`), dark grey-brown iron
+    under the lanterns (`pc_06`, `pc_07`). The pale painted plate edges read as thin lilac outlines on every plate at
+    full-body distance.
+  - Cape (UpperTorso, IB_Cape): rigid, so when the torso pitches forward (swing 2) the five tongues stick straight out
+    behind like a board (`pc_08c`).
+  - RightUpperArm pauldron: with the sword arm raised (swing 1 wind-up) its lames slide into the back of the helm's
+    bevor/neck lames (`pc_08b`).
+  - Helm vs gorget: head pitched down (swing 3) sinks the bevor lames into the gorget/breastplate top; the left
+    pauldron's top lame touches the helm side (`pc_08d`). Minor.
+  - Walking and jumping: no clipping seen on legs, tassets, faulds, sabatons or arms (`pc_06b` sheet, `pc_07`).
+  - First person: the vambrace's open elbow end shows the bare forearm's flat cut end as a brown cap (`pc_10`).
+- Next: Chandler's OK on Ironbound (or Rook's fixes from the list above), then Wizard and Rogue the same way.

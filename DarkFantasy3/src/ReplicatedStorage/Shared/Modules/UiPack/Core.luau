@@ -159,7 +159,18 @@ function Core.Paint(gui: GuiObject, kind: string)
 	local rim = face:FindFirstChild("Inner")
 	local rimGradient = rim and rim:FindFirstChildOfClass("UIGradient")
 	if rimGradient then
-		rimGradient.Color = ColorSequence.new(Color3.new(1, 1, 1), p.Top or p.Stops[1])
+		rimGradient.Color = ColorSequence.new(p.Rim or Config.Rim, p.Top or p.Stops[1])
+	elseif rim and rim:IsA("UIStroke") then
+		-- a plain rim stroke (BigButton): the palette's Rim, else the colour the pack piece shipped with (recorded once)
+		if rim:GetAttribute("PackColor") == nil then
+			rim:SetAttribute("PackColor", rim.Color)
+		end
+		rim.Color = p.Rim or rim:GetAttribute("PackColor")
+	end
+	local effect = face:FindFirstChild("Effect") -- the diagonal shine stripes (a white Frame under a stripe gradient)
+	if effect and effect:IsA("Frame") then
+		local sheen = p.Sheen or Config.Sheen
+		effect.BackgroundColor3, effect.BackgroundTransparency = sheen.Color, sheen.Transparency
 	end
 	local shadow = gui:FindFirstChildOfClass("UIShadow")
 	if shadow then
