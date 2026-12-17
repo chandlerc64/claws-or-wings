@@ -1987,3 +1987,9 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   - The tavern ambience crossfade measured about 2.5 s each way, and the crypt bed plays in the Ossuary.
   - Results was up only 2.3 s. It now closes `Results.CloseBeforeReturn` = 0.4 s before the return portal, with `ReturnDelay` set to 10, which gives about 6.9 s.
 - **Publishing is not done.** The Open Cloud scopes for the listing text, thumbnails and going public (`universe.place:write`, `universe.thumbnail:write`, `legacy-universe:manage`, `universe-places:write`) aren't granted. The Studio permission request went unanswered, and the universe is still PRIVATE.
+
+### 23e. Playtest video (run 884, for Chandler)
+- `docs/video/DF3_playtest_run884.mp4` (88 s, 9 MB): village -> CryptGate portal -> Sunken Crypt fight -> Ghoul Brute boss -> CRYPT CLEARED -> Results -> back at the gate. Ironbound, scripted nearest-enemy walk plus the real Attack InputAction; HP was raised to 600 for the recording.
+- Finding: at the stock 156 HP with 0 potions, a solo Ironbound died in the Brute room. Balance TODO for the solo crypt (Brute damage or starter potions).
+- Finding: the Results window is still the kit's lime/sky-blue style. Reskin it along with the window art (piece 1482).
+- How it was made: the Roblox_Studio `video_capture` caps each clip at about 30 s, so record one clip per beat. ffmpeg (winget Gyan.FFmpeg 9.1) joins the clips and re-encodes them under Relay's 10 MB file cap (two-pass, 760k, 1280 wide). The robloxstudio `capture_video` also needs ffmpeg on PATH or `ROBLOX_STUDIO_FFMPEG`.
