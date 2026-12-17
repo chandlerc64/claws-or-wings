@@ -1067,3 +1067,110 @@ Atlas uploads the 21 clips as the place owner (handoff below). With Id 0 a move 
 - `ClientState.MenuOpen()` swallows attack clicks, and the class picker opens on spawn. Call `CloseMenu()` before
   click-testing.
 - For motion review, use `capture_video` start/stop plus a storyboard span; a screenshot grid is too coarse at about 0.7 s per frame.
+
+### Session 20b, Studio half (Atlas, run 805): item 12 audio + VFX live in DF3, **v71**
+- Pushed the 15 item-12 scripts (6 new configs, Sfx, VFXKit, 4 new controllers, CombatConfig, CombatController,
+  EnemyController). Before the push, Studio's CombatConfig / CombatController / EnemyController were byte-identical to main
+  0b0f01e (pulled to disk, `git diff` empty, restored): no foreign edits. After: diff `SAME 15`.
+- Floors (footsteps read `Humanoid.FloorMaterial`):
+  - **Tavern:** all 197 `Town.GildedRaven.Colliders` parts -> WoodPlanks (they were Plastic). The ground floor collider
+    (64x1x52) was **raised 0.25** (top 7.00 -> 7.25): the village ground mesh `Map.Terrain.terrain_04.TH_5_4` pokes up to
+    7.20 through 43% of the tavern floor, so half the steps landed on it and played stone. Now 56/56 floor samples read
+    WoodPlanks walking across the hall both ways. The visible plank floor is at 7.00, so feet sit 0.25 above it (not visible).
+    Art follow-up for Forge: that ground mesh may be showing through the tavern planks (item 11 / 13 look check).
+  - **Houses 1-4: nothing to set.** Their doors are shut (build_village.py: "the shut door (in the main mesh) + its
+    collider"), the interior is a Dirt mesh with no floor collider, and nobody can walk in.
+  - **Apothecary:** its floor collider (32x26) -> WoodPlanks too, since its floor is `plank_floor` and players walk in.
+    Smithy and chapel stay stone (flag floors). Streets are the Plastic ground meshes -> StepStone (as briefed).
+- Playtest (Studio still minimized: no render frames, so `PerfStats = "Drive"` + a scripted camera; Sfx.Play / VFXKit.Fire
+  wrapped in the client's require cache to log every call):
+  - Ambience: village spawn -> VillageCrickets + VillageWind loops, owl / raven / gust one-shots; inside GildedRaven ->
+    TavernWalla + TavernFire; SunkenCrypt and a dungeon run -> CryptRumble + CryptChoir, Drip / Chains one-shots.
+    Fader volumes stayed 0 in this test because tweens freeze while minimized (same as the HUD gold count-up): the
+    loops play, but the fade-in has to be heard with the window up.
+  - Footsteps: tavern StepWood, street StepStone, Roblox's `Running` sound volume 0.
+  - Lanterns: 170 of 190 village lights and 40 of 57 crypt lights changed brightness within 0.8 s (the rest are cold or
+    enemy lights, which LanternConfig skips).
+  - Training dummy: Ironbound SwordSwing/SwordHit/DummyHit x3 + Block (shield up during the dummy's counter) + sparks;
+    Wizard BoltCast x3, MagicZap/DummyHit x4, BoltHit, Nova + NovaBoom, 14 bursts; Rogue DaggerSwing/DaggerHit/DummyHit x3,
+    Dodge. Dummy counter: EnemySwipe + PlayerHurt.
+  - Dungeon run (1 player): killed a ghoul (GhoulGrowl, EnemySwipe, FleshThud, BodyFall), an archer (ArrowLoose,
+    ArrowImpact, BoneHit, BoneClatter + BoneBurst), wraiths (WraithShriek, WraithLunge, GhostHit, WraithFade); the brute's
+    BruteGrowl also fired. 40+ bursts.
+  - Output: no errors from this playtest (only the old TopbarPlus notice and the CustomInventory WaitForChild warning).
+- Not heard by a person: nothing was listened to (minimized window, and an agent can't hear). Preston should listen for
+  levels and the footstep takes (Rook: the weakest).
+- Gotcha: the MCP `execute_luau` (robloxstudio) runs the PUSH.md loop with `http://localhost:<port>` (127.0.0.1 is
+  refused). Roblox_Studio's execute_luau can't reach localhost at all (Assistant HTTP allowlist). Separate ports
+  (KIT_SERVE_PORT/KIT_SYNC_PORT 35805/35806) keep two runs on one PC from serving each other's src.
+
+## Session 20 (2026-12-17): Drowned Ossuary, the second dungeon (plan item 9, Atlas, run 787), place **v69**
+
+- **Import.** Forge's kit is forge/town-photoreal 2f2b366, `art/dungeon/drowned/`. It is in `Workspace.DrownedOssuary` {Geometry, Colliders, Lights}, source Origin (400, -300, 800), which is 100 studs under the crypt.
+  - 14 GLBs went through `glb_zero_metal.py` and were uploaded as Models. The ids are in `tools/studio_import/drowned_assets.json`.
+  - They were fitted with `fit_glb` (err <= 0.0001, scale 1.0). There was no half-turn: the P04Shrine mesh centres match the GLB node bboxes exactly.
+  - 187 colliders and 28 lights, plus 6 cold fills in cells without a light.
+  - Rebuild: `tools/studio_import/drowned_data.py` -> `DrownedImportData`, then `drowned_import.luau` `M.build()` (push_rbxm route).
+- **Kits.** `DungeonConfig.Kits` = SunkenCrypt + DrownedOssuary. A kit reads the top-level settings through a fallback. DungeonService has no new generator.
+  - Every spare port now takes any `Role = "Side"` room (Shrine or Tomb).
+  - The Ossuary adds Turn (5,2), Cross (4,2) and Tomb (4,3) to the crypt set. MainRooms 5-7, MaxRooms 12. Tomb (5,1) faces N, so it is not a variant.
+- **Entry.**
+  - The crypt keeps the walk-in `CryptGate`.
+  - The Ossuary is a "Descend deeper" prompt pad (`DrownedOssuaryEntry`, PortalId `OssuaryGate`) on the south jamb of the gate arch at the top landing. It sits at gate-local (15.6, 2.14, -22.5) = world (-147.5, 9.5, 115.6).
+  - It is locked until `data.Dungeons.SunkenCrypt > 0`; anyone in the player's party unlocking it is enough. `data.Dungeons = {[kit] = clears}`, set up in OnPrepare. The first crypt clear toasts "Drowned Ossuary unlocked".
+- **Ossuary enemies (EnemyConfig).** These are crypt bodies scaled up until Forge's piece 1344 lands:
+
+| Type | Base | HP |
+|---|---|---|
+| DrownedGhoul | ghoul x1.1 | 240 |
+| DrownedArcher | archer | 110 |
+| DrownedWraith | wraith | 85 |
+| **Bellwarden** (boss) | ghoul x1.75 | 1500 |
+
+  - Rewards: 240 gold + 15 per room, and one Cursed piece.
+- **The client** shows the kit's banner, its "Cleared" title (results window + banner) and its death toast from the payload.
+- **4462d0c (archer death fix)** was already uploaded in v64 (death 102471528444819 in EnemyConfig). No re-upload.
+- **Tests (v69 code, Studio minimized):**
+  - 300 layouts per kit: 0 fails, 0 overlaps. The crypt has 6-10 rooms, the Ossuary 7-12. All 300 Ossuary layouts have every port meeting a facing port.
+  - Locked entry: no run starts.
+  - Solo: landed at the descent, untouched for 20 s (nearest enemy 35 studs). A wraith fight took the player 106 -> 30 HP. The Bellwarden hit for 96. After the boss kill: Results "OSSUARY CLEARED", 345 gold, Robe_Cursed, back at GateArrival, run destroyed.
+  - Lane walk with `Humanoid:MoveTo` through all 7 main rooms (Cross, Tee, Turn) into the Sanctum: no stalls. Ray probes found all 20 doorways open; the only hits are the Descent's own stair flights.
+  - 2 players (public group): same run, 2.5 studs apart, boss scaled to 2400 HP, both got 360 gold and both came back.
+  - A crypt run still builds. No script errors on the server or either client.
+- **Gotcha:** `execute_luau` (the Roblox_Studio MCP) on the Server datamodel runs in plugin context, so `require` there returns a fresh, unstarted copy of a module. `DataService.Get` is nil and a test that waits on it hangs for 300 s. Drive live services with `mcp__robloxstudio__eval_server_runtime` (the real require cache), and run long tests in `task.spawn` with results in `_G`.
+- **Not done:** no screenshots (Studio minimized: capture times out). The Ossuary enemies are placeholders until 1344. The TexturePack "Asset 27..67 NOT found" errors in the Edit log are old; the place now holds no short ids (scanned).
+
+## Session 21 (2026-12-17): Forge's Ossuary enemies live (plan item 18, Atlas, run 787, piece 1352), place **v75**
+- **Bodies:** `ServerStorage.DF3_EnemyBodies/{DrownedThrall, OssuaryCrawler, Bellwarden}` from forge/town-photoreal
+  (thrall + Bellwarden c0da918 pass 2, crawler 76f7354; packages in `art/enemies/<Name>/`, README section appended).
+  GLBs uploaded as Models on Chandler's account (Approved), `InsertService:LoadAsset` in Edit, built with our
+  `art/enemies/studio/EnemyRigBuilder.luau` (NOT Forge's branch copy: it lacks the half-turn fix). Half turn detected
+  on all 3; Motor6D chain error <= 0.00014; sizes match the README (6.52 / 2.86 x 6.82 / 10.34 tall). The importer's
+  empty `<Part>_Node` models were deleted. No SA/MeshPart id < 100000. Zero-metal was already applied by Forge.
+- **18 animations** (idle/walk/windup/attack/hit/death x3) published headless (MakeSequences -> export_rbxm ->
+  Open Cloud Animation), all Approved, round-trip checked (keyframes, poses, markers, loop, priority).
+  Ids in `art/enemies/roblox_ids.json` and EnemyConfig.
+- **EnemyConfig:** DrownedGhoul / DrownedWraith (scaled crypt bodies) removed. New **DrownedThrall** (280 HP, WalkSpeed 7,
+  Melee 36, windup 1.0, strike 0.167) and **OssuaryCrawler** (95 HP, WalkSpeed 18, HipHeight 0.55, Lunge 18, windup 0.5,
+  strike 0.133). **DrownedArcher** kept (archer body), the one ranged type. **Bellwarden** now its own body: 1600 HP,
+  HipHeight 3.7, Attack Kind **"Slam"** (Range 8.5, Damage 48, windup 1.2, Radius 6, Part "Clapper", Offset
+  (1.2, -3.5, -5.7)), DeathTime 1.8. DungeonConfig Ossuary pools use Thrall/Crawler/Archer. LootConfig gained drops
+  for the three Ossuary regulars (a step up from the crypt). CombatFxConfig: sounds/bursts per new type + `SlamDust`.
+- **Slam (EnemyService):** on the `strike` marker, area damage (Radius, flat, |dy| < 7) at the floor under the Clapper
+  part; EnemyEvent `{ Kind = "Slam", Target, Position, Radius }` -> CombatFx plays GuardBreak + NovaBoom and SlamDust.
+- **Gotcha - server reads an animated part a frame late on a track's first play:** at the first slam's marker the
+  Clapper still read 10 studs up and 1.3 studs off. `slamPoint` uses the part only when it is within 3 studs of the
+  floor, else the root-relative Offset (the clapper's spot at the marker, from Forge's FK: (1.18, 1.19, -5.67) from
+  the ground point). Verified: first slam lands at root-local (1.20, -5.70); a later one at the part (0 from clapper).
+- **Playtest (solo, eval_server_runtime, DamagePlayer wrapped to log the source):** Ossuary run spawns 5 thralls, 6
+  crawlers, 2 archers + the Bellwarden, all real bodies, 6 tracks each, root above floor = HipHeight + 1 exactly.
+  Thrall: chase (walk) -> windup 1.0 -> attack, 36 lands 0.18 s in; hit react; death 1.6 s, Died credits the killer,
+  frozen above the floor (lowest part centre +0.29). Crawler: windup 0.5 -> lunge bite 18 during the lunge; hit react;
+  death (+0.20). Bellwarden: walk -> windup -> slam 48 on the clapper point; with the player moved to root-local
+  (-7, -2) (in front, inside the old 170 deg melee arc, away from the clapper) the slam missed, as it should. Boss kill
+  -> Died -> OSSUARY CLEARED results -> back at GateArrival 6.5 s later. Crypt run still fine (real bodies, ghoul hit 24).
+  No script errors from game code (one error came from my own test code).
+- **Test gotchas:** destroying a run sends its members home a moment later, which can empty the NEXT run you start and
+  destroy it (its boss vanishes with no Died). Wait for the player to be `run:inside` before testing. An isolation
+  sweep (`ES.Remove` near the test enemy) must skip `run.boss`.
+- **Not seen:** Studio is minimized, so screenshot capture failed (no frame); every check above is numeric.

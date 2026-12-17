@@ -1,0 +1,19 @@
+{
+  "source": "forge/town-photoreal 2f2b366, art/dungeon/drowned/glb/source (glb_zero_metal re-applied), uploaded as Chandler 2026-12-17, all Approved",
+  "models": {
+    "P00Descent_00": 119400270872954,
+    "P01Straight_00": 139852091317259,
+    "P02Moonwell_00": 97419812400788,
+    "P03Tee_00": 117416596805366,
+    "P04Shrine_00": 113371374657610,
+    "P05Straight_00": 120565170095567,
+    "P06Moonwell_00": 129019029099122,
+    "P07Straight_00": 89401484948377,
+    "P08Sanctum_00": 72317737448461,
+    "P08Sanctum_01": 88977215918958,
+    "P09Cross_00": 110396854484703,
+    "P10Tomb_00": 74154897917213,
+    "P11Turn_00": 119586819398580,
+    "P12Tomb_00": 136945549862635
+  }
+}
