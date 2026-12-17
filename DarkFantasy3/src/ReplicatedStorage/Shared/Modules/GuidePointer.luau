@@ -54,7 +54,7 @@ function GuidePointer.new(name: string)
 	self.Marker = Ui.Make("BillboardGui", { Name = name .. "Marker", ResetOnSpawn = false, Size = UDim2.fromOffset(size.X, size.Y),
 		AlwaysOnTop = true, Enabled = false, Parent = player:WaitForChild("PlayerGui") })
 	self.Icon = Ui.Make("ImageLabel", { Size = UDim2.fromScale(1, 0.5), Position = UDim2.fromScale(0, 0.5), BackgroundTransparency = 1,
-		ScaleType = Enum.ScaleType.Fit, Image = M.Icons.Down, Parent = self.Marker })
+		ScaleType = Enum.ScaleType.Fit, Image = M.Icons.Down, ImageColor3 = M.Color, Parent = self.Marker }) -- tinted like the HERE text
 	self.Text = Ui.Label({ Size = UDim2.fromScale(1, 0.45), Text = M.Text, Title = true, MaxSize = math.round(48 * size.Y / M.Size.Y),
 		TextColor3 = M.Color, Parent = self.Marker })
 	self:Show(false)

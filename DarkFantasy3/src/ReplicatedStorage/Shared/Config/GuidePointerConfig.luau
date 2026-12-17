@@ -16,7 +16,7 @@ return {
 	Arrow = {
 		-- White chevron pointing DOWN the image: a beam lays the image's height along its length, top at the avatar's
 		-- end, so it points at the target.
-		Texture = "rbxassetid://125034500555973",
+		Texture = "rbxassetid://137393225177064", -- DF3 bone chevron (Forge art/ui/guide/chevron.png, uploaded as Chandler 2026-12-17; kit: 125034500555973)
 		Width = 4.4, -- studs (3.2 read too thin from the default camera, 2026-10-18)
 		Spacing = 3.4, -- studs per arrow (TextureLength)
 		Speed = 1.6, -- arrows per second scrolling toward the target
@@ -47,6 +47,6 @@ return {
 		Size = Vector2.new(170, 130), -- px
 		Touch = 0.6, -- size multiplier on phones (2026-10-19 mobile scan: 130 px was a third of a phone screen)
 		Lift = 3, Bounce = 1.5, BounceSpeed = 3, -- studs over the target's top, bounce height, speed
-		Icons = { Down = "rbxassetid://98090053078288", Up = "rbxassetid://79194705268624" },
+		Icons = { Down = "rbxassetid://95486695222842", Up = "rbxassetid://96691534397425" }, -- DF3 greyscale broadheads (Forge art/ui/guide/marker_*.png, Chandler 2026-12-17), tinted Color
 	},
 }
