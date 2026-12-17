@@ -1,0 +1,62 @@
+{
+ "motor_max_err": {
+  "idle": 9.5e-05,
+  "walk": 0.000108,
+  "windup": 7.4e-05,
+  "attack": 8.3e-05,
+  "hit": 7.4e-05,
+  "death": 8.8e-05
+ },
+ "floor": {
+  "idle": {
+   "y": 0.005,
+   "part": "LeftFoot",
+   "t": 1.5
+  },
+  "walk": {
+   "y": 0.005,
+   "part": "RightFoot",
+   "t": 0.367
+  },
+  "windup": {
+   "y": 0.0011,
+   "part": "LeftFoot",
+   "t": 0.167
+  },
+  "attack": {
+   "y": 0.0006,
+   "part": "RightFoot",
+   "t": 0.033
+  },
+  "hit": {
+   "y": 0.002,
+   "part": "LeftFoot",
+   "t": 0.0
+  },
+  "death": {
+   "y": 0.0012,
+   "part": "LeftFoot",
+   "t": 0.067
+  }
+ },
+ "tris": 19898,
+ "parts": {
+  "LowerTorso": 2884,
+  "UpperTorso": 3920,
+  "Head": 2854,
+  "LeftUpperArm": 834,
+  "LeftLowerArm": 840,
+  "LeftHand": 1188,
+  "LeftUpperLeg": 834,
+  "LeftLowerLeg": 784,
+  "LeftFoot": 480,
+  "RightUpperArm": 834,
+  "RightLowerArm": 1160,
+  "RightHand": 1188,
+  "RightUpperLeg": 834,
+  "RightLowerLeg": 784,
+  "RightFoot": 480
+ },
+ "rest_lowest": 0.002,
+ "top": 6.5412
+}

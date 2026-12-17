@@ -89,6 +89,52 @@ blender -b --factory-startup --python-exit-code 1 -P build_enemies.py -- <Name> 
   at t=0.43, mid-fall). A new key at 0.45 bends the knees before the body drops, and the root drop is eased
   (-1.04 at 0.7, -1.98 at the end, was -1.3 / -2.15).
 
+## Drowned Ossuary enemies (2026-12-17)
+
+Same package format, same `EnemyRigBuilder.luau`, same import steps as above. Built by `build_ossuary.py` (it uses
+`build_enemies.py` as a library). The palette is cold and wet: grey-violet flesh, rotted linen, black-green weed,
+chalky barnacles, rusted iron and green bronze. No warm glow anywhere. The Bellwarden's eye slit is the only
+emissive, a faint cold violet.
+
+| Body | Tris | Parts | Height x length | HipHeight | Root centre | Windup / strike | Walk |
+|---|---|---|---|---|---|---|---|
+| DrownedThrall | 19,898 | 15 (R15) | 6.54 tall | 2.3 | y 3.3 | windup 1.0 s, `strike` at 0.17 s (two-hand grab) | 1.1 s loop (slow, WalkSpeed ~6) |
+| OssuaryCrawler | 19,178 | 20 (R15 + Jaw, Tail1..4) | 2.87 tall, 6.82 long (z -2.93..3.89) | 0.55 | y 1.55 | windup 0.5 s, `strike` at 0.13 s (lunge bite) | 0.43 s loop (fast skitter) |
+| Bellwarden (boss) | 27,916 | 20 (R15 + Haft, Chain1, Chain2, Clapper, Eyes) | 10.34 tall | 3.7 | y 4.7 | windup 1.2 s, `strike` at 0.13 s (overhead flail slam) | 1.2 s loop |
+
+- **Pivot**: the ground point, with the HumanoidRootPart centred above the feet. The crawler's limbs are named
+  R15 (arms are the front legs, legs the hind legs). Its Jaw hangs off Head, and Tail1..4 chain off LowerTorso.
+- **Bellwarden flail**:
+  - `Haft` (the broken bell-clapper's shaft) is held in RightHand.
+  - `Chain1`, then `Chain2`, then `Clapper` hang off it as a chain of Motor6Ds.
+  - At the `strike` marker the clapper is on the floor in front of the boss (its low point is 0.05 stud). Spawn the slam
+    shockwave there, at the Clapper part's position.
+  - In idle and walk the chain hangs and swings with a lag.
+- **Bellwarden Eyes**: `rig.glow = {"Eyes"}`, so `B.Build` makes it Neon (150, 105, 230), the same as the wraith.
+  It is a thin slit inside the helm. If it reads too strong in the Ossuary, set `Eyes.Transparency = 0.3`.
+- **Metal**:
+  - glb_zero_metal ran on the thrall and crawler: their metal is 0.
+  - The Bellwarden keeps its metal map (material `Bellwarden_Metal`). It is non-zero only on the iron plate,
+    the bronze clapper and the chain. The Eyes material is plain.
+- **Checks** (`<Name>_checks.json`):
+  - Motor maths: largest error 0.0002 stud, across every keyframe of every animation.
+  - Floor replay (Roblox Cubic InOut, 30 fps): the lowest point in every animation is at y ≥ 0.0005. This
+    includes all three deaths: the thrall kneels and slumps on planted hands, the crawler splays flat, and the
+    Bellwarden drops to its knees and slumps forward onto its hands.
+  - verify_glbs: 0 bbox mismatches, every map is 1024.
+- **Death**: as above, play `death` (1.6 s, 1.4 s, 1.8 s) before the joints break.
+- **Renders**: `ossuary_rest|windup|attack.png`, at eye level in the Drowned Ossuary's own lighting, with the
+  official blocky R15 beside the creature.
+  - The thrall and crawler stand in the first Straight, looking north up the corridor.
+  - The Bellwarden stands on the Sanctum floor, with the fallen bell behind it.
+  - `verify_<Name>_iso|plan.png` is the clean reload.
+
+```
+blender -b --factory-startup --python-exit-code 1 -P build_ossuary.py -- <Name> [preview|poses|anims [--write]|full]
+blender -b --factory-startup -P ../dungeon/drowned/build_drowned.py -- scene        # -> build/drowned_scene.blend
+blender -b ../dungeon/drowned/build/drowned_scene.blend -P render_ossuary.py -- <Name> <r15_blocky_official.json>
+```
+
 How the models are built:
 
 - **Organic parts**: metaball families, one per part. Each is converted, then decimated to a per-part budget.

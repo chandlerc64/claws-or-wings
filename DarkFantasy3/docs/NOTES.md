@@ -103,3 +103,17 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
   the stair height (cressets) has to be authored per wall.
 - Gotcha (renders): under AgX, flame cards above an emission of ~0.3 blow out to white. In interiors, check_frame's
   black share comes from crevices, which Cycles fast GI (ADD, 6-stud AO) lifts the way Studio's Ambient does.
+
+## 2026-12-17 (Forge): Drowned Ossuary enemies (DrownedThrall, OssuaryCrawler, Bellwarden boss)
+- `art/enemies/<Name>/`: the same package as the crypt enemies (GLB, Data.luau, rig/anims json, maps, blend,
+  checks.json, Ossuary renders). Built by `art/enemies/build_ossuary.py`. README section "Drowned Ossuary enemies"
+  has HipHeight (2.3 / 0.55 / 3.7), timings and the flail parts.
+- The Bellwarden's flail is Haft, then Chain1, Chain2, Clapper on Motor6Ds. At `strike` the clapper is on the floor:
+  spawn the slam there.
+- TODO (Atlas): import into `ServerStorage.DF3_EnemyBodies`, add EnemyConfig entries (windup 1.0 / 0.5 / 1.2 s), and
+  save the KeyframeSequences.
+- Gotcha: a stale action assigned to a part overrides hand-set pose rotations at the next depsgraph update. Clear
+  `animation_data.action` before any IK or chain solve, or the left-side IK silently misses.
+- Gotcha: long rigid cloth (mantle, loin strips) goes through the floor when a body kneels. Shorten it or clamp its
+  hem above the kneel height. A settle lift would leave the body floating instead.
+- `build_drowned.py -- scene` saves `build/drowned_scene.blend` (gitignored), which `render_ossuary.py` renders in.

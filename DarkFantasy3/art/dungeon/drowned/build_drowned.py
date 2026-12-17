@@ -1358,3 +1358,13 @@ elif MODE == "render":
     render()
 elif MODE == "sheet":
     render_sheet()
+elif MODE == "scene":
+    # the lit proof dungeon as a .blend (build/drowned_scene.blend, gitignored): the stage the Ossuary enemies are
+    # rendered in (art/enemies/render_ossuary.py)
+    scene_setup(int(os.environ.get("DR_SAMPLES", "64")))
+    build()
+    import nightrender as NR
+    NR.no_card_shadows()
+    asset_lights(scale=1.0, warm=3.0)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BUILD, "drowned_scene.blend"))
+    print("SCENE saved")
