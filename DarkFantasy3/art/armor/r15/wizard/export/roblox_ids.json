@@ -2,13 +2,13 @@
  "creator": {
   "userId": 10093357044
  },
- "uploaded": "2026-12-17 (v1)",
+ "uploaded": "2026-12-17 (v4 repaint, run 892)",
  "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space; the Roblox importer turns each mesh half a turn about Y, build_armour_r15 checks it per piece",
  "sets": {
   "Wizard": {
    "Wizard_Head": {
-    "assetId": 117249530706554,
-    "displayName": "DF3 WizardR15 Head",
+    "assetId": 104449411264312,
+    "displayName": "DF3 WizardR15v4 Head",
     "moderation": "Approved",
     "part": "Head",
     "tris": 1404,
@@ -27,8 +27,8 @@
     ]
    },
    "Wizard_LeftFoot": {
-    "assetId": 103065546993157,
-    "displayName": "DF3 WizardR15 LeftFoot",
+    "assetId": 101852516106386,
+    "displayName": "DF3 WizardR15v4 LeftFoot",
     "moderation": "Approved",
     "part": "LeftFoot",
     "tris": 524,
@@ -47,8 +47,8 @@
     ]
    },
    "Wizard_LeftHand": {
-    "assetId": 125948051637045,
-    "displayName": "DF3 WizardR15 LeftHand",
+    "assetId": 129879624974872,
+    "displayName": "DF3 WizardR15v4 LeftHand",
     "moderation": "Approved",
     "part": "LeftHand",
     "tris": 288,
@@ -67,8 +67,8 @@
     ]
    },
    "Wizard_LeftLowerArm": {
-    "assetId": 71360865592552,
-    "displayName": "DF3 WizardR15 LeftLowerArm",
+    "assetId": 80155132410806,
+    "displayName": "DF3 WizardR15v4 LeftLowerArm",
     "moderation": "Approved",
     "part": "LeftLowerArm",
     "tris": 1252,
@@ -88,8 +88,8 @@
     ]
    },
    "Wizard_LeftLowerLeg": {
-    "assetId": 104889700579766,
-    "displayName": "DF3 WizardR15 LeftLowerLeg",
+    "assetId": 79012345000586,
+    "displayName": "DF3 WizardR15v4 LeftLowerLeg",
     "moderation": "Approved",
     "part": "LeftLowerLeg",
     "tris": 1308,
@@ -112,8 +112,8 @@
     ]
    },
    "Wizard_LeftUpperArm": {
-    "assetId": 102147548282947,
-    "displayName": "DF3 WizardR15 LeftUpperArm",
+    "assetId": 98348452899369,
+    "displayName": "DF3 WizardR15v4 LeftUpperArm",
     "moderation": "Approved",
     "part": "LeftUpperArm",
     "tris": 740,
@@ -133,8 +133,8 @@
     ]
    },
    "Wizard_LeftUpperLeg": {
-    "assetId": 80343065252075,
-    "displayName": "DF3 WizardR15 LeftUpperLeg",
+    "assetId": 126591572095574,
+    "displayName": "DF3 WizardR15v4 LeftUpperLeg",
     "moderation": "Approved",
     "part": "LeftUpperLeg",
     "tris": 1348,
@@ -157,32 +157,31 @@
     ]
    },
    "Wizard_LowerTorso": {
-    "assetId": 86573943019699,
-    "displayName": "DF3 WizardR15 LowerTorso",
+    "assetId": 89817676593850,
+    "displayName": "DF3 WizardR15v4 LowerTorso",
     "moderation": "Approved",
     "part": "LowerTorso",
-    "tris": 1732,
+    "tris": 1484,
     "pieces": [
      "WZ_Sash",
      "WZ_Skirt",
-     "WZ_Tabard1",
      "WZ_Tabard2",
      "WZ_UnderLowerTorso"
     ],
     "c": [
      0.0,
      -0.2871,
-     0.0082
+     0.0653
     ],
     "s": [
      1.96,
      1.3347,
-     1.7684
+     1.6542
     ]
    },
    "Wizard_RightFoot": {
-    "assetId": 84128042135824,
-    "displayName": "DF3 WizardR15 RightFoot",
+    "assetId": 87901251380906,
+    "displayName": "DF3 WizardR15v4 RightFoot",
     "moderation": "Approved",
     "part": "RightFoot",
     "tris": 524,
@@ -201,8 +200,8 @@
     ]
    },
    "Wizard_RightHand": {
-    "assetId": 92603582270450,
-    "displayName": "DF3 WizardR15 RightHand",
+    "assetId": 108769565960250,
+    "displayName": "DF3 WizardR15v4 RightHand",
     "moderation": "Approved",
     "part": "RightHand",
     "tris": 288,
@@ -221,8 +220,8 @@
     ]
    },
    "Wizard_RightLowerArm": {
-    "assetId": 78966420692268,
-    "displayName": "DF3 WizardR15 RightLowerArm",
+    "assetId": 78668692709945,
+    "displayName": "DF3 WizardR15v4 RightLowerArm",
     "moderation": "Approved",
     "part": "RightLowerArm",
     "tris": 1252,
@@ -242,8 +241,8 @@
     ]
    },
    "Wizard_RightLowerLeg": {
-    "assetId": 126518451344851,
-    "displayName": "DF3 WizardR15 RightLowerLeg",
+    "assetId": 75863829905335,
+    "displayName": "DF3 WizardR15v4 RightLowerLeg",
     "moderation": "Approved",
     "part": "RightLowerLeg",
     "tris": 1308,
@@ -266,8 +265,8 @@
     ]
    },
    "Wizard_RightUpperArm": {
-    "assetId": 109285101111547,
-    "displayName": "DF3 WizardR15 RightUpperArm",
+    "assetId": 93993824682009,
+    "displayName": "DF3 WizardR15v4 RightUpperArm",
     "moderation": "Approved",
     "part": "RightUpperArm",
     "tris": 740,
@@ -287,8 +286,8 @@
     ]
    },
    "Wizard_RightUpperLeg": {
-    "assetId": 127686028526204,
-    "displayName": "DF3 WizardR15 RightUpperLeg",
+    "assetId": 139834233955190,
+    "displayName": "DF3 WizardR15v4 RightUpperLeg",
     "moderation": "Approved",
     "part": "RightUpperLeg",
     "tris": 1348,
@@ -311,8 +310,8 @@
     ]
    },
    "Wizard_UpperTorso": {
-    "assetId": 138007197309663,
-    "displayName": "DF3 WizardR15 UpperTorso",
+    "assetId": 135830362333334,
+    "displayName": "DF3 WizardR15v4 UpperTorso",
     "moderation": "Approved",
     "part": "UpperTorso",
     "tris": 2416,

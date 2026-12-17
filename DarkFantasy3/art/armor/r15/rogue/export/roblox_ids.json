@@ -2,13 +2,13 @@
  "creator": {
   "userId": 10093357044
  },
- "uploaded": "2026-12-17 (v1)",
+ "uploaded": "2026-12-17 (v4 repaint, run 892)",
  "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space; the Roblox importer turns each mesh half a turn about Y, build_armour_r15 checks it per piece",
  "sets": {
   "Rogue": {
    "Rogue_Head": {
-    "assetId": 130196866838217,
-    "displayName": "DF3 RogueR15 Head",
+    "assetId": 121598955721247,
+    "displayName": "DF3 RogueR15v4 Head",
     "moderation": "Approved",
     "part": "Head",
     "tris": 1660,
@@ -27,8 +27,8 @@
     ]
    },
    "Rogue_LeftFoot": {
-    "assetId": 112428793144550,
-    "displayName": "DF3 RogueR15 LeftFoot",
+    "assetId": 106276726701244,
+    "displayName": "DF3 RogueR15v4 LeftFoot",
     "moderation": "Approved",
     "part": "LeftFoot",
     "tris": 236,
@@ -47,8 +47,8 @@
     ]
    },
    "Rogue_LeftLowerArm": {
-    "assetId": 132579683678128,
-    "displayName": "DF3 RogueR15 LeftLowerArm",
+    "assetId": 95540652740377,
+    "displayName": "DF3 RogueR15v4 LeftLowerArm",
     "moderation": "Approved",
     "part": "LeftLowerArm",
     "tris": 1220,
@@ -68,8 +68,8 @@
     ]
    },
    "Rogue_LeftLowerLeg": {
-    "assetId": 138256322029244,
-    "displayName": "DF3 RogueR15 LeftLowerLeg",
+    "assetId": 134332546686030,
+    "displayName": "DF3 RogueR15v4 LeftLowerLeg",
     "moderation": "Approved",
     "part": "LeftLowerLeg",
     "tris": 1180,
@@ -89,8 +89,8 @@
     ]
    },
    "Rogue_LeftUpperArm": {
-    "assetId": 121015154482815,
-    "displayName": "DF3 RogueR15 LeftUpperArm",
+    "assetId": 136351201197345,
+    "displayName": "DF3 RogueR15v4 LeftUpperArm",
     "moderation": "Approved",
     "part": "LeftUpperArm",
     "tris": 1836,
@@ -111,8 +111,8 @@
     ]
    },
    "Rogue_LeftUpperLeg": {
-    "assetId": 101449661467210,
-    "displayName": "DF3 RogueR15 LeftUpperLeg",
+    "assetId": 98328564155824,
+    "displayName": "DF3 RogueR15v4 LeftUpperLeg",
     "moderation": "Approved",
     "part": "LeftUpperLeg",
     "tris": 852,
@@ -133,8 +133,8 @@
     ]
    },
    "Rogue_LowerTorso": {
-    "assetId": 129065766301638,
-    "displayName": "DF3 RogueR15 LowerTorso",
+    "assetId": 125000248309609,
+    "displayName": "DF3 RogueR15v4 LowerTorso",
     "moderation": "Approved",
     "part": "LowerTorso",
     "tris": 2016,
@@ -157,8 +157,8 @@
     ]
    },
    "Rogue_RightFoot": {
-    "assetId": 93236593654105,
-    "displayName": "DF3 RogueR15 RightFoot",
+    "assetId": 75460157947011,
+    "displayName": "DF3 RogueR15v4 RightFoot",
     "moderation": "Approved",
     "part": "RightFoot",
     "tris": 236,
@@ -177,8 +177,8 @@
     ]
    },
    "Rogue_RightLowerArm": {
-    "assetId": 89845513065519,
-    "displayName": "DF3 RogueR15 RightLowerArm",
+    "assetId": 77305382764226,
+    "displayName": "DF3 RogueR15v4 RightLowerArm",
     "moderation": "Approved",
     "part": "RightLowerArm",
     "tris": 1220,
@@ -198,8 +198,8 @@
     ]
    },
    "Rogue_RightLowerLeg": {
-    "assetId": 119516804858635,
-    "displayName": "DF3 RogueR15 RightLowerLeg",
+    "assetId": 106911574724978,
+    "displayName": "DF3 RogueR15v4 RightLowerLeg",
     "moderation": "Approved",
     "part": "RightLowerLeg",
     "tris": 1180,
@@ -219,8 +219,8 @@
     ]
    },
    "Rogue_RightUpperArm": {
-    "assetId": 135902178380848,
-    "displayName": "DF3 RogueR15 RightUpperArm",
+    "assetId": 74926235246804,
+    "displayName": "DF3 RogueR15v4 RightUpperArm",
     "moderation": "Approved",
     "part": "RightUpperArm",
     "tris": 644,
@@ -240,8 +240,8 @@
     ]
    },
    "Rogue_RightUpperLeg": {
-    "assetId": 89352433276170,
-    "displayName": "DF3 RogueR15 RightUpperLeg",
+    "assetId": 122982371951752,
+    "displayName": "DF3 RogueR15v4 RightUpperLeg",
     "moderation": "Approved",
     "part": "RightUpperLeg",
     "tris": 852,
@@ -262,8 +262,8 @@
     ]
    },
    "Rogue_UpperTorso": {
-    "assetId": 118616191702092,
-    "displayName": "DF3 RogueR15 UpperTorso",
+    "assetId": 138752395536832,
+    "displayName": "DF3 RogueR15v4 UpperTorso",
     "moderation": "Approved",
     "part": "UpperTorso",
     "tris": 2296,
