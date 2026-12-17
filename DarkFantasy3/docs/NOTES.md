@@ -862,3 +862,18 @@ Atlas, run 787, piece 1325 (built on run 798's merge, v62).
   every visual (staff glow, flinch, hold pose) are unverified by eye; screenshot capture failed ("no frame in 94 s").
   First-person framing checked by numbers only: weapon centres 1.4 right / 1.9 ahead of the head, inside the 78 deg view.
 - **TODO:** class attack animations (item 15) will want to drive the arm instead of toolnone (`WeaponConfig.HoldAnimation`).
+
+## Session 18b (2026-12-17): class/outfit code onto main (Atlas, run 800, for plan item 14)
+- The class code that only lived in the place (from unmerged relay/754, c8b27c6) is now in src. Only the code was taken, not 754's older art.
+  - `AvatarConfig` (Outfits, DefaultOutfit, OutfitAttribute "Outfit", Accessories = false) and `AvatarService` (SetOutfit, wears DF3_Outfits layered items on every spawn).
+  - `AvatarController` (first-person arms and gloves).
+  - Cmdr `outfit <class> [players]`: `Commands/outfit`, `Commands/outfitServer` and `CmdrTypes/outfit`.
+  - relay/754's AvatarConfig/AvatarService already carried main's 91904a8 GameSettingsAvatar fix. The only line it drops is `Accessories = true`, which becomes `false` on purpose.
+- Place == branch: a fingerprint over all 255 scripts under Packages, Shared, SSS.Game, DevTools, ServerPackages and StarterPlayerScripts is identical (799778560). No push was needed.
+- Playtest:
+  - A new character is Ironbound, holding IronboundLongsword_RightHand, with 6 IB_* items.
+  - `outfit Wizard` → WizardStaff, 6 WZ_* items.
+  - `outfit Rogue` → RogueDagger right hand + left forearm, 6 RG_* items.
+  - `outfit Ironbound` → back to the sword.
+  - The class is kept on respawn, the client sees the Outfit/Weapon attributes, and there were no errors.
+- The class is per session (not in ProfileStore); a rejoin starts as Ironbound. TODO: a class pick (item 7) should save it.
