@@ -145,7 +145,7 @@ def roof(A):
     for x in (14.0, 32.0, 50.0):
         yf = LY - 4.0; zb = EAVE + (LY - yf) * tanp - 0.6
         A.push(M((x, yf, zb), rz=math.pi))
-        kit.dormer(A, 0.0, w=6.5, h=6.0, mat="SlateAtlas", seed=370 + int(x))
+        kit.dormer(A, 0.0, w=6.5, h=6.0, mat="SlateAtlas", seed=370 + int(x), glow=0.35 if x == 32.0 else 0.0)      # stone gabled (polish round); one dimly lit
         A.pop()
     for x in (20.0, 44.0):
         yf = 4.0; zb = EAVE + yf * tanp - 0.6
@@ -402,7 +402,7 @@ def street_dressing():
     put(GS.rubble_pile, (0, 0, 0), seed=914, r=3.6, cx=50.5, cy=LY + 17.0, n=40)
     # cluster 3: the square - a cart, a ruined wall end framing the left of the view
     put(props.cart, (23.0, LY + 15.0, 0.0), rz=2.5, seed=920)
-    put(GS.ruin_wall_end, (46.5, LY + 22.0, 0.0), rz=math.pi / 2 + 0.15, seed=921, L=9.0, T=3.0, H=6.0)
+    put(GS.ruin_wall_end, (48.0, LY + 26.6, 0.0), rz=math.pi + 0.34, seed=921, L=9.0, T=3.0, H=7.0)     # face-on to the camera, standing end at the frame edge, stepping down toward the door
     put(GS.rubble_pile, (0, 0, 0), seed=922, r=2.4, cx=40.5, cy=LY + 26.0, n=18)
     # clutter: loose stones + chips along the wall foot, the kerb of the steps and round the ruin; sacks; straw
     def stone(x, y, s):
@@ -427,7 +427,7 @@ def street_dressing():
         n_cl += 1
     # foreground clutter hugging the edges of the view: the ruin foot (left) and round the cart (right)
     for i in range(12):
-        stone(rnd.uniform(46.8, 50.5), LY + rnd.uniform(21.0, 31.0), rnd.uniform(0.2, 0.75)); n_cl += 1
+        stone(rnd.uniform(39.0, 50.0), LY + rnd.uniform(25.5, 30.5), rnd.uniform(0.2, 0.75)); n_cl += 1
     put(props.barrel, (49.4, LY + 27.5, 0.0), seed=930, lying=True); n_cl += 1
     props.crate(D, 2.2, 931, 28.2, LY + 19.6, 0.0, 0.35); n_cl += 1
     for (x, y, sc, ly, yw) in ((26.4, LY + 20.8, 0.7, False, 0.0), (29.8, LY + 21.4, 0.75, True, 1.1)):
@@ -437,18 +437,26 @@ def street_dressing():
     for i in range(12):
         D.box("Hay", (rnd.uniform(20.0, 31.0), LY + rnd.uniform(15.0, 23.0), 0.03), (rnd.uniform(0.5, 1.1), 0.06, 0.04),
               rot=(0, 0, rnd.uniform(0, 3)), bev=0.0); n_cl += 1
-    for i in range(10):
-        GS.moss_tuft(D, rnd, rnd.uniform(46.5, 50.5), LY + rnd.uniform(20.0, 31.0), 0.0, rnd.uniform(0.35, 0.9))
+    for i in range(24):                               # damp foot of the ruin (camera side)
+        GS.moss_tuft(D, rnd, rnd.uniform(40.0, 49.0), LY + rnd.uniform(25.8, 28.5), 0.0, rnd.uniform(0.35, 0.8))
     for i in range(30):                               # moss in the shaded wall foot and the gutters between the steps and the plinth
         x = rnd.uniform(4.0, 60.0)
         if 26.0 < x < 38.0:
             continue
         GS.moss_tuft(D, rnd, x, LY + rnd.uniform(0.95, 1.6), 0.0, rnd.uniform(0.3, 0.85))
-    for i in range(190):                              # moss in the mud joints of the setts along the edges of the square
-        x = rnd.uniform(28.0, 52.0); y = LY + rnd.uniform(4.0, 24.0)
-        if 33.0 < x < 41.0 and y < LY + 16.0:         # the trodden path to the door stays clean
+    # polish round: no moss domes on the cobble tops.  Low, thin moss bedded IN the mud joints (its top stays
+    # below the sett tops, so it only shows in the gaps), thickest at the wall foot and the ruin, none on the path.
+    for i in range(2600):
+        x = rnd.uniform(14.0, 56.0); y = LY + rnd.uniform(2.0, 26.0)
+        edge = min(y - LY, 0.0 if (39.0 < x < 51.0 and LY + 20.0 < y < LY + 30.0) else 99.0)    # near the wall foot or the ruin
+        if 33.5 < x < 40.5 and y < LY + 16.0:         # the trodden path to the door stays clean
             continue
-        GS.moss_tuft(D, rnd, x, y, 0.06, rnd.uniform(0.3, 0.75))
+        warm = 24.0 < x < 47.0 and y < LY + 14.0      # where the door spill, lanterns and brazier light the setts
+        if rnd.random() > (0.9 if (edge < 4.0 or warm) else 0.75):
+            continue
+        r = rnd.uniform(0.3, 0.65)
+        D.lathe("Moss", [(r, 0.0), (r * 0.8, 0.05), (r * 0.4, 0.09), (0.02, 0.1)], segs=7,
+                center=(x, y, -0.01), rot=(0, 0, rnd.uniform(0, 3)), cap_bot=False)
     for (cx, cx2) in ((24.0, 27.6), (36.6, 39.2)):     # moss caught in the lantern / candle pools by the door
         for k in range(9):
             GS.moss_tuft(D, rnd, rnd.uniform(cx, cx2), LY + rnd.uniform(0.95, 1.5), 0.0, rnd.uniform(0.35, 0.8))
@@ -475,6 +483,13 @@ def renders(root):
                     anisotropy=0.55, name="Smoke")
     NR.add_asset_lights(root, scale=3.0, kinds=("int", "spill"))
     NR.add_asset_lights(droot, scale=3.0, kinds=("int", "spill"))
+    # moonlight catch on the ruin (it stands in the tavern's moon shadow): a cold, soft spot from high behind-left
+    # that grazes its top beds and step edges so it reads as broken stone, not a black mass.  Render-only.
+    kd = bpy.data.lights.new("RuinMoonCatch", "SPOT"); kd.energy = float(os.environ.get("TAV_RUIN_CATCH", "15000"))
+    kd.color = (0.62, 0.72, 0.95); kd.spot_size = math.radians(24); kd.spot_blend = 0.8; kd.shadow_soft_size = 2.5
+    ko = bpy.data.objects.new("RuinMoonCatch", kd); bpy.context.scene.collection.objects.link(ko)
+    ko.location = (48.0, LY + 7.0, 34.0)          # high over the far side of the ruin: grazes its tops toward the camera
+    ko.rotation_euler = (Vector((45.0, LY + 24.5, 3.5)) - ko.location).to_track_quat("-Z", "Y").to_euler()
     moon = bpy.data.objects["Moon"]
     glass = bpy.data.materials["WindowGlow"]
     gb = next(n for n in glass.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -489,13 +504,14 @@ def renders(root):
         "int_stairs": ((34.0, 27.0, 7.0), (56.0, 41.0, 5.0), 18),
         "int_room_bed": ((T + 14.25 + 2.6, 12.0, G + 5.5), (T + 14.25 + 11.0, 5.0, G + 2.0), 14),
         "int_room_door": ((T + 14.25 + 12.0, 5.0, G + 6.0), (T + 14.25 + 2.5, 12.0, G + 3.5), 14),
+        "ruin_check": ((34.0, LY + 36.0, 7.0), (46.0, LY + 26.0, 3.0), 30),     # debug close-up (only on request)
     }
     only = os.environ.get("TAV_SHOTS")
     res_env = os.environ.get("TAV_RES")
     if res_env:
         w, h = res_env.split("x"); bpy.context.scene.render.resolution_x = int(w); bpy.context.scene.render.resolution_y = int(h)
     for name, (loc, tgt, lens) in shots.items():
-        if only and name not in only.split(","):
+        if (only and name not in only.split(",")) or (not only and name == "ruin_check"):
             continue
         ext = not name.startswith("int")
         for o in [o for o in bpy.data.objects if o.name.startswith("MoonDisc")]:

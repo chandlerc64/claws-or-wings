@@ -545,7 +545,7 @@ def shingle_course(A, mat, p0, p1, up, normal, width, expo, thick, rnd, tilt=0.0
 
 
 def gable_roof(A, L, W, eave_z, pitch_deg=52, overhang=1.6, mat="TerracottaAtlas", seed=3, sag=0.6, deck=0.5,
-               expo=1.15, sh_w=1.7, ends=True, ridge=True, gable_ext=1.2):
+               expo=1.15, sh_w=1.7, ends=True, ridge=True, gable_ext=1.2, deck_mat="Planks"):
     """roof over a rectangle x 0..L, y 0..W (ridge along X at y=W/2).  Returns ridge z.
     deck (planks underside visible inside), shingle courses, ridge cap, barge boards; the whole roof sags a little
     in the middle of the ridge (sag studs) so the line is crooked, never ruler-straight."""
@@ -577,7 +577,7 @@ def gable_roof(A, L, W, eave_z, pitch_deg=52, overhang=1.6, mat="TerracottaAtlas
         else:
             Atop = [dp(x1, e, 0), dp(x0, e, 0), dp(x0, r, 0), dp(x1, r, 0)]
             Bbot = [dp(x1, e, -deck), dp(x0, e, -deck), dp(x0, r, -deck), dp(x1, r, -deck)]
-        A.slab("Planks", Atop, Bbot, bevA=0.0, bevB=0.0, grain=(0, 0, 1) if True else None)
+        A.slab(deck_mat, Atop, Bbot, bevA=0.0, bevB=0.0, grain=(0, 0, 1) if True else None)
         # shingle courses from eave to ridge
         s = 0.0; k = 0
         while s < slope_len - 0.4:
@@ -621,37 +621,54 @@ def gable_end(A, W, eave_z, rz, T=1.2, mat="Plaster", window_o=None, x=0.0, y_in
         window(A, window_o, T, seed=seed, depth_in=0.45)
 
 
-def dormer(A, x, w=6.0, h=6.5, slope_pitch=52, mat="TerracottaAtlas", seed=7):
+def dormer(A, x, w=6.0, h=6.5, slope_pitch=52, mat="TerracottaAtlas", seed=7, glow=0.0):
     """a small gabled dormer standing on a roof slope (local: centred at x, its front at y=0, base z=0).
     Built as walls + mini gable roof + window.  The builder places it so its back sinks into the roof."""
+    """polish round: all stone, no timber.  Coursed ashlar front with quoins and a small lancet (stone frame,
+    voussoirs, hood mould, deep sill), coursed stone cheeks, a stone gable with coping up both rakes and a
+    springer at each foot, a slate roof (mat) on top."""
     rnd = random.Random(seed)
     d = 6.0
-    # cheeks (plaster + timber) and front
-    o = dict(x=x - 1.6, w=3.2, z=0.9, h=4.0, arch=False)
-    A.push(Matrix.Translation((0, 0, 0)))
-    timber_storey(A, w, h, T=0.8, openings=[dict(o, x=(w - 3.2) / 2)], seed=seed, braces=False) if False else None
-    A.pop()
+    Tf = 1.0                                           # front wall thickness
+    o = dict(x=(w - 2.4) / 2, w=2.4, z=0.9, h=3.9, arch=True, sill=True)
     A.push(Matrix.Translation((x - w / 2, 0, 0)))
-    A.panel("Plaster", [(0, 0), (w, 0), (w, h), (0, h)], [opening_poly(dict(x=(w - 3.0) / 2, w=3.0, z=1.2, h=3.8))], 0.0, 0.7)
-    for xx in (0.3, w - 0.3):
-        A.box("Timber", (xx, -0.1, h / 2), (0.65, 0.7, h), bev=0.06, grain=(0, 0, 1))
-    A.box("Timber", (w / 2, -0.1, 0.35), (w + 0.4, 0.75, 0.7), bev=0.06, grain=(1, 0, 0))
-    A.box("Timber", (w / 2, -0.1, h - 0.3), (w + 0.4, 0.75, 0.6), bev=0.06, grain=(1, 0, 0))
-    for side_x in (0.0, w):
-        A.push(Matrix.Translation((side_x, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
-        A.panel("Plaster", [(0, 0), (d, 0), (d, h * 0.25), (0, h)], [], -0.35, 0.35)
+    stone_wall(A, w, h, T=Tf, openings=[o], inner="plaster", seed=seed, frame_m=0.75, ends=(True, True),
+               course=(0.7, 1.05), stone_len=(0.8, 1.7), base_plinth=False)
+    window(A, o, Tf, seed=seed, depth_in=Tf * 0.55, lattice=True, glow=glow)
+    # cheeks: coursed stone, top edge falling from h (front) to h*0.25 (back, where it dies into the roof)
+    for side in (0, 1):
+        if side == 0:      # left cheek, outer face -X: local x runs from the back (y=d) to the front (y=0)
+            xf = Matrix.Translation((0, d, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z"); hz = lambda u: h * 0.25 + (h * 0.75) * u / d
+        else:              # right cheek, outer face +X: local x runs from the front to the back
+            xf = Matrix.Translation((w, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Z"); hz = lambda u: h - (h * 0.75) * u / d
+        A.push(xf)
+        A.panel("Mortar", [(0, 0), (d, 0)] + ([(d, h), (0, h * 0.25)] if side == 0 else [(d, h * 0.25), (0, h)]), [], 0.0, 0.7)
+        z = 0.0
+        while z < h - 0.4:
+            ch = rnd.uniform(0.7, 1.05)
+            zb, zt = z + GAP_V / 2, z + ch - GAP_V / 2
+            if side == 0:     # free where hz(u) >= zt + 0.1
+                u_lo, u_hi = max(0.0, (zt + 0.1 - h * 0.25) * d / (h * 0.75)), d
+            else:
+                u_lo, u_hi = 0.0, min(d, (h - zt - 0.1) * d / (h * 0.75))
+            u = u_lo
+            while u < u_hi - 0.4:
+                sl = rnd.uniform(0.9, 1.8)
+                if u_hi - (u + sl) < 0.6:
+                    sl = u_hi - u
+                face_stone(A, u + GAP_H / 2, u + sl - GAP_H / 2, zb, zt, "out", 0.7, rnd, depth=rnd.uniform(0.05, 0.13))
+                u += sl
+            z += ch
         A.pop()
-    window(A, dict(x=(w - 3.0) / 2, w=3.0, z=1.2, h=3.8), 0.7, seed=seed, depth_in=0.35, lattice=True)
     # mini gable roof, ridge running back into the main roof (along +Y)
     A.push(Matrix.Translation((w, -1.2, h)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
     gable_roof(A, d + 1.2, w, 0.0, pitch_deg=55, overhang=0.9, mat=mat, seed=seed + 1, sag=0.1, expo=0.9, sh_w=1.2,
-               gable_ext=0.3, ends=False, ridge=True)
+               gable_ext=0.3, ends=False, ridge=True, deck_mat="Mortar")      # stone verge under the slates, no plank edge
     A.pop()
     rz = (w / 2) * math.tan(math.radians(55))
-    A.push(Matrix.Translation((0, 0, h)))
-    A.panel("Plaster", [(0.1, 0), (w - 0.1, 0), (w / 2, rz - 0.3)], [], -0.1, 0.5)
-    A.box("Timber", (w / 2, -0.2, rz * 0.45), (0.5, 0.5, rz * 0.8), bev=0.05, grain=(0, 0, 1))
-    A.pop()
+    # stone gable over the front: coursed ashlar + coping up the rakes (gable_stone works in absolute z)
+    gable_stone(A, w, h, h + rz, T=Tf, window_o=None, seed=seed + 2, glow=0.0)
+    A.box("StoneAtlas", (w / 2, Tf / 2 - 0.2, h + rz + 0.55), (0.7, Tf + 0.9, 0.9), bev=0.1, cell=rnd.randrange(12))   # apex stone
     A.pop()
 
 
@@ -923,13 +940,15 @@ def round_tower(A, r=6.0, h=18.0, T=1.6, seed=21, windows=(), lean=(0.0, 0.0), s
                           and zt > wv["z"] - 0.2 and zb < wv["z"] + wv["h"] for wv in holes)
             blocked = blocked or any(zt > b0 and zb < b1 for b0, b1 in bands)
             if not blocked:
-                d = rnd.uniform(0.08, 0.3) * (0.45 if rnd.random() < 0.12 else 1.0)
-                j = lambda q=0.08: rnd.uniform(-q, q)
+                # flush ashlar (polish round): faces stand 0.05-0.15 proud, no random jutting - the string
+                # courses, slits and corbelled parapet carry the relief.  Corners barely jittered, soft bevel.
+                d = rnd.uniform(0.05, 0.15)
+                j = lambda q=0.03: rnd.uniform(-q, q)
                 ro, ri = r + d, r - SINK
-                A_ = [P(a1 + j(0.012), ro + j(0.05), zb + j()), P(a0 + j(0.012), ro + j(0.05), zb + j()),
-                      P(a0 + j(0.012), ro + j(0.05), zt + j()), P(a1 + j(0.012), ro + j(0.05), zt + j())]
+                A_ = [P(a1 + j(0.004), ro + j(0.012), zb + j()), P(a0 + j(0.004), ro + j(0.012), zb + j()),
+                      P(a0 + j(0.004), ro + j(0.012), zt + j()), P(a1 + j(0.004), ro + j(0.012), zt + j())]
                 B_ = [P(a1, ri, zb), P(a0, ri, zb), P(a0, ri, zt), P(a1, ri, zt)]
-                A.slab("StoneAtlas", A_, B_, bevA=min(0.14, sl * 0.1) * rnd.uniform(0.6, 1.5), cell=stone_cell(A, rnd, 0.0, zb))
+                A.slab("StoneAtlas", A_, B_, bevA=min(0.09, sl * 0.08) * rnd.uniform(0.8, 1.2), cell=stone_cell(A, rnd, 0.0, zb))
             s += sl
         z += ch
     # rings: battered plinth (wet, mossy cells) and moulded string courses with an undercut drip

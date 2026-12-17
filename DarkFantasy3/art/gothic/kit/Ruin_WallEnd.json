@@ -1,31 +1,31 @@
 {
  "piece": "Ruin_WallEnd",
- "about": "ruined 4-stud ashlar wall end, 12 long, stepping down from 14 to ~2, arcade springer stub, rubble at the foot",
- "tris_total": 7566,
+ "about": "ruined 4-stud ashlar wall end, 12 long: big rounded weathered blocks in tall courses stepping down from 14 to one course, fallen blocks and rubble spilling out",
+ "tris_total": 12044,
  "meshparts": {
   "Ruin_WallEnd_Dirt": 178,
   "Ruin_WallEnd_GrimeBase": 4,
-  "Ruin_WallEnd_GrimeStreak": 4,
-  "Ruin_WallEnd_Mortar": 1242,
-  "Ruin_WallEnd_Moss": 2516,
-  "Ruin_WallEnd_StoneAtlas": 3612
+  "Ruin_WallEnd_GrimeStreak": 2,
+  "Ruin_WallEnd_Mortar": 12,
+  "Ruin_WallEnd_Moss": 1224,
+  "Ruin_WallEnd_StoneAtlas": 10624
  },
  "size_studs": [
-  17.74,
-  8.33,
-  14.93
+  16.57,
+  11.64,
+  14.44
  ],
  "colliders": [
   {
    "pos": [
-    13.0,
-    0.547,
+    11.4,
+    0.638,
     -2.0
    ],
    "size": [
-    5.76,
-    1.094,
-    5.76
+    6.72,
+    1.277,
+    6.72
    ],
    "yaw_deg": 0.0
   },

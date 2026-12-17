@@ -41,6 +41,20 @@ Halloween side (ART_DIRECTION v2 sections 2 and 8, plus Atlas's de-Halloween not
     (`kit.moss_cushion`);
   - cobbles are mixed sizes bedded in mud at uneven heights and tilts (some sunk, some missing), with matt tops.
     Puddles lie only in the mud.
+- **Polish round (Atlas, section 8 point 6 + 7b):**
+  - tower masonry is flush: faces stand 0.05-0.15 proud (was up to 0.3, with random jutting), so the string
+    courses, arrow slits and corbelled parapet carry the relief (`kit.round_tower`, also `Tower_Round`);
+  - moss is dark muted olive-green (`Moss` retinted in `make_textures_gothic.py`) and lives only in the mud
+    joints between the setts (low mats whose tops stay under the sett tops), at wall and ruin feet and on the
+    ruin's damp step tops; no more domes on the cobble tops. It measures 0.61 % of street_eye;
+  - dormers are stone: coursed ashlar front with quoins, a small lancet with voussoirs, hood mould and sill,
+    coursed stone cheeks, a stone gable with coping, slate roof on a stone verge (`kit.dormer`; one front
+    dormer dimly lit);
+  - the ruined wall (`gothic.ruin_wall_end`) is a few big rounded weathered through-blocks (`gothic.worn_block`,
+    a true rounded box with low weathering) in tall courses, stepping down in three ragged steps with missing
+    edge stones, fallen blocks and rubble spilling onto the cobbles. In the street shot it now stands face-on as
+    the left frame, and a render-only cold spot (`RuinMoonCatch`, `TAV_RUIN_CATCH`) grazes its top beds the way
+    moonlight through the gap by the tower would.
 - **Dressing set:** `../gothic/` (broken pillar, ruined wall end, rubble, iron fence and gate, brazier, lantern
   bracket, tattered banner, stores, candle group, moss tufts). `build_tavern.py` uses it for the eye-level
   street shot.

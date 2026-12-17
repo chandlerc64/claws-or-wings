@@ -26,7 +26,7 @@ def P(name, fn, about, **kw):
 
 PIECES = [
     P("Pillar_Broken", G.pillar_broken, "clustered gothic column snapped at ~10 studs, ragged break, fallen drum and chips"),
-    P("Ruin_WallEnd", G.ruin_wall_end, "ruined 4-stud ashlar wall end, 12 long, stepping down from 14 to ~2, arcade springer stub, rubble at the foot"),
+    P("Ruin_WallEnd", G.ruin_wall_end, "ruined 4-stud ashlar wall end, 12 long: big rounded weathered blocks in tall courses stepping down from 14 to one course, fallen blocks and rubble spilling out"),
     P("Rubble_Pile", G.rubble_pile, "heap of broken masonry on a dirt mound (r 4.5) with a moulding fragment and a voussoir"),
     P("Fence_Iron", G.fence_iron, "12-stud wrought-iron spear railing on a stone curb, a bent and a missing bar, rust bleed"),
     P("Gate_Iron", G.gate_iron, "double wrought-iron gate between ashlar piers (10 high, 9-stud opening), one leaf ajar"),

@@ -127,7 +127,7 @@ def wax_old(rep):
 if __name__ == "__main__":
     rep = {}
     MT.tiling_from_scan("Limestone", "rock_face_03", "#5e646b", 0.19, 0.82, rep, sat=0.6, rough_widen=1.6)
-    MT.tiling_from_scan("Moss", "mossy_rock", "#3f7558", 0.25, 0.88, rep, sat=1.15, rough_widen=1.5)    # lifted: has to read at night, never neon
+    MT.tiling_from_scan("Moss", "mossy_rock", "#405e38", 0.24, 0.88, rep, sat=1.0, rough_widen=1.5)    # polish round: dark muted olive-green, only in joints / wall feet (7b: never neon)
     soot_stain(rep)
     sacking(rep); hay(rep); banner(rep); wax_old(rep)
     json.dump(rep, open(os.path.join(HERE, "texture_report.json"), "w"), indent=1)
