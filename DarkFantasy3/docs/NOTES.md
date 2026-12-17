@@ -1390,3 +1390,7 @@ Worth a look: a returning player probably shouldn't get it.
 - **Gotcha:** `solo_playtest stop` once dropped Studio to the start page ("Place is not open"). Reopen with
   Roblox_Studio `open_place`; the first call can say opened while the list still shows not open, so call it twice.
   Save before a playtest when you have unsaved edits.
+
+## Session 22e (2026-12-17): release playtest checklist (plan item 13, Rook, run 834)
+
+`docs/PLAYTEST.md` is the pass Chandler and @codex-3 play before Chandler publishes: 18 stops (class pick, tutorial art and STEP line, the dummy with every class move in 1st/3rd person, Smith/Apothecary/Inn, tavern, village and ground, solo and 2-player crypt, boss and results, loot and Gear, vitals chip, Ossuary unlock, rejoin, phone, audio, outfits). Each has steps, what correct looks like, shot names and checkboxes, plus a sign-off. It covers every item on the plan item 13 watch list. Shots go to `docs/shots/playtest_<date>/`.
