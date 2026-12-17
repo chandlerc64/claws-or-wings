@@ -1347,3 +1347,18 @@ Worth a look: a returning player probably shouldn't get it.
   attribute `PerfStats = "Drive"` (Scheduler runs Render jobs from Heartbeat) to test it.
 - **Still to see on screen (item 13):** beam images and colours against the night town, line legibility over the sky.
 - **Side note (Rook):** ClassController opens the Class window on every join even with a saved class. Not changed.
+
+## Session 22c (2026-12-17): DF3 tutorial pointer art (Atlas, run 818), place v77
+
+- Forge's greyscale guide art (forge/town-photoreal ac025dd, `art/ui/guide/`, preview.png) brought onto this branch and
+  uploaded as Images under Chandler (all Approved):
+  - chevron 137393225177064 (was kit 125034500555973)
+  - marker Down 95486695222842, Up 96691534397425 (were kit 98090053078288 / 79194705268624)
+- GuidePointerConfig ids swapped. GuidePointer.new: the marker icon ImageLabel now gets `ImageColor3 = M.Color`
+  (EMBER); before, the icon was never tinted, which is why the kit arrow showed blue.
+- Pushed GuidePointerConfig + GuidePointer (Studio == branch: 3549:1540979822 / 7420:1360669296; Studio matched main
+  before the push). check.js passes.
+- Playtest (Studio still minimized, PerfStats = "Drive"): tutorial restarted at Dummy -> Chevrons beam Texture =
+  137393225177064, enabled; marker enabled over Training.TrainingDummy, icon 95486695222842 tinted #eb9650. No new
+  errors. Chandler's save put back (Done). Place saved v77.
+- Still to SEE on screen (item 13): the chevrons and broadhead against the night town.
