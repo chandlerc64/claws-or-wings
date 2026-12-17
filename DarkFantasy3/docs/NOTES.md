@@ -542,3 +542,30 @@ Rook's brief: hoods read as buckets, Rogue legs plain boxes, Wizard robe edges f
   assets, all moderation Approved), `roblox_ids.json` updated, swapped onto `Workspace.ClassOutfitMannequins` with
   `swap_outfits.luau` (every piece posErr <= 0.0001, sizeErr 0; old models parked in `ServerStorage.ClassOutfits_Prev`).
   Place saved v49. In-Studio screenshot skipped: capture times out while the Studio window is minimized.
+
+## Wizard + Rogue second pass (2026-12-17, Atlas, run 793)
+
+Rook's 5 points, built in `art/classes/blocky/build_blocky.py` + `blocky_lib.py`:
+- **Drape, not shelf**: `hood_drape` slopes from the neck (rise 0.40 under the hood, falls with q^1.6), rolls over the
+  UpperArm corner at z~4.37 and hangs to ~3.42 (above the elbow). Max overhang past the arm box: 0.155 (Wizard) / 0.124 (Rogue).
+  Front/back walls flare A-line toward the hem. Wizard front = 4 pointed dags; Rogue = one asymmetric slanted fold + torn edge.
+  WZ_Mantle removed (the drape replaces it); the clasp follows `wz_drape_wall(z)`.
+- **Hoods**: rows taper to the peak. Wizard tip (0,0.85,6.22) bends back; Rogue liripipe tail (`hood2(tail=...)`, `RG_TAIL`, ~0.75 stud).
+- **Silhouette**: Rogue layered left pauldron (3 riveted leather lames, `lame()` + `pauldron()`), cape to the knee (hem 1.30-1.60,
+  7 tears). Wizard staff on STAFF_A/B so the crook rises ~1 stud over the head on the left.
+- **Values**: leather tints lifted (base -> sRGB ~80/56/43 via tint ~(1.3-1.45, 1.2-1.33, 1.17-1.18) on the scanned brown_leather),
+  cloth kept dark; knee cops now iron with bright worn edges (`mat_plate` edge_col ~0.7).
+- **Bracer**: split shell, tongue plate, crossed cords + iron eyelets, two cuff bands.
+
+Gotchas:
+- `solidify use_even_offset` explodes verts on folded/welded shells: the drape threw spikes to z 8.3, and an old WZ_BellSleeve
+  stray at x 3.26 was the thin dark line beside the Wizard in older renders. Use `finish(even=False)` / `shell(even=False)`.
+- Bracer cuffs must fit the hand box asymmetrically (`span`, buried 0.10): the hand face sits at x 1.008, so a centred cuff z-fights.
+- Raising the bottom hood rows unseats the jaw roll ("kissing 0% sunk"): keep rows 1-2 at (0.86, 0.78).
+
+Honest read: the drapes still look a bit broad and rounded-boxy from the front. The pauldron is the strongest new silhouette cue.
+Before/after: `art/classes/blocky/renders/Classes_vs_Voidcrystal_before_after.png`.
+In the place: re-baked with `art/armor/blocky/bake_export.py`, 32 GLBs uploaded as Chandler ("DF3 <Set> <Part> v3", all
+moderation Approved), `roblox_ids.json` + `tools/studio_import/outfit_data.luau` updated, swapped onto
+`Workspace.ClassOutfitMannequins` (all 32 posErr <= 0.0001, sizeErr 0; run-791 set parked in `ServerStorage.ClassOutfits_Prev`).
+Place saved v54. Studio screenshot skipped: capture times out while Studio is minimized.

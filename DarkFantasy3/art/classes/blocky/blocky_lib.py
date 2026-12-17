@@ -303,7 +303,7 @@ def join(obs, name):
 # ------------------------------------------------------------------------------------------------ the shell
 def shell(name, part, coll, mats, z0, z1, nu=64, nv=24, t=0.05, sink=SINK, A=None, B=None, cx=None, cy=None, r=None,
           grow=None, s0=0.0, s1=1.0, closed=True, tear=None, cap=None, bottom_cap=None, lining=False, bevel=0.012,
-          hem_len=None, z_of=None, section=None, warp=None, trims=None, edge_trims=None, trim_apart=False):
+          hem_len=None, z_of=None, section=None, warp=None, trims=None, edge_trims=None, trim_apart=False, even=True):
     """a garment wall around `part` from z0 (hem) to z1.
     grow(s, v) -> extra outward offset (flare, folds; v = 0 at the hem, 1 at z1).
     tear: per-column survive profile (tear_profile) -> torn hem.
@@ -366,7 +366,7 @@ def shell(name, part, coll, mats, z0, z1, nu=64, nv=24, t=0.05, sink=SINK, A=Non
         close_bottom(ob)
     zl = z0 - (0.3 if z_of else 0.0)
     hem = (lambda P: 1 - (P[:, 2] - zl) / (HEM if hem_len is None else hem_len))
-    ob = finish(ob, part.name, t=t, lining=lining, bevel=bevel, hem=hem)
+    ob = finish(ob, part.name, t=t, lining=lining, bevel=bevel, hem=hem, even=even)
     if trims or edge_trims:
         def surf(j, zr):
             """the built (inner) surface point + its horizontal outward normal at column j, raw height zr"""
@@ -535,7 +535,7 @@ def hood(name, head, coll, mats, z_rim=4.36, half_rim=0.76, half_mid=0.70, front
 
 
 def hood2(name, head, coll, mats, rows, tip, nu=64, t=0.055, roll_r=0.05, seed=3, folds_amp=0.035, droop=0.0,
-          peak_rows=7, roll_seg=8):
+          peak_rows=7, roll_seg=8, tail=None):
     """a soft cowl (souls pass 2): rounded sections that balloon round the box head, a soft crown running back into a
     swept peak, the face opening drawn forward under the brow (deep shadow cavity) and a THICK rolled edge (a lumpy
     tube) round the opening and the hem. The rolled edge rests on the face sides at the jaw: that is where the hood
@@ -610,7 +610,20 @@ def hood2(name, head, coll, mats, rows, tip, nu=64, t=0.055, roll_r=0.05, seed=3
     SL.tube(rb, path, rad, seg=roll_seg, mat=0, cap=True)
     rob = SL.new_mesh_object(name + "_Roll", rb, coll, mats)
     tag(rob, head.name)
-    return join([ob, rob], name)
+    parts = [ob, rob]
+    if tail:  # a liripipe: a tapering tube that starts inside the head (seated there), breaks out through the back
+        # of the crown and falls back and down; lumpy so it reads as soft cloth
+        pts, rads = tail
+        P = catmull([V(p) for p in pts], k=4)
+        R = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(rads)), rads)
+        rnd2 = random.Random(seed + 11)
+        R = [float(r_) * (0.94 + 0.12 * rnd2.random()) for r_ in R]
+        tb = bmesh.new()
+        SL.tube(tb, P, R, seg=14, mat=0, cap=True)
+        tob = SL.new_mesh_object(name + "_Tail", tb, coll, mats)
+        tag(tob, head.name)
+        parts.append(tob)
+    return join(parts, name)
 
 
 def add_creases(m, strength=0.7, scale=2.6, seed=0.0, darken=0.35):
@@ -751,7 +764,7 @@ def u_section(side, x_front, x_back, x_out, cy, B, r, n):
 
 def yoke_cape(name, part_name, coll, mats, A, B, z_top, rs, hem_z, neck, nu=64, nv=20, s0=0.0, s1=1.0, closed=True,
               cx=0.0, cy=0.0, r=0.12, grow=None, tear=None, collar=None, t=0.05, lining=True, wall_top=None,
-              flare=None, neck_r=0.06, tuck=None, roll_steps=5, flat_steps=5, slope=None):
+              flare=None, neck_r=0.06, tuck=None, roll_steps=5, flat_steps=5, slope=None, even=True):
     """a cape/mantle that rests on the shoulder tops: walls hang from z_top - rs down to hem_z(s) (torn), roll over a
     shoulder edge of radius rs, run in flat across the top to the neck opening (hx, hy) and optionally rise into a
     stand collar (dict h=height, flare=out at the top). A/B = half sizes of the hanging wall's INNER side."""
@@ -792,14 +805,16 @@ def yoke_cape(name, part_name, coll, mats, A, B, z_top, rs, hem_z, neck, nu=64, 
         rings = [[V((p.x, p.y, p.z + slope(abs(p.x - cx)))) for p in ring] for ring in rings]
     if tuck is not None:  # the neck edge turns down into the garment below and the body box (where it is seated)
         xy2, _, _ = rrect(hx, hy, neck_r, nu, cx, cy, s0, s1, closed)
-        for k in range(1, 4):
-            z = z_top + 0.015 - (z_top + 0.015 - tuck) * k / 3
-            rings.append([V((xy2[j, 0], xy2[j, 1], z + (slope(abs(xy2[j, 0] - cx)) if slope else 0.0)))
-                          for j in range(nu)])
+        for k in range(1, 4):  # from the (sloped) neck edge down to the ABSOLUTE tuck height
+            ring = []
+            for j in range(nu):
+                zs = z_top + 0.015 + (slope(abs(xy2[j, 0] - cx)) if slope else 0.0)
+                ring.append(V((xy2[j, 0], xy2[j, 1], zs + (tuck - zs) * k / 3)))
+            rings.append(ring)
     ob = loft(name, rings, coll, mats, closed=closed)
     zmin = min(hem_z(s) for s in np.linspace(0, 1, 33)) - (abs(slope(A)) if slope else 0.0)
     hem = lambda P: 1 - (P[:, 2] - zmin) / HEM
-    return finish(ob, part_name, t=t, lining=lining, bevel=0.012, hem=hem)
+    return finish(ob, part_name, t=t, lining=lining, bevel=0.012, hem=hem, even=even)
 
 
 def neck_roll(name, part_name, coll, mats, cz, A, B, r, rad_out, rad_up, nu=64, nk=12, seed=0, amp=0.02, t=0.0):

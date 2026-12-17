@@ -67,19 +67,31 @@ def mirror_pts(pts):
 # hood sections (souls pass 2): (z, A, B, corner r, centre y shift, opening half-width or None) bottom -> crown.
 # Every section below the head's top encloses the head box (checked in build: hood_fit); the two lowest rows put the
 # rolled edge on the jaw (Wizard: on the face; Rogue: on the face wrap), which is where the hood is seated.
-WZ_HOOD_ROWS = [(4.47, 0.86, 0.78, 0.30, 0.185, 0.44), (4.60, 0.84, 0.78, 0.30, 0.18, 0.45),
-                (4.75, 0.82, 0.79, 0.33, 0.14, 0.46), (4.92, 0.80, 0.80, 0.37, 0.10, 0.44),
-                (5.08, 0.79, 0.81, 0.40, 0.06, 0.38), (5.22, 0.77, 0.82, 0.44, 0.03, 0.27),
-                (5.32, 0.75, 0.82, 0.46, 0.0, 0.12), (5.41, 0.73, 0.80, 0.48, 0.0, None),
-                (5.50, 0.68, 0.76, 0.48, 0.03, None), (5.58, 0.58, 0.68, 0.44, 0.07, None),
-                (5.65, 0.45, 0.56, 0.38, 0.12, None)]
-RG_HOOD_ROWS = [(4.46, 0.84, 0.80, 0.30, 0.145, 0.42), (4.60, 0.83, 0.80, 0.30, 0.14, 0.43),
-                (4.75, 0.81, 0.80, 0.33, 0.12, 0.43), (4.92, 0.79, 0.80, 0.37, 0.09, 0.41),
-                (5.08, 0.78, 0.80, 0.40, 0.06, 0.35), (5.22, 0.76, 0.80, 0.44, 0.03, 0.24),
-                (5.32, 0.74, 0.80, 0.46, 0.0, 0.10), (5.41, 0.72, 0.78, 0.47, 0.0, None),
-                (5.50, 0.66, 0.73, 0.46, 0.03, None), (5.57, 0.55, 0.62, 0.42, 0.07, None),
-                (5.62, 0.42, 0.50, 0.35, 0.10, None)]
-STAFF_Y = 1.135  # the staff rides behind the hood drape
+WZ_HOOD_ROWS = [(4.47, 0.86, 0.78, 0.30, 0.185, 0.44), (4.60, 0.84, 0.78, 0.30, 0.18, 0.45),  # roll seated on the jaw
+                (4.75, 0.84, 0.80, 0.33, 0.14, 0.46), (4.92, 0.82, 0.81, 0.37, 0.10, 0.44),
+                (5.08, 0.79, 0.81, 0.40, 0.06, 0.38), (5.22, 0.75, 0.81, 0.44, 0.03, 0.27),
+                (5.32, 0.71, 0.80, 0.44, 0.0, 0.12), (5.41, 0.66, 0.76, 0.44, 0.02, None),
+                (5.50, 0.58, 0.70, 0.42, 0.05, None), (5.58, 0.49, 0.62, 0.38, 0.09, None),
+                (5.65, 0.40, 0.53, 0.33, 0.13, None)]
+# second pass: tapered (narrower at the crown than at the brow), a rounded crown, and the liripipe tail (RG_TAIL)
+RG_HOOD_ROWS = [(4.46, 0.86, 0.82, 0.30, 0.145, 0.42), (4.60, 0.85, 0.81, 0.30, 0.14, 0.43),
+                (4.75, 0.83, 0.80, 0.33, 0.12, 0.43), (4.92, 0.80, 0.80, 0.37, 0.09, 0.41),
+                (5.08, 0.77, 0.80, 0.40, 0.06, 0.35), (5.22, 0.74, 0.79, 0.44, 0.03, 0.24),
+                (5.32, 0.70, 0.78, 0.44, 0.0, 0.10), (5.41, 0.64, 0.73, 0.43, 0.01, None),
+                (5.50, 0.56, 0.65, 0.40, 0.04, None), (5.57, 0.46, 0.55, 0.36, 0.07, None)]
+RG_TAIL = ([(0, 0.15, 5.10), (0, 0.55, 5.40), (0, 0.86, 5.46), (0, 1.06, 5.33), (0, 1.15, 5.08), (0, 1.10, 4.82)],
+           [0.17, 0.19, 0.16, 0.115, 0.075, 0.03])
+STAFF_Y = 1.17  # the staff rides behind the hood drape
+# slung from the right hip up past the LEFT side of the hood: the crook stands well clear above the head
+STAFF_A, STAFF_B = (-0.55, STAFF_Y, 1.80), (1.05, STAFF_Y, 6.35)
+WZ_DB, WZ_DBH, WZ_DZ = 0.80, 1.02, (3.62, 4.28)  # Wizard drape: depth at the roll / at the hem; front hem z, wall top z
+
+
+def wz_drape_wall(z, back=False):
+    """inner y of the Wizard drape's front (or back) wall at height z, at the centre line (no folds there)"""
+    zh = 3.50 if back else WZ_DZ[0]
+    v = min(1.0, max(0.0, (z - zh) / (WZ_DZ[1] - zh)))
+    return WZ_DB + (WZ_DBH - WZ_DB) * (1 - v) ** 1.3
 
 
 def hood_fit(rows, H, margin=0.012):
@@ -96,39 +108,56 @@ def hood_fit(rows, H, margin=0.012):
     return bad
 
 
-def hood_drape(name, body, coll, mats, A, B, z_top, rs, r, neck, t, front, back, arm, seed, dags=True, nu=80,
-               tear=None, drop=0.12):
-    """the hood's shoulder cape (UpperTorso): rests on the shoulders, pointed front and back, short over the arms,
-    the cloth breaking in a deep fold where it rolls off each shoulder; the neck edge turns down into the robe and
-    the torso box (seated there), the hood's rolled hem rests on its top"""
+def hood_drape(name, body, coll, mats, A, B, rs, r, neck, t, z_neck, rise, z_shoulder, hem_fn, seed, nu=80,
+               tear=None, fold=None, folds_amp=0.03, B_hem=None):
+    """the hood's shoulder capelet (UpperTorso), second pass: NO shelf. It rises at the neck under the hood
+    (z_neck at the front centre, + rise at the neck sides), falls over the shoulder to z_shoulder, rolls tight over
+    the arm's outer top corner (radius rs) and hangs down the arm's OUTER face to hem_fn(x, y) (above the elbow).
+    A = the inner half width, set just outside the sleeves: the overhang past the arm box stays ~0.14 stud.
+    B = the front/back half depth at the top (roll); B_hem: the front and back walls flare out to it at the hem, so
+    the side view is an A-line falling from the neck, not a block. Its neck turns down into the torso box (where it
+    is seated). fold(x, y, v) -> extra outward offset."""
     UT = body["UpperTorso"]
     xy, nn, S = BL.rrect(A, B, r, nu)
     SS = np.append(S, 1.0)
     XX, YY = np.append(xy[:, 0], xy[0, 0]), np.append(xy[:, 1], xy[0, 1])
+    NY = np.append(np.abs(nn[:, 1]), abs(nn[0, 1]))
     def at(s):
         s = s % 1.0
         return float(np.interp(s, SS, XX)), float(np.interp(s, SS, YY))
-    rnd = random.Random(seed)
-    ntab = 16
-    tabs = [rnd.uniform(0.7, 1.0) for _ in range(ntab + 1)]
-    def hem(s):
+    fall = z_neck + rise - z_shoulder
+    def slope(ax):  # rises at the neck (under the hood), then falls ever steeper toward the shoulder roll
+        q = min(1.0, max(0.0, (ax - neck[0]) / (A - rs - neck[0])))
+        return rise * BL.smooth(0.25, neck[0], ax) - fall * q ** 1.6
+    def hem(s):  # hem_fn gives the FINAL hem height; yoke_cape adds the slope afterwards
+        x, y = at(s)
+        return hem_fn(x, y) - slope(abs(x))
+    ff = BL.fold_field(seed, folds=11.0, amp=folds_amp)
+    def grow(s, v):
         x, y = at(s)
         ax = abs(x)
-        base = front if y < 0 else back
-        z = base + (arm - base) * BL.smooth(0.0, 1.05, ax) - 0.03 * BL.smooth(1.1, A, ax)
-        if dags:
-            z -= 0.065 * tabs[int(s * ntab) % ntab] * (1 - abs(math.sin(math.pi * s * ntab)) ** 0.5)
-        return z
-    ff = BL.fold_field(seed, folds=11.0, amp=0.022)
-    def grow(s, v):
+        side = BL.smooth(A - 0.45, A - 0.05, ax)  # the wall on the arm: tight (the overhang budget)
+        g = ff(s, v) * BL.smooth(0.05, 0.35, ax) * (1 - 0.65 * side)
+        g += 0.045 * math.exp(-((ax - 1.0) / 0.13) ** 2) * (1 - v) ** 0.7  # the break where it rolls off the shoulder
+        if fold:
+            g += fold(x, y, v)
+        if B_hem:  # front / back walls: A-line out to B_hem at the hem
+            g += (B_hem - B) * (1 - v) ** 1.3 * float(np.interp(s % 1.0, SS, NY)) ** 2
+        return max(g, -0.01)
+    def flare(s):
         x, _ = at(s)
-        ax = abs(x)
-        brk = 0.055 * math.exp(-((ax - 1.0) / 0.13) ** 2) * (1 - v) ** 0.7
-        return ff(s, v) * BL.smooth(0.05, 0.35, ax) + brk
-    return BL.yoke_cape(name, "UpperTorso", coll, mats, A=A, B=B, z_top=z_top, rs=rs, hem_z=hem, neck=neck, nu=nu,
-                        nv=6, closed=True, r=r, grow=grow, tear=tear, t=t, flare=lambda s: 0.03, neck_r=0.06,
-                        tuck=UT.hi.z - 0.06, roll_steps=4, flat_steps=3,
-                        slope=lambda ax: -drop * BL.smooth(neck[0], A, ax))
+        return 0.035 * (1 - BL.smooth(A - 0.5, A - 0.1, abs(x)))
+    return BL.yoke_cape(name, "UpperTorso", coll, mats, A=A, B=B, z_top=z_neck, rs=rs, hem_z=hem, neck=neck, nu=nu,
+                        nv=6, closed=True, r=r, grow=grow, tear=tear, t=t, flare=flare, neck_r=0.06,
+                        tuck=UT.hi.z - 0.06, roll_steps=5, flat_steps=3, slope=slope, even=False)
+
+
+def dags(x, x0, x1, n, depth):
+    """n pointed dags across x0..x1 (tips down, notches between): the drop below the base hem at x"""
+    if not (x0 < x < x1):
+        return 0.0
+    ph = (x - x0) / (x1 - x0) * n
+    return depth * (1 - abs(math.cos(math.pi * ph)) ** 0.6) * BL.smooth(0.0, 0.25, min(ph, n - ph))
 
 
 # ================================================================================================ WIZARD
@@ -144,9 +173,10 @@ def wizard(body):
                            sat=0.45, seed=3.0, mud=0.8),
         mantle=SL.mat_cloth("WZ_MantleWool", (0.26, 0.22, 0.17), tex="hessian_230", scale=1.6, grime=0.5, scorch=0.5,
                             sat=0.4, seed=4.0, mud=0.2),
-        leather=SL.mat_leather("WZ_Leather", (0.30, 0.20, 0.12), mud=0.5, seed=5.0),
-        dark=SL.mat_leather("WZ_LeatherDark", (0.13, 0.11, 0.09), mud=0.7, seed=6.0),
-        iron=SL.mat_plate("WZ_Iron", (0.13, 0.13, 0.14), rust=0.8, mud=0.0, seed=7.0),
+        leather=leather_scuff(SL.mat_leather("WZ_Leather", (1.45, 1.33, 1.17), mud=0.5, seed=5.0), (0.26, 0.18, 0.12)),
+        dark=leather_scuff(SL.mat_leather("WZ_LeatherDark", (0.80, 0.85, 0.90), mud=0.7, seed=6.0), (0.14, 0.11, 0.09)),
+        iron=SL.mat_plate("WZ_Iron", (0.15, 0.15, 0.16), edge_col=(0.68, 0.66, 0.62), rough=(0.30, 0.58), rust=0.4,
+                          mud=0.0, seed=7.0),
         gem=SL.mat_ember("WZ_Gem", (0.30, 0.15, 0.52), 0.45),
         glass=SL.mat_simple("WZ_VialGlass", (0.035, 0.05, 0.045), 0.12),
         page=SL.mat_cloth("WZ_Parchment", (0.40, 0.34, 0.25), tex="rough_linen", scale=4.0, grime=0.6, scorch=0.7,
@@ -161,12 +191,21 @@ def wizard(body):
 
     # ---- hood (Head): a soft cowl ballooning round the head, its crown running back into a swept felted peak, the
     #      opening drawn forward under the brow (deep shadow), a thick rolled edge resting on the jaw (souls pass 2)
-    out.append(BL.hood2("WZ_Hood", H, coll, [M["hood"], M["lining"]], WZ_HOOD_ROWS, tip=(0.0, 0.88, 5.68), nu=64,
-                        t=0.055, roll_r=0.055, seed=11, folds_amp=0.04, droop=0.10))
+    assert not hood_fit(WZ_HOOD_ROWS, H), hood_fit(WZ_HOOD_ROWS, H)
+    out.append(BL.hood2("WZ_Hood", H, coll, [M["hood"], M["lining"]], WZ_HOOD_ROWS, tip=(0.0, 0.85, 6.22), nu=56,
+                        t=0.055, roll_r=0.055, seed=11, folds_amp=0.04, droop=0.10, peak_rows=10))
     # ---- hood drape (UpperTorso): the hood's shoulder cape, over the mantle - a dagged hem, pointed front and back,
     #      the cloth breaking in deep folds where it rolls off the shoulders; its neck turns down into the robe
-    out.append(hood_drape("WZ_HoodDrape", body, coll, [M["hood"], M["lining"]], A=2.215, B=0.91, z_top=4.40, rs=0.23,
-                          r=0.32, neck=(0.62, 0.62), t=0.05, front=3.72, back=3.55, arm=4.02, seed=12, dags=True, drop=0.18))
+    def wz_hem(x, y):
+        ax = abs(x)
+        if y < 0:  # pointed front, 4 big dags across it
+            z = 3.62 + (3.42 - 3.62) * BL.smooth(0.9, 1.9, ax) - dags(x, -1.5, 1.5, 4, 0.16)
+        else:
+            z = 3.50 + (3.42 - 3.50) * BL.smooth(0.9, 1.9, ax) - dags(x, -1.6, 1.6, 6, 0.07)
+        return z - dags(y, -0.72, 0.72, 3, 0.07) * BL.smooth(1.85, 2.0, ax)  # the wall on the arm
+    out.append(hood_drape("WZ_HoodDrape", body, coll, [M["hood"], M["lining"]], A=2.08, B=WZ_DB, rs=0.16, r=0.22,
+                          neck=(0.62, 0.62), t=0.05, z_neck=4.44, rise=0.40, z_shoulder=4.38, hem_fn=wz_hem, seed=12,
+                          B_hem=WZ_DBH, nu=64))
 
     # ---- robe body (UpperTorso): wool shell with a shoulder roll and neck hole, blouses over the belt
     ff = BL.fold_field(21, folds=7.0, amp=0.012)
@@ -183,30 +222,16 @@ def wizard(body):
         bevel=0.012)
     out.append(BL.join([torso, lap], "WZ_RobeTorso"))
 
-    # ---- mantle (UpperTorso): one heavy wool layer resting on the shoulders, pointed front and back, a dagged hem
-    #      (rounded tabs, gothic) that stays short over the arms, and a high stand collar the hood sits outside of
-    rnd = random.Random(44)
-    tabs = [rnd.uniform(0.75, 1.0) for _ in range(40)]
-    def mantle_hem(s):
-        k = int(s * 22) % 22
-        dag = 0.075 * tabs[k] * (1 - abs(math.sin(math.pi * s * 22)) ** 0.6)
-        return 3.98 - 0.50 * abs(math.cos(2 * math.pi * s)) ** 2.2 - dag
-    g1 = BL.fold_field(41, folds=8.0, amp=0.03)
-    out.append(BL.yoke_cape("WZ_Mantle", "UpperTorso", coll, [M["mantle"], M["lining"]], A=2.075, B=0.71,
-                            z_top=4.262, rs=0.09, hem_z=mantle_hem, neck=(0.66, 0.58), nu=66, nv=8,
-                            s0=0.012, s1=0.988, closed=False, r=0.18, grow=g1, flare=lambda s: 0.04,
-                            tear=BL.tear_profile(66, 42, tears=4, depth=0.12, threads=0.0), t=0.05,
-                            slope=lambda ax: -0.10 * BL.smooth(0.97, 2.075, ax)))
-
     # ---- clasp: forged iron brooch at the collar front with one dim stone (the only magic on him)
     def clasp(bm):
-        c = V((0, -0.955, 4.02))  # on the drape's front wall: its back plate sits mid-wall in the wool
+        w = wz_drape_wall(4.02)
+        c = V((0, -(w + 0.025), 4.02))  # on the drape's front wall: its back plate sits mid-wall in the wool
         AL.lathe(bm, c, V((0, -1, 0)), [(0.0, -0.02), (0.11, -0.02), (0.12, 0.0), (0.105, 0.03), (0.07, 0.04),
                                         (0.0, 0.04)], seg=16, mat=0)
         AL.gem(bm, c + V((0, -0.035, 0)), V((0, -1, 0)), 0.065, 0.085, 0.035, mat=1, sides=8)
         for sx in (-1, 1):  # hook plates riveted to each side of the collar
-            BL.plate(bm, (sx * 0.20, -0.965, 4.02), (0.07, 0, 0), (0, 0.025, 0), (0, 0, 0.045), 0)
-            BL.stud(bm, (sx * 0.24, -0.992, 4.02), (0, -1, 0), r=0.016, h=0.012, mat=0)
+            BL.plate(bm, (sx * 0.20, -(w + 0.035), 4.02), (0.07, 0, 0), (0, 0.025, 0), (0, 0, 0.045), 0)
+            BL.stud(bm, (sx * 0.24, -(w + 0.062), 4.02), (0, -1, 0), r=0.016, h=0.012, mat=0)
     out.append(BL.bm_piece("WZ_Clasp", coll, [M["iron"], M["gem"]], clasp, "UpperTorso", bevel=0.006))
 
     # ---- skirts: outer robe per upper leg (wrap front: the left half laps over the right), under-robe per lower leg
@@ -280,7 +305,7 @@ def wizard(body):
         cxb, Ab = inset(LA, 0.05)
         out.extend(BL.shell(f"WZ_BellSleeve_{sfx}", LA, coll, [M["robe"], M["lining"], M["trim"]], z0=2.42, z1=3.30,
                             trim_apart=True,
-                            t=0.05, cx=cxb, A=Ab, nu=70, nv=12, lining=True, grow=grow_bell, z_of=bell_hem,
+                            t=0.05, cx=cxb, A=Ab, nu=70, nv=12, lining=True, grow=grow_bell, z_of=bell_hem, even=False,
                             tear=BL.dag_profile(70, 7, 0.17, seed=121 + side, rag=0.03),
                             trims=[dict(d=(0.19, 0.255), mat=2, lift=0.028)]))
         out.append(glove(f"WZ_Glove_{sfx}", HA, coll, M["leather"], M["iron"], side, studs=False))
@@ -366,7 +391,7 @@ def wizard(body):
     # ---- staff slung across the back (UpperTorso): blackthorn shaft, leather grip wrap, iron ferrule and an empty
     #      forged crook at the top, held by two straps buckled over the mantle
     def staff(bm):
-        a, b = V((-0.78, STAFF_Y, 2.02)), V((0.78, STAFF_Y, 5.30))
+        a, b = V(STAFF_A), V(STAFF_B)
         d = (b - a).normalized()
         rnd = random.Random(7)
         pts, rad = [], []
@@ -388,10 +413,10 @@ def wizard(body):
             hook.append(b + d * 0.04 + d * (0.17 * math.sin(ang)) + side * (0.17 * (1 - math.cos(ang))))
         SL.tube(bm, hook, [0.034, 0.034] + [0.034 - 0.018 * (k / 11) for k in range(12)], seg=8, mat=1, cap=True)
     stf = BL.bm_piece("WZ_StaffShaft", coll, [M["dark"], M["iron"], M["leather"]], staff, "UpperTorso", bevel=0.0)
-    mid = 0.91 + 0.025  # drape back wall, mid-wall (its folds fade out at the back centre)
     def straps(bm):
         for z in (3.84, 4.0):
-            x = -0.78 + 1.56 * (z - 2.02) / 3.28  # on the shaft's line
+            mid = wz_drape_wall(z, back=True) + 0.025  # drape back wall, mid-wall (its folds fade at the centre)
+            x = STAFF_A[0] + (STAFF_B[0] - STAFF_A[0]) * (z - STAFF_A[2]) / (STAFF_B[2] - STAFF_A[2])  # shaft line
             BL.strap_path(bm, [(x - 0.11, mid, z + 0.14), (x - 0.05, STAFF_Y + 0.025, z + 0.06),
                                (x + 0.05, STAFF_Y + 0.025, z - 0.06), (x + 0.11, mid, z - 0.14)],
                           [(0, 1, 0), (0, 1, 0.3), (0, 1, -0.3), (0, 1, 0)], 0.07, 0.022 + 0.05, 0)
@@ -463,15 +488,73 @@ def glove(name, HA, coll, leather, iron, side, studs=True):
     return BL.join([gl, k], name)
 
 
+def lame(name, part, coll, mats, prof, W, t=0.045, flare=0.06, curl=0.035, ny=10):
+    """one curved leather lame: the 2D profile prof [(x, z)] (outer-bottom edge -> top) swept along y in -W..W;
+    its front and back edges flare out, the bottom edge curls out (a rolled lip). Faces point away from the arm."""
+    P = BL.catmull([V((x, 0, z)) for x, z in prof], k=2)
+    n = len(P)
+    rings = []
+    for k in range(n):
+        a = P[min(k + 1, n - 1)] - P[max(k - 1, 0)]
+        nrm = V((a.z, 0, -a.x)).normalized()  # ey x tangent: points away from the arm
+        lip = curl * (1 - BL.smooth(0.0, 0.18, k / (n - 1)))
+        ring = []
+        for j in range(ny + 1):
+            y = -W + 2 * W * j / ny
+            e = abs(y) / W
+            ring.append(P[k] + nrm * (flare * e ** 3 + lip) + V((0, y, 0)))
+        rings.append(ring)
+    ob = BL.loft(name, rings, coll, mats, closed=False)
+    return BL.finish(ob, part.name, t=t, bevel=0.012)
+
+
+def pauldron(UA, coll, M):
+    """the Rogue's raised layered LEFT pauldron (LeftUpperArm): three overlapping boiled-leather lames worn OVER the
+    hood drape - a domed top lame whose inner edge turns up into a ridge standing above the shoulder line, two lames
+    shingled under it down the outer face - held by two riveted leathers and hung from the arm strap"""
+    def arc(c, R, a0, a1, n=6):
+        return [(c[0] + R * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                 c[1] + R * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+    C0, R0 = (1.55, 3.95), 0.76
+    C1, R1 = (1.58, 3.78), 0.78
+    C2, R2 = (1.50, 3.58), 0.80
+    top = arc(C0, R0, 30, 96) + [(1.445, 4.80), (1.425, 4.91)]  # the inner edge turns up: a ridge above the shoulder
+    pcs = [lame("RG_PauldronLame0", UA, coll, [M["ox"]], top, 0.62, flare=0.035),
+           lame("RG_PauldronLame1", UA, coll, [M["ox"]], arc(C1, R1, -5, 52), 0.60),
+           lame("RG_PauldronLame2", UA, coll, [M["ox"]], arc(C2, R2, -22, 14), 0.58)]
+    def hw(bm):
+        for y in (-0.32, 0.32):  # the leathers that hold the lames together, riveted to each
+            pts, nrm = [], []
+            for (c, R, angs) in ((C0, R0, (84, 62, 40)), (C1, R1, (24, 6)), (C2, R2, (-2, -16))):
+                for a in angs:
+                    d = V((math.cos(math.radians(a)), 0, math.sin(math.radians(a))))
+                    pts.append(V((c[0], y, c[1])) + d * (R + 0.051))
+                    nrm.append(d)
+            BL.strap_path(bm, pts, nrm, 0.075, 0.02, 1)
+            for i_ in (0, 2, 3, 5):  # one or two rivets per lame
+                BL.stud(bm, pts[i_] + nrm[i_] * 0.02, nrm[i_], r=0.022, h=0.016, mat=0)
+        for (c, R, a) in ((C0, R0, 36), (C1, R1, 1), (C2, R2, -16)):  # rivet rows along each lower edge
+            d = V((math.cos(math.radians(a)), 0, math.sin(math.radians(a))))
+            for y in (-0.48, 0.0, 0.48):
+                BL.stud(bm, V((c[0], y, c[1])) + d * (R + 0.045), d, r=0.02, h=0.014, mat=0)
+        # the hanger: from the arm strap out and up into the bottom lame
+        BL.strap_path(bm, [(2.05, 0.0, 3.30), (2.15, 0.0, 3.315), (2.285, 0.0, 3.345)], [(0, 0, 1)] * 3, 0.09, 0.025, 1)
+    pcs.append(BL.bm_piece("RG_PauldronHW", coll, [M["iron"], M["strap"]], hw, UA.name))
+    pcs.append(BL.strap_loop("RG_SpaulderStrap", UA, coll, [M["strap"]], 3.30, 0.06, 0.03, t=0.025))
+    return BL.join(pcs, "RG_Pauldron_L")
+
+
 # ================================================================================================ ROGUE
 def rogue(body):
     coll = AL.collection("Rogue")
     H, UT, LT = body["Head"], body["UpperTorso"], body["LowerTorso"]
     M = dict(
-        jerkin=leather_scuff(SL.mat_leather("RG_Leather", (0.15, 0.13, 0.11), mud=0.1, seed=21.0), (0.11, 0.095, 0.08)),
-        strap=leather_scuff(SL.mat_leather("RG_LeatherStrap", (0.30, 0.21, 0.14), mud=0.15, seed=22.0),
-                            (0.21, 0.15, 0.10)),
-        ox=leather_scuff(SL.mat_leather("RG_LeatherOx", (0.20, 0.11, 0.085), mud=0.15, seed=23.0), (0.15, 0.09, 0.07)),
+        # second pass: the scanned leather times these tints lands at base sRGB ~(80,56,43) / (100,68,48) / (88,48,38)
+        # (scan mean measured: the old tints gave ~(24,13,7), black at distance); scuffs a worn lighter tan
+        jerkin=leather_scuff(SL.mat_leather("RG_Leather", (1.30, 1.20, 1.18), mud=0.1, seed=21.0), (0.20, 0.14, 0.095)),
+        strap=leather_scuff(SL.mat_leather("RG_LeatherStrap", (2.0, 1.80, 1.50), mud=0.15, seed=22.0),
+                            (0.30, 0.21, 0.14)),
+        ox=leather_scuff(SL.mat_leather("RG_LeatherOx", (1.55, 0.95, 0.98), mud=0.15, seed=23.0), (0.24, 0.13, 0.10)),
         cloak=SL.mat_cloth("RG_Cloak", (0.10, 0.115, 0.10), tex="rough_linen", scale=2.2, grime=0.7, scorch=0.45,
                            sat=0.35, seed=24.0, mud=0.6, stains=0.45),
         lining=SL.mat_cloth("RG_Lining", (0.08, 0.075, 0.07), tex="rough_linen", scale=3.0, grime=0.4, scorch=0.0,
@@ -480,7 +563,9 @@ def rogue(body):
                              sat=0.3, seed=26.0, mud=0.9),
         scarf=SL.mat_cloth("RG_Scarf", (0.26, 0.22, 0.17), tex="rough_linen", scale=3.2, grime=0.4, scorch=0.3,
                            sat=0.3, seed=27.0, mud=0.0),
-        iron=SL.mat_plate("RG_Iron", (0.14, 0.14, 0.15), rust=0.7, mud=0.0, seed=28.0),
+        # worn iron: blackened, but every edge and rivet head rubbed bright (catches the moonlight at distance)
+        iron=SL.mat_plate("RG_Iron", (0.16, 0.16, 0.17), edge_col=(0.70, 0.68, 0.64), rough=(0.28, 0.55), rust=0.3,
+                          mud=0.0, seed=28.0),
         steel=SL.mat_plate("RG_Steel", (0.40, 0.40, 0.42), rust=0.25, mud=0.0, rough=(0.22, 0.45), seed=29.0),
         glass=SL.mat_simple("RG_VialGlass", (0.04, 0.05, 0.04), 0.12),
         hood=BL.add_creases(SL.mat_cloth("RG_HoodCloth", (0.10, 0.115, 0.10), tex="rough_linen", scale=2.2, grime=0.6,
@@ -492,8 +577,9 @@ def rogue(body):
     out = []
 
     # ---- head: close hood with a soft short peak (Head), face wrap over the mouth and nose (Head)
-    out.append(BL.hood2("RG_Hood", H, coll, [M["hood"], M["lining"]], RG_HOOD_ROWS, tip=(0.0, 0.66, 5.60), nu=64,
-                        t=0.045, roll_r=0.05, seed=201, folds_amp=0.035, droop=0.07))
+    assert not hood_fit(RG_HOOD_ROWS, H), hood_fit(RG_HOOD_ROWS, H)
+    out.append(BL.hood2("RG_Hood", H, coll, [M["hood"], M["lining"]], RG_HOOD_ROWS, tip=(0.0, 0.28, 5.66), nu=56,
+                        t=0.045, roll_r=0.05, seed=201, folds_amp=0.035, droop=0.07, peak_rows=4, tail=RG_TAIL))
     fm = BL.fold_field(211, folds=6.0, amp=0.014)
     out.append(BL.shell("RG_Mask", H, coll, [M["scarf"], M["lining"]], z0=4.43, z1=4.70, nu=56, nv=8, t=0.04,
                         grow=lambda s, v: fm(s, 1 - v) + 0.01 * math.sin(math.pi * v), lining=True, hem_len=2.0))
@@ -540,13 +626,22 @@ def rogue(body):
     # ---- cape (UpperTorso): hangs from the back of the shoulders to mid-thigh, torn; scarf wound round the neck
     fc = BL.fold_field(231, folds=5.0, amp=0.08)
     out.append(BL.yoke_cape("RG_Cape", "UpperTorso", coll, [M["cloak"], M["lining"]], A=1.04, B=0.64, z_top=4.255,
-                            rs=0.08, hem_z=lambda s: 1.55 + 0.38 * abs(math.sin(math.pi * (s - 0.5))) ** 1.5,
+                            rs=0.08, hem_z=lambda s: 1.30 + 0.30 * abs(math.sin(math.pi * (s - 0.5))) ** 1.5,
                             neck=(0.52, 0.40), nu=60, nv=18, s0=0.33, s1=0.67, closed=False, r=0.10, grow=fc,
-                            flare=lambda s: 0.12, tear=BL.tear_profile(60, 232, tears=5, depth=0.20), t=0.04))
+                            flare=lambda s: 0.14, tear=BL.tear_profile(60, 232, tears=7, depth=0.18), t=0.04))
     # the hood's shoulder cape over the cape and jerkin: short over the arms, a torn hem, pointed front and back
-    out.append(hood_drape("RG_HoodDrape", body, coll, [M["hood"], M["lining"]], A=2.22, B=0.84, z_top=4.38, rs=0.12,
-                          r=0.22, neck=(0.66, 0.66), t=0.045, front=3.90, back=3.78, arm=3.94, seed=233, dags=False,
-                          tear=BL.tear_profile(80, 234, tears=7, depth=0.22), drop=0.22))
+    def rg_hem(x, y):
+        ax = abs(x)
+        if y < 0:  # asymmetric front: cut on a slant, longer on the right, one deep fold right of centre
+            z = 3.60 + 0.20 * BL.smooth(-1.5, 1.5, x) - 0.07 * math.exp(-((x + 0.45) / 0.25) ** 2)
+            return z + (3.45 - z) * BL.smooth(1.0, 1.9, ax)
+        return 3.55 + 0.10 * BL.smooth(0.0, 1.2, ax) + (3.45 - 3.65) * BL.smooth(1.2, 1.9, ax)
+    def rg_fold(x, y, v):
+        return 0.07 * math.exp(-((x + 0.45) / 0.22) ** 2) * (1 - v) ** 0.8 if y < 0 else 0.0
+    out.append(hood_drape("RG_HoodDrape", body, coll, [M["hood"], M["lining"]], A=2.07, B=0.83, rs=0.15, r=0.20, nu=64,
+                          neck=(0.66, 0.66), t=0.045, z_neck=4.44, rise=0.40, z_shoulder=4.37, hem_fn=rg_hem, seed=233,
+                          B_hem=1.0,
+                          tear=BL.tear_profile(64, 234, tears=6, depth=0.16), fold=rg_fold))
 
     # ---- belt (LowerTorso): leather belt over the jerkin and tassets, buckle; gear: pouches, a dagger, a vial
     BOFF, BT = -0.025, 0.06  # seated 0.025 into the LowerTorso box; the jerkin hem is cinched in clear of it
@@ -660,7 +755,7 @@ def rogue(body):
             # knee cop: a domed boiled-leather cup on the cuff, an iron boss, a rivet ring and a fan wing on the outside
             kc = V((LL.c.x, yf - 0.07, 1.50))  # back mid-wall in the cuff, 0.025 off the thigh wrap
             AL.lathe(bm, kc, V((0, -1, 0)), [(0.0, 0.0), (0.215, 0.0), (0.205, 0.035), (0.175, 0.068), (0.12, 0.092),
-                                             (0.0, 0.104)], seg=20, mat=0)
+                                             (0.0, 0.104)], seg=20, mat=1)  # iron: catches the light at distance
             AL.lathe(bm, kc + V((0, -0.095, 0)), V((0, -1, 0)), [(0.0, -0.01), (0.055, -0.01), (0.05, 0.02),
                                                                 (0.025, 0.035), (0.0, 0.04)], seg=10, mat=1)
             for a in range(6):
@@ -690,35 +785,36 @@ def rogue(body):
                             grow=lambda s, v, f=fs: f(s, v) + 0.10 * max(0.0, 1 - v * 3.0) ** 1.4,
                             cap=dict(rs=0.045, hole=None)))
         if side > 0:
-            lames = []
-            for k, (z0, z1, sk) in enumerate(((3.86, 4.11, -0.045), (3.64, 3.93, -0.05), (3.44, 3.71, -0.05))):
-                cap = dict(rs=0.05, hole=None) if k == 0 else None
-                lames.append(BL.shell(f"RG_Lame{k}", UA, coll, [M["ox"]], z0=z0, z1=z1 if k else UA.hi.z - 0.03,
-                                      nu=48, nv=5, t=0.045, sink=sk, r=0.06, cap=cap, bevel=0.014,
-                                      grow=lambda s, v, k=k: (0.075 - 0.01 * k) * (1 - v) ** 1.2 * (
-                                          0.35 + 0.65 * max(0.0, math.cos(2 * math.pi * (s - 0.25))))))
-            def lame_rivets(bm, UA=UA):
-                for z in (3.90, 3.68, 3.48):
-                    for dy in (-0.30, 0.0, 0.30):
-                        BL.stud(bm, (UA.c.x + UA.h.x + 0.112, dy, z), (1, 0, 0), r=0.02, h=0.014, mat=0)
-            lames.append(BL.bm_piece("RG_LameRivets", coll, [M["iron"]], lame_rivets, UA.name))
-            lames.append(BL.strap_loop("RG_SpaulderStrap", UA, coll, [M["strap"]], 3.30, 0.06, 0.03, t=0.025))
-            out.append(BL.join(lames, "RG_Spaulder_L"))
+            out.append(pauldron(UA, coll, M))
+        # bracer: boiled leather split down the outer face, the split laced shut with crossed cords through iron
+        # eyelets over a dark tongue, a lighter leather cuff band at each end
         cxb, Ab = inset(LA, 0.05)
+        s_out, g = (0.25 if side > 0 else 0.75), 0.013
         br = BL.shell(f"RG_Bracer_{sfx}", LA, coll, [M["ox"]], z0=2.46, z1=2.95, nu=48, nv=6, t=0.05, cx=cxb, A=Ab,
-                      grow=lambda s, v: 0.03 * v, bevel=0.012)
-        def lace(bm, LA=LA, side=side):
-            x = LA.c.x + side * (LA.h.x + 0.04 - BL.SINK)
-            ys = (-0.10, 0.10)
-            for k in range(4):  # criss-cross lacing on the outer face
-                z0, z1 = 2.52 + k * 0.10, 2.62 + k * 0.10
-                BL.cyl(bm, (x, ys[0], z0), (x, ys[1], z1), 0.011, seg=6, mat=1)
-                BL.cyl(bm, (x, ys[1], z0), (x, ys[0], z1), 0.011, seg=6, mat=1)
-            for z in (2.52, 2.90):
-                for y in ys:
-                    BL.stud(bm, (x + side * 0.004, y, z), (side, 0, 0), r=0.016, h=0.01, mat=0)
-        lc = BL.bm_piece(f"RG_Lace_{sfx}", coll, [M["iron"], M["strap"]], lace, LA.name)
-        out.append(BL.join([br, lc], f"RG_Bracer_{sfx}"))
+                      grow=lambda s, v: 0.03 * v, bevel=0.012, s0=s_out + g, s1=s_out + 1 - g, closed=False)
+        Bb = LA.h.y - BL.SINK
+        def xo(z, d=0.0, cxb=cxb, Ab=Ab, side=side):  # the bracer's outer face at height z (+ d further out)
+            return cxb + side * (Ab + 0.05 + 0.03 * (z - 2.46) / 0.49 + d)
+        def lace(bm, side=side):
+            # tongue: both faces 0.022+ off the box face (inner wall = box face - 0.01), recessed under the split
+            xm = cxb + side * (Ab + 0.01 + 0.028)
+            BL.plate(bm, (xm, 0.0, 2.70), (0.006, 0, 0), (0, 0.10, 0), (0, 0, 0.21), 2)
+            for k in range(4):
+                z0, z1 = 2.60 + k * 0.065, 2.665 + k * 0.065
+                for y0, y1 in ((-0.10, 0.10), (0.10, -0.10)):
+                    BL.cyl(bm, (xo(z0, 0.012), y0, z0), (xo(z1, 0.012), y1, z1), 0.013, seg=6, mat=1)
+            for k in range(5):
+                z = 2.60 + k * 0.065
+                for y in (-0.10, 0.10):
+                    BL.stud(bm, (xo(z, -0.004), y, z), (side, 0, 0), r=0.02, h=0.014, mat=0)
+        lc = BL.bm_piece(f"RG_Lace_{sfx}", coll, [M["iron"], M["strap"], M["lining"]], lace, LA.name)
+        cuffs = []
+        for k, z in enumerate((2.515, 2.87)):  # body side buried 0.075 in the box (its faces 0.025+ off the box face)
+            gz = 0.03 * (z - 2.46) / 0.49
+            cxc, Ac = span(LA, 0.10, 0.01 + gz)  # (the hand box face is at 1.008: keep 0.04 off it)
+            cuffs.append(BL.strap_loop(f"RG_BracerCuff{k}_{sfx}", LA, coll, [M["strap"]], z, 0.075, 0.0, t=0.05,
+                                       nu=48, A=Ac, B=Bb + 0.03 + gz, cx=cxc))
+        out.append(BL.join([br, lc] + cuffs, f"RG_Bracer_{sfx}"))
         out.append(glove(f"RG_Glove_{sfx}", HA, coll, M["jerkin"], M["iron"], side, studs=True))
     return out
 
@@ -783,11 +879,12 @@ CLOSE = {
     "Wizard": {"hood": ((1.3, -2.9, 5.2), (0.0, -0.2, 4.75)), "mantle_clasp": ((-1.1, -3.0, 4.6), (0.0, -0.4, 4.2)),
                "belt_kit": ((1.4, -3.0, 2.6), (0.25, -0.5, 2.2)), "bell_sleeve": ((3.3, -2.0, 3.0), (1.5, 0.0, 2.6)),
                "hem_boots": ((1.2, -3.2, 1.0), (0.3, -0.3, 0.7)), "back": ((-1.2, 3.4, 4.0), (0.0, 0.4, 3.6)),
-               "hood_side": ((3.0, -0.6, 5.2), (0.0, 0.2, 5.0))},
+               "hood_side": ((3.0, -0.6, 5.2), (0.0, 0.2, 5.0)), "peak_staff": ((3.2, 2.6, 6.2), (0.3, 0.6, 5.5))},
     "Rogue": {"hood_mask": ((1.3, -2.9, 5.0), (0.0, -0.2, 4.7)), "harness": ((-1.2, -3.0, 3.7), (-0.1, -0.5, 3.4)),
               "belt_gear": ((1.4, -3.0, 2.6), (0.2, -0.5, 2.2)), "bracer": ((3.2, -2.0, 3.0), (1.5, 0.0, 2.8)),
               "boots": ((1.3, -3.2, 1.0), (0.4, -0.3, 0.8)), "cape": ((-1.2, 3.6, 3.2), (0.0, 0.5, 2.8)),
-              "knee_greave": ((1.7, -3.1, 1.7), (0.5, -0.45, 1.15)), "drape": ((-1.6, -3.0, 4.9), (-0.4, -0.2, 4.4))},
+              "knee_greave": ((1.7, -3.1, 1.7), (0.5, -0.45, 1.15)), "drape": ((-1.6, -3.0, 4.9), (-0.4, -0.2, 4.4)),
+              "pauldron": ((3.6, -2.4, 4.9), (1.6, 0.0, 4.15)), "hood_tail": ((2.8, 2.4, 5.4), (0.0, 0.6, 5.0))},
 }
 
 
