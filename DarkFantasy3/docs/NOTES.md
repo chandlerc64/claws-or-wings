@@ -33,3 +33,14 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
 - Forge: town kit + Gilded Raven tavern (`art/town/`). Rook: Voidcrystal Knight + Ironbound armor (`art/armor/`).
 - Next: replace the blockouts with Forge's models; sky textures (violet nebula + big moon); falls mist / fireflies / chimney
   embers; ambience audio; then gameplay (dungeon generator, classes/attributes, loot, parties, trading).
+
+## 2026-12-16 Gilded Raven layout fix (Forge)
+- Chandler: the stage blocked the stair foot, the inn rooms were too small for their doors, and the open door couldn't be closed.
+- Stage 10 x 7 at x 39.5-49.5 (4.3 clear to the stair rail). Stair rail on the hall side. Gallery railing runs up to the stair.
+- Long tables 6 -> 4 (rows y 24.5 / 34): the old rows' benches overlapped, no aisle.
+- Inn rooms 5 (11.4 x 8.5, bed right behind each door) -> 4 rooms 14.25 x 9.6. Door 1.2 from the west divider swings
+  90 deg flat against it; furniture kept out of the swing; a candle sconce per room.
+- Doors are separate FBX (`tavern/GildedRaven_FrontDoor`, `_InnDoor1-4`), modelled closed. The json `doors` list has hinge,
+  open_yaw_deg, start_open, hinge_from_center. `DoorService` + `DoorConfig` (tag SwingDoor, ProximityPrompt Open/Close).
+- Clearance check over the collider boxes (stair foot, stair headroom, walkway, door swings, doorways, aisles, front door): all clear.
+- TODO in Studio: re-import GildedRaven.fbx + the 5 door FBX, tag the doors SwingDoor with their attributes.

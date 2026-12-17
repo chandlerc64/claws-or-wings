@@ -5,9 +5,10 @@ GOTHIC PASS (ART_DIRECTION v2 + Atlas's de-Halloween notes): footprint 64 x 52 s
 facing the market square.  Ground storey: cold limestone ashlar 16 high with a battered plinth, a string course at 7,
 a corbelled cornice, lancet windows with stone tracery in deep reveals (dim, candle-lit), stepped buttresses between
 the bays.  Timber-frame upper storey (12) jettied over the cornice, steep slate roof (ridge along X) with slate
-dormers.  Open hall to the roof trusses, south third has an upper floor at z=16 (5 inn rooms behind a railed walkway)
-with the bar under it; hearth on the west wall, stairs along the east wall, bard stage in the NE corner, 6 long
-tables + 2 card tables, 3 candle chandeliers.  A round ashlar tower with a steep slate spire and pinnacles stands on
+dormers.  Open hall to the roof trusses, south third has an upper floor at z=16 (4 inn rooms 14.25 x 9.6 behind a
+railed walkway, each with a working swing door) with the bar under it; hearth on the west wall, stairs along the east
+wall with a clear foot, bard stage on the north wall, 4 long tables + 2 card tables with walkable aisles,
+3 candle chandeliers.  A round ashlar tower with a steep slate spire and pinnacles stands on
 the NE (front) corner.
 
 Coordinates: Blender X east, Y north, Z up, origin = SW outside corner at floor level (z=0 = hall floor top).
@@ -47,7 +48,28 @@ TOWER_C = (LX + 3.5, LY + 3.5)     # round tower centre (NE front corner)
 TOWER_R = 7.0
 TOWER_H = EAVE + 16.0
 GAL_Y = 19.0              # upper floor covers y 2..19 (inside)
-ROOM_Y = 12.0             # partition between inn rooms and walkway
+ROOM_Y = 13.5             # partition between inn rooms and walkway (rooms 9.6 deep inside, walkway 5.5)
+ROOMS = 4                 # 4 rooms 14.25 wide: dividers at x 17.75 / 32 / 46.25 miss every upper window
+STAIR_X = LX - T - 3.2    # stair centre line (east wall); it rises south from y=44 to the gallery edge at y=19
+STAIR_Y0, STAIR_RUN = 44.0, 25.0
+DOORS = []                # swing doors: separate assets (tavern/GildedRaven_<name>.fbx) + hinge data in the json
+
+
+def stair_z(y):
+    """tread height of the east stair at hall y."""
+    return max(0.0, min(G, G * (STAIR_Y0 - y) / STAIR_RUN))
+
+
+def swing_door(name, frame, x0, w, h, arch, y, seed, hinge, open_deg, start_open):
+    """a door leaf built CLOSED as its own asset so Roblox can swing it (DoorService).  frame = the wall transform
+    the leaf is built in; open_deg = how far it opens into the room.  Records the hinge in Blender world space."""
+    D = hm.Asset("GildedRaven_" + name, seed=seed)
+    D.push(frame)
+    kit.door_leaf(D, x0, w, 0.0, h, arch=arch, y=y, seed=seed, open_deg=0.0, hinge=hinge)
+    hinge_w = D.T(((x0 if hinge == "left" else x0 + w), y, 0.0))
+    D.pop()
+    sgn = 1 if hinge == "left" else -1
+    DOORS.append(dict(name=name, asset=D, hinge=hinge_w, h=h, open_yaw=sgn * open_deg, start_open=start_open))
 
 
 def wall_xf(p0, d):
@@ -80,10 +102,9 @@ def stone_storey(A):
             kit.buttress(A, bx, G, d=3.4, w=2.8, seed=330 + i * 5 + k)
         A.pop()                                  # (stone_wall records its own cut colliders)
         out[nm] = (p0, d, L, ops)
-    # front door: one oversized strapped plank leaf swung well open into the hall (warm hall light spills out)
-    A.push(wall_xf((LX, LY), (-1, 0)))
-    kit.door_leaf(A, door["x"], door["w"], 0.0, door["h"], arch=True, y=T * 0.55, seed=321, open_deg=78, hinge="left")
-    A.pop()
+    # front door: one oversized strapped plank leaf, a working swing door that starts open into the hall
+    swing_door("FrontDoor", wall_xf((LX, LY), (-1, 0)), door["x"], door["w"], door["h"], True, T * 0.55, 321,
+               "left", 78.0, True)
     A.light((LX / 2, LY + 1.2, 4.5), colour=(1.0, 0.6, 0.3), power=90, roblox_range=14, brightness=0.9, kind="spill")
     return out
 
@@ -182,15 +203,23 @@ def floors(A):
         A.box("Planks", (LX / 2, y + bw / 2, G - 0.25), (LX - 2 * T - 0.1, bw - 0.05, 0.5), bev=0.02, grain=(1, 0, 0), front_axis="z")
         y += bw
     A.collider((LX / 2, (T + GAL_Y) / 2, G - 0.5), (LX - 2 * T, GAL_Y - T, 1.0))
-    # partition between inn rooms and the walkway: timber frame + plaster with 5 doors
-    rooms = 5; rw = (LX - 2 * T) / rooms
-    ops = [dict(x=rw * i + rw / 2 - 2.0, w=4.0, z=0.0, h=8.0, arch=False) for i in range(rooms)]
-    A.push(M((LX - T, ROOM_Y, G), rz=math.pi))
+    # partition between inn rooms and the walkway: timber frame + plaster, one door per room.  Each door sits
+    # 1.2 from the room's west divider and swings 90 deg into the room, flat against that divider; the swing
+    # zone (x0+1.2..x0+5.2, 4 deep) is kept clear of furniture.  Built in the partition frame (rz=pi: local x
+    # runs west from the east wall, local +y points into the rooms).
+    rooms = ROOMS; rw = (LX - 2 * T) / rooms
+    PART = M((LX - T, ROOM_Y, G), rz=math.pi)
+    DW, DH = 4.0, 8.0
+    ops = []
+    for i in range(rooms):
+        x0w = T + rw * i
+        ops.append(dict(x=(LX - T) - (x0w + 1.2 + DW), w=DW, z=0.0, h=DH, arch=False))
+    A.push(PART)
     kit.timber_storey(A, LX - 2 * T, U - 0.5, 0.8, ops, seed=400, braces=False)
-    for i, o in enumerate(ops):
-        kit.door_leaf(A, o["x"], o["w"], 0.0, o["h"], arch=False, y=0.2, seed=410 + i, open_deg=(70 if i == 2 else 0))
     A.pop()
-    # room dividers (plaster) between the 5 inn rooms
+    for i, o in enumerate(ops):
+        swing_door(f"InnDoor{i + 1}", PART, o["x"], o["w"], o["h"], False, 0.2, 410 + i, "right", 90.0, False)
+    # room dividers (plaster) between the inn rooms
     for i in range(1, rooms):
         x = T + rw * i
         A.push(M((x, T, G), rz=math.pi / 2))
@@ -249,9 +278,13 @@ def interior_props(A, rw):
     put(props.hearth, (T, 34.0, 0.0), rz=math.pi / 2, w=16.0, d=5.0, h_room=EAVE)
     put(props.bar_counter, (29.0, 15.2, 0.0), rz=math.pi, L=22.0, ret=8.0)
     put(props.back_bar, (29.0, T + 0.05, 0.0), rz=math.pi, L=22.0)
-    put(props.stairs, (LX - T - 3.2, 44.0, 0.0), rz=math.pi, width=6.0, rise=G, run=25.0)
-    put(props.stage, (46.0, 45.5, 0.0), rz=0.0, w=12.0, d=8.0, h=1.5)
-    for (x, y) in ((17.0, 23.0), (17.0, 30.0), (17.0, 37.0), (45.0, 23.0), (45.0, 30.0), (45.0, 36.5)):
+    # stair along the east wall, rail on the hall (west) side; its foot (x 54-60.5, y 44-48.5) stays open
+    put(props.stairs, (STAIR_X, STAIR_Y0, 0.0), rz=math.pi, width=6.0, rise=G, run=STAIR_RUN, rail_side=1)
+    # bard stage: 10 x 7 against the north wall, x 39.5-49.5 -> 4.5 clear to the stair stringer, door swing clear
+    put(props.stage, (44.5, LY - T - 3.5, 0.0), rz=0.0, w=10.0, d=7.0, h=1.5)
+    # long tables (benches reach 3.45 each side): two rows per side with 3+ stud aisles between bench backs,
+    # to the gallery posts (y 18.7), the card tables, the stage steps and the stair
+    for (x, y) in ((17.0, 24.5), (17.0, 34.0), (45.0, 24.5), (45.0, 34.0)):
         put(props.long_table, (x, y, 0.0), L=10.0, seed=int(x * 10 + y))
     put(props.card_table, (14.0, 45.0, 0.0), seed=501)
     put(props.card_table, (24.0, 45.5, 0.0), seed=502)
@@ -259,8 +292,8 @@ def interior_props(A, rw):
         put(props.chandelier, (x, y, EAVE - 1.5), r=3.4, drop=10.5, candles=12, seed=int(x))
     for x in (8.0, 56.0):
         put(props.wall_sconce, (x, LY - T - 0.1, 8.5), rz=0.0)
-    for y in (24.0, 40.0):
-        put(props.wall_sconce, (LX - T - 0.1, y, 8.5), rz=-math.pi / 2)
+    for y in (27.0, 38.0):                       # over the stair, 7 above its treads (clear of heads)
+        put(props.wall_sconce, (LX - T - 0.1, y, stair_z(y) + 7.0), rz=-math.pi / 2)
     put(props.notice_board, (39.0, LY - T - 0.05, 4.5), rz=0.0)
     # hanging lanterns under the gallery (light the bar zone)
     for x in (9.0, 21.0, 37.0, 49.0):
@@ -269,14 +302,18 @@ def interior_props(A, rw):
         A.lathe("LampGlass", [(0.36, 0), (0.44, 0.5), (0.4, 0.95)], segs=8, center=(x, GAL_Y - 0.3, G - 5.95))
         A.lathe("Iron", [(0.5, 0), (0.45, 0.15), (0.15, 0.22)], segs=8, center=(x, GAL_Y - 0.3, G - 6.2))
         A.light((x, GAL_Y - 0.3, G - 5.5), power=230, roblox_range=22, brightness=1.5)
-    # walkway railing along the gallery edge (gap for the stairs at the east end)
-    put(props.railing, (T + 0.4, GAL_Y + 0.2, G), L=LX - 2 * T - 8.0)
-    # inn rooms: bed, chest, side table in each
-    for i in range(5):
+    # walkway railing along the gallery edge, running up to the stair's open stringer (no gap to fall through)
+    rail_x1 = STAIR_X - 3.0 - 0.3
+    put(props.railing, (T + 0.4, GAL_Y + 0.2, G), L=rail_x1 - (T + 0.4))
+    # inn rooms (x0..x0+rw, y T..ROOM_Y): bed along the back wall with its head on the east divider, side table
+    # by the head, chest against the back wall in the west half; the door swing zone (x0+1.2..5.2, y > ROOM_Y-4.4)
+    # and a walk line from the door to the bed stay empty
+    for i in range(ROOMS):
         x0 = T + rw * i
-        put(props.bed, (x0 + 3.2, T + 3.6, G), rz=math.pi, seed=600 + i)
-        put(props.chest, (x0 + rw - 2.4, T + 1.5, G), rz=math.pi, seed=610 + i)
-        put(props.side_table, (x0 + 6.4, T + 1.3, G), seed=620 + i)
+        put(props.bed, (x0 + rw - 0.3 - 3.7, T + 2.4, G), rz=-math.pi / 2, seed=600 + i)
+        put(props.side_table, (x0 + rw - 1.6, T + 6.2, G), seed=620 + i)
+        put(props.chest, (x0 + 3.0, T + 1.25, G), rz=math.pi, seed=610 + i)
+        put(props.wall_sconce, (x0 + 3.0, T + 0.1, G + 6.8), rz=math.pi, seed=630 + i)     # over the chest
     return placed
 
 
@@ -295,12 +332,35 @@ def main():
     root, objs = A.finish(coll)
     mats, tot = A.report()
     parts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
+    doors = []
+    for d in DOORS:
+        droot, dobjs = d["asset"].finish(coll)
+        hm.export_fbx(droot, os.path.join(OUT, droot.name + ".fbx"))
+        meshes = {}
+        for o in dobjs:
+            vs = [o.matrix_world @ v.co for v in o.data.vertices]
+            lo = Vector([min(v[k] for v in vs) for k in range(3)]); hi = Vector([max(v[k] for v in vs) for k in range(3)])
+            c = (lo + hi) / 2; hv = d["hinge"] - c
+            meshes[o.name] = dict(center=[round(c.x, 3), round(c.z, 3), round(-c.y, 3)],          # Roblox space
+                                  hinge_from_center=[round(hv.x, 3), round(hv.z, 3), round(-hv.y, 3)])
+        hw = d["hinge"]
+        doors.append(dict(name=d["name"], fbx=droot.name + ".fbx", hinge=[round(hw.x, 3), round(hw.z, 3), round(-hw.y, 3)],
+                          height=d["h"], open_yaw_deg=d["open_yaw"], start_open=d["start_open"], meshes=meshes,
+                          tris=d["asset"].report()[1]))
+        if d["start_open"] or os.environ.get("TAV_DOORS_OPEN"):   # posed the way the game starts (or all open to check swings)
+            pv = Matrix.Translation(hw) @ Matrix.Rotation(math.radians(d["open_yaw"]), 4, "Z") @ Matrix.Translation(-hw)
+            droot.matrix_world = pv @ droot.matrix_world
     bad = {k: v for k, v in parts.items() if v > hm.TRI_LIMIT}
     if bad:
         raise SystemExit(f"VALIDATION FAILED: MeshParts over {hm.TRI_LIMIT}: {bad}")
     meta = dict(building="The Gilded Raven", tris_total=tot, tris_by_material=mats, meshparts=parts,
                 footprint_studs=[LX, LY], hall_inside_studs=[LX - 2 * T, LY - 2 * T], ground_storey=G, eave=EAVE,
                 ridge=round(EAVE + rz, 2), props=placed, colliders=hm.roblox_colliders(root), lights=hm.roblox_lights(root),
+                doors=doors,
+                doors_note="Each door is its own FBX, modelled CLOSED in tavern space (same origin as GildedRaven.fbx). "
+                           "Import each as a Model tagged 'SwingDoor' with attributes OpenYaw (deg, + = counter-clockwise "
+                           "seen from above), StartOpen, and on its DoorPlanks MeshPart HingeOffset = hinge_from_center "
+                           "(Vector3, closed pose). DoorService swings it about the hinge.",
                 placement="Origin = SW outside corner at hall-floor level. Front door faces +Y Blender = -Z Roblox (north). "
                           "Put it on the south edge of the market square with its door facing the square.")
     json.dump(meta, open(os.path.join(OUT, "GildedRaven.json"), "w"), indent=1)
@@ -426,6 +486,9 @@ def renders(root):
         "ext_back_34": ((-35, -55, 30), (LX / 2, LY / 2, 18), 30),
         "int_hall_from_door": ((LX / 2, LY - 6, 6.0), (LX / 2 - 6, 12, 7), 18),
         "int_hearth": ((24, 30, 6.0), (T, 34, 6), 22),
+        "int_stairs": ((34.0, 27.0, 7.0), (56.0, 41.0, 5.0), 18),
+        "int_room_bed": ((T + 14.25 + 2.6, 12.0, G + 5.5), (T + 14.25 + 11.0, 5.0, G + 2.0), 14),
+        "int_room_door": ((T + 14.25 + 12.0, 5.0, G + 6.0), (T + 14.25 + 2.5, 12.0, G + 3.5), 14),
     }
     only = os.environ.get("TAV_SHOTS")
     res_env = os.environ.get("TAV_RES")

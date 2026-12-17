@@ -566,8 +566,9 @@ def railing(A, L, h=3.6, seed=1, posts=True):
     A.collider((L / 2, 0, h / 2), (L, 0.6, h))
 
 
-def stairs(A, width=6.0, rise=16.0, run=25.0, seed=1):
-    """straight stair rising along +Y from y=0 (bottom, z=0) to y=run at z=rise.  Open (-X) side gets a rail."""
+def stairs(A, width=6.0, rise=16.0, run=25.0, seed=1, rail_side=-1):
+    """straight stair rising along +Y from y=0 (bottom, z=0) to y=run at z=rise.  The open side gets the rail:
+    rail_side -1 = local -X, +1 = local +X (pick the side facing the room, not the wall)."""
     rnd = _r(seed)
     n = int(round(rise))
     tr = run / n
@@ -583,7 +584,7 @@ def stairs(A, width=6.0, rise=16.0, run=25.0, seed=1):
     for sx in (-1, 1):
         A.box("Timber", (sx * (width / 2 + 0.15), run / 2, rise / 2 - 0.6), (0.5, L + 0.6, 1.6), rot=(ang, 0, 0), bev=0.07, grain=(0, 1, 0))
     # newel posts + handrail + balusters on the open -X side
-    xr = -width / 2 - 0.15
+    xr = rail_side * (width / 2 + 0.15)
     hr = 3.4
     A.box("Timber", (xr, 0.3, (hr + 1.2) / 2), (0.75, 0.75, hr + 1.2), bev=0.07, grain=(0, 0, 1))
     A.lathe("Timber", [(0.45, 0), (0.5, 0.2), (0.25, 0.55), (0.0, 0.75)], segs=8, center=(xr, 0.3, hr + 1.2))
