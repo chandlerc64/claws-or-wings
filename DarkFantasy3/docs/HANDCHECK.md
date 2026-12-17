@@ -9,7 +9,7 @@ Use the release candidate and two disposable test profiles. Allow ~6 minutes for
 - [ ] Record each client's starting gold, then walk A through the Sunken Crypt gate and B through within **5 seconds** — both land in the same run and see each other in the entry room.
 - [ ] Compare a regular enemy and the Sexton to their solo max HP for the same enemy type (use the server view if the HUD doesn't show numbers) — about **1.25×** and **1.60×**, respectively; enemy counts alone don't prove scaling.
 - [ ] Defeat **The Sexton of the Sunken Crypt** together — both see **CRYPT CLEARED**, then Results after the banner finishes; both receive gold and a Fine gear piece.
-- [ ] Wait about **8 seconds** after the kill — both return to the village gate forecourt, with rewards visible in Gear (**G**).
+- [ ] Wait about **10 seconds** after the kill — both return to the village gate forecourt, with rewards visible in Gear (**G**).
 - [ ] Check **Descend deeper** at the gate — it admits the party to the **Drowned Ossuary** after the Crypt clear; on fresh profiles it should have been locked before the clear.
 
 ## 2. Listen and check Settings (about 4 minutes; start during the run)
