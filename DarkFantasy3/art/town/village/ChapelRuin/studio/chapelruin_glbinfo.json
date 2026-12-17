@@ -1,0 +1,151 @@
+{
+ "meshes": [
+  [
+   "ChapelRuin_Dirt",
+   1614
+  ],
+  [
+   "ChapelRuin_Ember",
+   540
+  ],
+  [
+   "ChapelRuin_Flame",
+   216
+  ],
+  [
+   "ChapelRuin_FlameCard",
+   48
+  ],
+  [
+   "ChapelRuin_GrimeBase",
+   44
+  ],
+  [
+   "ChapelRuin_GrimeStreak",
+   102
+  ],
+  [
+   "ChapelRuin_Iron",
+   7854
+  ],
+  [
+   "ChapelRuin_LampGlass",
+   88
+  ],
+  [
+   "ChapelRuin_Mortar",
+   548
+  ],
+  [
+   "ChapelRuin_Moss",
+   8928
+  ],
+  [
+   "ChapelRuin_Soot",
+   868
+  ],
+  [
+   "ChapelRuin_StoneAtlas_1",
+   19944
+  ],
+  [
+   "ChapelRuin_StoneAtlas_2",
+   19946
+  ],
+  [
+   "ChapelRuin_StoneAtlas_3",
+   19946
+  ],
+  [
+   "ChapelRuin_StoneAtlas_4",
+   18950
+  ],
+  [
+   "ChapelRuin_Wax",
+   546
+  ],
+  [
+   "ChapelRuin_WindowDark",
+   34
+  ]
+ ],
+ "tris": 100216,
+ "missing": [],
+ "min": [
+  -3.9135966300964355,
+  -0.8400846719741821,
+  -53.86000061035156
+ ],
+ "max": [
+  40.2599983215332,
+  26.460205078125,
+  1.6746102571487427
+ ],
+ "materials": [
+  "Dirt",
+  "Ember",
+  "Flame",
+  "FlameCard",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "LampGlass",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Wax",
+  "WindowDark"
+ ],
+ "files": [
+  {
+   "file": "chapelruin_00.glb",
+   "meshes": [
+    "ChapelRuin_Dirt",
+    "ChapelRuin_Ember",
+    "ChapelRuin_Flame",
+    "ChapelRuin_FlameCard",
+    "ChapelRuin_GrimeBase",
+    "ChapelRuin_GrimeStreak",
+    "ChapelRuin_Iron",
+    "ChapelRuin_LampGlass",
+    "ChapelRuin_Mortar",
+    "ChapelRuin_Moss",
+    "ChapelRuin_Soot",
+    "ChapelRuin_StoneAtlas_1",
+    "ChapelRuin_StoneAtlas_2",
+    "ChapelRuin_StoneAtlas_3",
+    "ChapelRuin_StoneAtlas_4"
+   ],
+   "min": [
+    -3.9135966300964355,
+    -0.8400846719741821,
+    -53.86000061035156
+   ],
+   "max": [
+    40.2599983215332,
+    26.460205078125,
+    1.6746102571487427
+   ],
+   "mb": 7.05
+  },
+  {
+   "file": "chapelruin_01.glb",
+   "meshes": [
+    "ChapelRuin_Wax",
+    "ChapelRuin_WindowDark"
+   ],
+   "min": [
+    10.480000495910645,
+    -0.019999999552965164,
+    -46.46999740600586
+   ],
+   "max": [
+    38.54999923706055,
+    21.831623077392578,
+    -6.579999923706055
+   ],
+   "mb": 0.22
+  }
+ ]
+}

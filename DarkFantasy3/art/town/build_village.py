@@ -21,6 +21,7 @@ import gothic as GS
 GS.register(hm, os.path.join(HERE, "..", "gothic", "textures"))
 import nightrender as NR
 hm.EMIT["FlameCard"] = 0.55
+hm.EMIT["WindowGlow"] = 1.3          # render-only: lit leaded windows a touch hotter
 hm.EMIT["LampGlass"] = 0.7          # render-only: keeps lantern glass orange, not blown white
 from kit import M
 
@@ -195,7 +196,7 @@ def hanging_lantern(A, x, y, z_top, drop, power=200):
     A.lathe("Iron", [(0.05, 0.9), (0.5, 0.45), (0.55, 0.32)], segs=8, center=(x, y, z_top - drop + 0.1), cap_top=False)
     A.lathe("LampGlass", [(0.36, 0), (0.44, 0.5), (0.4, 0.95)], segs=8, center=(x, y, z_top - drop - 0.85))
     A.lathe("Iron", [(0.5, 0), (0.45, 0.15), (0.15, 0.22)], segs=8, center=(x, y, z_top - drop - 1.1))
-    A.light((x, y, z_top - drop - 0.4), power=power, roblox_range=20, brightness=1.2)
+    A.light((x, y, z_top - drop - 1.45), power=power, roblox_range=20, brightness=1.2)      # just under the glass (inside it the light is trapped)
 
 
 def anvil(A, seed=1):
@@ -633,7 +634,7 @@ def house(A):
     free = [x for x in cand if x + 3.0 + 1.6 < door["x"] or x - 1.6 > door["x"] + dw]
     others = sorted({min(free), max(free)})
     assert len(others) == 2 and others[1] - others[0] > 5.0, others
-    ops = {"N": [door] + [win(x, g[k]) for k, x in enumerate(others)], "S": [win(L / 2 - 1.5)],
+    ops = {"N": [door] + [win(x, max(g[k], 0.9)) for k, x in enumerate(others)], "S": [win(L / 2 - 1.5)],
            "E": [win((LY - T) / 2 - 1.5)], "W": [win((LY - T) / 2 - 1.5, g[2] * 0.6)]}
     if V["upper"] == "stone":
         upw = lambda x, gl=0.0: dict(x=x, w=2.8, z=H1 + 1.4, h=4.2, arch=True, sill=True, glow=gl)
@@ -774,10 +775,11 @@ def chapel_ruin(A):
     for k, xx in enumerate((dx0 - 1.6, dx1 + 1.6)):                 # iron lanterns either side of the west door
         A.push(M((xx, 48.0, 0.0), rz=math.pi)); GS.lantern_bracket(A, seed=890 + k, mount=8.0); A.pop()
         A.light((xx, 48.0 + 1.0, 7.1), colour=(1.0, 0.58, 0.28), power=260, radius=0.3, roblox_range=12, brightness=0.8, kind="spill")
+    put(A, GS.brazier, (dx1 + 3.6, 48.0 + 4.2, 0.0), seed=895)        # a lit brazier before the west door
     for (gx_, gy_) in ((30.5, 16.0), (34.0, 28.0), (37.5, 40.0)):    # grave candles in the graveyard
         props.candle(A, gx_ + 0.9, gy_ - 0.9, 0.0, rnd, holder=False, light=True, power=60)
     ext_shot(H, d=46, lens=20)
-    SHOTS["ext"] = ((LX + 24, 48.0 + 20, 16.0), (NX / 2 + 4, 22.0, 3.0), 20)
+    SHOTS["ext"] = ((LX + 20, 48.0 + 20, 13.0), (NX / 2 + 6, 30.0, 4.0), 24)
     SHOTS["nave"] = ((NX / 2 + 2.0, 48.0 - T - 2.0, 5.5), (NX / 2, T + 4.0, 3.5), 18)
     return dict(walls_max=H, gable_top=H + 11.0, nave=[NX, 48.0], graveyard_x=[28, 40])
 
@@ -795,7 +797,7 @@ def well(A):
     for i in range(n):                                   # coping
         a = 2 * math.pi * (i + 0.25) / n
         GS.worn_block(A, rnd, (cx + math.cos(a) * R, cy + math.sin(a) * R, 2.95), (1.55, 1.25, 0.4), yaw=a + math.pi / 2, round_=0.12, cell=rnd.randrange(12))
-    A.disc("Soot", (cx, cy, 0.6), R - 0.35, segs=20)
+    A.disc("WindowDark", (cx, cy, 0.6), R - 0.35, segs=20)          # still black water: reflects the violet sky
     for sx in (-1, 1):
         x = cx + sx * (R + 0.2)
         A.box("Timber", (x, cy, 4.2), (0.7, 0.7, 8.4), bev=0.07, grain=(0, 0, 1))
@@ -813,12 +815,12 @@ def well(A):
     A.pop()
     A.collider((cx, cy, 1.6), (2 * R + 1.2, 2 * R + 1.2, 3.2))
     A.tube("Iron", [(cx + R + 0.2, cy + 0.4, 7.4), (cx + R + 0.2, cy + 1.6, 7.4)], 0.05, segs=4)     # lantern arm off the post
-    hanging_lantern(A, cx + R + 0.2, cy + 1.6, 7.4, 1.4, power=260)
+    hanging_lantern(A, cx + R + 0.2, cy + 1.6, 7.4, 1.4, power=450)
     A.lathe("Wood", [(0.45, 0), (0.55, 0.9), (0.58, 1.0)], segs=12, center=(cx + R + 1.4, cy + 2.0, 0.0), cap_top=False)   # a spare bucket
     for (nm, x0, x1, y0, y1) in (("north", cx - 2, cx + 2, LY + 0.2, LY + 4.2), ("south", cx - 2, cx + 2, -4.2, -0.2),
                                  ("east", LX + 0.2, LX + 4.2, cy - 2, cy + 2), ("west", -4.2, -0.2, cy - 2, cy + 2)):
         path_probe(f"Walk round the well ({nm})", x0, x1, y0, y1)
-    SHOTS["ext"] = ((LX + 10, LY + 14, 5.0), (cx, cy, 3.5), 24)
+    SHOTS["ext"] = ((LX + 6, LY + 9, 4.6), (cx, cy, 3.8), 24)
     return dict(drum_r=R, height=11.0)
 
 
@@ -835,10 +837,10 @@ def notice_board_post(A):
     A.push(M((cx - 3.8, cy - 1.6, 8.2)))
     kit.gable_roof(A, 7.6, 3.2, 0.0, pitch_deg=40, overhang=0.4, mat="SlateAtlas", seed=921, sag=0.1, expo=0.9, sh_w=1.1, gable_ext=0.3)
     A.pop()
-    hanging_lantern(A, cx + 3.4, cy + 1.1, 8.3, 1.8, power=260)
+    hanging_lantern(A, cx + 3.4, cy + 1.1, 8.3, 1.8, power=450)
     A.light((cx, cy + 2.2, 5.5), colour=(1.0, 0.58, 0.28), power=40, radius=0.4, roblox_range=0, brightness=0, kind="spill")
     path_probe("In front of the board", cx - 2.0, cx + 2.0, LY + 0.3, LY + 4.3)
-    SHOTS["ext"] = ((LX + 7, LY + 11, 5.0), (cx, cy, 5.0), 26)
+    SHOTS["ext"] = ((LX + 5.5, LY + 9, 4.8), (cx, cy, 5.0), 26)
     return dict(board=[5.0, 3.6])
 
 
