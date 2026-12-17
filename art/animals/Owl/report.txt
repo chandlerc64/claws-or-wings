@@ -1,0 +1,28 @@
+Body1   quads  340  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Head    quads  638  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Tail1   quads  216  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegL    quads  190  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegR    quads  190  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+WingL1  quads  106  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+WingL2  quads  106  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+WingL3  quads  106  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+WingR1  quads  106  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+WingR2  quads  106  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+WingR3  quads  106  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+TOTAL quads 2210 = 4420 tris (budget 4800) OK
+mirror LegL/LegR: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+mirror WingL1/WingR1: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+mirror WingL2/WingR2: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+mirror WingL3/WingR3: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+pose rest   joints sealed: OK, every child root ring inside its parent
+pose fold   joints sealed: OK, every child root ring inside its parent
+    (pose fold: hinges WingL2, WingL3, WingR2, WingR3 not checked; allowed to open by spec)
+pose foldPeck joints sealed: OK, every child root ring inside its parent
+    (pose foldPeck: hinges WingL2, WingL3, WingR2, WingR3 not checked; allowed to open by spec)
+pose upstroke joints sealed: OK, every child root ring inside its parent
+pose downstroke joints sealed: OK, every child root ring inside its parent
+check same rig: OK same names/parents as the Crow, pivots = Crow x 1.3, same posesTested: yes
+check head reach: OK foldPeck: lowest point of the head 1.35 studs above ground
+check fold spec: OK max 0.087 studs outside the body (limit 0.10), wing min y -0.90 vs tail tip -1.27, 7% of wing points outside the body
+measured rest bounds: width 5.39, length 2.50 (y -1.267..1.229), height 2.68 (z -0.001..2.684)
+EXPORTED Owl.fbx

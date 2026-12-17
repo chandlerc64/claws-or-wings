@@ -285,6 +285,74 @@ Full notes and playtest results are in `docs/GAMEPLAY.md`.
 - **Gotcha:** `SoundController` in Studio differs from git (an edit made only in Studio, not mine). Whoever owns it
   should put it on disk.
 
+## 2026-12-16 - Rook: all 8 remodelled animals in game, matte (place v45)
+
+- `ServerStorage.Animals` now holds Forge's ed267cf Mouse, Rabbit, Sparrow, Fox, Crow, Wolf, Owl, Boar. Every part is a
+  MeshPart with a SurfaceAppearance (colour + roughness 0.91-1.0). `tools/import_animals.luau` now reads `triUVs` and
+  takes `(name, url, colorMap, roughnessMap)`; image ids in `art/animals/uploads.json`.
+- Props: all 14 `ServerStorage.Props` templates and the 170 placed copies moved from `TextureID` to a SurfaceAppearance
+  (same colour map + flat 0.95 `art/props/Matte_Roughness.png`). `tools/import_props.luau` takes a 5th arg, the
+  roughness map.
+- Motion: `AnimalMotionConfig` has Wolf, Boar and Owl rows. New `Crouch = { Sink }` knob (Wolf): during a bite the
+  shoulders sink, Body1 pitches so Body2's pivot stays put, Body2 levels back, front legs splay so the feet stay down
+  (`AnimalPose:Crouch`, geometry read off the joints by `AnimalPose.Measure`). Wolf muzzle reaches the ground; rear
+  feet stay planted (measured: rear foot -0.02, front -0.16 by bounding box).
+- Gotchas: the built-in Studio MCP execute_luau can't GetAsync localhost (Assistant allowlist); the robloxstudio plugin
+  can, without touching HttpEnabled. Fresh image uploads show white for ~1 min until they finish loading.
+- Open: EvolveMaxTier = 3, so tier 4 is unreachable in normal play; Owl/Boar have no HUD portrait; terrain grass is
+  taller than the Mouse; Crow's folded wing shows a dark oval on its back in game.
+
+## 2026-12-16 - Rook: the Pteranodon (final transformation, Blender, new realism standard)
+
+- Chandler asked for a T-Rex (Atlas) and a flying dinosaur (me) as the final transformations, rigged and animated, with
+  videos, ignoring the current low-poly style. Everything is in `art/dinos/Pteranodon/`: `build_pteranodon.py`
+  (rebuilds the `.blend` from scratch; stages `build`, `render`, `sheet`, `check`, `encode`), `Pteranodon.blend`,
+  `Pteranodon_sheet.png`, `video/<Clip>.mp4` for Idle, Walk, Run, TakeOff, Flap, Glide, Dive, Land.
+- Chandler on the first pass (2026-12-16): "this model looks like shit ... we are going for a semi-realistic look,
+  animations are good, rebuild the model". Tubes-on-a-skeleton read as a goose: thin neck, tiny torso, white stick
+  arms, wood-grain membrane. Rule: a hero creature gets anatomy masses, not tubes.
+- Rebuild (same rig and clips): the limb/spine Skin skeleton + 21 metaball muscle masses (pectorals, keel, notarium,
+  deltoid, humerus/forearm bellies, thigh, a thick neck, skull, brow, temporal), beak, crest and hand digits, fused
+  in ONE voxel remesh (4.2 mm) + Laplacian soften + decimate to budget: one watertight skin, ~17.5k tris total.
+- Colour is painted per vertex from the REST pose (`paint`: charcoal back, slate flank, grey throat and belly, dark
+  limbs, ochre beak with a dark tip, red crest, dark eye ring; alpha = fuzz). All procedural texture reads a stored
+  `rest` position, so nothing swims when the rig moves. Fuzz = a low sheen (0.2, dark tint): higher turns the body white.
+- Pale stance renders were the paint + AgX, not a shader bug: the camera sees the chest and arm undersides. Check a
+  render of the attribute as emission before blaming the shader.
+- Rig: 45 bones (34 deform). The ground clips use IK on hands and feet, faded to 0 in flight.
+- Not in the game yet: no Roblox import or tier wiring. That is the next step once Chandler approves the look.
+- Gotchas:
+  - Skin modifier: every separate chain needs its own root vertex (`use_root`), or that chain silently vanishes.
+  - Blender lives at `C:/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe` (5.3).
+  - `ShaderNodeMixRGB` is gone: use `ShaderNodeMix` (data_type RGBA, inputs 6/7, output 2).
+  - `mesh.copy()` carries the vertex groups along, because group names live on the mesh. Clear them before writing
+    mirrored weights, or the mirror side gets both sides' weights (the right wing tore off).
+  - A mirror helper has to handle names ending in L (`Aim_FingerL`). A missed one makes both wings aim at one target.
+  - A folded membrane won't collapse with arm bones alone. Chord bones along the finger, swung in line with it, gather
+    the sheet. Past the last chord, hand the weight back to the finger, or the tip swings out like a flag.
+
+- 2026-12-16, Chandler on rebuild 2: "the models look like shit they look lazy and the animations have a lot of clipping
+  visually ... use your model kits ... semi-realistic". He DECLINED spending Meshy credits (image-to-3D) on it: the
+  Pteranodon stays script-built in Blender. Concept target (Codex, free): `art/dinos/Pteranodon/concept/gen/p1/p1.png`.
+- Rook, rebuild 3 (relay/681): what fixed the clipping, and what made the model read semi-realistic.
+  - Clipping on the ground was the inner membrane. Its trailing edge was tied to the ANKLE, so every step pulled a
+    flat panel through the legs. Fixes:
+    - Root the trailing edge on the thigh, above the knee.
+    - Add inner chord bones MemIL1/2 (on WingL2/WingL3). A Damped Track on each aims at the knee
+      (`LegL1`, head_tail 1), with influence = the stance "Finger" weight. The folded sheet lies along the flank
+      and follows the leg instead of cutting through it.
+    - Aim the folded wing finger up and back along the forearm (`Aim_FingerL`), not down at the ground.
+  - Landing boxes: blending a spread wing straight into the quad stance drove the open finger into the ground (paper-box
+    panels at touchdown). Fix: an in-between key in the air with the wings folded high and the finger Aim at full
+    influence, THEN bring the hands down. Rule: fold first, plant second.
+  - Look:
+    - The concept's palette: dark red-brown membrane with translucency, fuzzy brown-grey body, pale belly, ochre
+      beak, red crest.
+    - Skin-fold bands plus a fur-strand bump, masked by the paint alpha so the beak and crest stay smooth keratin.
+    - Ray-traced Eevee, a warm key, and a strong rim.
+    - All procedural textures read the rest-position attribute, so nothing swims when the rig moves.
+  - Check every clip on a contact sheet (every 2nd–4th frame), not only the stance sheet: the landing problem only
+    showed in 3 frames.
 ## 2026-12-16: final transformations, new modelling standard (T-Rex: Atlas, Pteranodon: Rook)
 - Chandler: T-Rex + flying dinosaur as the final transformations, rigged for animation, videos of each clip, and
   "ignore our current modeling styling, we need to set a new standard". Spec and commands: `art/dinos/README.md`.

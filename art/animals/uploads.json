@@ -1,0 +1,12 @@
+{
+ "_note": "Roblox image ids for the matte import (Studio upload_image, 2026-12-16, creator User 10093357044). Roughness maps are byte-identical across animals, so several share one id.",
+ "Mouse": ["rbxassetid://118797468856782", "rbxassetid://111321576705597"],
+ "Rabbit": ["rbxassetid://107513425256495", "rbxassetid://114400842429187"],
+ "Sparrow": ["rbxassetid://121768619638424", "rbxassetid://136310564168324"],
+ "Fox": ["rbxassetid://76965642754662", "rbxassetid://138014997501413"],
+ "Crow": ["rbxassetid://130277200119337", "rbxassetid://111321576705597"],
+ "Wolf": ["rbxassetid://72674677219799", "rbxassetid://111321576705597"],
+ "Owl": ["rbxassetid://94083330304833", "rbxassetid://114400842429187"],
+ "Boar": ["rbxassetid://114640266590652", "rbxassetid://114400842429187"],
+ "PropsRoughness": "rbxassetid://132115364520116"
+}

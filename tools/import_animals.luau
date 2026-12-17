@@ -1,13 +1,14 @@
 --[[
-	Imports Forge's creature mesh dumps (models/export_mesh_json.py) into ServerStorage.Animals.<Name>.
-	Run in Studio EDIT mode. Serve the folder holding <Name>_mesh.json on localhost, then:
+	Imports Forge's creature mesh dumps (art/animals/<Name>: <Name>_mesh.json with triUVs, <Name>_Color.png and
+	<Name>_Roughness.png) into ServerStorage.Animals.<Name>: every part a MeshPart with a matte SurfaceAppearance.
+	Run in Studio EDIT mode. Upload both maps first (Studio's upload_image), serve the dumps on localhost, then:
 		local import = loadstring(source)()
-		import("Mouse", "http://127.0.0.1:35687/Mouse_mesh.json")
+		import("Mouse", "http://127.0.0.1:35687/Mouse_mesh.json", "rbxassetid://<colour>", "rbxassetid://<roughness>")
 	Re-running for a name replaces that model (this is how a repaint goes in).
 
 	Dump space is +Y forward, +X = the side Forge calls left, +Z up. It maps to Roblox as (-x, z, -y):
 	front = -Z, up = +Y and the L parts land on the animal's left. That map mirrors, so winding is
-	re-derived from each part's signed volume.
+	re-derived from each part's signed volume, and the UVs follow their corners. UVs are v-up: 1 - v.
 ]]
 local AssetService = game:GetService("AssetService")
 local HttpService = game:GetService("HttpService")
@@ -32,7 +33,7 @@ local function buildMesh(part)
 	local center = (lo + hi) / 2
 	local faces, volume = {}, 0
 	for i = 1, #part.tris, 3 do
-		local f = { part.tris[i] + 1, part.tris[i + 1] + 1, part.tris[i + 2] + 1, tri = (i + 2) / 3 }
+		local f = { part.tris[i] + 1, part.tris[i + 1] + 1, part.tris[i + 2] + 1, tri = (i + 2) / 3, corner = { 1, 2, 3 } }
 		local a, b, c = points[f[1]] - center, points[f[2]] - center, points[f[3]] - center
 		volume += a:Dot(b:Cross(c))
 		table.insert(faces, f)
@@ -41,6 +42,7 @@ local function buildMesh(part)
 	for _, f in faces do
 		if volume < 0 then
 			f[2], f[3] = f[3], f[2]
+			f.corner = { 1, 3, 2 }
 		end
 		f.area = (points[f[2]] - points[f[1]]):Cross(points[f[3]] - points[f[1]])
 		if f.area.Magnitude > 1e-9 then
@@ -55,11 +57,10 @@ local function buildMesh(part)
 	for i, p in points do
 		ids[i] = em:AddVertex(p - center)
 	end
-	local colors = {}
 	for _, f in faces do
 		if f.area.Magnitude > 1e-9 then
 			local face = em:AddTriangle(ids[f[1]], ids[f[2]], ids[f[3]])
-			local normals = {}
+			local normals, uvs = {}, {}
 			for k = 1, 3 do
 				local sum = Vector3.zero
 				for _, g in atVertex[f[k]] do
@@ -68,13 +69,11 @@ local function buildMesh(part)
 					end
 				end
 				normals[k] = em:AddNormal(sum.Unit)
+				local j = (f.tri - 1) * 6 + (f.corner[k] - 1) * 2
+				uvs[k] = em:AddUV(Vector2.new(part.triUVs[j + 1], 1 - part.triUVs[j + 2]))
 			end
 			em:SetFaceNormals(face, normals)
-			local j = (f.tri - 1) * 3
-			local r, g, b = part.triColors[j + 1], part.triColors[j + 2], part.triColors[j + 3]
-			local key = `{r},{g},{b}`
-			colors[key] = colors[key] or em:AddColor(Color3.fromRGB(r, g, b), 1)
-			em:SetFaceColors(face, { colors[key], colors[key], colors[key] })
+			em:SetFaceUVs(face, uvs)
 		end
 	end
 	return em, center, hi - lo
@@ -96,7 +95,7 @@ local function upload(em, name)
 	error(`upload {name}: {result}`)
 end
 
-return function(name, url)
+return function(name: string, url: string, colorMap: string, roughnessMap: string)
 	assert(game.PlaceId == PLACE_ID, "WRONG PLACE")
 	local data = HttpService:JSONDecode(HttpService:GetAsync(url))
 	assert(data.name == name, `dump is {data.name}, expected {name}`)
@@ -112,7 +111,7 @@ return function(name, url)
 	root.Parent = model
 	model.PrimaryPart = root
 
-	local built, pivots = { }, { }
+	local built = {}
 	local pending = table.clone(data.parts)
 	while #pending > 0 do
 		local part = table.remove(pending, 1)
@@ -134,6 +133,10 @@ return function(name, url)
 		mesh.CanCollide, mesh.Massless = false, true
 		mesh.CFrame = CFrame.new(center)
 		mesh:SetAttribute("MeshAssetId", id)
+		local look = Instance.new("SurfaceAppearance")
+		look.ColorMap = colorMap
+		look.RoughnessMap = roughnessMap
+		look.Parent = mesh
 		mesh.Parent = model
 
 		local parent = if parentName then built[parentName] else root
@@ -144,7 +147,7 @@ return function(name, url)
 		joint.C0 = parent.CFrame:ToObjectSpace(pivot)
 		joint.C1 = mesh.CFrame:ToObjectSpace(pivot)
 		joint.Parent = parent
-		built[part.name], pivots[part.name] = mesh, pivot
+		built[part.name] = mesh
 	end
 
 	local folder = ServerStorage:FindFirstChild("Animals") or Instance.new("Folder")

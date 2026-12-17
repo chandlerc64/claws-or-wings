@@ -1,0 +1,1086 @@
+{
+ "units": "1 unit = 1 stud. Blender Z up, avatar faces -Y, avatar LEFT = +X (Roblox avatar frame (X right, Y up, faces -Z) = blender (-x, z, y)). Height 5.8 studs. Every armour piece is rigid-skinned to the one R15 bone in 'rides' (weight 1.0); ArmingSuit and Body carry smooth weights.",
+ "bones": {
+  "HumanoidRootPart": {
+   "head": [
+    0.0,
+    0.02,
+    2.7
+   ],
+   "tail": [
+    0.0,
+    0.02,
+    3.02
+   ],
+   "parent": null
+  },
+  "LowerTorso": {
+   "head": [
+    0.0,
+    0.02,
+    3.02
+   ],
+   "tail": [
+    0.0,
+    0.03,
+    3.45
+   ],
+   "parent": "HumanoidRootPart"
+  },
+  "UpperTorso": {
+   "head": [
+    0.0,
+    0.03,
+    3.45
+   ],
+   "tail": [
+    0.0,
+    0.07,
+    4.86
+   ],
+   "parent": "LowerTorso"
+  },
+  "Head": {
+   "head": [
+    0.0,
+    0.07,
+    4.86
+   ],
+   "tail": [
+    0.0,
+    0.03,
+    5.8
+   ],
+   "parent": "UpperTorso"
+  },
+  "LeftUpperArm": {
+   "head": [
+    0.64,
+    0.06,
+    4.66
+   ],
+   "tail": [
+    0.8,
+    0.13,
+    3.72
+   ],
+   "parent": "UpperTorso"
+  },
+  "LeftLowerArm": {
+   "head": [
+    0.8,
+    0.13,
+    3.72
+   ],
+   "tail": [
+    0.88,
+    0.05,
+    2.96
+   ],
+   "parent": "LeftUpperArm"
+  },
+  "LeftHand": {
+   "head": [
+    0.88,
+    0.05,
+    2.96
+   ],
+   "tail": [
+    0.92,
+    0.01,
+    2.38
+   ],
+   "parent": "LeftLowerArm"
+  },
+  "RightUpperArm": {
+   "head": [
+    -0.64,
+    0.06,
+    4.66
+   ],
+   "tail": [
+    -0.8,
+    0.13,
+    3.72
+   ],
+   "parent": "UpperTorso"
+  },
+  "RightLowerArm": {
+   "head": [
+    -0.8,
+    0.13,
+    3.72
+   ],
+   "tail": [
+    -0.88,
+    0.05,
+    2.96
+   ],
+   "parent": "RightUpperArm"
+  },
+  "RightHand": {
+   "head": [
+    -0.88,
+    0.05,
+    2.96
+   ],
+   "tail": [
+    -0.92,
+    0.01,
+    2.38
+   ],
+   "parent": "RightLowerArm"
+  },
+  "LeftUpperLeg": {
+   "head": [
+    0.31,
+    0.03,
+    2.9
+   ],
+   "tail": [
+    0.33,
+    -0.02,
+    1.62
+   ],
+   "parent": "LowerTorso"
+  },
+  "LeftLowerLeg": {
+   "head": [
+    0.33,
+    -0.02,
+    1.62
+   ],
+   "tail": [
+    0.34,
+    0.09,
+    0.3
+   ],
+   "parent": "LeftUpperLeg"
+  },
+  "LeftFoot": {
+   "head": [
+    0.34,
+    0.09,
+    0.3
+   ],
+   "tail": [
+    0.37,
+    -0.58,
+    0.05
+   ],
+   "parent": "LeftLowerLeg"
+  },
+  "RightUpperLeg": {
+   "head": [
+    -0.31,
+    0.03,
+    2.9
+   ],
+   "tail": [
+    -0.33,
+    -0.02,
+    1.62
+   ],
+   "parent": "LowerTorso"
+  },
+  "RightLowerLeg": {
+   "head": [
+    -0.33,
+    -0.02,
+    1.62
+   ],
+   "tail": [
+    -0.34,
+    0.09,
+    0.3
+   ],
+   "parent": "RightUpperLeg"
+  },
+  "RightFoot": {
+   "head": [
+    -0.34,
+    0.09,
+    0.3
+   ],
+   "tail": [
+    -0.37,
+    -0.58,
+    0.05
+   ],
+   "parent": "RightLowerLeg"
+  }
+ },
+ "sets": {
+  "Voidcrystal_Knight": {
+   "pieces": {
+    "Body": {
+     "rides": "skinned",
+     "tris": 19000,
+     "materials": [
+      "Skin"
+     ],
+     "bbox_min": [
+      -0.974,
+      -0.595,
+      -0.046
+     ],
+     "bbox_max": [
+      0.974,
+      0.482,
+      5.771
+     ]
+    },
+    "VC_ArmingSuit": {
+     "rides": "skinned",
+     "tris": 15723,
+     "materials": [
+      "VC_Cloth"
+     ],
+     "bbox_min": [
+      -0.99,
+      -0.611,
+      -0.062
+     ],
+     "bbox_max": [
+      0.99,
+      0.498,
+      5.059
+     ]
+    },
+    "VC_Helm": {
+     "rides": "Head",
+     "tris": 17926,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.791,
+      -0.511,
+      4.892
+     ],
+     "bbox_max": [
+      0.79,
+      0.524,
+      6.222
+     ]
+    },
+    "VC_Chest": {
+     "rides": "UpperTorso",
+     "tris": 19200,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -1.0,
+      -0.617,
+      3.435
+     ],
+     "bbox_max": [
+      1.0,
+      0.602,
+      5.002
+     ]
+    },
+    "VC_BackCrystals": {
+     "rides": "UpperTorso",
+     "tris": 520,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.959,
+      0.238,
+      4.325
+     ],
+     "bbox_max": [
+      0.924,
+      1.487,
+      6.877
+     ]
+    },
+    "VC_PauldronL": {
+     "rides": "LeftUpperArm",
+     "tris": 7488,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      0.156,
+      -0.4,
+      3.795
+     ],
+     "bbox_max": [
+      1.858,
+      0.849,
+      6.15
+     ]
+    },
+    "VC_PauldronR": {
+     "rides": "RightUpperArm",
+     "tris": 7488,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -1.858,
+      -0.4,
+      3.795
+     ],
+     "bbox_max": [
+      -0.156,
+      0.849,
+      6.15
+     ]
+    },
+    "VC_VambraceL": {
+     "rides": "LeftLowerArm",
+     "tris": 14256,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      0.587,
+      -0.126,
+      3.027
+     ],
+     "bbox_max": [
+      1.08,
+      0.39,
+      4.015
+     ]
+    },
+    "VC_VambraceR": {
+     "rides": "RightLowerArm",
+     "tris": 14256,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -1.08,
+      -0.126,
+      3.027
+     ],
+     "bbox_max": [
+      -0.587,
+      0.39,
+      4.015
+     ]
+    },
+    "VC_GauntletL": {
+     "rides": "LeftHand",
+     "tris": 8700,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      0.558,
+      -0.208,
+      2.289
+     ],
+     "bbox_max": [
+      1.171,
+      0.358,
+      3.231
+     ]
+    },
+    "VC_GauntletR": {
+     "rides": "RightHand",
+     "tris": 8700,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -1.171,
+      -0.208,
+      2.289
+     ],
+     "bbox_max": [
+      -0.558,
+      0.358,
+      3.231
+     ]
+    },
+    "VC_Belt": {
+     "rides": "LowerTorso",
+     "tris": 19200,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.548,
+      -0.545,
+      2.271
+     ],
+     "bbox_max": [
+      0.549,
+      0.597,
+      3.454
+     ]
+    },
+    "VC_TassetL": {
+     "rides": "LeftUpperLeg",
+     "tris": 7664,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.067,
+      -0.408,
+      2.362
+     ],
+     "bbox_max": [
+      0.712,
+      0.214,
+      2.992
+     ]
+    },
+    "VC_TassetR": {
+     "rides": "RightUpperLeg",
+     "tris": 7664,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.712,
+      -0.408,
+      2.362
+     ],
+     "bbox_max": [
+      0.067,
+      0.214,
+      2.992
+     ]
+    },
+    "VC_CuisseL": {
+     "rides": "LeftUpperLeg",
+     "tris": 7008,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.044,
+      -0.392,
+      1.743
+     ],
+     "bbox_max": [
+      0.682,
+      0.152,
+      2.428
+     ]
+    },
+    "VC_CuisseR": {
+     "rides": "RightUpperLeg",
+     "tris": 7008,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.682,
+      -0.392,
+      1.743
+     ],
+     "bbox_max": [
+      0.044,
+      0.152,
+      2.428
+     ]
+    },
+    "VC_GreaveL": {
+     "rides": "LeftLowerLeg",
+     "tris": 15056,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      0.067,
+      -0.486,
+      0.42
+     ],
+     "bbox_max": [
+      0.617,
+      0.34,
+      1.977
+     ]
+    },
+    "VC_GreaveR": {
+     "rides": "RightLowerLeg",
+     "tris": 15056,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.617,
+      -0.486,
+      0.42
+     ],
+     "bbox_max": [
+      -0.067,
+      0.34,
+      1.977
+     ]
+    },
+    "VC_SabatonL": {
+     "rides": "LeftFoot",
+     "tris": 18664,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      0.092,
+      -0.717,
+      -0.069
+     ],
+     "bbox_max": [
+      0.585,
+      0.359,
+      0.504
+     ]
+    },
+    "VC_SabatonR": {
+     "rides": "RightFoot",
+     "tris": 18664,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.585,
+      -0.717,
+      -0.069
+     ],
+     "bbox_max": [
+      -0.092,
+      0.359,
+      0.504
+     ]
+    },
+    "VC_HaloA": {
+     "rides": "Head",
+     "tris": 768,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.678,
+      -0.603,
+      5.846
+     ],
+     "bbox_max": [
+      0.678,
+      0.703,
+      6.594
+     ]
+    },
+    "VC_HaloB": {
+     "rides": "Head",
+     "tris": 768,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -0.741,
+      -0.681,
+      5.859
+     ],
+     "bbox_max": [
+      0.741,
+      0.781,
+      6.681
+     ]
+    },
+    "VC_Shards": {
+     "rides": "UpperTorso",
+     "tris": 532,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ],
+     "bbox_min": [
+      -2.043,
+      -1.128,
+      2.645
+     ],
+     "bbox_max": [
+      1.433,
+      1.691,
+      6.657
+     ]
+    }
+   },
+   "tris_total": 251309
+  },
+  "Ironbound": {
+   "pieces": {
+    "Body": {
+     "rides": "skinned",
+     "tris": 19000,
+     "materials": [
+      "Skin"
+     ],
+     "bbox_min": [
+      -0.974,
+      -0.595,
+      -0.046
+     ],
+     "bbox_max": [
+      0.974,
+      0.482,
+      5.771
+     ]
+    },
+    "IB_ArmingSuit": {
+     "rides": "skinned",
+     "tris": 15723,
+     "materials": [
+      "IB_Gambeson",
+      "IB_Trousers"
+     ],
+     "bbox_min": [
+      -0.99,
+      -0.611,
+      -0.062
+     ],
+     "bbox_max": [
+      0.99,
+      0.498,
+      5.059
+     ]
+    },
+    "IB_Helm": {
+     "rides": "Head",
+     "tris": 17432,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -0.595,
+      -0.481,
+      4.702
+     ],
+     "bbox_max": [
+      0.595,
+      0.5,
+      5.944
+     ]
+    },
+    "IB_Chest": {
+     "rides": "UpperTorso",
+     "tris": 19152,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -0.972,
+      -0.477,
+      3.581
+     ],
+     "bbox_max": [
+      0.973,
+      0.568,
+      4.837
+     ]
+    },
+    "IB_PauldronL": {
+     "rides": "LeftUpperArm",
+     "tris": 3868,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      0.238,
+      -0.275,
+      4.31
+     ],
+     "bbox_max": [
+      1.005,
+      0.461,
+      4.945
+     ]
+    },
+    "IB_PauldronR": {
+     "rides": "RightUpperArm",
+     "tris": 3868,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -1.005,
+      -0.275,
+      4.31
+     ],
+     "bbox_max": [
+      -0.238,
+      0.461,
+      4.945
+     ]
+    },
+    "IB_VambraceL": {
+     "rides": "LeftLowerArm",
+     "tris": 6880,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      0.615,
+      -0.087,
+      3.035
+     ],
+     "bbox_max": [
+      1.041,
+      0.299,
+      3.577
+     ]
+    },
+    "IB_VambraceR": {
+     "rides": "RightLowerArm",
+     "tris": 6880,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -1.041,
+      -0.087,
+      3.035
+     ],
+     "bbox_max": [
+      -0.615,
+      0.299,
+      3.577
+     ]
+    },
+    "IB_GauntletL": {
+     "rides": "LeftHand",
+     "tris": 8450,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      0.593,
+      -0.173,
+      2.349
+     ],
+     "bbox_max": [
+      1.116,
+      0.323,
+      3.227
+     ]
+    },
+    "IB_GauntletR": {
+     "rides": "RightHand",
+     "tris": 8450,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -1.116,
+      -0.173,
+      2.349
+     ],
+     "bbox_max": [
+      -0.593,
+      0.323,
+      3.227
+     ]
+    },
+    "IB_Belt": {
+     "rides": "LowerTorso",
+     "tris": 4768,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -0.539,
+      -0.396,
+      3.166
+     ],
+     "bbox_max": [
+      0.539,
+      0.448,
+      3.501
+     ]
+    },
+    "IB_TassetL": {
+     "rides": "LeftUpperLeg",
+     "tris": 3760,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      0.054,
+      -0.388,
+      2.52
+     ],
+     "bbox_max": [
+      0.696,
+      0.115,
+      2.991
+     ]
+    },
+    "IB_TassetR": {
+     "rides": "RightUpperLeg",
+     "tris": 3760,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -0.696,
+      -0.388,
+      2.52
+     ],
+     "bbox_max": [
+      -0.054,
+      0.115,
+      2.991
+     ]
+    },
+    "IB_GreaveL": {
+     "rides": "LeftLowerLeg",
+     "tris": 11136,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      0.028,
+      -0.31,
+      0.732
+     ],
+     "bbox_max": [
+      0.636,
+      0.073,
+      2.062
+     ]
+    },
+    "IB_GreaveR": {
+     "rides": "RightLowerLeg",
+     "tris": 11136,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -0.636,
+      -0.31,
+      0.732
+     ],
+     "bbox_max": [
+      -0.028,
+      0.073,
+      2.062
+     ]
+    },
+    "IB_SabatonL": {
+     "rides": "LeftFoot",
+     "tris": 11544,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      0.144,
+      -0.66,
+      -0.095
+     ],
+     "bbox_max": [
+      0.569,
+      0.254,
+      0.814
+     ]
+    },
+    "IB_SabatonR": {
+     "rides": "RightFoot",
+     "tris": 11544,
+     "materials": [
+      "IB_Iron",
+      "IB_Rivet",
+      "IB_Leather",
+      "IB_DarkLeather",
+      "IB_Mail",
+      "IB_Slit"
+     ],
+     "bbox_min": [
+      -0.569,
+      -0.66,
+      -0.095
+     ],
+     "bbox_max": [
+      -0.144,
+      0.254,
+      0.814
+     ]
+    }
+   },
+   "tris_total": 167351
+  }
+ }
+}
