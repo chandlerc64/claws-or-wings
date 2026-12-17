@@ -1,5 +1,5 @@
-# sky_blood.py - the blood-moon night skybox for the Studio place (Chandler 2026-12-17, refs in
-# docs/ART_DIRECTION.md "Lighting target"): saturated crimson sky over a violet horizon, dark torn cloud banks with
+# sky_blood.py - the blood-moon night skybox for the Studio place (Chandler 2026-12-17, see
+# docs/LIGHTING.md): plum-to-crimson sky over a violet horizon, dark torn cloud banks with
 # crimson-lit edges near the moon, sparse stars up high, and a big red moon (NASA LRO map) baked into the faces.
 # Pure numpy (Blender's python only for numpy + PNG IO), no scene needed:
 #   blender -b --factory-startup --python-exit-code 1 -P sky_blood.py -- <out_dir> [size] [preview]
@@ -98,13 +98,13 @@ def sky(d):
     e = d[..., 1]
     c = np.clip(d @ MOON_DIR, -1, 1)
     # base gradient, display sRGB: violet horizon -> crimson band -> dark plum zenith (ref 2)
-    col = ramp(e, [(-1.0, (14, 6, 24)), (-0.08, (26, 10, 44)), (0.0, (84, 36, 118)), (0.06, (104, 30, 78)),
-                   (0.18, (102, 18, 40)), (0.36, (74, 12, 30)), (0.6, (38, 8, 24)), (0.85, (18, 5, 17)),
+    col = ramp(e, [(-1.0, (14, 6, 24)), (-0.08, (26, 10, 44)), (0.0, (78, 36, 120)), (0.06, (84, 28, 86)),
+                   (0.18, (72, 18, 54)), (0.36, (46, 12, 42)), (0.6, (26, 8, 30)), (0.85, (18, 5, 17)),
                    (1.0, (11, 4, 12))])
     col = to_lin(col)
     # the moon's own crimson bloom in the air around it
     glow = np.clip(c, 0, 1)
-    col = col + np.array([0.42, 0.05, 0.035]) * (glow ** 10 * 0.35 + glow ** 90 * 0.55)[..., None]
+    col = col + np.array([0.42, 0.05, 0.035]) * (glow ** 30 * 0.30 + glow ** 120 * 0.55)[..., None]
 
     # stars: sparse, high and away from the moon; hidden under cloud
     dirs_q = np.floor((d + 1.0) * 900).astype(np.int64)
@@ -119,10 +119,10 @@ def sky(d):
     warp = fbm(d * 3.0 + 11.0, 3, 5)
     f = fbm(p + warp[..., None] * 0.9, 6, 2)
     band = smooth(-0.01, 0.07, e) * (1 - smooth(0.45, 0.75, e))
-    dens = smooth(0.50, 0.66, f) * band
+    dens = smooth(0.52, 0.62, f) * band
     thin = 1 - smooth(0.55, 0.74, f)  # thin edges glow, thick cores stay dark
-    lit = np.clip(0.10 + 1.5 * glow ** 6 + 0.35 * glow ** 1.5, 0, 2) * (0.35 + 0.9 * thin)
-    dark = to_lin(np.array([34, 7, 18]) / 255.0)
+    lit = np.clip(0.03 + 2.2 * glow ** 20 + 0.18 * glow ** 6, 0, 2) * (0.25 + 1.0 * thin ** 1.5)
+    dark = to_lin(np.array([28, 8, 28]) / 255.0)
     litc = to_lin(np.array([205, 52, 44]) / 255.0)
     cloud = dark + (litc - dark) * np.clip(lit * 0.75, 0, 1.2)[..., None]
     col = col * (1 - dens[..., None] * 0.92) + cloud * (dens[..., None] * 0.92)
@@ -142,7 +142,7 @@ def sky(d):
         tex = MOON[np.clip((v * _H).astype(int), 0, _H - 1), np.clip((u * _W).astype(int), 0, _W - 1)]
         tex = tex ** 1.35
         limb = 0.55 + 0.45 * z ** 0.6
-        mc = tex * np.array([1.0, 0.30, 0.20]) * 1.25 * limb[..., None]
+        mc = tex * np.array([1.0, 0.07, 0.045]) * 1.5 * limb[..., None]
         edge = np.clip((rad - ang[on]) / (rad * 0.02), 0, 1)[..., None]
         col[on] = col[on] * (1 - edge) + mc * edge
     return col
@@ -172,7 +172,7 @@ for name, (f, r, u) in FACES.items():
 
 if PREVIEW:  # a 70-degree view from the village toward the moon / Ravencrest, to judge before uploading
     W, H = 1280, 720
-    fwd = np.array([0.42, 0.18, -0.91]); fwd /= np.linalg.norm(fwd)
+    fwd = np.array([0.42, 0.40, -0.91]); fwd /= np.linalg.norm(fwd)
     rgt = np.cross(fwd, [0, 1, 0]); rgt /= np.linalg.norm(rgt)
     up = np.cross(rgt, fwd)
     th = math.tan(math.radians(35))
