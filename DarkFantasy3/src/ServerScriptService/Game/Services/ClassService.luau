@@ -13,6 +13,7 @@ local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local AvatarService = require(script.Parent.AvatarService)
 local DataService = require(script.Parent.DataService)
 local NotifyService = require(script.Parent.NotifyService)
+local TutorialService = require(script.Parent.TutorialService)
 
 local ClassService = {}
 
@@ -37,6 +38,7 @@ local function onPick(player: Player, payload)
 	DataService.Changed(player)
 	AvatarService.SetOutfit(player, class)
 	NotifyService.Send(player, string.format(Config.Toast.Picked, Emphasis.Em(class)), "Success")
+	TutorialService.Advance(player, "Class")
 end
 
 function ClassService.Start()

@@ -973,6 +973,101 @@ Gotchas:
 
 TODO (Atlas, DF3 push): push the item 12 scripts, set tavern/house floor colliders to WoodPlanks, playtest listening.
 
+## Session 21 (2026-12-17): class attack animations (plan item 15, Rook, run 803 branch)
+
+**State:** built and tested in a scratch place; **not in DF3 yet**. Every `CombatAnimConfig.Clips[*].Id` is 0 until
+Atlas uploads the 21 clips as the place owner (handoff below). With Id 0 a move plays no clip and warns once.
+
+**What plays:**
+
+| Class | Move | Clip (Quaternius UAL, CC0, retargeted to blocky R15) |
+|---|---|---|
+| Ironbound | chain 1 / 2 / 3 | Sword_Regular_A rising cut / Sword_Regular_B lunging horizontal / Sword_Regular_C crouching heavy |
+| Ironbound | block (held) | Sword_Block, frozen on its last frame while the character's `Blocking` attribute is set |
+| Wizard | bolt | Punch_Jab: a left-palm thrust (staff stays in the right hand) |
+| Wizard | nova | OverhandThrow: a crouch slam |
+| Rogue | chain 1-4 | Punch_Cross stab, Punch_Jab off-hand jab, Sword_Regular_A slash, Sword_Regular_C heavy 4th |
+| Rogue | dash | Shield_Dash, full body (the dash moves the legs) |
+
+- **How it is wired:** one Animator track on the real character, priority Action3. That one track covers both views:
+  AvatarController draws the first-person arms, the same track gives third person, and it replicates to other players.
+  CombatController calls `CombatAnimController.Attack(class, combo)` / `.Ability(class)` right next to `CombatFx.Predict`.
+  Block is driven by the `Blocking` attribute.
+- **Timing:** each clip plays at speed `Hit / CombatConfig Windup` (clamped to 0.5-2.5), so the blade lands on the
+  server's damage tick and on CombatFx's sound and burst.
+  - IronboundSwing2 hits early in its clip (0.05 s) and clamps to speed 0.5, so it lands about 0.06 s before the tick.
+  - RogueStab4 clamps at 2.5 (0.087 s against a 0.08 s windup).
+- **Walking:** each move except the dash also has an `_Upper` clip with no legs (LowerTorso weight 0). It plays while
+  moving faster than `Moving` (0.5 studs/s), so the walk keeps the legs (taste: "moving while busy = legs only").
+
+**Pipeline (art/animations/):**
+1. `attacks_spec.json` lists the source clip, trims and the per-clip `Wrist` / `ArmOut` / `HitWindow` for each move.
+2. `py -I build_attacks.py` turns it into `attacks.json`. It uses the kit's retarget_r15.py plus `r15_rig.json`, which
+   was measured in Studio.
+3. In Studio Edit, `build_keyframes.luau` (fed the JSON text) builds `ServerStorage.DF3_AttackAnims`: 21 KeyframeSequences, each with a "Hit" marker.
+4. `bench.luau`, using the kit's `anim_sheet` FK and the WeaponConfig welds, measures every clip at 120 Hz. Final bench results:
+
+| Clip | Edge (mean) | Blade through body | Note |
+|---|---|---|---|
+| IronboundSwing1 | 0.26 | none | |
+| IronboundSwing2 | 0.08 | none | |
+| IronboundSwing3 | 0.11 | none | |
+| RogueStab3 | 0.36 | none | |
+| RogueStab4 | 0.07 | none | |
+| RogueStab1 | n/a | none | thrust: the point leads |
+| RogueStab2 | n/a | none | thrust: the point leads |
+| WizardBolt | n/a | none | no blade |
+| WizardNova | n/a | none | no blade |
+| IronboundBlock | n/a | none | not a cut |
+| RogueDash | n/a | none | |
+
+  Edge: 0 = the edge leads, 1 = the flat leads. No hand or forearm passes through the chest in any clip.
+
+**Grip fix: `WeaponConfig.HandC0` gained a quarter roll about the blade.**
+- **Problem:** the old C0 put the blade's flat normal along the forearm, so every swing led with the FLAT (edge 0.89-0.99)
+  and the crossguard crossed the palm.
+- **Now:** the crossguard lies along the knuckles and the edge faces the punch. Third-person weapon holds and the
+  first-person sword now show the edge rather than the flat.
+- **Scope:** only items without their own C0 change; the rogue's reverse-grip off-hand dagger keeps its C0.
+- **Check:** Atlas should look at the toolnone hold once in DF3.
+
+**How the clip choices were made:**
+- Sword_Regular_B's wind-up passed the blade through the head, so Swing2 starts at its swing (Start 0.20).
+- Melee_Hook (the first rogue 4th) and Sword_Dash put the dagger through the head and torso, so they were replaced.
+- `ArmOut` turned out positive = away from the chest after the sign was fixed. 20 degrees on the sword clips gives the
+  arms more air.
+- Wrists:
+  - locked to the forearm on the rogue jabs and the nova (cleaner there)
+  - left as in the source on the sword cuts (locking made the flat lead)
+
+**Scratch playtest results:**
+- **Third person:** every move played on the real character; the tracks, speeds and held block were read from the Animator.
+- **First person:** the weapon sweeps through view on each stab, slash and the dash.
+- **Real input:**
+  - A real left click went through CombatController and played RogueStab1_Upper while walking.
+  - Phone (iPhone 13 landscape, Device Simulator): STRIKE played RogueStab1, SKILL played RogueDash, and holding SKILL as
+    Ironbound set Blocking on the server and held IronboundBlock.
+- **Errors:** none.
+- **Not covered:** the scratch place used test stand-in weapons, because the real meshes are owned by the place owner.
+  The real weapons were not seen animating.
+
+**Handoff to Atlas (DF3 Studio, as the place owner):**
+1. Run a local file server in `art/animations`. In Edit, run `loadstring(build_keyframes.luau)()(HttpService:GetAsync(".../attacks.json"))`. This gives 21 sequences.
+2. Upload each one: `AssetService:CreateAssetAsync(seq, Enum.AssetType.Animation, { Name = "DF3_" .. seq.Name, ... })`.
+3. Put the ids into `CombatAnimConfig.Clips`: `Id` from `<Name>` and `Upper` from `<Name>_Upper`.
+4. Diff, then push `CombatAnimConfig`, `CombatAnimController`, `CombatController` and `WeaponConfig`.
+5. Playtest with Studio visible: each class in first and third person, plus the toolnone hold with the rolled grip.
+6. Save.
+
+**Gotchas:**
+- `KeyframeSequenceProvider:RegisterKeyframeSequence` returns a bare content string (not a number). It can be used
+  directly as AnimationId to preview an unpublished clip in a playtest, and the controller accepts a string Id for this.
+- DF3 locks the camera to first person, so a Scriptable review camera still hides the body. Force
+  `LocalTransparencyModifier = 0` in a RenderStep to review third person.
+- `ClientState.MenuOpen()` swallows attack clicks, and the class picker opens on spawn. Call `CloseMenu()` before
+  click-testing.
+- For motion review, use `capture_video` start/stop plus a storyboard span; a screenshot grid is too coarse at about 0.7 s per frame.
+
 ### Session 20b, Studio half (Atlas, run 805): item 12 audio + VFX live in DF3, **v71**
 - Pushed the 15 item-12 scripts (6 new configs, Sfx, VFXKit, 4 new controllers, CombatConfig, CombatController,
   EnemyController). Before the push, Studio's CombatConfig / CombatController / EnemyController were byte-identical to main
@@ -1008,6 +1103,45 @@ TODO (Atlas, DF3 push): push the item 12 scripts, set tavern/house floor collide
 - Gotcha: the MCP `execute_luau` (robloxstudio) runs the PUSH.md loop with `http://localhost:<port>` (127.0.0.1 is
   refused). Roblox_Studio's execute_luau can't reach localhost at all (Assistant HTTP allowlist). Separate ports
   (KIT_SERVE_PORT/KIT_SYNC_PORT 35805/35806) keep two runs on one PC from serving each other's src.
+
+### Session 21b, Studio half (Atlas, run 808): item 15 attack anims in DF3
+- Merged relay/803 (7fd9fd0) onto main acf082a (only NOTES conflicted: kept 20b and 21).
+- Built `ServerStorage.DF3_AttackAnims` in DF3 Edit from `art/animations` (21 KeyframeSequences, kept there as the source).
+- Uploaded all 21 as Chandler (User 10093357044), names `DF3_<Clip>`; all 21 preload `Success` in a DF3 client:
+
+| Clip | Id | Upper |
+|---|---|---|
+| IronboundSwing1 | 107662033124819 | 126758761376708 |
+| IronboundSwing2 | 88135627870163 | 86752570594834 |
+| IronboundSwing3 | 105735540472199 | 114231777008201 |
+| IronboundBlock | 109185264226388 | 103258450514019 |
+| WizardBolt | 77945582103702 | 98185474851039 |
+| WizardNova | 122274047316383 | 116278731107857 |
+| RogueStab1 | 72277678106552 | 91506530347011 |
+| RogueStab2 | 108515515355282 | 102251722973917 |
+| RogueStab3 | 126755458018469 | 86522230274002 |
+| RogueStab4 | 97797085500019 | 136681353101620 |
+| RogueDash | 123520200888670 | - |
+
+- Pushed CombatAnimConfig, CombatAnimController (new), CombatController, WeaponConfig. Before: Studio's CombatController
+  and WeaponConfig were identical to main (pulled, `git diff` empty, restored). After: diff `SAME 4`.
+- Playtest (real input path: the CombatContext InputActions fired from the client, menu closed):
+  - Ironbound: Swing1 (speed 1.12) -> Swing2 (0.50) -> Swing3 (1.36); hold SKILL: Blocking true, IronboundBlock frozen
+    (speed 0) at 0.25/0.30, released -> stopped.
+  - Wizard: WizardBolt 1.08, WizardNova 1.14; walking at 16 studs/s played WizardBolt_Upper.
+  - Rogue: Stab1 1.42 -> Stab2 1.04 -> Stab3 2.35 -> Stab4 2.50, RogueDash 2.20 (moved 24.9 studs); walking -> RogueStab1_Upper.
+  - Live weld RightHand -> IronboundLongsword uses the rolled HandC0 (-90, 90, 0).
+  - No CombatAnimController warnings, no new errors.
+- **NOT SEEN ON SCREEN:** Studio still minimized (no frame for 4.7 h): the look in first/third person, the toolnone hold
+  with the rolled grip, and blade clipping with the real meshes are unchecked. Item 13's playtest list has them.
+- Place: Studio reported no unsaved changes at the end (Team Create; the scripts are in the place, checked by diff).
+- **Gotchas:**
+  - `mcp__robloxstudio__execute_luau` can reach `http://localhost:<port>` (127.0.0.1 is refused as private; gsub the
+    snippets' 127.0.0.1 to localhost) but can't set HttpEnabled or call CreateAssetAsync ("Allow Local Plugins To Create
+    Assets" is off). `mcp__Roblox_Studio__execute_luau` is the reverse: CreateAssetAsync works (uploads as the signed-in
+    user), localhost is not on its HTTP allowlist. Build with the first, upload with the second.
+  - Run serve/sync on your own ports (`KIT_SERVE_PORT` / `KIT_SYNC_PORT`) when another run shares the PC.
+  - With Studio minimized, tracks play but TimePosition crawls (0.02 s per 0.15 s wall): judge timing by eye only in a visible playtest.
 
 ## Session 20 (2026-12-17): Drowned Ossuary, the second dungeon (plan item 9, Atlas, run 787), place **v69**
 
@@ -1079,3 +1213,137 @@ TODO (Atlas, DF3 push): push the item 12 scripts, set tavern/house floor collide
   destroy it (its boss vanishes with no Died). Wait for the player to be `run:inside` before testing. An isolation
   sweep (`ES.Remove` near the test enemy) must skip `run.boss`.
 - **Not seen:** Studio is minimized, so screenshot capture failed (no frame); every check above is numeric.
+
+## Session 22 (2026-12-17): first-session onboarding, the Tutorial (Rook, run 814 branch)
+
+New players got the Class window and nothing else. Now a 5-step tutorial runs off real game events, saved in
+ProfileStore (`data.Tutorial = { Step, Done, Skipped, Version }`). Built from the kit `systems/Tutorial`
+(config, service, controller), with the kit GuidePointer restyled for DF3.
+
+- **Branch base:** merged relay/787 (Ossuary, multi-kit DungeonService, `data.Dungeons`) and relay/808 (item 15 anim
+  ids) in first. Both are live in the place but were not on main, so the tutorial hooks the code the place runs.
+- **Steps** (`TutorialConfig.Steps`). The services that own each action report it, and only the current step moves:
+  1. Class: ClassService, after a successful pick.
+  2. Dummy x3: CombatService.DamageEnemy, dummy branch, `TutorialService.Tally`. The count shows live as "2/3".
+  3. Shop: ShopService keeper prompt, for the Smith or the Apothecary (not the Inn).
+  4. Gate: `DungeonService.Enter`.
+  5. Crypt: `Run:clear`, after the ReturnDelay sends you home, so the reward lands in the village.
+  Finishing pays `Reward = 50` gold through `InventoryService.AddGold` and sends ONE toast, "Tutorial complete:
+  **+50 gold**". There's no toast between steps (taste).
+- **Saves:** a finished or skipped tutorial never shows again. One left part-way resumes at its step (a Goal tally
+  restarts at 0). On load, a player who already has a class skips step 1, and a Crypt clear finishes step 5.
+  `SkipIf`: an old save with any dungeon clear is a veteran and never sees it. `Version` bump = everyone part-way
+  restarts at step 1.
+- **Screen** (taste: one instruction at a time, no GOAL card, no top band): one top-centre line in HUD group
+  `Tutorial`:
+  - a pack StatText "STEP n / N" with the Gold gradient
+  - the step in the notification look, with `**marked**` words in ember (`Emphasis.Marked`, new)
+  - a UiPack "SKIP" pill on its LEFT that asks once more as a red "SKIP?" (3 s window); skipping pays nothing
+  The group sits a fixed 64 px down, under Roblox's top bar. The first Scale position sat inside the bar on a phone
+  and the Class/Gear/Settings icons covered SKIP. SKIP on the right touched the phone's STRIKE button. HudConfig.Touch
+  scales the group 1.3 on touch, so SKIP is a ~33 px tap target.
+- **Pointer:** kit GuidePointer ("KEEP our beam pointer"). DF3 look: bone chevrons, an ember glow, an ember floor
+  ring + embers, no cartoon colours. Fixed a kit bug: the glow used the chevron colours (`G.Colors`).
+  Targets resolve live, so they need NO new anchors:
+  - the nearest `TrainingDummy` tag
+  - the nearest of `ShopKeepers.Smith` / `.Apothecary`
+  - the Portal-tagged part with `PortalId = "CryptGate"`
+  The pointer hides while `DungeonRun` is set.
+- **Restart:** Cmdr `tutorial <players> [step]` (TutorialService.Restart). It is refused inside a dungeon run:
+  "You can't restart the tutorial inside a dungeon".
+- **Require cycle:** CombatService -> TutorialService -> InventoryService -> GearService -> CombatService.
+  TutorialService requires InventoryService inside `Start()`.
+
+### Scratch test (Place1, PlaceId 0), all passed
+
+Place1 has no world, so I built test-only stand-ins there, NOT in src:
+- `Town.DungeonGate` with a walk-in Portal `CryptGate` at (-150, 3.5, 120) and a `GateArrival` pad at (-134.5, 0.2, 120)
+- an R15 `Training.TrainingDummy` at (8, 3, 34)
+- `Workspace.SunkenCrypt.Geometry`: 17 floor slabs, one per source cell of every room and variant
+
+PC, real input:
+- The Class click advanced. Three real attack clicks on the dummy showed 0/3 -> 2/3, then advanced.
+- The beam went to the Smith, the nearest, and not the Inn. A real E on the Smith prompt opened the shop and
+  advanced.
+- The beam went to the gate. Walking in started a run and advanced to the Crypt step, and the pointer hid in the run.
+- Cmdr restart in the run was refused. Killing the boss sent me home after 8 s: Done, +50 gold, one toast.
+
+Rejoin: unpublished places only have ProfileStore's mock (lost on Stop). A scratch-only Script `__RejoinHarness` seeds
+`ProfileStore.Test().MockStore` before the join:
+- a finished save shows nothing
+- a save at step 3 resumes at "STEP 3 / 5"
+
+Phone (iPhone 13 landscape, touch):
+- the line and SKIP are clear of the top bar and STRIKE
+- SKIP -> SKIP? -> skipped: Done + Skipped, gold unchanged, the line and beam gone
+
+check.js passes.
+
+### For the DF3 push (Atlas)
+
+- **Scripts:**
+  - configs: TutorialConfig, GuidePointerConfig, HudConfig
+  - modules: Emphasis, GuidePointer
+  - services: TutorialService, ClassService, CombatService, ShopService, DungeonService
+  - controller: TutorialController
+  - Cmdr: tutorial, tutorialServer
+- **Diff first:** the branch carries 787 + 808, so the only differences should be the tutorial ones.
+- **Nothing to place:** no anchors. The live dummy tag, ShopKeepers and the CryptGate portal are the targets.
+- **Look at it with the window visible:**
+  - the chevron, glow and marker images load in this game; if they're blank, re-upload `GuidePointerConfig` ids
+  - the line sits under the top bar with nothing covering it
+
+### Seen, not changed
+
+The Class window opens on every join, even for a player who already has a class. That's ClassController behaviour.
+Worth a look: a returning player probably shouldn't get it.
+
+### Generic lessons (for the kit; kit edits were blocked earlier, so they live here)
+
+- **HUD top-centre groups:** use a pixel Y offset (64 px) to clear Roblox's top bar. It's a fixed ~58 px band, so a
+  Scale position that clears it on PC (0.07 x 764 px) sits inside it on a phone (389 px tall).
+- **Tutorial in an unpublished place:** ProfileStore runs on its mock, which is lost on Stop. To test a rejoin, seed
+  `ProfileStore.Test().MockStore[StoreName][key]` from a scratch-only ServerScriptService Script before the join.
+  The record is `{ Data = profileData, MetaData = {...}, GlobalUpdates = { 0, {} } }`.
+- **Hooking a progress service into CombatService** makes a require cycle through InventoryService/GearService. Require
+  the far end inside `Start()`.
+- **Kit GuidePointer bug:** `Glow.Color` read `A.Colors` (the chevrons). It should read `G.Colors`.
+
+## Session 22b (2026-12-17): tutorial pushed into DF3 (Atlas, run 808 branch), place v76
+
+- **Branch:** main 6b1b2b9 already holds relay/814 (c239824); `src/` here == c239824. check.js passes.
+- **Diff before push:** Studio's HudConfig, Emphasis, Class/Combat/Shop/DungeonService (and Enemy*) hashed
+  identical to 28f1393 (pre-tutorial main). The branch changes to them are only the tutorial hooks (HudConfig
+  Tutorial group + Touch list, Emphasis.Marked, one require + one call per service).
+- **Push:** 13 ModuleScripts (TutorialConfig, GuidePointerConfig, HudConfig, Emphasis, GuidePointer, TutorialService,
+  ClassService, CombatService, ShopService, DungeonService, TutorialController, Commands.tutorial/tutorialServer).
+  All 13 hash-match main in Studio. Nothing placed: targets resolve from the place.
+- **Playtest (Studio minimized all session, so driven from eval_server/eval_client; no screenshots):**
+  - Chandler's real save loaded as Done (veteran rule: it has crypt clears). Reset to a fresh state for the test
+    (Class nil, Dungeons {}, Restart), restored afterwards (Wizard, 836 gold, SunkenCrypt 1 / DrownedOssuary 2, Done).
+  - Class via the ClassPick bridge -> Dummy. Line "STEP 1 / 5", then "Strike the training dummy 0/3".
+  - Pointer: chevrons/glow/ring end and the HERE marker on `Workspace.Training.TrainingDummy`, then
+    `ShopKeepers.Smith` (nearest, not the Inn), then `Town.DungeonGate.PortalTrigger` (CryptGate).
+  - Dummy: 3 real swings through the Attack InputAction -> tally 1, 2 -> Shop.
+  - Shop: the ProximityPrompt never shows on a client with no rendered frames (InputHoldBegin does nothing), so the
+    prompt's Triggered body was run server-side for "Smith" -> Gate. (Rook's scratch test pressed a real E.)
+  - Gate: walked into the PortalTrigger -> Crypt; run started (SunkenCrypt). Pointer + marker hidden in the run,
+    line "STEP 5 / 5". Restart in the run refused: "You can't restart the tutorial inside a dungeon".
+  - Boss (CryptGhoulBrute) killed, credited to the player -> home at GateArrival (-134.5, 10.6, 120) -> Done.
+    Gold 836 -> 1036 (crypt reward) -> 1086 (+50). ONE tutorial toast "Tutorial complete: +50 gold".
+    (Also "Drowned Ossuary unlocked", because the test wiped Dungeons.) Line, beam and marker gone.
+  - Rejoin: Done stayed Done, nothing shown. Restart to Shop, rejoin -> "STEP 3 / 5" resumed.
+  - Skip (SkipTutorial bridge, what the SKIP? second tap fires): Done + Skipped, gold unchanged, line hidden.
+  - No Tutorial / Scheduler / script errors. Only old TexturePack "Referenced Asset NN" errors from ~3 h before
+    (no short ids exist in the place now).
+- **Images:** the chevron 125034500555973 and marker icons 98090053078288 / 79194705268624 are live, approved PNGs
+  (thumbnails fetched); images aren't permission-locked, so no re-upload. ContentProvider:PreloadAsync never returns
+  on a minimized Studio (not even for old public textures), so "they render" is NOT seen yet. Note: the kit chevron
+  has a navy outline and the marker icons a black outline with a light-blue fill; under the BONE/EMBER tint they may
+  read off-palette. Look once on screen.
+- **Layout:** Hud IgnoreGuiInset = true, group at a fixed 64 px down; TopbarInset is 58 px, so the STEP line's top
+  sits 6 px under the bar. SKIP sits left of the line.
+- **Gotcha:** while Studio is minimized RenderStepped never fires, so the pointer never draws. Set LocalPlayer
+  attribute `PerfStats = "Drive"` (Scheduler runs Render jobs from Heartbeat) to test it.
+- **Still to see on screen (item 13):** beam images and colours against the night town, line legibility over the sky.
+- **Side note (Rook):** ClassController opens the Class window on every join even with a saved class. Not changed.

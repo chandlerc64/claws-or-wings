@@ -36,6 +36,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.DungeonConfig)
+local TutorialConfig = require(ReplicatedStorage.Shared.Config.TutorialConfig)
 local EnemyConfig = require(ReplicatedStorage.Shared.Config.EnemyConfig)
 local PortalConfig = require(ReplicatedStorage.Shared.Config.PortalConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -47,6 +48,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local CombatService = require(script.Parent.CombatService)
 local NotifyService = require(script.Parent.NotifyService)
 local PortalService = require(script.Parent.PortalService)
+local TutorialService = require(script.Parent.TutorialService)
 local DataService = require(script.Parent.DataService)
 
 local DungeonService = {}
@@ -809,6 +811,9 @@ function Run:clear()
 		for player in self.members do
 			if player.Parent then
 				PortalService.Send(player, Config.ReturnPortal)
+				if self.kitName == TutorialConfig.Kit then
+					TutorialService.Advance(player, "Crypt") -- back in the village: the tutorial's reward lands there
+				end
 			end
 		end
 	end)
@@ -906,6 +911,7 @@ function DungeonService.Enter(player: Player, kitName: string?)
 		NotifyService.Send(player, cfg.Entry.Locked or "Locked", "Warning")
 		return
 	end
+	TutorialService.Advance(player, "Gate")
 	local party = groupKey(player)
 	-- a party member joins their party's run of this kit while it is still going
 	if party ~= "public" then
