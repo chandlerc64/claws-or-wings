@@ -1,0 +1,47 @@
+# The Gilded Raven: Studio hand-off
+
+The fixed tavern (stair foot clear, 4 inn rooms 14.25 × 9.6, 5 working swing doors), built from `c4ca6ce`.
+Ready to upload. No Blender step is left.
+
+## Files
+
+| File | What | Size |
+|---|---|---|
+| `gildedraven_00.glb` | props, iron, glass, wood, flames, moss | 9.4 MB |
+| `gildedraven_01.glb` | slate roof | 7.3 MB |
+| `gildedraven_02.glb` | stone walls A | 6.7 MB |
+| `gildedraven_03.glb` | stone walls B, timber, windows | 6.9 MB |
+| `door_FrontDoor_00.glb`, `door_InnDoor1..4_00.glb` | the 5 swing doors, modelled closed | 0.7 MB each |
+| `GildedRaven_studio.json` | frame, GLB bboxes, 197 colliders, 77 lights, 5 doors with hinges, 7 doorway probes | |
+| `shots/tavern_plan.png`, `shots/tavern_iso.png` | GLBs re-imported, with colliders (red) and doorway probes (green) drawn over them | |
+
+Every GLB has ≤100k tris and is ≤20 MB. Maps are JPEG, max 1024, embedded (`fbx_to_glb.py` route, `materials.json`).
+
+## Frame (read this first)
+
+All positions in the JSON are in the **tavern's Roblox-local frame**: origin = SW outside corner at hall-floor level,
++X east, +Y up, +Z south. Roblox (x, y, z) = Blender (x, z, -y). **Not raw Blender coordinates.** The front door faces -Z.
+World = `Origin * CFrame.Angles(0, yaw, 0) * localPos`. Last placement: origin (8, 7, 152), yaw 0.
+
+Each GLB's `min`/`max` in the JSON is in the same frame. Fit each GLB with `fit_glb.luau` against its bbox
+(relative to the origin). Colliders, lights, door hinges and doorways then land with no extra offset.
+
+## Import
+
+1. Upload the 4 building GLBs and 5 door GLBs as Models, insert them, and run `fit_glb.luau` on each. Expect err 0.
+2. Visual MeshParts: CanCollide off, Box fidelity. Use the plain materials from `TAVERN_IMPORT.md` step 3 (Flame/Ember Neon, etc.).
+3. Colliders: each entry is an invisible, anchored, CanCollide Part (`pos` = centre, `size`, `yaw_deg` about +Y).
+   Walls are cut around every opening. There is no whole-wall slab.
+4. Lights: PointLights at `pos` with the given `range`/`brightness`/`color`.
+5. Doors: tag each door Model `SwingDoor`, set `OpenYaw`/`StartOpen`, and set `HingeOffset` on its DoorPlanks MeshPart
+   from `doors[]`. `DoorService` (in `c4ca6ce`) gives each door the Open/Close prompt.
+
+## Checks run
+
+- **Doorways: 7/7 have a clear 4×7-stud path through the colliders** (`python tools/door_check.py GildedRaven_studio.json`):
+  front door, the 4 inn doors, the stair foot and the stair top. Each probe passes through the full wall depth plus 2 studs
+  on each side. The checker does catch real blockages: a probe moved onto the wall beside the front door hits 4 colliders.
+- **Re-import** (`tools/verify_glbs.py`): every GLB opens in a clean Blender. Its bbox matches the JSON to 0.000 stud.
+  Every textured material still carries its maps. The only plain materials are Ale, BottleGlass, Ember, Flame, Gold and
+  Moss, which are plain on purpose.
+- **Not tested:** a Studio playtest of the doors and stairs. That needs the place.
