@@ -7,7 +7,7 @@
 	  On(event, cb) / Emit(event, ...)   built-in events: "Data", "Settings", "Menu"
 	  OnFirst(event, cb)                 like On, but runs before every other listener (a world restored first)
 	  SetSetting(key, value)             saves through the "SaveSettings" bridge (SettingsService)
-	  RegisterMenu(name, open, close) / OpenMenu(name, context) / CloseMenu() / ToggleMenu(name) / MenuOpen()
+	  RegisterMenu(name, open, close) / OpenMenu(name, context) / CloseMenu() / ToggleMenu(name) / MenuOpen() / HasMenu(name)
 	  Ready()                            asks the server to resend everything (DataController defers it)
 	  WaitData()                         yields until the first full snapshot is in (the "Loaded" attribute can
 	                                     replicate before it)
@@ -75,7 +75,17 @@ function ClientState.RegisterMenu(name: string, open, close)
 	menus[name] = { Open = open, Close = close }
 end
 
+function ClientState.HasMenu(name: string): boolean
+	return menus[name] ~= nil
+end
+
+-- A name nobody registered is refused up front: setting openMenu first and then failing on menus[name].Open left the
+-- state stuck on a window that does not exist (CloseMenu then errored forever, and every swing was blocked).
 function ClientState.OpenMenu(name: string, context)
+	if not menus[name] then
+		warn(`[ClientState] no menu "{name}" is registered`)
+		return
+	end
 	if openMenu and openMenu ~= name then
 		menus[openMenu].Close()
 	end

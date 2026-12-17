@@ -13,6 +13,11 @@
 local rgb = Color3.fromRGB
 
 return {
+	-- The Tool hotbar + panel is OFF in Dark Fantasy 3: items are gear data shown in the Gear window (GearController),
+	-- weapons are welded by WeaponService, and no system hands out Tools. StarterGui[GuiName] was never built, so with
+	-- this on InventoryController waited on it forever ("Infinite yield possible ... CustomInventory"). To bring the
+	-- hotbar back: run ServerStorage.DevTools.InventoryGui.Build() in Edit mode, then set this to true.
+	Enabled = false,
 	GuiName = "CustomInventory", -- the ScreenGui in StarterGui
 	MenuName = "Backpack", -- ClientState menu name (add a TopbarConfig icon with this Menu)
 	DataKey = "Hotbar", -- saved layout: data[DataKey] = { ["1"] = "<Kind>:<id>", ... }

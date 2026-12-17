@@ -64,6 +64,9 @@ return {
 		-- ~32 px tap target on a phone (HudConfig.Touch scales the group 1.3).
 		Skip = { Text = "SKIP", Confirm = "SKIP?", Palette = "Dark", ConfirmPalette = "Red", Window = 3, Width = 0.15, Height = 0.62 },
 		Fade = 0.25, -- seconds the line fades between steps
+		-- The line hides while a menu window is open (the window says what to do; the line sat over its title and
+		-- under the toasts). NotifyController stacks toasts under the line while it shows ("Objective" event).
+		HideInMenus = true,
 	},
 	Toast = {
 		Finished = "Tutorial complete: **+%d gold**",

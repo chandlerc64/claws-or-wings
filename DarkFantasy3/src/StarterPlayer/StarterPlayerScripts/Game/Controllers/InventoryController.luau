@@ -7,6 +7,7 @@
 	ClientState menu InventoryConfig.MenuName (its TopbarPlus icon in TopbarConfig, or ToggleKey), so opening
 	it closes other menus. Nothing can be held while the player attribute InventoryConfig.LockAttribute is set.
 	  InventoryController.Toggle()
+	Off unless InventoryConfig.Enabled (the GUI must have been built into StarterGui first); the Roblox backpack is hidden either way.
 ]]
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -135,7 +136,11 @@ local function bindLocked()
 end
 
 function InventoryController.Start()
+	-- The Roblox backpack stays hidden either way: this game has no Tools, and its empty panel would open on `.
 	task.spawn(hideCoreBackpack)
+	if not Config.Enabled then
+		return -- no hotbar GUI in this game (InventoryConfig.Enabled): nothing to build, bind or wait for
+	end
 	-- Config.HideWhen = a player attribute (set locally, e.g. "Racing"): the hotbar hides while it is true (the race
 	-- HUD's CHEER button sat on top of the hotbar, Race Your Snail 2026-11-04)
 	if Config.HideWhen then

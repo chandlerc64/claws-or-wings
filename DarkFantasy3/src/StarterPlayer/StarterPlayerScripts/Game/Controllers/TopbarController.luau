@@ -32,6 +32,10 @@ function TopbarController.Start()
 			icon:align("Right")
 		end
 		icon.selected:Connect(function()
+			if not ClientState.HasMenu(entry.Menu) then
+				icon:deselect() -- an icon for a window this game has not built (OpenMenu would only warn)
+				return
+			end
 			if ClientState.MenuOpen() ~= entry.Menu then
 				ClientState.OpenMenu(entry.Menu)
 			end
