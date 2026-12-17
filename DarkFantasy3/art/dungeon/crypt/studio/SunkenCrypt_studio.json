@@ -1,0 +1,3056 @@
+{
+ "asset": "The Sunken Crypt, pass 3 (assembled sample layout: Descent, 3 Straight, 2 Moonwell, Tee, Shrine, Sanctum)",
+ "frame": "Roblox-local frame of the crypt. Origin = the SW floor corner of the first corridor cell, at corridor floor level (= Blender world origin of SunkenCrypt.blend). Axes: +X east, +Y up, +Z south; Roblox (x,y,z) = Blender (x, z, -y). NOT raw Blender coordinates. The crypt runs north = -Z. World = Origin * CFrame.Angles(0, yaw, 0) * localPos.",
+ "fit": "Every GLB's min/max below is in this same frame. After inserting a GLB, fit it with fit_glb.luau so its bounding box lands exactly on min/max (relative to the origin); then everything here lines up with no extra offset. The crypt is underground: floor at local y 0, the stair top (entrance) at y 12, the Sanctum vault reaches y 41.2.",
+ "entrance": {
+  "pos": [
+   8.0,
+   12.0,
+   16.0
+  ],
+  "facing": [
+   0,
+   0,
+   -1
+  ],
+  "size_studs": [
+   12.3,
+   24
+  ],
+  "note": "Open port at the top of the stair, 12.3 wide between the walls. Connect a tunnel/hatch from the surface here, walking -Z into the crypt. Nothing seals it: add 'entrance_seal' as a collider only if nothing is built there yet."
+ },
+ "entrance_seal": {
+  "pos": [
+   8.0,
+   24.0,
+   16.3
+  ],
+  "size": [
+   12.32,
+   24.0,
+   0.6
+  ],
+  "yaw_deg": 0.0,
+  "kind": "optional seal"
+ },
+ "spawn": {
+  "pos": [
+   8.0,
+   0.0,
+   -3.0
+  ],
+  "facing": [
+   0,
+   0,
+   -1
+  ],
+  "note": "SpawnLocation top at this point: flat floor at the foot of the stair, facing -Z (north) down the first gallery. The stair and entrance are right behind the player."
+ },
+ "glbs": [
+  {
+   "file": "sunkencrypt_00.glb",
+   "min": [
+    -0.353,
+    -1.01,
+    -16.0
+   ],
+   "max": [
+    16.353,
+    48.47,
+    16.337
+   ],
+   "mb": 7.3,
+   "tris": 95530,
+   "max_mesh_tris": 5620,
+   "meshes": [
+    "Wall_04__Grime",
+    "Wall_08__Grime",
+    "Wall_57__Ravencrest",
+    "Wall_58__Ravencrest",
+    "Flight_01__Taper",
+    "Wall_11__Ravencrest",
+    "Wall_15__Ravencrest",
+    "Flight_03__Ravencrest",
+    "Wall_01__Ravencrest",
+    "Wall_02__Ravencrest",
+    "Wall_05__Ravencrest",
+    "Wall_06__Ravencrest",
+    "Wall_09__Ravencrest",
+    "Wall_13__Ravencrest",
+    "Wall_10__Ravencrest",
+    "Wall_14__Ravencrest",
+    "Wall_03__Ravencrest",
+    "Wall_07__Ravencrest",
+    "Vault_01__Ravencrest",
+    "Wall_59__Ravencrest",
+    "Wall_60__Ravencrest",
+    "Wall_12__Grime",
+    "Wall_16__Grime",
+    "Vault_02__Ravencrest",
+    "Flight_02__Taper",
+    "Flight_04__Ravencrest",
+    "Loculus_03__Ravencrest",
+    "Flagstone_01__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_01.glb",
+   "min": [
+    -0.4,
+    -1.01,
+    -32.0
+   ],
+   "max": [
+    16.497,
+    24.47,
+    0.337
+   ],
+   "mb": 7.57,
+   "tris": 99794,
+   "max_mesh_tris": 5560,
+   "meshes": [
+    "Loculus_01__Ravencrest",
+    "Loculus_02__Ravencrest",
+    "Ossuary_04__Ravencrest",
+    "Ossuary_01__Ravencrest",
+    "Ossuary_02__Ravencrest",
+    "Ossuary_03__Ravencrest",
+    "Vault_03__Ravencrest",
+    "Loculus_25__Ravencrest",
+    "Ossuary_06__Grime",
+    "Ossuary_55__Ravencrest",
+    "Loculus_26__Grime",
+    "Vault_04__Ravencrest",
+    "Ossuary_05__Ravencrest",
+    "Loculus_04__Taper",
+    "Loculus_08__Taper",
+    "Ossuary_11__Ravencrest",
+    "Breach_04__Ravencrest",
+    "Loculus_28__Grime",
+    "Ossuary_56__Ravencrest",
+    "Ossuary_12__Grime",
+    "Breach_03__Ravencrest",
+    "Loculus_27__Ravencrest",
+    "Ossuary_09__Ravencrest",
+    "Broken_01__Ravencrest",
+    "Loculus_05__Ravencrest",
+    "Loculus_06__Ravencrest",
+    "Ossuary_07__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_02.glb",
+   "min": [
+    -0.353,
+    -0.21,
+    -48.353
+   ],
+   "max": [
+    32.353,
+    24.595,
+    -15.663
+   ],
+   "mb": 6.71,
+   "tris": 98414,
+   "max_mesh_tris": 5560,
+   "meshes": [
+    "Ossuary_08__Ravencrest",
+    "Ossuary_10__Ravencrest",
+    "Breach_01__Ravencrest",
+    "Breach_05__Ravencrest",
+    "Loculus_07__Ravencrest",
+    "Breach_02__Ravencrest",
+    "Ossuary_16__Ravencrest",
+    "Ossuary_13__Ravencrest",
+    "Ossuary_14__Ravencrest",
+    "Ossuary_15__Ravencrest",
+    "Ossuary_18__Grime",
+    "Ossuary_17__Ravencrest",
+    "Ossuary_57__Ravencrest",
+    "Vault_08__Ravencrest",
+    "Wall_24__Grime",
+    "Wall_62__Ravencrest",
+    "Saint_02__Ravencrest",
+    "Saint_04__Ravencrest",
+    "Saint_03__Ravencrest",
+    "Saint_05__Ravencrest",
+    "Vault_05__Ravencrest",
+    "Vault_07__Ravencrest",
+    "Wall_17__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_03.glb",
+   "min": [
+    -0.057,
+    -1.01,
+    -64.0
+   ],
+   "max": [
+    32.057,
+    24.189,
+    -32.0
+   ],
+   "mb": 7.14,
+   "tris": 95492,
+   "max_mesh_tris": 5620,
+   "meshes": [
+    "Wall_18__Ravencrest",
+    "Wall_19__Ravencrest",
+    "Wall_21__Ravencrest",
+    "Wall_22__Ravencrest",
+    "Wall_23__Ravencrest",
+    "Flagstone_02__Ravencrest",
+    "Flagstone_03__Ravencrest",
+    "Saint_01__Ravencrest",
+    "Wall_61__Ravencrest",
+    "Wall_20__Grime",
+    "Saint_08__Ravencrest",
+    "Saint_06__Taper",
+    "Saint_09__Ravencrest",
+    "Saint_07__Taper",
+    "Vault_06__Ravencrest",
+    "Loculus_29__Ravencrest",
+    "Loculus_12__Taper",
+    "Loculus_30__Grime",
+    "Loculus_11__Ravencrest",
+    "Loculus_10__Ravencrest",
+    "Loculus_09__Ravencrest",
+    "Loculus_15__Ravencrest",
+    "Flagstone_04__Ravencrest",
+    "Loculus_13__Ravencrest",
+    "Loculus_14__Ravencrest",
+    "Ossuary_19__Ravencrest",
+    "Ossuary_20__Ravencrest",
+    "Ossuary_21__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_04.glb",
+   "min": [
+    -0.4,
+    -1.01,
+    -80.353
+   ],
+   "max": [
+    16.497,
+    24.47,
+    -47.663
+   ],
+   "mb": 7.51,
+   "tris": 99062,
+   "max_mesh_tris": 5560,
+   "meshes": [
+    "Ossuary_22__Ravencrest",
+    "Vault_09__Ravencrest",
+    "Loculus_31__Ravencrest",
+    "Ossuary_24__Grime",
+    "Ossuary_58__Ravencrest",
+    "Loculus_32__Grime",
+    "Vault_10__Ravencrest",
+    "Ossuary_23__Ravencrest",
+    "Loculus_16__Taper",
+    "Loculus_20__Taper",
+    "Ossuary_29__Ravencrest",
+    "Breach_09__Ravencrest",
+    "Loculus_34__Grime",
+    "Ossuary_59__Ravencrest",
+    "Ossuary_30__Grime",
+    "Breach_08__Ravencrest",
+    "Loculus_33__Ravencrest",
+    "Broken_02__Ravencrest",
+    "Loculus_17__Ravencrest",
+    "Loculus_18__Ravencrest",
+    "Ossuary_25__Ravencrest",
+    "Ossuary_26__Ravencrest",
+    "Ossuary_27__Ravencrest",
+    "Ossuary_28__Ravencrest",
+    "Breach_06__Ravencrest",
+    "Breach_10__Ravencrest",
+    "Loculus_19__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_05.glb",
+   "min": [
+    -16.0,
+    -1.01,
+    -97.901
+   ],
+   "max": [
+    32.0,
+    26.97,
+    -67.04
+   ],
+   "mb": 7.52,
+   "tris": 99204,
+   "max_mesh_tris": 5620,
+   "meshes": [
+    "Breach_07__Ravencrest",
+    "Loculus_23__Ravencrest",
+    "Flagstone_05__Ravencrest",
+    "Loculus_21__Ravencrest",
+    "Loculus_22__Ravencrest",
+    "Ossuary_31__Ravencrest",
+    "Ossuary_32__Ravencrest",
+    "Ossuary_33__Ravencrest",
+    "Ossuary_34__Ravencrest",
+    "Vault_11__Ravencrest",
+    "Loculus_35__Ravencrest",
+    "Ossuary_36__Grime",
+    "Ossuary_60__Ravencrest",
+    "Loculus_36__Grime",
+    "Vault_12__Ravencrest",
+    "Ossuary_35__Ravencrest",
+    "Loculus_24__Taper",
+    "Lancet_01__Ravencrest",
+    "Wall_25__Ravencrest",
+    "Wall_29__Ravencrest",
+    "Wall_26__Ravencrest",
+    "Wall_30__Ravencrest",
+    "Crown_01__Ravencrest",
+    "Crown_02__Ravencrest",
+    "Crown_03__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_06.glb",
+   "min": [
+    -16.057,
+    -1.01,
+    -142.522
+   ],
+   "max": [
+    32.057,
+    40.394,
+    -96.0
+   ],
+   "mb": 8.22,
+   "tris": 97978,
+   "max_mesh_tris": 5620,
+   "meshes": [
+    "Lancet_02__Ravencrest",
+    "Wall_28__Grime",
+    "Wall_32__Grime",
+    "Clerestory_01__Ravencrest",
+    "Wall_27__Ravencrest",
+    "Wall_31__Ravencrest",
+    "Lancet_03__Ravencrest",
+    "Wall_63__Ravencrest",
+    "Wall_64__Ravencrest",
+    "Clerestory_02__Ravencrest",
+    "Wall_36__Grime",
+    "Wall_65__Ravencrest",
+    "Broken_03__Ravencrest",
+    "Broken_04__Ravencrest",
+    "Crown_04__Ravencrest",
+    "Crown_12__Ravencrest",
+    "Flagstone_06__Ravencrest",
+    "HighPier_01__Ravencrest",
+    "HighPier_03__Ravencrest",
+    "Wall_33__Ravencrest",
+    "Wall_34__Ravencrest",
+    "Wall_35__Ravencrest",
+    "Wall_53__Ravencrest",
+    "Wall_54__Ravencrest",
+    "Wall_55__Ravencrest",
+    "Wall_70__Ravencrest",
+    "Wall_56__Grime",
+    "Clerestory_08__Ravencrest",
+    "Cresset_07__Flame",
+    "Cresset_13__Flame",
+    "Cresset_01__Smoke",
+    "Cresset_03__Smoke",
+    "Cresset_05__Ravencrest",
+    "Cresset_06__Coal",
+    "Cresset_11__Ravencrest",
+    "Cresset_12__Coal",
+    "Ossuary_53__Ravencrest",
+    "Ossuary_63__Ravencrest",
+    "Ossuary_54__Grime",
+    "HighVault_02__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_07.glb",
+   "min": [
+    -16.992,
+    -1.01,
+    -144.992
+   ],
+   "max": [
+    32.992,
+    41.087,
+    -95.057
+   ],
+   "mb": 8.26,
+   "tris": 97926,
+   "max_mesh_tris": 5560,
+   "meshes": [
+    "Broken_05__Ravencrest",
+    "Broken_06__Ravencrest",
+    "Censer_01__Taper",
+    "Censer_02__Ravencrest",
+    "Clerestory_03__Ravencrest",
+    "Clerestory_07__Ravencrest",
+    "Crown_05__Ravencrest",
+    "Crown_11__Ravencrest",
+    "Drain_01__Ravencrest",
+    "Ossuary_37__Ravencrest",
+    "Ossuary_38__Ravencrest",
+    "Ossuary_39__Ravencrest",
+    "Ossuary_40__Ravencrest",
+    "Ossuary_49__Ravencrest",
+    "Ossuary_50__Ravencrest",
+    "Ossuary_51__Ravencrest",
+    "Ossuary_52__Ravencrest",
+    "HighVault_01__Ravencrest",
+    "Ossuary_42__Grime",
+    "Ossuary_61__Ravencrest",
+    "Ossuary_41__Ravencrest",
+    "Cresset_10__Flame",
+    "Cresset_16__Flame",
+    "Cresset_02__Smoke",
+    "Cresset_04__Smoke",
+    "Cresset_08__Ravencrest",
+    "Cresset_09__Coal",
+    "Cresset_14__Ravencrest",
+    "Cresset_15__Coal",
+    "Dais_01__Taper",
+    "Dais_02__Ravencrest",
+    "Clerestory_04__Ravencrest",
+    "Wall_40__Grime",
+    "Wall_66__Ravencrest",
+    "Broken_07__Ravencrest",
+    "Broken_08__Ravencrest",
+    "Crown_06__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_08.glb",
+   "min": [
+    -16.057,
+    -1.01,
+    -144.057
+   ],
+   "max": [
+    32.057,
+    40.394,
+    -128.0
+   ],
+   "mb": 7.38,
+   "tris": 98680,
+   "max_mesh_tris": 5620,
+   "meshes": [
+    "Crown_10__Ravencrest",
+    "Flagstone_07__Ravencrest",
+    "HighPier_02__Ravencrest",
+    "HighPier_04__Ravencrest",
+    "Wall_37__Ravencrest",
+    "Wall_38__Ravencrest",
+    "Wall_39__Ravencrest",
+    "Wall_49__Ravencrest",
+    "Wall_50__Ravencrest",
+    "Wall_51__Ravencrest",
+    "Wall_69__Ravencrest",
+    "Wall_52__Grime",
+    "Clerestory_06__Ravencrest",
+    "Ossuary_62__Ravencrest",
+    "Wall_67__Ravencrest",
+    "Wall_68__Ravencrest",
+    "Wall_43__Ravencrest",
+    "Wall_47__Ravencrest",
+    "Clerestory_05__Ravencrest",
+    "Ossuary_47__Ravencrest",
+    "Ossuary_48__Grime",
+    "Wall_44__Grime",
+    "Wall_48__Grime",
+    "Ossuary_45__Ravencrest",
+    "Crown_07__Ravencrest",
+    "Crown_08__Ravencrest",
+    "Crown_09__Ravencrest",
+    "Ossuary_44__Ravencrest",
+    "Wall_42__Ravencrest"
+   ]
+  },
+  {
+   "file": "sunkencrypt_09.glb",
+   "min": [
+    -16.0,
+    0.0,
+    -144.057
+   ],
+   "max": [
+    32.0,
+    24.0,
+    -142.099
+   ],
+   "mb": 2.13,
+   "tris": 26216,
+   "max_mesh_tris": 5620,
+   "meshes": [
+    "Wall_46__Ravencrest",
+    "Ossuary_43__Ravencrest",
+    "Wall_41__Ravencrest",
+    "Wall_45__Ravencrest",
+    "Ossuary_46__Ravencrest"
+   ]
+  }
+ ],
+ "materials_note": "Textures ride inside each GLB (Ravencrest atlas Color/Normal/Roughness+Metal at 1024 JPEG). After import: MeshParts ending __Flame: Neon, Transparency 0.3, CastShadow off (or swap for a Fire/ParticleEmitter); __Smoke: Transparency 0.6, CastShadow off; __Taper / __Grime: SurfaceAppearance AlphaMode Transparency, CastShadow off; __Coal: Neon, colour (255,110,40). All visual MeshParts: CanCollide off, CollisionFidelity Box, Anchored.",
+ "colliders_note": "Invisible, anchored, CanCollide boxes (Transparency 1). pos = centre, yaw_deg about +Y. Walls are the solid side walls of each cell; every cell-to-cell port, the Sanctum arch and the entrance are left open (no whole-wall slab across any opening). The stair is 20 step boxes (0.6 rise). Roots, rubble, bones, chains, candles and grime cards have no collision. The 1.2-stud rubble mound under each Moonwell breach is walk-through.",
+ "colliders": [
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -24.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -72.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -104.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    24.0,
+    -0.5,
+    -104.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    -8.0,
+    -0.5,
+    -120.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    24.0,
+    -0.5,
+    -120.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    -8.0,
+    -0.5,
+    -136.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -136.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    -2.0,
+    4.665,
+    -108.0
+   ],
+   "size": [
+    2.683,
+    9.33,
+    2.683
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    -2.0,
+    4.665,
+    -132.0
+   ],
+   "size": [
+    2.683,
+    9.33,
+    2.683
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    18.0,
+    4.665,
+    -108.0
+   ],
+   "size": [
+    2.683,
+    9.33,
+    2.683
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    18.0,
+    4.665,
+    -132.0
+   ],
+   "size": [
+    2.683,
+    9.33,
+    2.683
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    8.0,
+    1.945,
+    -134.0
+   ],
+   "size": [
+    10.0,
+    3.91,
+    5.9
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -120.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -8.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -40.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    24.0,
+    -0.5,
+    -40.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -56.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.5,
+    -88.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    -8.0,
+    -0.5,
+    -104.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    24.0,
+    -0.5,
+    -136.0
+   ],
+   "size": [
+    16.0,
+    1.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "floor"
+  },
+  {
+   "pos": [
+    -8.0,
+    13.5,
+    -104.0
+   ],
+   "size": [
+    4.787,
+    27.0,
+    4.787
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    -8.0,
+    13.5,
+    -136.0
+   ],
+   "size": [
+    4.787,
+    27.0,
+    4.787
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    24.0,
+    13.5,
+    -104.0
+   ],
+   "size": [
+    4.787,
+    27.0,
+    4.787
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    24.0,
+    13.5,
+    -136.0
+   ],
+   "size": [
+    4.787,
+    27.0,
+    4.787
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    1.0,
+    12.0,
+    -96.882
+   ],
+   "size": [
+    2.0,
+    24,
+    1.745
+   ],
+   "yaw_deg": 0.0,
+   "kind": "jamb"
+  },
+  {
+   "pos": [
+    15.0,
+    12.0,
+    -96.882
+   ],
+   "size": [
+    2.0,
+    24,
+    1.745
+   ],
+   "yaw_deg": 0.0,
+   "kind": "jamb"
+  },
+  {
+   "pos": [
+    8.0,
+    19.5,
+    -96.882
+   ],
+   "size": [
+    12.0,
+    9,
+    1.745
+   ],
+   "yaw_deg": 0.0,
+   "kind": "lintel"
+  },
+  {
+   "pos": [
+    0.89,
+    12.0,
+    -8.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    15.11,
+    12.0,
+    -24.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    24.0,
+    12.0,
+    -47.11
+   ],
+   "size": [
+    16.0,
+    24.0,
+    1.894
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    0.89,
+    12.0,
+    -56.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    15.11,
+    12.0,
+    -72.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    0.89,
+    12.0,
+    -88.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    15.11,
+    12.0,
+    -8.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    0.89,
+    12.0,
+    -24.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    24.0,
+    12.0,
+    -32.89
+   ],
+   "size": [
+    16.0,
+    24.0,
+    1.894
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    15.11,
+    12.0,
+    -56.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    0.89,
+    12.0,
+    -72.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    15.11,
+    12.0,
+    -88.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    31.11,
+    12.0,
+    -120.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    8.0,
+    12.0,
+    -143.11
+   ],
+   "size": [
+    16.0,
+    24.0,
+    1.894
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    -15.11,
+    12.0,
+    -120.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    28.0,
+    1.06,
+    -40.0
+   ],
+   "size": [
+    6.0,
+    2.12,
+    6.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    27.931,
+    3.827,
+    -39.967
+   ],
+   "size": [
+    3.582,
+    3.472,
+    4.019
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    27.972,
+    7.279,
+    -39.994
+   ],
+   "size": [
+    1.965,
+    3.442,
+    2.374
+   ],
+   "yaw_deg": 0.0,
+   "kind": "prop"
+  },
+  {
+   "pos": [
+    15.11,
+    12.0,
+    8.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    15.11,
+    36.0,
+    8.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    0.89,
+    12.0,
+    8.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    0.89,
+    36.0,
+    8.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    0.89,
+    12.0,
+    -40.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    31.11,
+    12.0,
+    -40.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    -8.0,
+    12.0,
+    -96.89
+   ],
+   "size": [
+    16.0,
+    24.0,
+    1.894
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    24.0,
+    12.0,
+    -96.89
+   ],
+   "size": [
+    16.0,
+    24.0,
+    1.894
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    31.11,
+    12.0,
+    -104.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    31.11,
+    12.0,
+    -136.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    24.0,
+    12.0,
+    -143.11
+   ],
+   "size": [
+    16.0,
+    24.0,
+    1.894
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    -8.0,
+    12.0,
+    -143.11
+   ],
+   "size": [
+    16.0,
+    24.0,
+    1.894
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    -15.11,
+    12.0,
+    -136.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    -15.11,
+    12.0,
+    -104.0
+   ],
+   "size": [
+    1.894,
+    24.0,
+    16.0
+   ],
+   "yaw_deg": 0.0,
+   "kind": "wall"
+  },
+  {
+   "pos": [
+    8.0,
+    5.5,
+    15.6
+   ],
+   "size": [
+    12.32,
+    13.0,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    5.2,
+    14.8
+   ],
+   "size": [
+    12.32,
+    12.4,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    4.9,
+    14.0
+   ],
+   "size": [
+    12.32,
+    11.8,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    4.6,
+    13.2
+   ],
+   "size": [
+    12.32,
+    11.2,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    4.3,
+    12.4
+   ],
+   "size": [
+    12.32,
+    10.6,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    4.0,
+    11.6
+   ],
+   "size": [
+    12.32,
+    10.0,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    3.7,
+    10.8
+   ],
+   "size": [
+    12.32,
+    9.4,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    3.4,
+    10.0
+   ],
+   "size": [
+    12.32,
+    8.8,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    3.1,
+    9.2
+   ],
+   "size": [
+    12.32,
+    8.2,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    2.8,
+    8.4
+   ],
+   "size": [
+    12.32,
+    7.6,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    2.5,
+    7.6
+   ],
+   "size": [
+    12.32,
+    7.0,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    2.2,
+    6.8
+   ],
+   "size": [
+    12.32,
+    6.4,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    1.9,
+    6.0
+   ],
+   "size": [
+    12.32,
+    5.8,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    1.6,
+    5.2
+   ],
+   "size": [
+    12.32,
+    5.2,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    1.3,
+    4.4
+   ],
+   "size": [
+    12.32,
+    4.6,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    1.0,
+    3.6
+   ],
+   "size": [
+    12.32,
+    4.0,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    0.7,
+    2.8
+   ],
+   "size": [
+    12.32,
+    3.4,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    0.4,
+    2.0
+   ],
+   "size": [
+    12.32,
+    2.8,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    0.1,
+    1.2
+   ],
+   "size": [
+    12.32,
+    2.2,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  },
+  {
+   "pos": [
+    8.0,
+    -0.2,
+    0.4
+   ],
+   "size": [
+    12.32,
+    1.6,
+    0.8
+   ],
+   "yaw_deg": 0.0,
+   "kind": "stair"
+  }
+ ],
+ "lights_note": "Retuned for Studio from the Cycles watts (range = 1.6 W^0.4, brightness = 0.12 W^0.35, capped). SpotLights: put the light in an invisible part at pos looking along direction, Face = Front, Angle = 2*angle_deg. shadows=true only for the big sources; the 16 x 64 W ring candles can be merged into the 4 x 430 W ones if the light budget bites.",
+ "lights": [
+  {
+   "name": "Practical",
+   "type": "PointLight",
+   "pos": [
+    1.0,
+    12.89,
+    12.4
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.001",
+   "type": "PointLight",
+   "pos": [
+    1.0,
+    6.29,
+    3.6
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.002",
+   "type": "PointLight",
+   "pos": [
+    15.0,
+    12.89,
+    12.4
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.003",
+   "type": "PointLight",
+   "pos": [
+    15.0,
+    6.29,
+    3.6
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.004",
+   "type": "PointLight",
+   "pos": [
+    1.26,
+    2.26,
+    -13.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.005",
+   "type": "PointLight",
+   "pos": [
+    14.74,
+    2.26,
+    -19.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.006",
+   "type": "PointLight",
+   "pos": [
+    29.0,
+    2.26,
+    -46.74
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.007",
+   "type": "PointLight",
+   "pos": [
+    27.0,
+    1.14,
+    -43.4
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 14.7,
+   "brightness": 0.84,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.008",
+   "type": "PointLight",
+   "pos": [
+    25.0,
+    1.14,
+    -37.6
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 14.7,
+   "brightness": 0.84,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.009",
+   "type": "PointLight",
+   "pos": [
+    24.55,
+    1.14,
+    -41.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 14.7,
+   "brightness": 0.84,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.010",
+   "type": "PointLight",
+   "pos": [
+    1.26,
+    2.26,
+    -61.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.011",
+   "type": "PointLight",
+   "pos": [
+    14.74,
+    2.26,
+    -67.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.012",
+   "type": "PointLight",
+   "pos": [
+    1.26,
+    2.26,
+    -93.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 13.1,
+   "brightness": 0.76,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.013",
+   "type": "PointLight",
+   "pos": [
+    13.0,
+    18.89,
+    -120.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.014",
+   "type": "PointLight",
+   "pos": [
+    13.0,
+    19.3,
+    -120.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 18.1,
+   "brightness": 1.0,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.015",
+   "type": "PointLight",
+   "pos": [
+    12.619,
+    18.89,
+    -121.913
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.016",
+   "type": "PointLight",
+   "pos": [
+    11.536,
+    18.89,
+    -123.536
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.017",
+   "type": "PointLight",
+   "pos": [
+    9.913,
+    18.89,
+    -124.619
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.018",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    18.89,
+    -125.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.019",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    19.3,
+    -125.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 18.1,
+   "brightness": 1.0,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.020",
+   "type": "PointLight",
+   "pos": [
+    6.087,
+    18.89,
+    -124.619
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.021",
+   "type": "PointLight",
+   "pos": [
+    4.464,
+    18.89,
+    -123.536
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.022",
+   "type": "PointLight",
+   "pos": [
+    3.381,
+    18.89,
+    -121.913
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.023",
+   "type": "PointLight",
+   "pos": [
+    3.0,
+    18.89,
+    -120.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.024",
+   "type": "PointLight",
+   "pos": [
+    3.0,
+    19.3,
+    -120.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 18.1,
+   "brightness": 1.0,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.025",
+   "type": "PointLight",
+   "pos": [
+    3.381,
+    18.89,
+    -118.087
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.026",
+   "type": "PointLight",
+   "pos": [
+    4.464,
+    18.89,
+    -116.464
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.027",
+   "type": "PointLight",
+   "pos": [
+    6.087,
+    18.89,
+    -115.381
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.028",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    18.89,
+    -115.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.029",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    19.3,
+    -115.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 18.1,
+   "brightness": 1.0,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.030",
+   "type": "PointLight",
+   "pos": [
+    9.913,
+    18.89,
+    -115.381
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.031",
+   "type": "PointLight",
+   "pos": [
+    11.536,
+    18.89,
+    -116.464
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.032",
+   "type": "PointLight",
+   "pos": [
+    12.619,
+    18.89,
+    -118.087
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 8.4,
+   "brightness": 0.51,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.033",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    21.0,
+    -120.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 28.2,
+   "brightness": 1.48,
+   "shadows": true,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.034",
+   "type": "PointLight",
+   "pos": [
+    -2.0,
+    5.44,
+    -108.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 25.2,
+   "brightness": 1.34,
+   "shadows": true,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.035",
+   "type": "PointLight",
+   "pos": [
+    -2.0,
+    5.44,
+    -132.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 25.2,
+   "brightness": 1.34,
+   "shadows": true,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.036",
+   "type": "PointLight",
+   "pos": [
+    18.0,
+    5.44,
+    -108.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 25.2,
+   "brightness": 1.34,
+   "shadows": true,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.037",
+   "type": "PointLight",
+   "pos": [
+    18.0,
+    5.44,
+    -132.0
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 25.2,
+   "brightness": 1.34,
+   "shadows": true,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.038",
+   "type": "PointLight",
+   "pos": [
+    4.0,
+    2.5,
+    -132.2
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 17.3,
+   "brightness": 0.96,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.039",
+   "type": "PointLight",
+   "pos": [
+    12.0,
+    2.5,
+    -132.2
+   ],
+   "color": [
+    255,
+    133,
+    64
+   ],
+   "range": 17.3,
+   "brightness": 0.96,
+   "shadows": false,
+   "kind": "warm practical"
+  },
+  {
+   "name": "Practical.040",
+   "type": "SpotLight",
+   "pos": [
+    10.8,
+    36.0,
+    -24.0
+   ],
+   "color": [
+    143,
+    189,
+    255
+   ],
+   "range": 60.0,
+   "brightness": 3.0,
+   "shadows": true,
+   "kind": "cool fill / moon",
+   "direction": [
+    -0.196,
+    -0.98,
+    0.016
+   ],
+   "angle_deg": 7.5
+  },
+  {
+   "name": "Practical.041",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    25.7,
+    -24.0
+   ],
+   "color": [
+    99,
+    156,
+    255
+   ],
+   "range": 28.6,
+   "brightness": 1.5,
+   "shadows": true,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.042",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    17.0,
+    -24.0
+   ],
+   "color": [
+    64,
+    115,
+    255
+   ],
+   "range": 33.5,
+   "brightness": 1.72,
+   "shadows": true,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.043",
+   "type": "SpotLight",
+   "pos": [
+    10.8,
+    36.0,
+    -72.0
+   ],
+   "color": [
+    143,
+    189,
+    255
+   ],
+   "range": 60.0,
+   "brightness": 3.0,
+   "shadows": true,
+   "kind": "cool fill / moon",
+   "direction": [
+    -0.196,
+    -0.98,
+    0.016
+   ],
+   "angle_deg": 7.5
+  },
+  {
+   "name": "Practical.044",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    25.7,
+    -72.0
+   ],
+   "color": [
+    99,
+    156,
+    255
+   ],
+   "range": 28.6,
+   "brightness": 1.5,
+   "shadows": true,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.045",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    17.0,
+    -72.0
+   ],
+   "color": [
+    64,
+    115,
+    255
+   ],
+   "range": 33.5,
+   "brightness": 1.72,
+   "shadows": true,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.046",
+   "type": "PointLight",
+   "pos": [
+    7.0,
+    10.0,
+    -6.0
+   ],
+   "color": [
+    74,
+    107,
+    184
+   ],
+   "range": 22.0,
+   "brightness": 1.19,
+   "shadows": false,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.047",
+   "type": "PointLight",
+   "pos": [
+    7.0,
+    10.0,
+    -22.0
+   ],
+   "color": [
+    74,
+    107,
+    184
+   ],
+   "range": 22.0,
+   "brightness": 1.19,
+   "shadows": false,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.048",
+   "type": "PointLight",
+   "pos": [
+    7.0,
+    10.0,
+    -38.0
+   ],
+   "color": [
+    74,
+    107,
+    184
+   ],
+   "range": 22.0,
+   "brightness": 1.19,
+   "shadows": false,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.049",
+   "type": "PointLight",
+   "pos": [
+    7.0,
+    10.0,
+    -54.0
+   ],
+   "color": [
+    74,
+    107,
+    184
+   ],
+   "range": 22.0,
+   "brightness": 1.19,
+   "shadows": false,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.050",
+   "type": "PointLight",
+   "pos": [
+    7.0,
+    10.0,
+    -70.0
+   ],
+   "color": [
+    74,
+    107,
+    184
+   ],
+   "range": 22.0,
+   "brightness": 1.19,
+   "shadows": false,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.051",
+   "type": "PointLight",
+   "pos": [
+    7.0,
+    10.0,
+    -86.0
+   ],
+   "color": [
+    74,
+    107,
+    184
+   ],
+   "range": 22.0,
+   "brightness": 1.19,
+   "shadows": false,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.052",
+   "type": "SpotLight",
+   "pos": [
+    25.0,
+    12.0,
+    -40.0
+   ],
+   "color": [
+    92,
+    158,
+    255
+   ],
+   "range": 20.9,
+   "brightness": 1.14,
+   "shadows": false,
+   "kind": "cool fill / moon",
+   "direction": [
+    0.447,
+    -0.894,
+    0.0
+   ],
+   "angle_deg": 41.5
+  },
+  {
+   "name": "Practical.053",
+   "type": "PointLight",
+   "pos": [
+    29.0,
+    8.0,
+    -39.0
+   ],
+   "color": [
+    82,
+    115,
+    171
+   ],
+   "range": 20.0,
+   "brightness": 1.09,
+   "shadows": false,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.054",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    30.0,
+    -119.0
+   ],
+   "color": [
+    77,
+    120,
+    255
+   ],
+   "range": 60.0,
+   "brightness": 3.0,
+   "shadows": true,
+   "kind": "cool fill / moon"
+  },
+  {
+   "name": "Practical.055",
+   "type": "SpotLight",
+   "pos": [
+    10.0,
+    19.0,
+    -135.0
+   ],
+   "color": [
+    92,
+    166,
+    255
+   ],
+   "range": 60.0,
+   "brightness": 3.0,
+   "shadows": true,
+   "kind": "cool fill / moon",
+   "direction": [
+    -0.154,
+    -0.976,
+    0.154
+   ],
+   "angle_deg": 31.5
+  },
+  {
+   "name": "Practical.056",
+   "type": "PointLight",
+   "pos": [
+    8.0,
+    8.0,
+    -140.0
+   ],
+   "color": [
+    82,
+    99,
+    161
+   ],
+   "range": 37.7,
+   "brightness": 1.91,
+   "shadows": true,
+   "kind": "cool fill / moon"
+  }
+ ],
+ "doorways": [
+  {
+   "name": "Entrance (top of the stair, open port)",
+   "probe_min": [
+    6,
+    12.1,
+    12.5
+   ],
+   "probe_max": [
+    10,
+    19.1,
+    18.5
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 1/20",
+   "probe_min": [
+    6,
+    12.1,
+    15.22
+   ],
+   "probe_max": [
+    10,
+    19.1,
+    15.98
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 2/20",
+   "probe_min": [
+    6,
+    11.5,
+    14.42
+   ],
+   "probe_max": [
+    10,
+    18.5,
+    15.18
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 3/20",
+   "probe_min": [
+    6,
+    10.9,
+    13.62
+   ],
+   "probe_max": [
+    10,
+    17.9,
+    14.38
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 4/20",
+   "probe_min": [
+    6,
+    10.3,
+    12.82
+   ],
+   "probe_max": [
+    10,
+    17.3,
+    13.58
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 5/20",
+   "probe_min": [
+    6,
+    9.7,
+    12.02
+   ],
+   "probe_max": [
+    10,
+    16.7,
+    12.78
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 6/20",
+   "probe_min": [
+    6,
+    9.1,
+    11.22
+   ],
+   "probe_max": [
+    10,
+    16.1,
+    11.98
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 7/20",
+   "probe_min": [
+    6,
+    8.5,
+    10.42
+   ],
+   "probe_max": [
+    10,
+    15.5,
+    11.18
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 8/20",
+   "probe_min": [
+    6,
+    7.9,
+    9.62
+   ],
+   "probe_max": [
+    10,
+    14.9,
+    10.38
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 9/20",
+   "probe_min": [
+    6,
+    7.3,
+    8.82
+   ],
+   "probe_max": [
+    10,
+    14.3,
+    9.58
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 10/20",
+   "probe_min": [
+    6,
+    6.7,
+    8.02
+   ],
+   "probe_max": [
+    10,
+    13.7,
+    8.78
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 11/20",
+   "probe_min": [
+    6,
+    6.1,
+    7.22
+   ],
+   "probe_max": [
+    10,
+    13.1,
+    7.98
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 12/20",
+   "probe_min": [
+    6,
+    5.5,
+    6.42
+   ],
+   "probe_max": [
+    10,
+    12.5,
+    7.18
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 13/20",
+   "probe_min": [
+    6,
+    4.9,
+    5.62
+   ],
+   "probe_max": [
+    10,
+    11.9,
+    6.38
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 14/20",
+   "probe_min": [
+    6,
+    4.3,
+    4.82
+   ],
+   "probe_max": [
+    10,
+    11.3,
+    5.58
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 15/20",
+   "probe_min": [
+    6,
+    3.7,
+    4.02
+   ],
+   "probe_max": [
+    10,
+    10.7,
+    4.78
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 16/20",
+   "probe_min": [
+    6,
+    3.1,
+    3.22
+   ],
+   "probe_max": [
+    10,
+    10.1,
+    3.98
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 17/20",
+   "probe_min": [
+    6,
+    2.5,
+    2.42
+   ],
+   "probe_max": [
+    10,
+    9.5,
+    3.18
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 18/20",
+   "probe_min": [
+    6,
+    1.9,
+    1.62
+   ],
+   "probe_max": [
+    10,
+    8.9,
+    2.38
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 19/20",
+   "probe_min": [
+    6,
+    1.3,
+    0.82
+   ],
+   "probe_max": [
+    10,
+    8.3,
+    1.58
+   ]
+  },
+  {
+   "name": "Stair headroom, tread 20/20",
+   "probe_min": [
+    6,
+    0.7,
+    0.02
+   ],
+   "probe_max": [
+    10,
+    7.7,
+    0.78
+   ]
+  },
+  {
+   "name": "Stair foot (flat floor north of the last tread)",
+   "probe_min": [
+    6,
+    0.1,
+    -6.0
+   ],
+   "probe_max": [
+    10,
+    7.1,
+    -0.0
+   ]
+  },
+  {
+   "name": "Straight -> Moonwell",
+   "probe_min": [
+    6,
+    0.1,
+    -19
+   ],
+   "probe_max": [
+    10,
+    7.1,
+    -13
+   ]
+  },
+  {
+   "name": "Moonwell -> Tee",
+   "probe_min": [
+    6,
+    0.1,
+    -35
+   ],
+   "probe_max": [
+    10,
+    7.1,
+    -29
+   ]
+  },
+  {
+   "name": "Tee -> Straight",
+   "probe_min": [
+    6,
+    0.1,
+    -51
+   ],
+   "probe_max": [
+    10,
+    7.1,
+    -45
+   ]
+  },
+  {
+   "name": "Straight -> Moonwell 2",
+   "probe_min": [
+    6,
+    0.1,
+    -67
+   ],
+   "probe_max": [
+    10,
+    7.1,
+    -61
+   ]
+  },
+  {
+   "name": "Moonwell 2 -> Straight",
+   "probe_min": [
+    6,
+    0.1,
+    -83
+   ],
+   "probe_max": [
+    10,
+    7.1,
+    -77
+   ]
+  },
+  {
+   "name": "Tee -> Shrine (east)",
+   "probe_min": [
+    13,
+    0.1,
+    -42
+   ],
+   "probe_max": [
+    19,
+    7.1,
+    -38
+   ]
+  },
+  {
+   "name": "Sanctum lancet arch",
+   "probe_min": [
+    6,
+    0.1,
+    -99.9
+   ],
+   "probe_max": [
+    10,
+    7.1,
+    -93.9
+   ]
+  }
+ ]
+}
