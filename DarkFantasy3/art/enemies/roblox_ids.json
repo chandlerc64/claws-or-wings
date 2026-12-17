@@ -1,9 +1,34 @@
 {
-  "note": "Open Cloud uploads on Chandler's account, 2026-12-17 (Atlas, piece 1304), from forge/town-photoreal 1176cc3. Models = <Name>.glb; animations = B.MakeSequences(<Name>Data) exported as .rbxm. All Approved.",
-  "models": { "CryptGhoul": 106349076508833, "BoneArcher": 138093016341413, "CryptWraith": 92699001133746 },
+  "note": "Open Cloud uploads on Chandler's account, 2026-12-17 (Atlas, piece 1304), from forge/town-photoreal 1176cc3. Models = <Name>.glb; animations = B.MakeSequences(<Name>Data) exported as .rbxm. All Approved. Death v2 (Forge 162e412, above the floor) for CryptGhoul + CryptWraith: re-published 2026-12-17 (Atlas, piece 798), Approved; *_death_v2.rbxm beside the data.",
+  "models": {
+    "CryptGhoul": 106349076508833,
+    "BoneArcher": 138093016341413,
+    "CryptWraith": 92699001133746
+  },
   "animations": {
-    "CryptGhoul": { "idle": 96754673837225, "walk": 130138868233445, "windup": 86585677808539, "attack": 111145059229122, "hit": 140318505304831, "death": 106836368351100 },
-    "BoneArcher": { "idle": 129848804860439, "walk": 95062283945940, "windup": 139779917849056, "attack": 130981854041266, "hit": 123480926354725, "death": 88407703010096 },
-    "CryptWraith": { "idle": 99753005368466, "walk": 132150586208087, "windup": 133974778110003, "attack": 132265618686468, "hit": 99447177774623, "death": 121034785866352 }
+    "CryptGhoul": {
+      "idle": 96754673837225,
+      "walk": 130138868233445,
+      "windup": 86585677808539,
+      "attack": 111145059229122,
+      "hit": 140318505304831,
+      "death": 91758928680288
+    },
+    "BoneArcher": {
+      "idle": 129848804860439,
+      "walk": 95062283945940,
+      "windup": 139779917849056,
+      "attack": 130981854041266,
+      "hit": 123480926354725,
+      "death": 88407703010096
+    },
+    "CryptWraith": {
+      "idle": 99753005368466,
+      "walk": 132150586208087,
+      "windup": 133974778110003,
+      "attack": 132265618686468,
+      "hit": 99447177774623,
+      "death": 70495295221575
+    }
   }
 }
