@@ -2,8 +2,8 @@
 	AvatarController - the client half of the avatar system (AvatarService, AvatarConfig).
 
 	First person: Roblox's default camera hides the whole character when zoomed in. Right after the camera step this
-	puts the arms and the outfit's FirstPerson items (gauntlets, gloves) back, so the player sees their own armoured
-	hands. Everything else stays hidden as before.
+	puts the arms and the outfit pieces riding on them (gauntlets, gloves, sleeves) back, so the player sees their own
+	armoured hands. Everything else stays hidden as before.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,17 +15,14 @@ local AvatarController = {}
 
 local player = Players.LocalPlayer
 
--- The parts to keep drawn in first person: arm body parts + the Handles of the worn outfit's FirstPerson items.
+-- The parts to keep drawn in first person: the arm body parts + the outfit pieces welded to them.
 local function firstPersonParts(character: Model): { BasePart }
 	local parts = {}
-	for _, name in AvatarConfig.FirstPersonParts do
-		table.insert(parts, character:FindFirstChild(name))
-	end
-	local outfit = AvatarConfig.Outfits[character:GetAttribute(AvatarConfig.OutfitAttribute)]
-	if outfit then
-		for _, accessory in character:GetChildren() do
-			if accessory:IsA("Accessory") and table.find(outfit.FirstPerson, accessory:GetAttribute(AvatarConfig.ItemAttribute)) then
-				table.insert(parts, accessory:FindFirstChild("Handle"))
+	for _, child in character:GetChildren() do
+		if child:IsA("BasePart") then
+			local onPart = if child:GetAttribute(AvatarConfig.ItemAttribute) then child:GetAttribute("Part") else child.Name
+			if table.find(AvatarConfig.FirstPersonParts, onPart) then
+				table.insert(parts, child)
 			end
 		end
 	end
