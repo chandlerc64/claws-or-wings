@@ -323,7 +323,7 @@ Atlas, run 751. Chandler's shot: tavern interior blown out to cream/yellow.
   `metallicFactor = 0`; Roblox ignores the factor. Measured: all MR maps B = 251-255; the StoneAtlas colour is dark
   grey (mean 50) but renders cream. Fix in the file: `tools/studio_import/glb_zero_metal.py in.glb out.glb` (B := 0
   except Iron/Gold/...). Run it on every GLB before upload. **Forge: add this to your export (or fbx_to_glb.py).**
-- **Blocker - TexturePacks fail in this place:** any SurfaceAppearance that is edited OR freshly imported logs
+- **(SOLVED session 13: bad crypt EmissiveMask ids) Blocker - TexturePacks fail in this place:** any SurfaceAppearance that is edited OR freshly imported logs
   `Failed to upload TexturePack (... Referenced Asset NN is NOT found ...)` on play and renders blank white. Seen with:
   clearing MetalnessMap (so session 10's metal clear likely caused the white ground band), cloning v1's SAs, and a
   clean upload of the zero-metal tavern (all images Approved, Chandler-owned, Studio signed in as Chandler). Not caused
@@ -394,3 +394,46 @@ Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (
 - The window build itself (glass panel at `yg`, lead came 0.055 in front, stone frame through it) has no coplanar faces.
 - Rule: never leave a staged re-import overlapping the live model. Stage it offset (or Parent=nil / ServerStorage)
   and swap in one step: delete the old, move the new into place.
+
+## Session 13 (2026-12-17): village + tavern fix round in the place (plan items 2, 8, and the TexturePack blocker)
+Atlas, run 787. Place saved **v46**.
+- **TexturePack blocker SOLVED (item 11 root cause).** The 9 failing "Referenced Asset NN is NOT found" numbers
+  (27, 31, 34, 35, 36, 38, 39, 43, 67) were literal asset ids: 20 SurfaceAppearances in `Workspace.SunkenCrypt.Geometry`
+  (Flight/Loculus/Saint `Taper`, Cresset `Flame`/`Smoke` cards) had `EmissiveMaskContent = rbxassetid://NN`, where NN
+  is the glTF texture INDEX the GLB importer stored as an id. Every TexturePack upload in the place failed with them,
+  so every new or edited SurfaceAppearance rendered white. Cleared to `Content.none` (old value kept in the SA attribute
+  `BadEmissiveMask`). The next play logged zero TexturePack errors, with a fresh tavern import in the scene.
+  Scan for it: any SA `*Content.Uri` with an id < 100000. `village_import.luau` clears it on every new import.
+  The lavender ground strip / north peak (item 11) should now render: check in a playtest with the window visible.
+- **Import route (new, one script):** `tools/studio_import/village_data.py` turns Forge's `<Name>_studio.json` packages +
+  `village_assets.json` (uploaded ids) into a `VillageImportData` module; `village_import.luau` (+ `fit_glb`) builds a
+  building with `InsertService:LoadAsset` (works in Edit for own uploads), fits each GLB in the building's local frame,
+  moves it by the placement CFrame (origin + yaw), and adds Colliders / Lights (B0/R0 kept) / SwingDoors (HingeOffset
+  computed from the world hinge, so no sign juggling). Push the 3 modules with `push_rbxm.py` + `import_rbxm` into
+  `ServerStorage._Import`, run, then delete `_Import`. The glTF coords of Forge's GLBs ARE the building-local Roblox frame.
+- **Village (item 8):** `Workspace.Town.{Smithy, Apothecary, ChapelRuin, House1..4, Well, NoticeBoard}` from
+  forge/town-photoreal 6a1fa55..7c9a74c, zero-metal re-applied, fit err <= 0.001 each, every one inside its README AABB.
+  One valley rock inside the smithy parked in `ServerStorage.DF3_RemovedForVillage`. Warm practicals bumped where Forge's
+  renders were short (houses x1.25, chapel x1.4, well x1.25; attribute `WarmBump` on the building).
+- **Tavern (item 2):** Forge's 0be8710 (glass set back, darker plaster/wood) swapped in one step: new gr_00/03/04 + gr_01/02
+  from `GildedRaven_v3_nometal_geo`; colliders (197) and lights (69, retuned int x0.2/r x0.75 amber, win x0.1/r x0.6,
+  spill x0.5; 8 biggest int lights cast shadows) rebuilt from the JSON. Doors kept. Old pieces parked in
+  `ServerStorage.GildedRaven_v31_backup`. No duplicate tavern geometry anywhere (the old z-fighting cause).
+- **Forge regression fixed here:** 0be8710 still had the card table + 4 stools in the bard stage's spot (sunk into the
+  stage; colliders #175-179 overlapping stage #159). Moved them +17 x / +16 z to mid-hall (local 31,-29, where v31 had it)
+  with the new `glb_move_pieces.py` (moves whole loose pieces inside boxes; the bard's stool and stand on the stage are
+  excluded) before upload; `village_assets.json` "fix" moves the matching colliders and the table candle light.
+  **Forge: apply the same move in build_tavern.py**, or the next export brings it back.
+- **Playtest walks (server MoveTo/pathfinding, blocky R15):** apothecary square -> door -> shop floor -> round the
+  counter -> shelves -> out; door closed = blocks, open = passes (driven via SwingAlpha; scripted prompt input doesn't
+  fire). Smithy arch -> anvil -> forge. Well N/E/S/W. Fronts of House1-4, notice board. Chapel west door -> aisle ->
+  graveyard. Tavern door -> hall -> round the moved card table -> deep hall; stairs straight up and down to the gallery.
+  All ARRIVED. Pathfinding agents snag on the apothecary's open door leaf (it sticks out 4.5 studs at the east jamb;
+  the navmesh misses it): players walk round it, NPC paths near that door may need a waypoint nudge.
+- **Not seen:** no screenshots this session. The Studio window was minimized and capture needs it visible, so
+  window flicker, interior brightness and texture look are NOT eyeballed. Evidence instead: Forge's 0 coplanar glass
+  faces, no overlapping tavern copy, zero TexturePack errors. Next session with the window visible: shots of the tavern
+  windows and hall, the smithy, apothecary, chapel and the ground by the tavern (item 11).
+- `DoorService`/`DoorConfig` exist in the place but only on branch `relay/758-fine-by-me-atlas-can-do-the-import`
+  (145d21a), not on main: merge or copy them to `src/` so the source of truth holds.
+- Uploaded ids: `tools/studio_import/village_assets.json` (the first three tavern v4 uploads are unused).
