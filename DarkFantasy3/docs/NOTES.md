@@ -972,3 +972,39 @@ Gotchas:
 - `new.js --add X --dest <dir>` treats --dest as the GAME folder: run it with the DF3 folder, not the repo root.
 
 TODO (Atlas, DF3 push): push the item 12 scripts, set tavern/house floor colliders to WoodPlanks, playtest listening.
+
+### Session 20b, Studio half (Atlas, run 805): item 12 audio + VFX live in DF3, **v71**
+- Pushed the 15 item-12 scripts (6 new configs, Sfx, VFXKit, 4 new controllers, CombatConfig, CombatController,
+  EnemyController). Before the push, Studio's CombatConfig / CombatController / EnemyController were byte-identical to main
+  0b0f01e (pulled to disk, `git diff` empty, restored): no foreign edits. After: diff `SAME 15`.
+- Floors (footsteps read `Humanoid.FloorMaterial`):
+  - **Tavern:** all 197 `Town.GildedRaven.Colliders` parts -> WoodPlanks (they were Plastic). The ground floor collider
+    (64x1x52) was **raised 0.25** (top 7.00 -> 7.25): the village ground mesh `Map.Terrain.terrain_04.TH_5_4` pokes up to
+    7.20 through 43% of the tavern floor, so half the steps landed on it and played stone. Now 56/56 floor samples read
+    WoodPlanks walking across the hall both ways. The visible plank floor is at 7.00, so feet sit 0.25 above it (not visible).
+    Art follow-up for Forge: that ground mesh may be showing through the tavern planks (item 11 / 13 look check).
+  - **Houses 1-4: nothing to set.** Their doors are shut (build_village.py: "the shut door (in the main mesh) + its
+    collider"), the interior is a Dirt mesh with no floor collider, and nobody can walk in.
+  - **Apothecary:** its floor collider (32x26) -> WoodPlanks too, since its floor is `plank_floor` and players walk in.
+    Smithy and chapel stay stone (flag floors). Streets are the Plastic ground meshes -> StepStone (as briefed).
+- Playtest (Studio still minimized: no render frames, so `PerfStats = "Drive"` + a scripted camera; Sfx.Play / VFXKit.Fire
+  wrapped in the client's require cache to log every call):
+  - Ambience: village spawn -> VillageCrickets + VillageWind loops, owl / raven / gust one-shots; inside GildedRaven ->
+    TavernWalla + TavernFire; SunkenCrypt and a dungeon run -> CryptRumble + CryptChoir, Drip / Chains one-shots.
+    Fader volumes stayed 0 in this test because tweens freeze while minimized (same as the HUD gold count-up): the
+    loops play, but the fade-in has to be heard with the window up.
+  - Footsteps: tavern StepWood, street StepStone, Roblox's `Running` sound volume 0.
+  - Lanterns: 170 of 190 village lights and 40 of 57 crypt lights changed brightness within 0.8 s (the rest are cold or
+    enemy lights, which LanternConfig skips).
+  - Training dummy: Ironbound SwordSwing/SwordHit/DummyHit x3 + Block (shield up during the dummy's counter) + sparks;
+    Wizard BoltCast x3, MagicZap/DummyHit x4, BoltHit, Nova + NovaBoom, 14 bursts; Rogue DaggerSwing/DaggerHit/DummyHit x3,
+    Dodge. Dummy counter: EnemySwipe + PlayerHurt.
+  - Dungeon run (1 player): killed a ghoul (GhoulGrowl, EnemySwipe, FleshThud, BodyFall), an archer (ArrowLoose,
+    ArrowImpact, BoneHit, BoneClatter + BoneBurst), wraiths (WraithShriek, WraithLunge, GhostHit, WraithFade); the brute's
+    BruteGrowl also fired. 40+ bursts.
+  - Output: no errors from this playtest (only the old TopbarPlus notice and the CustomInventory WaitForChild warning).
+- Not heard by a person: nothing was listened to (minimized window, and an agent can't hear). Preston should listen for
+  levels and the footstep takes (Rook: the weakest).
+- Gotcha: the MCP `execute_luau` (robloxstudio) runs the PUSH.md loop with `http://localhost:<port>` (127.0.0.1 is
+  refused). Roblox_Studio's execute_luau can't reach localhost at all (Assistant HTTP allowlist). Separate ports
+  (KIT_SERVE_PORT/KIT_SYNC_PORT 35805/35806) keep two runs on one PC from serving each other's src.
