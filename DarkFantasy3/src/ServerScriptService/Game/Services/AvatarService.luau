@@ -7,12 +7,18 @@
 	  death    -> AvatarConfig.RespawnDelay later, load the same description again
 	  AvatarService.Respawn(player) loads a fresh character now (round resets, teleports home, admin).
 	  AvatarService.Blocky(userId)  the blocky description for any user id (NPC look-alikes, previews).
+	  AvatarService.SetOutfit(player, name) switches the class outfit (AvatarConfig.Outfits) now and on every respawn.
+
+	Outfits: every character spawns wearing AvatarConfig.DefaultOutfit. Each item is a layered Accessory cloned from
+	ServerStorage[OutfitsFolder][<Outfit>] and added with Humanoid:AddAccessory after the description is applied, so
+	its WrapLayer re-fits it to the blocky body. The character's Outfit attribute names what it wears.
 
 	Body parts and scales are never taken from the player, so every armour or clothing piece fitted to the blocky
 	reference (art/avatar_fit/reference/r15_blocky_official.json) fits every character.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local AvatarConfig = require(ReplicatedStorage.Shared.Config.AvatarConfig)
 
@@ -32,6 +38,32 @@ local ANIMATION_FIELDS = {
 local AvatarService = {}
 
 local descriptions: { [Player]: HumanoidDescription } = {}
+local outfits: { [Player]: string } = {}
+
+-- Take off the outfit the character wears (items tagged with ItemAttribute) and put the named one on.
+local function wearOutfit(character: Model, outfitName: string)
+	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	for _, accessory in humanoid:GetAccessories() do
+		if accessory:GetAttribute(AvatarConfig.ItemAttribute) then
+			accessory:Destroy()
+		end
+	end
+	local folder = ServerStorage[AvatarConfig.OutfitsFolder][outfitName]
+	for _, itemName in AvatarConfig.Outfits[outfitName].Items do
+		local accessory = folder[itemName]:Clone()
+		accessory:SetAttribute(AvatarConfig.ItemAttribute, itemName)
+		humanoid:AddAccessory(accessory)
+	end
+	character:SetAttribute(AvatarConfig.OutfitAttribute, outfitName)
+end
+
+function AvatarService.SetOutfit(player: Player, outfitName: string)
+	assert(AvatarConfig.Outfits[outfitName], `[AvatarService] no outfit "{outfitName}" in AvatarConfig.Outfits`)
+	outfits[player] = outfitName
+	if player.Character then
+		wearOutfit(player.Character, outfitName)
+	end
+end
 
 local function plainBody(): HumanoidDescription
 	local blocky = Instance.new("HumanoidDescription")
@@ -105,8 +137,10 @@ local function watchDeath(player: Player, character: Model)
 end
 
 local function onPlayerAdded(player: Player)
+	outfits[player] = AvatarConfig.DefaultOutfit
 	player.CharacterAdded:Connect(function(character)
 		watchDeath(player, character)
+		wearOutfit(character, outfits[player])
 	end)
 	while player.Presence ~= Enum.PlayerPresence.Connected and player.Parent == Players do
 		task.wait(0.1)
@@ -124,6 +158,7 @@ function AvatarService.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		local description = descriptions[player]
 		descriptions[player] = nil
+		outfits[player] = nil
 		if description then
 			description:Destroy()
 		end

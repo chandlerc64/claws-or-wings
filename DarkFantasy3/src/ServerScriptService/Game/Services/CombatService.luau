@@ -20,6 +20,7 @@
 	  CombatService.DamagePlayer(player, amount, fromPosition?) -> number   damage after block / dodge
 	  CombatService.DamageEnemy(model, amount, attacker?, position?)        hurt a tagged enemy
 	  CombatService.ClassOf(character) -> string
+	  CombatService.Restore(player, health, mana) -> (healed, filled)       potions, the inn (nothing while dead)
 ]]
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -313,6 +314,25 @@ function CombatService.DamageEnemy(model: Model, amount: number, attacker: Playe
 		Crit = crit == true,
 		Attacker = attacker,
 	})
+end
+
+-- Heals and refills mana (potions, the inn). Returns how much was actually restored (0, 0 while dead).
+function CombatService.Restore(player: Player, health: number, mana: number): (number, number)
+	local state = states[player]
+	if not alive(state) then
+		return 0, 0
+	end
+	local humanoid = state.humanoid
+	local healed = math.min(health, humanoid.MaxHealth - humanoid.Health)
+	local filled = math.min(mana, state.maxMana - state.mana)
+	if healed > 0 then
+		humanoid.Health += healed
+	end
+	if filled > 0 then
+		state.mana += filled
+		state.character:SetAttribute("Mana", math.floor(state.mana * 10 + 0.5) / 10)
+	end
+	return healed, filled
 end
 
 function CombatService.DamagePlayer(player: Player, amount: number, fromPosition: Vector3?): number

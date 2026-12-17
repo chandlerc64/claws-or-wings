@@ -1,6 +1,6 @@
 --[[
 	GearItems - the gear catalogue, built once from GearConfig (Bases x Tiers). Shared by server and client.
-	  GearItems.Get(id) -> item?        { Id, Base, Tier, TierIndex, Name, Slot, Class?, Stats, Price, Color }
+	  GearItems.Get(id) -> item?        { Kind = "Gear", Id, Base, Tier, TierIndex, Name, Slot, Class?, Stats, Price, Color }
 	  GearItems.Id(base, tier) -> id    "<Base>_<Tier>"
 	  GearItems.All() -> { item }       every item, by slot then base then tier
 	  GearItems.Bases(slotFilter?) -> { baseKey }   armour or weapon bases (sorted)
@@ -57,6 +57,7 @@ for _, key in baseKeys do
 			end
 		end
 		local item = {
+			Kind = "Gear", -- (Items: the bag lookup that also knows potions)
 			Id = GearItems.Id(key, tier.Key),
 			Base = key,
 			Tier = tier.Key,

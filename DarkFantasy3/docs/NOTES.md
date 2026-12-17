@@ -769,6 +769,58 @@ Tee, 48 studs down the arrival corridor; its wraith (NoticeRange 45, WalkSpeed 2
   3.8 s after the player stepped 4 studs out of the doorway, provoked 3 times from outside -> attacked from inside,
   0.00 past the wall, health 52 -> 49 -> 46 (no heal). Placed SunkenCrypt: 6 enemies, no leash, still fight.
 
+## Session 17b (2026-12-17): village shops (plan item 10, Rook, run 796 branch)
+
+What's on the branch (`relay/796-plan-item-10-village-shops-for-dark-fant`), not in the place yet:
+- **ShopConfig / ShopService / ShopController.** Three keepers are built at start in `Workspace.ShopKeepers`: blocky R15 from AvatarConfig, root anchored, dropped onto the floor by a ray from `Stand`, idle loop, and a wave when you walk within 14 studs. Each has a "Talk" prompt (E) that opens its UiPack window (Upgrades view plus tab column, menus Smith / Apothecary / Inn in UiPackConfig) and shows the keeper's greeting as a chat bubble.
+  - **Smith** (Brann): Buy the 10 `*_Common` pieces / Sell the bag at `Price * SellShare` / Upgrade one tier up to Fine for 0.6 of the next tier's price. If you wear your only copy, the new piece takes its slot.
+  - **Apothecary** (Mother Wren): Buy / Sell potions.
+  - **Inn** (Old Gideon): Rest for 10 Gold = full health and mana. It is refused, free of charge, when you are already full.
+  - Gold and items move only through `InventoryService.AddGold / Give / Take`. The server checks the stock, the mode and that you are within Reach 16 of the keeper. The window closes when you walk away.
+- **Items** (`Shared/Modules/Items`) is the one lookup for bag items: gear (GearItems, `Kind = "Gear"`) plus potions (PotionConfig, `Kind = "Potion"`). It also holds `Items.SellPrice` and `Items.Upgrade` (next tier and cost; shared by the server and the window). GearService.Give now validates with Items, so potions live in `data.Bag`.
+- **PotionConfig / PotionService / PotionController.** Health Draught (+60 health) and Mana Tincture (+60 mana) cost 25 each. The hotbar sits bottom centre: Z / X, D-pad left / right, or tap a square. It shows "key xN" and dims at 0. The drink is refused when you're at full (no potion used), and there is a 1.5 s cooldown. It goes through `CombatService.Restore(player, health, mana)` (new).
+
+Checked in a scratch place, solo playtest (mock ProfileStore):
+- Keepers spawn with an Animator and play the idle.
+- Smith: buying a helm and a longsword, upgrading the helm to Fine, then selling the sword took gold from 1000 to 889, which matches the prices.
+- Apothecary: 2 draughts + 1 tincture cost 75.
+- Pressing Z at 70/140 health healed to full and the count dropped 2 → 1.
+- Inn rest took health from 30 to 140 for 10 gold.
+- The windows render with tier-coloured names, green/red prices and tabs.
+
+Gotchas:
+- A CanvasGroup around a pack Square clips the square's label and outline. Dim with `UiPack.Dim(square, on)` instead.
+- `Players:CreateHumanoidModelFromDescription` models come with an Animator; no need to add one.
+
+TODO (DF3, Atlas):
+- Upload the 3 icons as Chandler and fill the ids in IconPicksConfig. Until then they show the Star fallback. The icons:
+  - PotionHealth = `Tools/Potion 1/Potion 1 Outline 256.png`
+  - PotionMana = `Tools/Potion 1/Potion 1 Blue Outline 256.png`
+  - InnRest = `General/Bed/Bed Red Outline 256.png`
+- Push into the place, then check that every `Stand` lands behind its counter and is clear of geometry. Tune the numbers in ShopConfig.
+- In the place: playtest the trades, then rejoin and check that gold and the bag are kept.
+- Keeper clothing: the Smith wears ClassOutfits/Ironbound and the Apothecary wears Wizard. Toolbox outfits are Chandler's or Preston's pick.
+
+**Done in DF3 (Atlas, run 800, place v65):**
+- All 12 files were pushed after a diff. The 4 shared files matched f0bd83e. CombatService was relay/787's dummy-anim version, so the pushed file is a clean 3-way merge carrying both that change and `Restore`. Studio hashes = HEAD.
+- Icons are uploaded as Chandler, all moderation Approved:
+  - PotionHealth 125062113484330
+  - PotionMana 126355765698224
+  - InnRest 129585879057908
+  - Pack Potion 1 recoloured red/blue + a pack-style bed, from `art/ui/shop_icons/make_shop_icons.py`.
+- Keepers: the first build floated about 2 studs, because the floor ray hit the buildings' non-colliding visual meshes. Fixed with `RespectCanCollide = true` in ShopService.
+  - Feet are now on the floor colliders: smith 6.62, apothecary 7.11, inn 7.10.
+  - Facings are +X, -Z and -Z.
+  - Each keeper stands between its counter/anvil and the back shelves/forge, with no collider overlap. ShopConfig Stand/Face are unchanged.
+- Playtest (real DataStore):
+  - Smith: buy a Longsword_Common, sell an IronHelm_Worn, upgrade an unworn Breeches_Common → Fine.
+  - Smith, worn piece: upgrading the *worn* Longsword_Common → Fine kept the Weapon slot on Longsword_Fine.
+  - Gold went 312 → 115, exactly the prices.
+  - Apothecary: bought a draught (→ 90). At 86/156 health the Z InputAction drank it: count 1 → 0, health → full.
+  - Inn: rest at 50/156 → 156 for 10 gold (→ 80).
+  - After stop + start (rejoin): gold 80, the same bag and Equipped.
+- Gotcha: virtual key presses and screenshots fail while Studio is minimized. `InputAction:Fire(true)` from a client eval drives the real binding instead.
+
 ## Session 18 (2026-12-17): death anims above the floor + training dummy and class weapons (plan items 4, 14), place **v64**
 Atlas, run 787, piece 1325 (built on run 798's merge, v62).
 - **Death anims:** ghoul + wraith v2 were already published by run 798 (91758928680288 / 70495295221575). Forge's
@@ -810,3 +862,18 @@ Atlas, run 787, piece 1325 (built on run 798's merge, v62).
   every visual (staff glow, flinch, hold pose) are unverified by eye; screenshot capture failed ("no frame in 94 s").
   First-person framing checked by numbers only: weapon centres 1.4 right / 1.9 ahead of the head, inside the 78 deg view.
 - **TODO:** class attack animations (item 15) will want to drive the arm instead of toolnone (`WeaponConfig.HoldAnimation`).
+
+## Session 18b (2026-12-17): class/outfit code onto main (Atlas, run 800, for plan item 14)
+- The class code that only lived in the place (from unmerged relay/754, c8b27c6) is now in src. Only the code was taken, not 754's older art.
+  - `AvatarConfig` (Outfits, DefaultOutfit, OutfitAttribute "Outfit", Accessories = false) and `AvatarService` (SetOutfit, wears DF3_Outfits layered items on every spawn).
+  - `AvatarController` (first-person arms and gloves).
+  - Cmdr `outfit <class> [players]`: `Commands/outfit`, `Commands/outfitServer` and `CmdrTypes/outfit`.
+  - relay/754's AvatarConfig/AvatarService already carried main's 91904a8 GameSettingsAvatar fix. The only line it drops is `Accessories = true`, which becomes `false` on purpose.
+- Place == branch: a fingerprint over all 255 scripts under Packages, Shared, SSS.Game, DevTools, ServerPackages and StarterPlayerScripts is identical (799778560). No push was needed.
+- Playtest:
+  - A new character is Ironbound, holding IronboundLongsword_RightHand, with 6 IB_* items.
+  - `outfit Wizard` → WizardStaff, 6 WZ_* items.
+  - `outfit Rogue` → RogueDagger right hand + left forearm, 6 RG_* items.
+  - `outfit Ironbound` → back to the sword.
+  - The class is kept on respawn, the client sees the Outfit/Weapon attributes, and there were no errors.
+- The class is per session (not in ProfileStore); a rejoin starts as Ironbound. TODO: a class pick (item 7) should save it.
