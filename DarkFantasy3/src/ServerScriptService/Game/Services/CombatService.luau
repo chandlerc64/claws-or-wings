@@ -32,12 +32,14 @@ local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local CombatService = {}
 
 type State = {
+	player: Player,
 	character: Model,
 	humanoid: Humanoid,
 	root: BasePart,
 	class: string,
 	stamina: number,
 	mana: number,
+	maxMana: number, -- the class pool + gear (GearService's GearMana; only for a class with a mana pool)
 	lastSpend: number,
 	attackReady: number, -- time() when the next attack is allowed
 	abilityReady: number,
@@ -67,21 +69,29 @@ function CombatService.ClassOf(character: Model): string
 	return if type(class) == "string" and Config.Classes[class] then class else Config.DefaultClass
 end
 
--- Pools and attributes for the character's class. Keeps the health share when the class changes mid-life.
+-- A gear bonus GearService mirrors on the player (GearConfig.Attributes: GearHealth / GearMana / GearDamage).
+local function gear(player: Player, attribute: string): number
+	local value = player:GetAttribute(attribute)
+	return if type(value) == "number" then value else 0
+end
+
+-- Pools and attributes for the character's class plus its gear. Keeps the health share when either changes mid-life.
 local function applyClass(state: State)
 	local class = CombatService.ClassOf(state.character)
 	local stats = Config.Classes[class]
 	local humanoid = state.humanoid
 	local share = if humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 1
+	local maxHealth = math.max(1, stats.Health + gear(state.player, Config.Gear.Health))
 	state.class = class
-	humanoid.MaxHealth = stats.Health
-	humanoid.Health = stats.Health * share
+	state.maxMana = if stats.Mana > 0 then stats.Mana + gear(state.player, Config.Gear.Mana) else 0
+	humanoid.MaxHealth = maxHealth
+	humanoid.Health = maxHealth * share
 	state.stamina = math.min(state.stamina, stats.Stamina)
-	state.mana = math.min(state.mana, stats.Mana)
+	state.mana = math.min(state.mana, state.maxMana)
 	local c = state.character
 	c:SetAttribute("Class", class)
 	c:SetAttribute("MaxStamina", stats.Stamina)
-	c:SetAttribute("MaxMana", stats.Mana)
+	c:SetAttribute("MaxMana", state.maxMana)
 	c:SetAttribute("Stamina", state.stamina)
 	c:SetAttribute("Mana", state.mana)
 end
@@ -104,12 +114,14 @@ local function onCharacter(player: Player, character: Model)
 	end
 	local stats = Config.Classes[CombatService.ClassOf(character)]
 	local state: State = {
+		player = player,
 		character = character,
 		humanoid = humanoid,
 		root = root,
 		class = "",
 		stamina = stats.Stamina,
-		mana = stats.Mana,
+		mana = math.huge, -- applyClass clamps it to the full pool (class + gear)
+		maxMana = 0,
 		lastSpend = 0,
 		attackReady = 0,
 		abilityReady = 0,
@@ -280,10 +292,11 @@ function CombatService.DamageEnemy(model: Model, amount: number, attacker: Playe
 	if not humanoid or humanoid.Health <= 0 or amount <= 0 then
 		return
 	end
-	amount = math.floor(amount + 0.5)
 	if attacker then
+		amount *= 1 + gear(attacker, Config.Gear.Damage) -- the attacker's gear (GearDamage = +share)
 		model:SetAttribute("LastAttacker", attacker.UserId) -- EnemyService credits the kill / aggroes on it
 	end
+	amount = math.floor(amount + 0.5)
 	if CollectionService:HasTag(model, Config.Dummy.Tag) then
 		hurtDummy(model, humanoid, amount)
 	else
@@ -514,8 +527,8 @@ local function tick()
 					state.stamina = math.min(stats.Stamina, state.stamina + Config.StaminaRegen * Config.Tick)
 					state.character:SetAttribute("Stamina", math.floor(state.stamina * 10 + 0.5) / 10)
 				end
-				if state.mana < stats.Mana then
-					state.mana = math.min(stats.Mana, state.mana + Config.ManaRegen * Config.Tick)
+				if state.mana < state.maxMana then
+					state.mana = math.min(state.maxMana, state.mana + Config.ManaRegen * Config.Tick)
 					state.character:SetAttribute("Mana", math.floor(state.mana * 10 + 0.5) / 10)
 				end
 			end
@@ -563,6 +576,15 @@ function CombatService.Start()
 		player.CharacterAdded:Connect(function(character)
 			onCharacter(player, character)
 		end)
+		-- gear changed (GearService): re-apply the pools, keeping the health share
+		for _, attribute in { Config.Gear.Health, Config.Gear.Mana } do
+			player:GetAttributeChangedSignal(attribute):Connect(function()
+				local state = states[player]
+				if alive(state) then
+					applyClass(state)
+				end
+			end)
+		end
 		if player.Character then
 			task.spawn(onCharacter, player, player.Character)
 		end

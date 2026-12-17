@@ -10,7 +10,9 @@ return {
 	Module = { "Packages", "Icon" }, -- path under ReplicatedStorage
 	Wait = 10, -- seconds to wait for it before giving up (warns once)
 	Icons = {
-		{ Menu = "Backpack", Label = "Inventory", Image = "rbxassetid://98286148870880", Right = true }, -- Inventory ships by default; its panel is the "Backpack" menu
+		-- Dark Fantasy 3 carries gear, not Tools: the inventory button opens the Gear window (GearController). The kit's
+		-- Tool hotbar ("Backpack" menu) stays reachable on its ToggleKey for any Tools a later system hands out.
+		{ Menu = "Gear", Label = "Gear", Image = "rbxassetid://98286148870880", Right = true },
 		{ Menu = "Settings", Label = "Settings", Image = "rbxassetid://95985042841987", Right = true }, -- plain white gear
 	},
 }

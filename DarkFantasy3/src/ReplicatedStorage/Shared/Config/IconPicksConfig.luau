@@ -46,5 +46,10 @@ return {
 	PawWhite = { Path = "General/Paw/Paw Flat White 256.png", Id = 123878010594513, Fallback = "Paw" }, -- tint with ImageColor3
 	Moon = { Path = "Nature/Moon/Moon Outline 256.png", Id = 132959437604730, Fallback = "Star" },
 	Potion = { Path = "Tools/Potion 1/Potion 1 Purple Outline 256.png", Id = 116984289001710, Fallback = "Star" },
-	TrophyOutline = { Path = "General/Trophy/Trophy Outline 256.png", Id = 92719124304779, Fallback = "Trophy" }, -- leaderboard headers
+	-- Dark Fantasy 3 gear slots (GearConfig.SlotIcons). Id 0 = not uploaded yet (upload as the game's owner, fill in).
+	GearHead = { Path = "Clothing/Armor Helmet/Armor Helmet Outline.png", Id = 0, Fallback = "Star" },
+	GearChest = { Path = "Clothing/Armor Chestplate/Armor Chestplate Outline.png", Id = 0, Fallback = "Star" },
+	GearLegs = { Path = "Clothing/Armor Leggings/Armor Leggings Outline.png", Id = 0, Fallback = "Star" },
+	GearWeapon = { Path = "Weapons/Sword/Sword Outline 256.png", Id = 0, Fallback = "Star" },
+	TrophyOutline ={ Path = "General/Trophy/Trophy Outline 256.png", Id = 92719124304779, Fallback = "Trophy" }, -- leaderboard headers
 }
