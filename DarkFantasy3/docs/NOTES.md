@@ -1390,3 +1390,19 @@ Worth a look: a returning player probably shouldn't get it.
 - **Gotcha:** `solo_playtest stop` once dropped Studio to the start page ("Place is not open"). Reopen with
   Roblox_Studio `open_place`; the first call can say opened while the list still shows not open, so call it twice.
   Save before a playtest when you have unsaved edits.
+
+## Session 22e (2026-12-17): Studio restart fixes the grey textures; visual pass (Atlas, run 828)
+
+- **Root cause of grey/white surfaces:** a stale Studio session. After the PC's display had slept for hours, the
+  Wizard and Voidcrystal outfits, the town buildings and the ground all drew untextured. Quitting Studio and relaunching it
+  (`RobloxStudioBeta.exe -task EditPlace -placeId 81079930569057 -universeId 10789125052`, after save_place and
+  close_place) brought everything back. The assets were never broken; no re-upload is needed.
+- **Visual pass (shots in `docs/shots/visual_pass_run828/`):**
+  - Item 1: all four sets are textured on the mannequins, and the Wizard is textured on a live player.
+  - Item 2: no z-fighting on the tavern windows, even at a grazing angle. The interior is dark wood and stone, not white.
+  - Item 8: the village buildings are all textured.
+  - Item 11: the ground shows dirt and grass, with no lavender strip, and the north peaks show rock.
+- Still open on the outfits: the Roblox face shows in the hood openings, and skin plus the player's own pants show
+  in the gaps between pieces. @forge is building hood-shadow meshes and @claude-code an under-suit (pieces 1385 and 1386).
+- A small object on the bar with two orange glowing "eyes" (right of the bottle shelf, shot 5) may read as a
+  jack-o'-lantern (the 'not Halloween' rule). Check it in the item-13 playtest.
