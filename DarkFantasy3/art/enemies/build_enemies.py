@@ -20,7 +20,9 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 NAME = ARGS[0] if ARGS else "CryptGhoul"
 MODE = ARGS[1] if len(ARGS) > 1 else "full"
 OUT = os.path.join(HERE, NAME)
-os.makedirs(OUT, exist_ok=True)
+LIB = os.environ.get("ENEMY_LIB") == "1"         # imported as a library (art/props/combat/build_combat.py)
+if not LIB:
+    os.makedirs(OUT, exist_ok=True)
 TAU = math.pi * 2
 
 
@@ -913,11 +915,13 @@ def ghoul_anims(R):
     R.action("death", [(0.0, LR(**rest_lean), root0),
                        (0.25, LR(UpperTorso=(14, 0, 8), Head=(-24, 0, 10), UpperArm=(-20, 20, 0), LowerArm=(10, 0, 0),
                                  UpperLeg=(6, 0, 0), LowerLeg=(-10, 0, 0)), (0, -0.15, 0)),
-                       (0.8, LR(UpperTorso=(-30, 0, 10), Head=(20, 0, 14), UpperArm=(30, 30, 0), LowerArm=(20, 0, 0),
+                       # elbows fold as it collapses so the forearms land flat and the palms plant on the floor (no part
+                       # below y 0 at any frame: floor_check replays the JSON at 30 fps)
+                       (0.8, LR(UpperTorso=(-30, 0, 10), Head=(20, 0, 14), UpperArm=(30, 30, 0), LowerArm=(40, 0, 0), Hand=(20, 0, 0),
                                 UpperLeg=(70, 0, 0), LowerLeg=(-110, 0, 0), Foot=(30, 0, 0)), (0, 0.1, -1.1)),
-                       (1.3, LR(UpperTorso=(-62, 0, 14), Head=(30, 0, 24), UpperArm=(70, 40, 0), LowerArm=(30, 0, 0),
+                       (1.3, LR(UpperTorso=(-62, 0, 14), Head=(30, 0, 24), UpperArm=(70, 40, 0), LowerArm=(70, 0, 0),
                                 Hand=(30, 0, 0), UpperLeg=(85, 0, 0), LowerLeg=(-135, 0, 0), Foot=(40, 0, 0)), (0, 0.35, -1.75)),
-                       (1.6, LR(UpperTorso=(-66, 0, 14), Head=(26, 0, 30), UpperArm=(78, 44, 0), LowerArm=(26, 0, 0),
+                       (1.6, LR(UpperTorso=(-66, 0, 14), Head=(26, 0, 30), UpperArm=(80, 44, 0), LowerArm=(70, 0, 0),
                                 Hand=(30, 0, 0), UpperLeg=(85, 0, 0), LowerLeg=(-135, 0, 0), Foot=(40, 0, 0)), (0, 0.38, -1.8))],
              priority="Action")
 
@@ -975,12 +979,14 @@ def archer_anims(R):
                      (0.4, P(), (0, 0, 0))], priority="Action")
     R.action("death", [(0.0, P(), (0, 0, 0)),
                        (0.2, LR(UpperTorso=(12, 0, -10), Head=(-20, 0, 14), UpperArm=(-12, 24, 0), LowerArm=(14, 0, 0)), (0, -0.1, 0)),
+                       (0.45, LR(UpperTorso=(-6, 0, -12), Head=(4, 0, 17), UpperArm=(9, 32, 0), LowerArm=(22, 0, 0),
+                                 UpperLeg=(40, 0, 0), LowerLeg=(-66, 0, 0), Foot=(22, 0, 0)), (0, 0.03, -0.3)),   # knees go first
                        (0.7, LR(UpperTorso=(-24, 0, -14), Head=(26, 0, 20), UpperArm=(30, 40, 0), LowerArm=(30, 0, 0),
-                                UpperLeg=(75, 0, 0), LowerLeg=(-120, 0, 0), Foot=(40, 0, 0)), (0, 0.15, -1.3)),
+                                UpperLeg=(75, 0, 0), LowerLeg=(-120, 0, 0), Foot=(40, 0, 0)), (0, 0.15, -1.04)),     # lifted: feet stay over y 0
                        (1.2, LR(UpperTorso=(-55, 0, -18), Head=(40, 0, 30), UpperArm=(80, 50, 0), LowerArm=(40, 0, 0),
-                                Hand=(20, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.4, -2.1)),
+                                Hand=(20, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.4, -1.98)),
                        (1.5, LR(UpperTorso=(-60, 0, -20), Head=(46, 0, 34), UpperArm=(84, 54, 0), LowerArm=(44, 0, 0),
-                                Hand=(24, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.42, -2.15))],
+                                Hand=(24, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.42, -1.98))],
              priority="Action")
 
 
@@ -1155,6 +1161,16 @@ def wraith_post(R):
     R.glow_parts = ["Eyes"]
 
 
+W_DEATH_TAT = (   # per-tatter (rx, ry, 0) at the death keys 0.9 / 1.4, solved so each lies on the floor, not through it
+    dict(Tatter1=(-84.9, 3.8, 0), Tatter2=(-61.9, 32.8, 0), Tatter3=(13.7, -73.7, 0), Tatter4=(-7.0, -54.5, 0),
+         Tatter5=(-16.0, -12.0, 0), Tatter6=(0, 0, 0), Tatter7=(-5.6, 8.3, 0), Tatter8=(-14.2, 42.7, 0),
+         Tatter9=(-39.5, -63.8, 0), Tatter10=(-54.6, -58.5, 0)),
+    dict(Tatter1=(-74.9, 3.4, 0), Tatter2=(-53.0, 28.1, 0), Tatter3=(12.8, -68.8, 0), Tatter4=(-5.1, -39.7, 0),
+         Tatter5=(0, 0, 0), Tatter6=(0, 0, 0), Tatter7=(0, 0, 0), Tatter8=(-7.9, 23.7, 0),
+         Tatter9=(-31.6, -51.0, 0), Tatter10=(-47.8, -51.2, 0)),
+)
+
+
 def wraith_anims(R):
     tats = [p for p in R.order if p.startswith("Tatter")]
     def drift(t, amp=6, back=0.0, speed=1.0):
@@ -1192,10 +1208,13 @@ def wraith_anims(R):
                      (0.4, P(0.4, **base), (0, 0, 0))], priority="Action")
     R.action("death", [(0.0, P(0, **base), (0, 0, 0)),
                        (0.25, P(0.25, back=-20, **dict(base, UpperTorso=(20, 0, 0), Head=(-30, 0, 0), UpperArm=(60, 50, 0))), (0, -0.2, 0.3)),
+                       # the robe settles ON the floor (root stops at -1.98, not -3.05) and each tatter swings out/under
+                       # until it lies flat; claws plant.  No part below y 0 at any frame (floor_check, 30 fps)
                        (0.9, P(0.9, back=-40, amp=3, **dict(base, UpperTorso=(-40, 0, 10), Head=(30, 0, 20), UpperArm=(30, 30, 0),
-                                                              LowerArm=(40, 0, 0), LowerTorso=(-20, 0, 0))), (0, 0.3, -2.0)),
-                       (1.4, P(1.4, back=-60, amp=0, **dict(base, UpperTorso=(-70, 0, 15), Head=(40, 0, 25), UpperArm=(20, 60, 0),
-                                                            LowerArm=(50, 0, 0), LowerTorso=(-30, 0, 0))), (0, 0.6, -3.05))],
+                                                              LowerArm=(40, 0, 0), LowerTorso=(-20, 0, 0), **W_DEATH_TAT[0])), (0, 0.3, -2.0)),
+                       (1.4, P(1.4, back=-60, amp=0, **dict(base, UpperTorso=(-70, 0, 15), Head=(40, 0, 25), UpperArm=(15, 60, 0),
+                                                            LowerArm=(50, 0, 0), Hand=(10, 0, 0), R_UpperArm=(-5, -60, 0), LowerTorso=(-30, 0, 0),
+                                                            **W_DEATH_TAT[1])), (0, 0.6, -1.98))],
              priority="Action")
 
 
@@ -1438,6 +1457,50 @@ def check_motor_math(R, rig, anims, name):
     return worst
 
 
+def floor_check(R, rig, anims, names=None, fps=30):
+    """replay the anim JSON the way Roblox plays it (per joint: position lerp + rotation slerp with Cubic InOut easing
+    between keyframes, Part1 = Part0 * C0 * Transform * C1^-1) at fps and return, per anim, the lowest vertex y in the
+    model frame (ground = 0) with the part and time where it happens."""
+    def cf(pos, quat=None):
+        m = (Quaternion((quat[3], quat[0], quat[1], quat[2])).to_matrix().to_4x4() if quat else Matrix.Identity(4))
+        m.translation = V(pos)
+        return m
+    def ease(a):
+        return 4 * a ** 3 if a < 0.5 else 1 - (-2 * a + 2) ** 3 / 2
+    R.rest()
+    local = {}
+    for p in R.order:
+        o = R.objs[p]; c = V(rig["parts"][p]["centre"])
+        local[p] = [V(K.rb(o.matrix_world @ v.co)) - c for v in o.data.vertices]
+    out = {}
+    for name in (names or anims):
+        A = anims[name]; kfs = A["keyframes"]
+        lowest = (1e9, None, None)
+        n = int(round(A["length"] * fps))
+        for i in range(n + 1):
+            t = min(i / fps, A["length"])
+            k = max(j for j in range(len(kfs)) if kfs[j]["t"] <= t + 1e-9)
+            k2 = min(k + 1, len(kfs) - 1)
+            span = kfs[k2]["t"] - kfs[k]["t"]
+            a = ease((t - kfs[k]["t"]) / span) if span > 1e-9 else 0.0
+            world = {"HumanoidRootPart": cf(rig["root"]["centre"])}
+            for p in R.order:
+                P = rig["parts"][p]
+                p0 = kfs[k]["poses"].get(p); p1 = kfs[k2]["poses"].get(p)
+                q0 = Quaternion((p0["quat"][3], *p0["quat"][:3])) if p0 else Quaternion()
+                q1 = Quaternion((p1["quat"][3], *p1["quat"][:3])) if p1 else Quaternion()
+                x0 = V(p0["pos"]) if p0 else V((0, 0, 0)); x1 = V(p1["pos"]) if p1 else V((0, 0, 0))
+                q = q0.slerp(q1, a); T = q.to_matrix().to_4x4(); T.translation = x0.lerp(x1, a)
+                world[p] = world[P["parent"]] @ cf(P["C0"]) @ T @ cf(P["C1"]).inverted()
+                y = min((world[p] @ v).y for v in local[p])
+                if os.environ.get("FLOOR_DEBUG") == name and y < 0.15 and any(abs(t - kf["t"]) < 1e-6 for kf in kfs):
+                    print(f"   {name} t={t:.2f} {p}: {y:.3f}")
+                if y < lowest[0]:
+                    lowest = (y, p, round(t, 3))
+        out[name] = lowest
+    return out
+
+
 # =====================================================================================================  export
 def export(R, imgs, rig, anims, metal_regex=None):
     """GLB (flat, rest pose, Roblox-ready) + zero-metal pass, studio json for verify_glbs, rig/anim JSON, Luau data
@@ -1555,6 +1618,30 @@ def main():
     if MODE == "preview":
         preview(R)
         return
+    if MODE == "anims":                                      # animation-only refresh: GLB, maps and rig untouched
+        S["anims"](R)
+        rig = rig_data(R); anims = anim_data(R)
+        if os.environ.get("SWEEP"):
+            exec(open(os.environ["SWEEP"]).read(), dict(globals(), R=R, rig=rig))
+            return
+        old = json.load(open(os.path.join(OUT, f"{NAME}_rig.json")))
+        drift = max(abs(a - b) for p in rig["parts"] for k in ("centre", "C0", "C1")
+                    for a, b in zip(rig["parts"][p][k], old["parts"][p][k]))
+        print(f"RIG vs committed: max drift {drift:.6f}")
+        assert drift < 1e-3 and rig["order"] == old["order"], "rig changed: a full rebuild is needed"
+        errs = {n: check_motor_math(R, rig, anims, n) for n in anims}
+        print("MOTOR MATH max error per anim:", {n: round(e, 5) for n, e in errs.items()})
+        assert max(errs.values()) < 1e-3, errs
+        fl = floor_check(R, rig, anims)
+        print("FLOOR lowest y per anim (y, part, t):", {n: (round(v[0], 3), v[1], v[2]) for n, v in fl.items()})
+        if "--write" in ARGS:
+            rig = old                                        # keep the committed rig byte-identical
+            json.dump(anims, open(os.path.join(OUT, f"{NAME}_anims.json"), "w"), indent=1)
+            open(os.path.join(OUT, f"{NAME}Data.luau"), "w").write(
+                "-- generated by art/enemies/build_enemies.py: rig + animations for " + R.name + " (Roblox frame)\n"
+                "return " + to_luau(dict(rig=rig, anims=anims)) + "\n")
+            print(f"WROTE {NAME}_anims.json + {NAME}Data.luau")
+        return
     glow = {p: list(R.objs[p].data.materials) for p in R.order}
     uv_atlas(R, S.get("weights"))
     imgs, paths = bake_maps(R, S.get("metal"))
@@ -1576,4 +1663,5 @@ def main():
     print(f"DONE {NAME}: {tot} tris")
 
 
-main()
+if not LIB:
+    main()

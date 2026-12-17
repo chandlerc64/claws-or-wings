@@ -491,8 +491,22 @@ function Run:clearSpot(position: Vector3): boolean
 	return #workspace:GetPartBoundsInRadius(position + Vector3.new(0, 3, 0), 2.5, params) == 0
 end
 
-function Run:spawnAt(typeName: string, position: Vector3, look: Vector3, healthScale: number): Model?
-	local ok, model = pcall(EnemyService.Spawn, typeName, CFrame.lookAt(position, position + look), self.enemyFolder)
+-- A placement's box from its cells (world-aligned: the run's grid never turns), floor to RoomHeight up: the room an
+-- enemy spawned in is leashed to (EnemyConfig.Leash).
+function Run:roomBox(p): { CFrame: CFrame, Size: Vector3 }
+	local lo, hi = Vector3.new(math.huge, 0, math.huge), Vector3.new(-math.huge, 0, -math.huge)
+	for _, c in p.cells do
+		local centre = cellCentre(self.base, c[1], c[2])
+		lo = Vector3.new(math.min(lo.X, centre.X - CELL / 2), 0, math.min(lo.Z, centre.Z - CELL / 2))
+		hi = Vector3.new(math.max(hi.X, centre.X + CELL / 2), 0, math.max(hi.Z, centre.Z + CELL / 2))
+	end
+	local height = Config.RoomHeight
+	local mid = (lo + hi) / 2
+	return { CFrame = CFrame.new(mid.X, self.base.Y + height / 2, mid.Z), Size = Vector3.new(hi.X - lo.X, height, hi.Z - lo.Z) }
+end
+
+function Run:spawnAt(typeName: string, position: Vector3, look: Vector3, healthScale: number, room): Model?
+	local ok, model = pcall(EnemyService.Spawn, typeName, CFrame.lookAt(position, position + look), self.enemyFolder, room)
 	if not ok then
 		warn(`[DungeonService] spawn {typeName} failed: {model}`)
 		return nil
@@ -529,7 +543,7 @@ function Run:spawnEnemies()
 						+ Vector3.new(rng:NextNumber(-1, 1) * spec.Spread, 0, rng:NextNumber(-1, 1) * spec.Spread)
 					local at = self:roomPoint(p, offset)
 					if self:clearSpot(at) then
-						self:spawnAt(spec.Pool[rng:NextInteger(1, #spec.Pool)], at, look, healthScale)
+						self:spawnAt(spec.Pool[rng:NextInteger(1, #spec.Pool)], at, look, healthScale, self:roomBox(p))
 						break
 					end
 				end
@@ -539,7 +553,7 @@ function Run:spawnEnemies()
 			local B = Config.Boss
 			local at = self:roomPoint(p, B.At)
 			local look = Vector3.new(STEP[p.entry][1], 0, -STEP[p.entry][2])
-			self.boss = self:spawnAt(B.Type, at, look, 1 + extra * B.HealthPerExtraPlayer)
+			self.boss = self:spawnAt(B.Type, at, look, 1 + extra * B.HealthPerExtraPlayer, self:roomBox(p))
 			self.sanctum = p
 		end
 	end

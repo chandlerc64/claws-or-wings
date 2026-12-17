@@ -1,0 +1,52 @@
+{
+ "glbs": [
+  {
+   "file": "IronboundLongsword.glb",
+   "min": [
+    -0.8,
+    -0.77,
+    -0.1571
+   ],
+   "max": [
+    0.8,
+    3.73,
+    0.1571
+   ]
+  }
+ ],
+ "colliders": [],
+ "doorways": [],
+ "tris": 8680,
+ "measured_length": 4.5,
+ "frame": "Roblox mesh-local: origin = Grip (centre of the fist), +Y up the blade/shaft, X = blade width",
+ "grip": {
+  "node": "Grip",
+  "pos_in_glb": [
+   0,
+   0,
+   0
+  ],
+  "offset_from_meshpart_centre": [
+   -0.0,
+   -1.48,
+   -0.0
+  ],
+  "axes": "+Y toward the tip, X across the blade, Z through the flat"
+ },
+ "weld": {
+  "part0": "RightHand (or LeftHand)",
+  "C0": "CFrame.new(0, -0.06, 0) * CFrame.Angles(-math.pi/2, 0, 0)",
+  "C1": "CFrame.new(-0.0, -1.48, -0.0)",
+  "note": "blade leaves the fist on the thumb side (hand -Z): forward with the arm down, up with the arm raised forward. If the importer half-turns meshes (as with the enemies), use C1 * CFrame.Angles(0, math.pi, 0)."
+ },
+ "grip_len": 1.0,
+ "length": 4.5,
+ "tris_total": 8680,
+ "maps": {
+  "color": "IronboundLongsword_color.png",
+  "rough": "IronboundLongsword_rough.png",
+  "normal": "IronboundLongsword_normal.png",
+  "metal": "IronboundLongsword_metal.png"
+ },
+ "emissive": null
+}

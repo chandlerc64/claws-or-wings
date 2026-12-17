@@ -1,0 +1,62 @@
+{
+ "glbs": [
+  {
+   "file": "WizardStaff.glb",
+   "min": [
+    -0.3049,
+    -2.4,
+    -0.3054
+   ],
+   "max": [
+    0.2991,
+    3.6278,
+    0.3046
+   ]
+  }
+ ],
+ "colliders": [],
+ "doorways": [],
+ "tris": 3400,
+ "measured_length": 6.028,
+ "frame": "Roblox mesh-local: origin = Grip (centre of the fist), +Y up the blade/shaft, X = blade width",
+ "grip": {
+  "node": "Grip",
+  "pos_in_glb": [
+   0,
+   0,
+   0
+  ],
+  "offset_from_meshpart_centre": [
+   0.0029,
+   -0.6139,
+   0.0004
+  ],
+  "axes": "+Y toward the tip, X across the blade, Z through the flat"
+ },
+ "weld": {
+  "part0": "RightHand (or LeftHand)",
+  "C0": "CFrame.new(0, -0.06, 0) * CFrame.Angles(-math.pi/2, 0, 0)",
+  "C1": "CFrame.new(0.0029, -0.6139, 0.0004)",
+  "note": "blade leaves the fist on the thumb side (hand -Z): forward with the arm down, up with the arm raised forward. If the importer half-turns meshes (as with the enemies), use C1 * CFrame.Angles(0, math.pi, 0)."
+ },
+ "grip_len": 1.1,
+ "length": 6.0,
+ "tris_total": 3400,
+ "maps": {
+  "color": "WizardStaff_color.png",
+  "rough": "WizardStaff_rough.png",
+  "normal": "WizardStaff_normal.png",
+  "metal": "WizardStaff_metal.png",
+  "glow": "WizardStaff_emissive.png"
+ },
+ "emissive": {
+  "mask": "WizardStaff_emissive.png",
+  "tint": [
+   133,
+   48,
+   235
+  ],
+  "strength": 1.0,
+  "note": "SurfaceAppearance.EmissiveMaskContent = the mask; only the crystal is white in it"
+ }
+}
