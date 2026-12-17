@@ -4,7 +4,7 @@
  "meshes": {
   "Wizard_Head_1": {
    "part": "Head",
-   "tris": 7376,
+   "tris": 8988,
    "pieces": [
     "WZ_Hood"
    ],
@@ -17,10 +17,11 @@
   },
   "Wizard_UpperTorso_1": {
    "part": "UpperTorso",
-   "tris": 19220,
+   "tris": 18972,
    "pieces": [
-    "WZ_Mantle",
-    "WZ_RobeTorso"
+    "WZ_RobeTorso",
+    "WZ_HoodDrape",
+    "WZ_Staff"
    ],
    "maps": {
     "BC": "textures/T_Wizard_UpperTorso_1_BC.png",
@@ -31,9 +32,9 @@
   },
   "Wizard_UpperTorso_2": {
    "part": "UpperTorso",
-   "tris": 3258,
+   "tris": 8134,
    "pieces": [
-    "WZ_Staff",
+    "WZ_Mantle",
     "WZ_Clasp"
    ],
    "maps": {
@@ -85,9 +86,10 @@
   },
   "Wizard_LeftLowerArm_1": {
    "part": "LeftLowerArm",
-   "tris": 7364,
+   "tris": 10570,
    "pieces": [
-    "WZ_BellSleeve_L"
+    "WZ_BellSleeve_L",
+    "WZ_BellSleeve_LTrim"
    ],
    "maps": {
     "BC": "textures/T_Wizard_LeftLowerArm_1_BC.png",
@@ -98,9 +100,10 @@
   },
   "Wizard_RightLowerArm_1": {
    "part": "RightLowerArm",
-   "tris": 7344,
+   "tris": 10570,
    "pieces": [
-    "WZ_BellSleeve_R"
+    "WZ_BellSleeve_R",
+    "WZ_BellSleeve_RTrim"
    ],
    "maps": {
     "BC": "textures/T_Wizard_RightLowerArm_1_BC.png",
@@ -137,10 +140,11 @@
   },
   "Wizard_LeftUpperLeg_1": {
    "part": "LeftUpperLeg",
-   "tris": 11388,
+   "tris": 14832,
    "pieces": [
     "WZ_RobeSkirt_L",
-    "WZ_UnderRobeUpper_L"
+    "WZ_UnderRobeUpper_L",
+    "WZ_RobeSkirt_LTrim"
    ],
    "maps": {
     "BC": "textures/T_Wizard_LeftUpperLeg_1_BC.png",
@@ -151,10 +155,11 @@
   },
   "Wizard_RightUpperLeg_1": {
    "part": "RightUpperLeg",
-   "tris": 11774,
+   "tris": 14814,
    "pieces": [
     "WZ_RobeSkirt_R",
-    "WZ_UnderRobeUpper_R"
+    "WZ_UnderRobeUpper_R",
+    "WZ_RobeSkirt_RTrim"
    ],
    "maps": {
     "BC": "textures/T_Wizard_RightUpperLeg_1_BC.png",

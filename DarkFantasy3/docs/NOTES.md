@@ -538,3 +538,7 @@ Rook's brief: hoods read as buckets, Rogue legs plain boxes, Wizard robe edges f
   (4) a closed island built inside-out (leaf wing) fails the check - `outward()` flips by signed volume.
 - Art check PASS (102/102 both), all pieces <= 10k tris. Bake/upload/swap: `tools/studio_import/outfit_data.py`
   (roblox_ids.json -> luau table) + `swap_outfits.luau` (re-weld new pieces onto `Workspace.ClassOutfitMannequins`).
+- Shipped (run 791): baked (`bake_export.py -- bake Wizard Rogue`, 16 GLBs each), uploaded as Chandler (32 Model
+  assets, all moderation Approved), `roblox_ids.json` updated, swapped onto `Workspace.ClassOutfitMannequins` with
+  `swap_outfits.luau` (every piece posErr <= 0.0001, sizeErr 0; old models parked in `ServerStorage.ClassOutfits_Prev`).
+  Place saved v49. In-Studio screenshot skipped: capture times out while the Studio window is minimized.
