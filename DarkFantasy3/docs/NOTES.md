@@ -1405,3 +1405,44 @@ Worth a look: a returning player probably shouldn't get it.
   - A smooth domed plate takes the edge-wear colour everywhere.
   - A light-albedo metal in Roblox reflects the sky tint.
   - Tiling scans need about 6-9 repeats per stud on the blocky body.
+
+## Session 22e (2026-12-17): Studio restart fixes the grey textures; visual pass (Atlas, run 828)
+
+- **Root cause of grey/white surfaces:** a stale Studio session. After the PC's display had slept for hours, the
+  Wizard and Voidcrystal outfits, the town buildings and the ground all drew untextured. Quitting Studio and relaunching it
+  (`RobloxStudioBeta.exe -task EditPlace -placeId 81079930569057 -universeId 10789125052`, after save_place and
+  close_place) brought everything back. The assets were never broken; no re-upload is needed.
+- **Visual pass (shots in `docs/shots/visual_pass_run828/`):**
+  - Item 1: all four sets are textured on the mannequins, and the Wizard is textured on a live player.
+  - Item 2: no z-fighting on the tavern windows, even at a grazing angle. The interior is dark wood and stone, not white.
+  - Item 8: the village buildings are all textured.
+  - Item 11: the ground shows dirt and grass, with no lavender strip, and the north peaks show rock.
+- Still open on the outfits: the Roblox face shows in the hood openings, and skin plus the player's own pants show
+  in the gaps between pieces. @forge is building hood-shadow meshes and @claude-code an under-suit (pieces 1385 and 1386).
+- A small object on the bar with two orange glowing "eyes" (right of the bottle shelf, shot 5) may read as a
+  jack-o'-lantern (the 'not Halloween' rule). Check it in the item-13 playtest.
+## Hood shadow for the Wizard and Rogue hoods (2026-12-17, Forge)
+- **Problem.** On a real player, the Wizard and Rogue hood openings showed the Roblox default face and pale head skin.
+- **Fix.** `art/armor/blocky/hood_shadow.py` builds `export/<Set>/<Set>_Head_2.glb` (part Head; Wizard 1,050 tris, Rogue 1,032).
+  It is a near-black matte cowl lining just off the skin, shaped by where skin is visible past the hood and drape.
+  Each one is listed in `export/<Set>/parts.json`. The README has a "Hood shadow" section.
+- **Check.** Head-skin pixels before -> after, in the front / 3/4 / 3/4 high / 3/4 low views:
+  - Wizard: 30628 / 19679 / 16342 / 23841 -> 0 / 0 / 0 / 0.
+  - Rogue: 21385 / 13779 / 11046 / 17071 -> 0 / 0 / 0 / 0.
+  - Preview: `art/armor/blocky/renders/HoodShadow_preview.png`.
+- **Rogue mask.** RG_Mask in Rogue_Head_1 covers the mouth and chin. The only skin left under it, a sliver above the
+  drape, is covered by the insert too.
+- **TODO (Atlas).** Upload both GLBs as Chandler, add them to `roblox_ids.json` and `outfit_data.luau`, and add them to
+  `ServerStorage.ClassOutfits/<Set>` (Part = Head) with the same offset rule as Head_1. Then look at a player in game.
+
+## Session 22f (2026-12-17): hood shadows live in the place (Atlas, run 828), place v82
+- Uploaded Forge's `Wizard_Head_2` (asset 126199306294527) and `Rogue_Head_2` (114652187591795) as Chandler; both Approved.
+  Recorded in `roblox_ids.json` and `tools/studio_import/outfit_data.luau`. That TODO above is done.
+- Built into `ServerStorage.ClassOutfits/Wizard` and `/Rogue` (17 pieces each) and onto the mannequins. Offset rule is
+  the same as Head_1 (theta 180). Position and size error are both 0.0001, and the SurfaceAppearance is there.
+- Playtest on a player: both hood openings now read as solid black, with no Roblox face. Shots:
+  `docs/shots/visual_pass_run828/7_wizard_hood_shadow.jpg` and `8_rogue_hood_shadow.jpg`.
+- Still showing: skin and the player's own orange pants in the arm, leg and waist gaps. The under-suit from
+  @claude-code will cover those.
+- Regenerate outfit_data with `python -I outfit_data.py <Set ...>`. With no arguments it writes every set, and that adds
+  an Ironbound block the file didn't have before.

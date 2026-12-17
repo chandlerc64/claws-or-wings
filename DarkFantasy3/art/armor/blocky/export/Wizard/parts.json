@@ -220,6 +220,30 @@
     "M": "textures/T_Wizard_RightFoot_1_M.png",
     "N": "textures/T_Wizard_RightFoot_1_N.png"
    }
+  },
+  "Wizard_Head_2": {
+   "part": "Head",
+   "tris": 1050,
+   "pieces": [
+    "WZ_HoodShadow"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_Head_2_BC.png",
+    "R": "textures/T_Wizard_Head_2_R.png",
+    "M": "textures/T_Wizard_Head_2_M.png",
+    "N": "textures/T_Wizard_Head_2_N.png"
+   },
+   "c": [
+    0.0,
+    0.0,
+    -0.5401
+   ],
+   "s": [
+    1.183,
+    1.206,
+    0.1049
+   ],
+   "note": "hood-shadow insert (hood_shadow.py): near-black cowl lining over the skin the hood opening shows; weld to Head like Head_1"
   }
  }
 }
