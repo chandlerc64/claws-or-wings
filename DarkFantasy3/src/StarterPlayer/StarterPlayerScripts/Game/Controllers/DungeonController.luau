@@ -126,7 +126,12 @@ local function cleared(payload)
 	closeToken += 1
 	local token = closeToken
 	task.delay(math.max(0, (payload.ReturnIn or 0) - 3), function()
-		NotifyController.Toast("Climbing out", "Info")
+		if token == closeToken then
+			NotifyController.Toast("Climbing out", "Info")
+		end
+	end)
+	-- keep the rewards up until just before the return portal fades the screen
+	task.delay(math.max(0, (payload.ReturnIn or 0) - R.CloseBeforeReturn), function()
 		if token == closeToken and ClientState.MenuOpen() == R.Menu then
 			ClientState.CloseMenu()
 		end

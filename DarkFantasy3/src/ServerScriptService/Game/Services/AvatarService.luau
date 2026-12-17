@@ -1,21 +1,22 @@
 --[[
-	AvatarService - every player spawns on the default BLOCKY R15 body (AvatarConfig).
+	AvatarService - every character is ONE locked R15 model (AvatarConfig.Body / Scales / Skin).
 
 	The service owns character loading (Players.CharacterAutoLoads = false):
-	  join     -> wait until the player's device has loaded (Player.Presence = Connected), read their avatar once,
-	              rebuild it on a blank (blocky) HumanoidDescription keeping only AvatarConfig.Keep, load it
-	  death    -> AvatarConfig.RespawnDelay later, load the same description again
+	  join     -> wait until the player's device has loaded (Player.Presence = Connected), then load the locked body
+	  death    -> AvatarConfig.RespawnDelay later, load it again
 	  AvatarService.Respawn(player) loads a fresh character now (round resets, teleports home, admin).
-	  AvatarService.Blocky(userId)  the blocky description for any user id (NPC look-alikes, previews).
-	  AvatarService.SetOutfit(player, name) switches the class outfit (AvatarConfig.Outfits) now and on every respawn.
+	  AvatarService.Body()          a new HumanoidDescription of the locked body (players, shopkeepers, NPC look-alikes).
+	  AvatarService.SetOutfit(player, class) switches the class (AvatarConfig.Outfits) now and on every respawn.
 
-	Outfits: every character spawns wearing AvatarConfig.DefaultOutfit. Each piece of ServerStorage[OutfitsFolder]
-	[<Outfit>] is a rigid MeshPart for one blocky body part (attributes Part and Offset); it is cloned and welded to
-	that part at Offset, so it moves exactly with the joint. The character's Outfit attribute names what it wears.
-	AvatarService.ApplyUnderSuit(character, name) paints the body parts under the pieces (AvatarConfig.UnderSuit).
+	Nothing of the player's own avatar is read: no body parts, scales, accessories, animation packs, colours, face or
+	clothing. So every armour piece fitted to the locked body (art/armor/r15/reference/r15_model.json) fits every
+	character.
 
-	Body parts and scales are never taken from the player, so every armour or clothing piece fitted to the blocky
-	reference (art/avatar_fit/reference/r15_blocky_official.json) fits every character.
+	Class: the character's Outfit attribute (CombatConfig.ClassAttribute) names it; combat, weapons and gear follow it.
+	Armour: each piece of ServerStorage[AvatarConfig.OutfitsFolder][<class>] is a rigid MeshPart with attributes Part and
+	Offset; it is cloned and welded to that body part at Offset. No folder or no set = nothing worn (the pass-3 sets
+	are parked in ServerStorage.DF3_ParkedPass3 until the rebuild). AvatarService.ApplyUnderSuit paints the body in the
+	class colour (AvatarConfig.UnderSuit).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,25 +25,14 @@ local ServerStorage = game:GetService("ServerStorage")
 local AvatarConfig = require(ReplicatedStorage.Shared.Config.AvatarConfig)
 
 local COLOR_FIELDS = { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" }
-local CLOTHING_FIELDS = { "Shirt", "Pants", "GraphicTShirt" }
-local ANIMATION_FIELDS = {
-	"IdleAnimation",
-	"WalkAnimation",
-	"RunAnimation",
-	"JumpAnimation",
-	"FallAnimation",
-	"ClimbAnimation",
-	"SwimAnimation",
-	"MoodAnimation",
-}
 
 local AvatarService = {}
 
-local descriptions: { [Player]: HumanoidDescription } = {}
 local outfits: { [Player]: string } = {}
+local loaded: { [Player]: boolean } = {}
 
--- Under-suit (AvatarConfig.UnderSuit): paint the body parts in the class colour and strip the classic clothing, so the
--- gaps between the rigid pieces show armour padding, not the player's skin or shirt. Safe to call again.
+-- Under-suit (AvatarConfig.UnderSuit): paint the body parts in the class colour and strip any classic clothing, so no
+-- bare body shows. Safe to call again.
 function AvatarService.ApplyUnderSuit(character: Model, outfitName: string)
 	local suit = AvatarConfig.UnderSuit
 	local color = suit.Colors[outfitName]
@@ -72,15 +62,30 @@ function AvatarService.ApplyUnderSuit(character: Model, outfitName: string)
 	end
 end
 
--- Take off the outfit the character wears (pieces tagged with ItemAttribute) and weld the named one on.
-local function wearOutfit(character: Model, outfitName: string)
-	character:WaitForChild("Humanoid")
+-- The armour set for a class, or nil while none is built (folder or set missing, or empty).
+local function armourSet(outfitName: string): Instance?
+	local folder = ServerStorage:FindFirstChild(AvatarConfig.OutfitsFolder)
+	local set = folder and folder:FindFirstChild(outfitName)
+	if set and #set:GetChildren() > 0 then
+		return set
+	end
+	return nil
+end
+
+-- Weld a class's armour pieces onto a body (player character or NPC). Pieces already worn (ItemAttribute) come off
+-- first. Returns how many were welded.
+function AvatarService.Dress(character: Model, outfitName: string): number
 	for _, child in character:GetChildren() do
 		if child:GetAttribute(AvatarConfig.ItemAttribute) then
 			child:Destroy()
 		end
 	end
-	for _, source in ServerStorage[AvatarConfig.OutfitsFolder][outfitName]:GetChildren() do
+	local set = armourSet(outfitName)
+	if not set then
+		return 0
+	end
+	local count = 0
+	for _, source in set:GetChildren() do
 		local part = character:WaitForChild(source:GetAttribute("Part")) :: BasePart
 		local offset: CFrame = source:GetAttribute("Offset")
 		local piece = source:Clone() :: BasePart
@@ -93,7 +98,15 @@ local function wearOutfit(character: Model, outfitName: string)
 		weld.Part0, weld.Part1, weld.C0 = part, piece, offset
 		weld.Parent = piece
 		piece.Parent = character
+		count += 1
 	end
+	return count
+end
+
+-- Class attribute + armour (if any) + under-suit.
+local function wearOutfit(character: Model, outfitName: string)
+	character:WaitForChild("Humanoid")
+	AvatarService.Dress(character, outfitName)
 	AvatarService.ApplyUnderSuit(character, outfitName)
 	character:SetAttribute(AvatarConfig.OutfitAttribute, outfitName)
 end
@@ -106,59 +119,39 @@ function AvatarService.SetOutfit(player: Player, outfitName: string)
 	end
 end
 
-local function plainBody(): HumanoidDescription
-	local blocky = Instance.new("HumanoidDescription")
+-- The locked body as a new HumanoidDescription (the caller owns it). Nothing comes from any user's avatar.
+function AvatarService.Body(): HumanoidDescription
+	local description = Instance.new("HumanoidDescription")
+	for field, value in AvatarConfig.Body do
+		description[field] = value
+	end
 	for field, value in AvatarConfig.Scales do
-		blocky[field] = value
+		description[field] = value
 	end
 	for _, field in COLOR_FIELDS do
-		blocky[field] = AvatarConfig.FallbackSkin
+		description[field] = AvatarConfig.Skin
 	end
-	return blocky
-end
-
--- The player's own avatar on the blocky body: a fresh description (body parts 0 = blocky) with the kept fields copied.
-function AvatarService.Blocky(userId: number): HumanoidDescription
-	local blocky = plainBody()
-	local ok, own = pcall(Players.GetHumanoidDescriptionFromUserIdAsync, Players, userId)
-	if not ok then
-		warn(`[AvatarService] avatar of {userId} unreadable, plain blocky body: {own}`)
-		return blocky
+	local accessories = {}
+	for _, accessory in AvatarConfig.Accessories do
+		table.insert(accessories, {
+			AssetId = accessory.AssetId,
+			AccessoryType = accessory.AccessoryType,
+			IsLayered = false,
+		})
 	end
-	local keep = AvatarConfig.Keep
-	if keep.Colors then
-		for _, field in COLOR_FIELDS do
-			blocky[field] = own[field]
-		end
-	end
-	if keep.Face then
-		blocky.Face = own.Face
-	end
-	if keep.Clothing then
-		for _, field in CLOTHING_FIELDS do
-			blocky[field] = own[field]
-		end
-	end
-	if keep.Accessories then
-		blocky:SetAccessories(own:GetAccessories(true), true)
-	end
-	if keep.Animations then
-		for _, field in ANIMATION_FIELDS do
-			blocky[field] = own[field]
-		end
-	end
-	own:Destroy()
-	return blocky
+	description:SetAccessories(accessories, true)
+	return description
 end
 
 function AvatarService.Respawn(player: Player)
-	local description = descriptions[player]
-	if not description or player.Parent ~= Players then
+	if not loaded[player] or player.Parent ~= Players then
 		return
 	end
+	local description = AvatarService.Body()
 	player:LoadCharacterWithHumanoidDescriptionAsync(description)
-	-- The description's clothing and colours can land after CharacterAdded ran wearOutfit: paint the suit again now
-	-- that the character is fully loaded.
+	description:Destroy()
+	-- The description's colours can land after CharacterAdded ran wearOutfit: paint the suit again now that the
+	-- character is fully loaded.
 	local character, outfit = player.Character, outfits[player]
 	if character and outfit then
 		AvatarService.ApplyUnderSuit(character, outfit)
@@ -184,7 +177,7 @@ local function watchDeath(player: Player, character: Model)
 end
 
 local function onPlayerAdded(player: Player)
-	outfits[player] = AvatarConfig.DefaultOutfit
+	outfits[player] = AvatarConfig.DefaultClass
 	player.CharacterAdded:Connect(function(character)
 		watchDeath(player, character)
 		wearOutfit(character, outfits[player])
@@ -195,7 +188,7 @@ local function onPlayerAdded(player: Player)
 	if player.Parent ~= Players then
 		return
 	end
-	descriptions[player] = AvatarService.Blocky(player.UserId)
+	loaded[player] = true
 	AvatarService.Respawn(player)
 end
 
@@ -203,12 +196,8 @@ function AvatarService.Start()
 	Players.CharacterAutoLoads = false
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player)
-		local description = descriptions[player]
-		descriptions[player] = nil
+		loaded[player] = nil
 		outfits[player] = nil
-		if description then
-			description:Destroy()
-		end
 	end)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)

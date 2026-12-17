@@ -1750,3 +1750,34 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
 - Plan items: 1 is reopened. Item 22 (Atlas, piece 1464) locks every player, respawn and shopkeeper to ONE real R15 model, parks ClassOutfits in `ServerStorage.DF3_ParkedPass3`, and exports the base to `art/armor/r15/reference/` (r15_model.json and the part meshes). Item 23 (Rook, piece 1465, starts after Atlas) rebuilds the armour on that model, Ironbound first as the demo, judged in Studio under DF3 lighting.
 - `art/armor/blocky/` and `r15_blocky_official.json` are retired as design references. Forge's gorget is moot.
 - Lesson: the body itself has to read well before any armour goes on it. Check the base character in game lighting first.
+## Session 22u (2026-12-17): every character locked to ONE R15 body (Atlas, run 887), place v101
+- Chandler rejected the blocky R15 body and the pass-3 rigid sets ("look like shit"). **Every player, respawn and
+  shopkeeper now loads the same R15 body**: Roblox's free **Man** bundle (238), body parts 86500008 (torso) /
+  86500054 / 86500036 (arms) / 86500064 / 86500078 (legs), head 10725826963 (Man Face dynamic head), hair 62234425.
+  The scales are BodyType 1 and Proportion 0 (Rthro normal), with Height/Width/Depth/Head 0.95. Hip height is 2.75,
+  about 6.3 studs tall.
+  - Classic Male v2 (Dennis) was tried first, but on screen it is the boxy classic shape.
+  - NeoClassic Male v2 is boxy too, and ROBLOX Boy is a child body. Man is the proportionate one.
+- `AvatarConfig` has the body ids, scales and Skin, the armour folder `ClassArmour` (it doesn't exist yet, so no armour
+  is worn) and `DefaultClass` (it was `DefaultOutfit`; the class must stay because combat, weapons and gear read it).
+- `AvatarService.Body()` builds the locked HumanoidDescription; it replaces `Blocky(userId)`, which read the user's
+  avatar. Nothing is read from the user's avatar at all. `AvatarService.Dress(model, class)` welds the armour and
+  does nothing while the folder is empty. ShopService keepers use `Body()` + `Dress`; ShopConfig `Look.Skin` is gone.
+- **Gotcha: the place's avatar height cap** clamps this body to 0.969 on players
+  (LoadCharacterWithHumanoidDescriptionAsync) but not on NPCs (CreateHumanoidModelFromDescription). So the scales are
+  locked at 0.95, under the cap. Measured: player = respawn = keeper, part for part.
+- **Gotcha: these rigs use AnimationConstraint joints, not Motor6D** (Roblox's avatar joint upgrade). Anything that
+  looks for Motor6D on the new body finds none.
+- Parked, not deleted: `ServerStorage.ClassOutfits` and `Workspace.ClassOutfitMannequins` are now under
+  `ServerStorage.DF3_ParkedPass3`. Forge's gorget stays unwired.
+- **Armour base exported** to `art/armor/r15/reference/` (README there):
+  - `r15_model.json`: parts, joints, attachments, rest CFrames.
+  - `parts/*.obj` at true size.
+  - `r15_body_rest.obj`.
+  - The dynamic head can't be read through EditableMesh ("no permission"), so it is exported as its exact bounding box.
+  - Rebuild with `tools/studio_import/export_r15_reference.luau`.
+- Shots: `docs/shots/r15_lock/` (PC + iPhone 13 landscape: front, back, shopkeeper, walking, jumping). For third-person
+  shots, turn AutoRotate off (the camera lock turns the body to face the camera) and force LocalTransparencyModifier
+  to 0 (first person hides the body).
+- TODO (Rook, item 23): build the armour on this body into `ServerStorage.ClassArmour/<Class>` (attributes Part and
+  Offset). The Man smirk face is cartoony: a helm covers it, or swap `AvatarConfig.Body.Head` (and re-export).

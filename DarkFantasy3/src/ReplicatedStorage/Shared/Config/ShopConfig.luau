@@ -52,7 +52,7 @@ return {
 			},
 			Stand = Vector3.new(-82.7, 6.62, 61),
 			Face = Vector3.new(1, 0, 0), -- toward the forge arch (east, the square)
-			Look = { Skin = rgb(196, 140, 104), Outfit = "Ironbound" }, -- Outfit = a ServerStorage.ClassOutfits set
+			Look = { Outfit = "Ironbound" }, -- Outfit = a class: its under-suit colour and armour (AvatarService.Dress)
 		},
 		Apothecary = {
 			Menu = "Apothecary",
@@ -62,7 +62,7 @@ return {
 			Stock = { "HealthDraught", "ManaTincture" },
 			Stand = Vector3.new(-30, 7.11, 122),
 			Face = Vector3.new(0, 0, -1), -- over the counter to the door (north, the square)
-			Look = { Skin = rgb(226, 190, 160), Outfit = "Wizard" },
+			Look = { Outfit = "Wizard" },
 		},
 		Inn = {
 			Menu = "Inn",
@@ -71,9 +71,8 @@ return {
 			Modes = { "Rest" },
 			Stand = Vector3.new(37, 7, 142.5),
 			Face = Vector3.new(0, 0, -1), -- across the bar to the hall
-			-- (Skin only drew a bare default body with the classic face under the tavern's warm light - release
-			-- playtest run 828.) The Rogue set: leather, cloak and hood, with its under-suit.
-			Look = { Skin = rgb(210, 160, 120), Outfit = "Rogue" },
+			-- The Rogue under-suit (dark oiled leather); its armour once rebuilt.
+			Look = { Outfit = "Rogue" },
 			Rest = { Price = 10 }, -- refills health and mana
 		},
 	},

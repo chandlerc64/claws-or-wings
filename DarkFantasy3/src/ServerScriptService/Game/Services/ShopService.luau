@@ -10,13 +10,12 @@
 	Gold and items move only through InventoryService (AddGold / Give / Take), so everything lands in the profile.
 	Results reach the player as a NotifyService toast; the window repaints from the data snapshot.
 
-	Keepers: blocky R15 bodies (AvatarConfig scales) in Workspace[ShopConfig.Folder], root anchored on the floor
-	under Stand, facing Face, wearing a ServerStorage.ClassOutfits set when Look.Outfit names one. They loop the
+	Keepers: the locked R15 body (AvatarService.Body) in Workspace[ShopConfig.Folder], root anchored on the floor
+	under Stand, facing Face, in the class suit (and armour, once rebuilt) that Look.Outfit names. They loop the
 	idle and wave at a player who walks up (ShopConfig.Greet).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.ShopConfig)
 local TutorialConfig = require(ReplicatedStorage.Shared.Config.TutorialConfig)
@@ -152,29 +151,9 @@ end
 
 -- Keepers ----------------------------------------------------------------------------------------------------
 
-local function body(look): HumanoidDescription
-	local description = Instance.new("HumanoidDescription")
-	for field, value in AvatarConfig.Scales do
-		description[field] = value
-	end
-	for _, field in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
-		description[field] = look.Skin
-	end
-	return description
-end
-
--- The ClassOutfits pieces carry their body part (attribute Part) and the weld offset (attribute Offset).
+-- The keeper wears its class's armour (none while it is being rebuilt) and under-suit, like a player of that class.
 local function dress(model: Model, set: string)
-	for _, source in ServerStorage.ClassOutfits[set]:GetChildren() do
-		local piece = source:Clone()
-		local part = model[piece:GetAttribute("Part")]
-		piece.Anchored = false
-		piece.CFrame = part.CFrame * piece:GetAttribute("Offset")
-		local weld = Instance.new("Weld")
-		weld.Part0, weld.Part1, weld.C0 = part, piece, piece:GetAttribute("Offset")
-		weld.Parent = piece
-		piece.Parent = model
-	end
+	AvatarService.Dress(model, set)
 	AvatarService.ApplyUnderSuit(model, set)
 end
 
@@ -187,7 +166,9 @@ local function play(animator: Animator, id: string, looped: boolean): AnimationT
 end
 
 local function build(key: string, def, folder: Folder): Model
-	local model = Players:CreateHumanoidModelFromDescription(body(def.Look), AvatarConfig.RigType)
+	local description = AvatarService.Body() -- the one locked R15 body every character uses
+	local model = Players:CreateHumanoidModelFromDescription(description, AvatarConfig.RigType)
+	description:Destroy()
 	model.Name = key
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	humanoid.DisplayName = def.Name

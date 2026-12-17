@@ -45,6 +45,7 @@ return {
 	-- Title is the fallback: each kit sends its own (Kits[k].ClearedTitle).
 	Results = {
 		Menu = "Results",
+		CloseBeforeReturn = 0.4, -- seconds before the return portal the window closes (it opens after the banner; run 884 2-player check: closing at ReturnIn - 3 left it up only 2.3 s)
 		Title = "CRYPT CLEARED",
 		Cards = {
 			Gold = { Label = "GOLD", Icon = "CoinStack", Value = "+%s" },
@@ -67,7 +68,7 @@ return {
 
 	GatherTime = 5, -- seconds a new group waits for the rest of its party at the gate
 	MaxPlayers = 10,
-	ReturnDelay = 8, -- seconds between the boss dying and everyone being sent back
+	ReturnDelay = 10, -- seconds between the boss dying and everyone being sent back (banner ~2.9 s, then ~6.7 s of Results)
 	EmptyGrace = 4, -- seconds a run with nobody inside survives (a player mid-teleport is not "inside" yet)
 	CheckEvery = 1, -- seconds between membership checks
 

@@ -1,7 +1,7 @@
 --[[
 	ClassService - saves each player's class pick (ClassConfig) and dresses them in it. On load a saved class is worn
 	through AvatarService.SetOutfit (which sets the character attribute combat, weapons and gear follow); without one
-	the player wears AvatarConfig.DefaultOutfit until they pick. ClassPick { Class } is refused inside a dungeon run.
+	the player wears AvatarConfig.DefaultClass until they pick. ClassPick { Class } is refused inside a dungeon run.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
