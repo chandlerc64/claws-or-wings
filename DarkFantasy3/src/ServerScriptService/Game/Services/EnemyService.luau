@@ -658,7 +658,7 @@ function Enemy:lunge(aimAt: Vector3)
 	local distance = math.clamp(offset.Magnitude - 2.5, 0, attack.Lunge)
 	if self.room then
 		-- a lunge never carries it out of its room
-		local stop = self:clampToRoom(self.root.Position + dir * distance, Config.Leash.Inset)
+		local stop = self:clampToRoom(self.root.Position + dir * distance, Config.Leash.LungeInset)
 		distance = math.min(distance, math.max(0, flat(stop - self.root.Position):Dot(dir)))
 	end
 	send({ Kind = "Lunge", Target = self.model })

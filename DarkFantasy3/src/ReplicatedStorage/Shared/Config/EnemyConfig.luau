@@ -43,6 +43,7 @@ return {
 	Leash = {
 		Margin = 1, -- studs past the room's walls that still count as inside (the doorway sill)
 		Inset = 1.5, -- studs inside the walls an enemy moves to when its target is at or past the wall
+		LungeInset = 3.5, -- a lunge ends this far inside the walls (it slides about 2 studs after the push stops)
 		Stray = 4, -- studs outside its room an enemy may be pushed before it turns for home at once
 		GiveUp = 3, -- seconds a target may stay outside the room (or a provoker keep shooting in) before it walks home
 		Heal = false, -- heal on reaching home after a room give-up (the area leash still heals)
