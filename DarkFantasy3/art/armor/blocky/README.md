@@ -105,3 +105,19 @@ blender -b -P hood_shadow.py -- build Wizard Rogue ; blender -b -P hood_shadow.p
 blender -b -P pass3_preview.py -- <Set> <tag> ; ... -- sheet     # renders/ArmorPass3_<Set>.png, ArmorPass3_all.jpg
 python glb_stat.py export/Ironbound export/Wizard export/Rogue --json renders/armor_pass3_stats_after.json
 ```
+
+## Helm detail (2026-12-17): Ironbound visor slit (`helm_detail.py`)
+
+The Ironbound helm read as a blank block in close shots. `fit_blocky.py fit` now calls `helm_detail.apply()` on
+`IB_Helm` after fitting, so a normal `fit` + `bake Ironbound` rebuilds it. What it adds:
+
+- A real eye slit (x ±0.60, z 4.58-4.765) and a breath slot (T, x ±0.075, z 4.42-4.60), cut with bisect +
+  face delete (an exact boolean cut nothing on this multi-shell mesh and shifted material slots).
+- A matte black `IB_Slit` backer about 0.05 behind the face, plus black reveal walls, so the slit has depth. It has no emission and doesn't glow.
+- A riveted brow band (9 rivets) above the slit, a sill strip below it, worn pale rim edges, and a low keel on the crown.
+- Asserts: tris stay under `MESH_TRIS` 19500 (so no Head_2 split; now 19003) and the bbox drift stays under 1e-4, so the GLB
+  c/s and `outfit_data` fit are unchanged.
+
+Run order: `fit`, then `bake Ironbound`, then `git checkout` every Ironbound GLB except `Ironbound_Head_1.glb` if only the helm
+should ship. Preview: `blender -b ... -P helm_preview.py -- <export_dir> <tag>`, then `python helm_preview.py sheet` writes
+`renders/IronboundHelm_before_after.png`.

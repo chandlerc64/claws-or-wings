@@ -657,6 +657,10 @@ function Run:join(player: Player)
 		NotifyService.Send(player, "That run is full.", "Warning")
 		return
 	end
+	local previous = runOf[player]
+	if previous and previous ~= self then
+		previous:leave(player, "Moved") -- StartRun (admin/tests) can move a player straight from one run to another
+	end
 	self.members[player] = os.clock()
 	runOf[player] = self
 	player:SetAttribute("DungeonRun", self.id)
@@ -681,7 +685,7 @@ function Run:leave(player: Player, why: string?)
 	if runOf[player] == self then
 		runOf[player] = nil
 	end
-	if player.Parent then
+	if player.Parent and runOf[player] == nil then -- not if the player already belongs to another run
 		player:SetAttribute("DungeonRun", nil)
 		player:SetAttribute("DungeonKit", nil)
 		if not self.cleared then
