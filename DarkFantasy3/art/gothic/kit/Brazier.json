@@ -1,0 +1,49 @@
+{
+ "piece": "Brazier",
+ "about": "iron tripod brazier with a heaped coal bed, flame cards and a warm light",
+ "tris_total": 2026,
+ "meshparts": {
+  "Brazier_Ember": 448,
+  "Brazier_FlameCard": 28,
+  "Brazier_Iron": 710,
+  "Brazier_Soot": 840
+ },
+ "size_studs": [
+  3.94,
+  3.85,
+  5.34
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    1.85,
+    -0.0
+   ],
+   "size": [
+    3.2,
+    3.7,
+    3.2
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    0.0,
+    4.6,
+    -0.0
+   ],
+   "color": [
+    255,
+    140,
+    56
+   ],
+   "range": 26,
+   "brightness": 2.2,
+   "kind": "int"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

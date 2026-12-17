@@ -1,0 +1,45 @@
+{
+ "piece": "Pillar_Broken",
+ "about": "clustered gothic column snapped at ~10 studs, ragged break, fallen drum and chips",
+ "tris_total": 2212,
+ "meshparts": {
+  "Pillar_Broken_Limestone": 1428,
+  "Pillar_Broken_Moss": 476,
+  "Pillar_Broken_StoneAtlas": 308
+ },
+ "size_studs": [
+  9.97,
+  8.37,
+  10.04
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    4.941,
+    -0.0
+   ],
+   "size": [
+    3.0,
+    9.883,
+    3.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    5.2,
+    1.1,
+    -0.8
+   ],
+   "size": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "yaw_deg": 22.92
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

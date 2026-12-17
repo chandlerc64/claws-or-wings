@@ -1,0 +1,47 @@
+{
+ "piece": "Gate_Iron",
+ "about": "double wrought-iron gate between ashlar piers (10 high, 9-stud opening), one leaf ajar",
+ "tris_total": 3374,
+ "meshparts": {
+  "Gate_Iron_GrimeBase": 6,
+  "Gate_Iron_GrimeStreak": 4,
+  "Gate_Iron_Iron": 2576,
+  "Gate_Iron_Limestone": 232,
+  "Gate_Iron_StoneAtlas": 556
+ },
+ "size_studs": [
+  14.4,
+  3.48,
+  11.55
+ ],
+ "colliders": [
+  {
+   "pos": [
+    -5.7,
+    5.0,
+    -0.0
+   ],
+   "size": [
+    2.4,
+    10.0,
+    2.4
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    5.7,
+    5.0,
+    -0.0
+   ],
+   "size": [
+    2.4,
+    10.0,
+    2.4
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

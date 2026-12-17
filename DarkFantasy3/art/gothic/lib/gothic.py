@@ -23,7 +23,7 @@ import kit, props
 from kit import M, stone_cell, decal, face_stone
 
 # materials this set adds (registered at runtime by build_gothic.py / any scene that uses the set)
-STUDS = {"Limestone": 6.0, "Sacking": 2.5, "Hay": 3.0, "Banner": 1.0, "WaxOld": 1.2}
+STUDS = {"Limestone": 6.0, "Sacking": 2.5, "Hay": 3.0, "Banner": 1.0, "WaxOld": 1.2, "Moss": 2.0}
 ALPHA = {"Banner"}
 OPEN = {"Banner"}
 ROBLOX = {
@@ -31,6 +31,7 @@ ROBLOX = {
     "Sacking": "SurfaceAppearance, burlap", "Hay": "SurfaceAppearance, straw",
     "Banner": "SurfaceAppearance AlphaMode Transparency, MeshPart DoubleSided = true, CastShadow on",
     "WaxOld": "SurfaceAppearance, old tallow wax",
+    "Moss": "SurfaceAppearance, cushion moss tufts (CanCollide off)",
 }
 
 
@@ -137,6 +138,9 @@ def pillar_broken(A, seed=1):
     for i in range(9):
         a = rnd.uniform(-1.2, 1.4); d = rnd.uniform(2.4, 6.5); s = rnd.uniform(0.25, 0.8)
         rough_block(A, rnd, (math.cos(a) * d, math.sin(a) * d, s * 0.3), (s * 1.3, s, s * 0.7), yaw=rnd.uniform(0, 3), tilt=(J(rnd, 0.3), J(rnd, 0.3)))
+    for i in range(7):                               # moss in the shade of the base
+        a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(2.2, 2.9)
+        moss_tuft(A, rnd, math.cos(a) * d, math.sin(a) * d, 0.0, rnd.uniform(0.35, 0.8))
     A.collider((0, 0, top_core / 2), (3.0, 3.0, top_core))
     A.collider((5.2, 0.8, 1.1), (2.2, 2.2, 2.2), yaw=0.4)
 
@@ -182,6 +186,9 @@ def ruin_wall_end(A, seed=2, L=12.0, T=4.0, H=14.0):
         if pi0[0] < 0.0:
             kit.wedge_stone(A, [pi1, pi0, po0, po1], T, rnd, out_d=0.35, in_d=0.35)
     rubble_pile(A, seed + 7, r=3.6, cx=L + 1.0, cy=T / 2, n=30)
+    for i in range(8):                               # moss along the damp foot, both faces
+        y = rnd.choice((-1.0 - rnd.uniform(0, 0.5), T + 0.4 + rnd.uniform(0, 0.5)))
+        moss_tuft(A, rnd, rnd.uniform(0.0, L * 0.7), y, 0.0, rnd.uniform(0.4, 0.9))
     A.collider((L * 0.4, T / 2, H * 0.4), (L * 0.8, T, H * 0.8))
 
 
@@ -207,6 +214,9 @@ def rubble_pile(A, seed=3, r=4.5, cx=0.0, cy=0.0, n=55):
     A.push(M((cx - r * 0.4, cy + r * 0.25, hmax * 0.4), rz=-0.5, ry=0.5))
     kit.wedge_stone(A, [(-0.4, 0.0), (0.4, 0.0), (0.6, 1.1), (-0.6, 1.1)], 0.9, rnd, out_d=0.0, in_d=0.0)
     A.pop()
+    for i in range(int(r * 1.5)):                  # moss creeping over the settled edge of the heap
+        a = rnd.uniform(0, 2 * math.pi); d = r * rnd.uniform(0.7, 1.0)
+        moss_tuft(A, rnd, cx + math.cos(a) * d, cy + math.sin(a) * d, hmax * 0.9 * max(0.0, 1 - (d / r) ** 1.6) * 0.5, rnd.uniform(0.3, 0.7))
     A.collider((cx, cy, hmax * 0.4), (r * 1.6, r * 1.6, hmax * 0.8))
 
 
@@ -297,6 +307,14 @@ def gate_iron(A, seed=5):
             A.box("Iron", (hx - 0.05 * (1 if hx < 0 else -1), 0, zz), (0.3, 0.3, 0.45), bev=0.04)
     A.box("StoneAtlas", (0, 0, 0.08), (9.0, 1.6, 0.25), bev=0.05, cell=rnd.randrange(12, 16))   # worn threshold
     decal(A, "GrimeBase", -4.5, 4.5, 0.4, 0.0, y=-0.82)
+
+
+def moss_tuft(A, rnd, x, y, z=0.0, r=0.6):
+    """a low cushion of moss: a squashed, lumpy dome (shaded joints, wall feet, rubble)."""
+    h = r * rnd.uniform(0.18, 0.32)
+    prof = [(r * rnd.uniform(0.95, 1.08), 0.0), (r * 0.9, h * 0.45), (r * 0.6, h * 0.9), (0.02, h)]
+    A.lathe("Moss", prof, segs=10, center=(x, y, z - 0.03), lean=(J(rnd, 0.1), J(rnd, 0.1)), rot=(0, 0, rnd.uniform(0, 3)),
+            cap_bot=False)
 
 
 # ------------------------------------------------------------------ 6. brazier

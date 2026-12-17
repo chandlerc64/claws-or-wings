@@ -5,22 +5,35 @@ Made by script in Blender 5.2: every mesh is custom geometry. The surfaces are l
 1 Blender unit = 1 stud, Z up, and the scale is true: a character is 5.5–6 studs, doors are 8x5 and ceilings
 are 12–14 (1 stud ≈ 0.3 m).
 
-## Photoreal pass (December 2026)
+## Gothic pass (December 2026)
 
-- **Stone and cobbles:** natural grey-brown fieldstone from rock scans. Each stone picks one of 16 atlas cells,
-  so no two neighbours repeat. Stones near the ground use the damp, mossy cells, and moss sits only in the
-  joints and at the base. Grime darkens the stone edges. Every stone is a separate bevelled block.
-- **Mortar, slate, terracotta:** natural tones. The mortar comes from a mud scan, so it isn't flat grey.
-- **Timber, plaster, planks:** old-plank and worn-plaster scans with wide roughness ranges. Alpha decals add
-  dirt at the base of every timber storey and water streaks under each window and the head plate
-  (`GrimeBase`, `GrimeStreak`).
-- **Hearth:** four bark logs with charred end grain and an ember bed of 70 lumps. The flames are 17 crossed,
-  leaning emissive cards (`FlameCard`, an RGBA sheet of 4 flames) in a soot-black firebox, with two warm lights.
-- **Glass:** amber leaded glass (`AmberGlass` maps) shared by `WindowGlow` (emission 0.85) and `LampGlass`
-  (1.6). It is still a separate material, so Roblox can make it Neon or swap it.
-- **Caps:** the mushroom cap is a lumpy, asymmetric cap with a curled lip, 96 gills, veil scales and a cracked
-  fungal skin with subsurface. The witch-hat cap is in slate.
-- **Props:** `Prop_Crates` (battened, braced crate stack) and `Prop_Cart` (spoked, iron-tyred hand cart).
+Brief: Dark Souls-level density and a heavy, lived-in gothic look, on the dark-fantasy side of the line and not the
+Halloween side (ART_DIRECTION v2 sections 2 and 8, plus Atlas's de-Halloween notes).
+
+- **Walls:** cold blue-grey limestone ashlar, 3.5 studs thick. `kit.stone_wall(..., plinth=True, strings=(7,),
+  cornice=True)` adds a battered plinth with a wet, mossy foot, a moulded string course with an undercut drip, and
+  a corbelled cornice. Grime streaks run down under every ledge (`kit.mouldings`).
+- **Openings:** every arch is a two-centred pointed (lancet) arch, with radial voussoirs meeting at an apex
+  joint, a hood moulding and label stops.
+  - Windows sit in deep reveals with simple stone tracery: a mullion, two sub-lancets, and an oculus with
+    quatrefoil cusps.
+  - Doors are oversized (7 x 13 and 8 x 13) with iron-strapped plank leaves.
+  - Lit windows (`WindowGlow`) are dim and few. Unlit rooms get `WindowDark`, a smoky glass that catches the moon.
+- **Break-up:** `kit.buttress` is a stepped buttress with two set-back stages and sloped weatherings.
+- **Roofs and caps:** steep slate roofs and slate dormers. `kit.cap_spire` is a tall slate spire on a stone
+  eaves ring with four pinnacles and an iron finial. It replaces the storybook mushroom and witch-hat caps
+  (`Cap_Mushroom`, `Cap_WitchHat` and `Roof_Terracotta` are removed from the kit).
+- **Palette:** cool grey stone, teal moss in the damp cells, cold slate, dark timber, a cooler plaster. The
+  night grade is cold blue, not violet. The moon disc is small and pale (emission 0.6).
+- **The Gilded Raven:**
+  - ground storey: ashlar, buttressed bays, lancet windows (8 of 14 dimly lit, the rest dark glass), the 8 x 13 front door standing open
+    onto the warm hall;
+  - upper storey: timber, jettied over the cornice;
+  - roof: slate at 50 deg;
+  - tower: a round ashlar tower with the spire on the NE front corner.
+- **Dressing set:** `../gothic/` (broken pillar, ruined wall end, rubble, iron fence and gate, brazier, lantern
+  bracket, tattered banner, stores, candle group, moss tufts). `build_tavern.py` uses it for the eye-level
+  street shot.
 
 ## Rebuild
 
@@ -29,8 +42,10 @@ blender -b --factory-startup --python-exit-code 1 -P textures/fetch_scans.py   #
 python textures/make_textures.py      # PBR sets -> textures/*.png + texture_report.json
 python textures/make_manifest.py      # -> materials.json
 blender -b --factory-startup --python-exit-code 1 -P build_kit.py      # kit/*.fbx|json, Kit.blend, renders/kit  (KIT_SAMPLES, KIT_ONLY)
-blender -b --factory-startup --python-exit-code 1 -P build_tavern.py   # tavern/*, renders/tavern  (TAV_SAMPLES, TAV_SHOTS, TAV_EXP_EXT, TAV_EXP_INT)
+blender -b --factory-startup --python-exit-code 1 -P build_tavern.py   # tavern/*, renders/tavern  (TAV_SAMPLES, TAV_SHOTS, TAV_RES, TAV_GLOW, TAV_MIST, TAV_MOON_AZ/EL, TAV_EXP_EXT/INT)
+python textures/make_window_dark.py  # WindowDark maps (after make_textures.py)
 python compose_sheets.py [ref.png photo.jpg "credit"]                  # KitSheet.png, TavernSheet.png (+ _compare/, gitignored)
+python check_frame.py renders/tavern/street_eye.png                    # section 8 numbers: shadow %, black %, violet %, warm %, cool shadows
 ```
 
 `fetch_scans.py` uses only urllib, so plain Python can run it too. Both build scripts run a validation pass
@@ -41,10 +56,12 @@ closed shell (Roblox culls back faces).
 
 The renders show the assets in a night street that is **not** exported:
 
-- a violet-graded night HDRI (Poly Haven `qwantani_night_puresky`, CC0) with a moon key light and a textured
-  moon disc;
+- a cold blue-graded night HDRI (Poly Haven `qwantani_night_puresky`, CC0) with a low moon key light behind the
+  buildings and a small, pale moon disc;
 - a wet street: a dirt slab and cobble tiles with puddles, plus a ring of dark hills;
-- render-only clutter around the tavern: crate stacks, a cart and barrels;
+- the street dressing in front of the tavern, built from the gothic set and town props: three clusters (the
+  door; the east yard under the tower; the square) and about 95 loose clutter pieces plus moss tufts along the
+  wall foot, the step kerb and the ruin;
 - a thin mist volume outside and a smoke volume in the hall for interior shots.
 
 In-game, use the Roblox lighting, atmosphere and the exported kit pieces (cobbles, crates, cart, lanterns) to
@@ -56,12 +73,14 @@ renders.
 | Path | What |
 |---|---|
 | `lib/hm.py` | mesh core: chamfered slabs, panels with holes, lathe, tube; one mesh per material; materials; FBX export; collider and light JSON |
-| `lib/kit.py` | building parts: fieldstone walls, voussoir arches, windows, doors, timber storey with grime decals, roofs, gable ends, dormers, chimneys, witch-hat and mushroom caps, round tower, cobbles, lantern post |
+| `lib/kit.py` | building parts: ashlar walls with plinth / string course / cornice, lancet arches with voussoirs and hood moulds, tracery windows, strapped doors, buttresses, timber storey with grime decals, slate roofs, gable ends, dormers, chimneys, round tower, slate spire with pinnacles, cobbles, lantern post |
 | `lib/props.py` | furniture and clutter: tables, benches, card table, bar, back bar, kegs, chandelier, sconce, hearth with fire, stage, stairs, railing, bed, chest, crates, cart |
 | `lib/nightrender.py` | night render setup (Cycles): HDRI, moon, street, puddles, hills, volumes |
-| `kit/` | 20 pieces: `<Piece>.fbx` + `<Piece>.json` (tris, MeshParts, size, colliders, lights), `Kit.blend` |
+| `lib/kitrun.py` | shared build / validate / export / render loop for kit pieces (used by `build_kit.py` and `../gothic/build_gothic.py`) |
+| `kit/` | 19 pieces: `<Piece>.fbx` + `<Piece>.json` (tris, MeshParts, size, colliders, lights), `Kit.blend` |
 | `tavern/` | `GildedRaven.fbx/.json/.blend` |
-| `renders/` | `kit/*.png`, `kit/KitSheet.png`, `tavern/*.png`, `tavern/TavernSheet.png` |
+| `renders/` | `kit/*.png`, `kit/KitSheet.png`, `tavern/street_eye.png` (the eye-level street shot), `tavern/*.png`, `tavern/TavernSheet.png` |
+| `check_frame.py` | measures a render against section 8's numbers |
 | `materials.json` | material name -> texture files (or the material it borrows maps from), studs per tile, emissive and alpha flags, Roblox notes |
 
 ## Importing into Roblox
@@ -74,6 +93,7 @@ import:
 2. **Add the surfaces.** Give each MeshPart a SurfaceAppearance using the maps that `materials.json`
    lists under its material suffix.
    - `maps_from` means the material borrows another set's maps (`WindowGlow` and `LampGlass` use `AmberGlass`).
+     `WindowDark` has its own maps.
    - `alpha: true` materials (`FlameCard`, `GrimeStreak`, `GrimeBase`) need `AlphaMode = Transparency`.
    - Emissive materials follow their `roblox` note: the amber glass keeps its SurfaceAppearance with a
      PointLight inside, and `FlameCard` pairs with a Fire or ParticleEmitter at the hearth for motion.
@@ -95,10 +115,11 @@ import:
 
 ## Sizes
 
-- **Tavern:** footprint 64x52, inside hall 60x48, ground storey 16 high, eave 28, ridge about 57.
+- **Tavern:** footprint 64x52, walls 3.5 thick, inside hall 57x45, ground storey 16 high, eave 28, ridge 59,
+  tower 44 + spire 29.6 (top about 74).
 - **Tavern interior:** hearth, L-shaped bar with a back bar, 6 long tables with benches, 2 card tables,
   bard stage, 25-stud stair to the gallery, 5 inn rooms off the gallery, 3 candle chandeliers.
-- **Tavern totals:** TAVERN_TOTALS
+- **Tavern totals:** 309,336 tris in 37 MeshParts (largest 19,950, auto-split under 20,000), 169 colliders, 84 lights.
 - **Kit pieces:** sizes are in each `kit/<Piece>.json`.
 
 ## Texture sources (CC0, no attribution required; listed anyway)

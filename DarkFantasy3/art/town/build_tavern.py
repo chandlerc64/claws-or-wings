@@ -1,10 +1,14 @@
 """build_tavern.py - The Gilded Raven, Hollowmere's tavern (Dark Fantasy 3 social hub), built from the town kit.
 
-Footprint 64 x 52 studs outside (walls 2 thick) -> hall 60 x 48 inside.  Front door on the NORTH wall (+Y), facing the
-market square.  Ground storey fieldstone (16 high, stone inside too), timber-frame upper storey (12), steep terracotta
-roof (ridge along X), open hall to the roof trusses, south third has an upper floor at z=16 (5 inn rooms behind a railed
-walkway) with the bar under it; hearth on the west wall, stairs along the east wall, bard stage in the NE corner,
-6 long tables + 2 card tables, 3 candle chandeliers.  A round tower with a witch-hat cap stands on the NE corner.
+GOTHIC PASS (ART_DIRECTION v2 + Atlas's de-Halloween notes): footprint 64 x 52 studs outside, ashlar walls 3.5 thick
+-> hall 57 x 45 inside.  Front door (an oversized 8 x 13 lancet with an iron-strapped leaf) on the NORTH wall (+Y),
+facing the market square.  Ground storey: cold limestone ashlar 16 high with a battered plinth, a string course at 7,
+a corbelled cornice, lancet windows with stone tracery in deep reveals (dim, candle-lit), stepped buttresses between
+the bays.  Timber-frame upper storey (12) jettied over the cornice, steep slate roof (ridge along X) with slate
+dormers.  Open hall to the roof trusses, south third has an upper floor at z=16 (5 inn rooms behind a railed walkway)
+with the bar under it; hearth on the west wall, stairs along the east wall, bard stage in the NE corner, 6 long
+tables + 2 card tables, 3 candle chandeliers.  A round ashlar tower with a steep slate spire and pinnacles stands on
+the NE (front) corner.
 
 Coordinates: Blender X east, Y north, Z up, origin = SW outside corner at floor level (z=0 = hall floor top).
 Roblox: (x, y, z) -> (x, z, -y); see tavern/GildedRaven.json for colliders, lights and the placement note.
@@ -16,6 +20,9 @@ sys.path.insert(0, os.path.join(HERE, "lib"))
 import bpy
 from mathutils import Vector, Matrix
 import hm, kit
+sys.path.insert(0, os.path.join(HERE, "..", "gothic", "lib"))
+import gothic as GS
+GS.register(hm, os.path.join(HERE, "..", "gothic", "textures"))
 import nightrender as NR
 from kit import M
 try:
@@ -29,11 +36,15 @@ OUT = os.path.join(HERE, "tavern"); REN = os.path.join(HERE, "renders", "tavern"
 os.makedirs(OUT, exist_ok=True); os.makedirs(REN, exist_ok=True)
 
 LX, LY = 64.0, 52.0       # outside footprint
-T = 2.0                   # stone wall thickness
+T = 3.5                   # stone wall thickness (gothic: 3-5)
 G = 16.0                  # ground storey height (upper floor top)
 U = 12.0                  # upper storey height
 EAVE = G + U              # 28
-PITCH = 48.0
+PITCH = 50.0
+GOTH = dict(plinth=True, strings=(7.0,), cornice=True)
+TOWER_C = (LX + 3.5, LY + 3.5)     # round tower centre (NE front corner)
+TOWER_R = 7.0
+TOWER_H = EAVE + 16.0
 GAL_Y = 19.0              # upper floor covers y 2..19 (inside)
 ROOM_Y = 12.0             # partition between inn rooms and walkway
 
@@ -44,74 +55,60 @@ def wall_xf(p0, d):
 
 
 def stone_storey(A):
-    # (start corner, direction, length, openings in local x)
-    win = lambda x, w=4.5, h=8.0, z=3.5: dict(x=x, w=w, z=z, h=h, arch=True, sill=True)
-    door = dict(x=28.0, w=8.0, z=0.0, h=11.5, arch=True, threshold=True)
+    """ashlar ground storey: plinth, string course at 7, corbelled cornice, lancet windows (stone tracery, deep
+    reveals, dim candle glow, some dark), stepped buttresses between the bays, the oversized lancet front door."""
+    win = lambda x, glow=0.55: dict(x=x, w=4.4, z=3.6, h=9.6, arch=True, sill=True, glow=glow)
+    door = dict(x=28.0, w=8.0, z=0.0, h=13.0, arch=True, threshold=True)
+    L_SN, L_EW = LX - T, LY - T
+    # (start corner, direction, length, openings, buttress x positions) - walls walk the footprint CCW
     walls = [
-        ("S", (0, 0), (1, 0), LX - T, [win(5.0), win(44.0), win(53.5)]),
-        ("E", (LX, 0), (0, 1), LY - T, [win(6.0), win(23.0), win(33.0), win(43.0)]),
-        ("N", (LX, LY), (-1, 0), LX - T, [win(7.0), win(17.0), door, win(42.5), win(52.5)]),
-        ("W", (0, LY), (0, -1), LY - T, [win(3.0), win(31.5), win(41.5)]),
+        ("S", (0, 0), (1, 0), L_SN, [win(6.0, 0.0), win(22.0, 0.4), win(38.0, 0.0), win(52.0, 0.45)], (14.5, 30.5, 46.5)),
+        ("E", (LX, 0), (0, 1), L_EW, [win(6.0, 0.35), win(20.0, 0.0), win(32.0, 0.5)], (13.5, 28.0, 40.0)),
+        ("N", (LX, LY), (-1, 0), L_SN, [win(6.0, 0.0), win(16.0, 0.6), door, win(44.0, 0.0), win(53.0, 0.45)], (13.0, 24.0, 41.0)),
+        ("W", (0, LY), (0, -1), L_EW, [win(3.0, 0.4), win(30.0, 0.0), win(41.0, 0.45)], (17.0, 37.4)),
     ]
     out = {}
-    for i, (nm, p0, d, L, ops) in enumerate(walls):
+    for i, (nm, p0, d, L, ops, buts) in enumerate(walls):
         A.push(wall_xf(p0, d))
-        kit.stone_wall(A, L, G, T, ops, inner="stone", seed=300 + i, ends=(True, False))
+        kit.stone_wall(A, L, G, T, ops, inner="stone", seed=300 + i, ends=(True, False), **GOTH)
         for o in ops:
             if o is door:
                 continue
-            kit.window(A, o, T, seed=310 + i * 7 + int(o["x"]), depth_in=1.0)
+            kit.window(A, o, T, seed=310 + i * 7 + int(o["x"]), depth_in=T * 0.55, glow=o["glow"])
+        for k, bx in enumerate(buts):
+            kit.buttress(A, bx, G, d=3.4, w=2.8, seed=330 + i * 5 + k)
         for c in kit.wall_colliders(L, G, T, ops):
             A.collider((c[0], c[1], c[2]), (c[3], c[4], c[5]))
         A.pop()
         out[nm] = (p0, d, L, ops)
-    # front door: two plank leaves swung open into the hall + an arched glowing fanlight above them
+    # front door: one oversized strapped plank leaf swung well open into the hall (warm hall light spills out)
     A.push(wall_xf((LX, LY), (-1, 0)))
-    xo, w, spring = door["x"], door["w"], door["h"] - door["w"] / 2
-    kit.door_leaf(A, xo, w / 2, 0.0, spring, arch=False, y=T - 0.4, seed=321, open_deg=100, hinge="left")
-    kit.door_leaf(A, xo + w / 2, w / 2, 0.0, spring, arch=False, y=T - 0.4, seed=322, open_deg=100, hinge="right")
-    A.box("Timber", (xo + w / 2, T - 0.6, spring + 0.3), (w + 0.4, 0.8, 0.6), bev=0.06, grain=(1, 0, 0))
-    fan = dict(x=xo, w=w, z=spring, h=w / 2, arch=False)
-    pts = [(xo + w / 2 + (w / 2 - 0.1) * math.cos(math.pi * k / 16), spring + 0.6 + (w / 2 - 0.7) * math.sin(math.pi * k / 16)) for k in range(17)]
-    A.panel("WindowGlow", pts, [], 1.0, 1.08)
-    for k in range(1, 4):
-        a = math.pi * k / 4
-        p = Vector((xo + w / 2, spring + 0.6)); q = p + Vector((math.cos(a), math.sin(a))) * (w / 2 - 0.4)
-        mid = (p + q) / 2; dv = q - p
-        A.box("Timber", (mid.x, 0.9, mid.y), (dv.length, 0.3, 0.25), rot=(0, -math.atan2(dv.y, dv.x), 0), bev=0.03)
+    kit.door_leaf(A, door["x"], door["w"], 0.0, door["h"], arch=True, y=T * 0.55, seed=321, open_deg=78, hinge="left")
     A.pop()
+    A.light((LX / 2, LY + 1.2, 4.5), colour=(1.0, 0.6, 0.3), power=90, roblox_range=14, brightness=0.9, kind="spill")
     return out
 
 
 def upper_storey(A):
     win = lambda x, w=4.0, h=5.0: dict(x=x, w=w, z=3.2, h=h, arch=False)
     walls = [
-        ("S", (0, 0), (1, 0), LX - 1.2, [win(6.0), win(18.0), win(30.0), win(42.0), win(54.0)]),
-        ("E", (LX, 0), (0, 1), LY - 1.2, [win(14.0), win(30.0), win(40.0)]),
-        ("N", (LX, LY), (-1, 0), LX - 1.2, [win(6.0), win(17.0), win(30.0), win(43.0), win(54.0)]),
+        ("S", (0, 0), (1, 0), LX - 1.2, [win(10.0), win(30.0), win(50.0)]),
+        ("E", (LX, 0), (0, 1), LY - 1.2, [win(14.0), win(30.0)]),
+        ("N", (LX, LY), (-1, 0), LX - 1.2, [win(17.0), win(30.0), win(43.0)]),
         ("W", (0, LY), (0, -1), LY - 1.2, [win(10.0), win(38.0)]),
     ]
     for i, (nm, p0, d, L, ops) in enumerate(walls):
         A.push(M((0, 0, G)) @ wall_xf(p0, d) @ M((0, -0.5, 0)))     # small jetty: 0.5 proud of the stone below
         kit.timber_storey(A, L, U, 1.2, ops, seed=330 + i)
-        for o in ops:
-            kit.window(A, o, 1.2, seed=340 + i * 5 + int(o["x"]), depth_in=0.55, shutters=(nm in ("N", "S")))
-        A.pop()
-    # a stone string course where the timber storey sits on the stone (sinks into both)
-    rnd = __import__("random").Random(9)
-    for (p0, d, L) in (((0, 0), (1, 0), LX), ((LX, 0), (0, 1), LY), ((LX, LY), (-1, 0), LX), ((0, LY), (0, -1), LY)):
-        A.push(M((0, 0, G)) @ wall_xf(p0, d))
-        x = -0.6
-        while x < L + 0.4:
-            sl = min(rnd.uniform(2.0, 3.4), L + 0.6 - x)
-            A.box("StoneAtlas", (x + sl / 2, 0.4, -0.1), (sl - 0.08, 2.6, 0.7), bev=0.08, cell=rnd.randrange(16), front_axis="y")
-            x += sl
+        for j, o in enumerate(ops):
+            kit.window(A, o, 1.2, seed=340 + i * 5 + int(o["x"]), depth_in=0.55, shutters=(nm in ("N", "S")),
+                       glow=(0.4 if (i + j) % 2 == 0 else 0.0))
         A.pop()
 
 
 def roof(A):
     A.push(M((0, 0, EAVE)))
-    rz = kit.gable_roof(A, LX, LY, 0.0, pitch_deg=PITCH, overhang=2.4, mat="TerracottaAtlas", seed=360, sag=1.1, expo=1.3,
+    rz = kit.gable_roof(A, LX, LY, 0.0, pitch_deg=PITCH, overhang=2.4, mat="SlateAtlas", seed=360, sag=1.1, expo=1.3,
                         sh_w=1.9, gable_ext=1.6)
     A.pop()
     # gable ends (timber + plaster) with a window each
@@ -125,12 +122,12 @@ def roof(A):
     for x in (14.0, 32.0, 50.0):
         yf = LY - 4.0; zb = EAVE + (LY - yf) * tanp - 0.6
         A.push(M((x, yf, zb), rz=math.pi))
-        kit.dormer(A, 0.0, w=6.5, h=6.0, mat="TerracottaAtlas", seed=370 + int(x))
+        kit.dormer(A, 0.0, w=6.5, h=6.0, mat="SlateAtlas", seed=370 + int(x))
         A.pop()
     for x in (20.0, 44.0):
         yf = 4.0; zb = EAVE + yf * tanp - 0.6
         A.push(M((x, yf, zb)))
-        kit.dormer(A, 0.0, w=6.5, h=6.0, mat="TerracottaAtlas", seed=380 + int(x))
+        kit.dormer(A, 0.0, w=6.5, h=6.0, mat="SlateAtlas", seed=380 + int(x))
         A.pop()
     # chimney from the hearth (west wall, y ~34) up through the north slope
     yc = 34.0
@@ -174,7 +171,7 @@ def floors(A):
     for x in [T + 0.5 + 2.6 * i for i in range(int((LX - 2 * T) / 2.6) + 1)]:
         A.box("Timber", (x, (T + GAL_Y) / 2, G - 1.1), (0.7, GAL_Y - T + 1.0, 1.1), bev=0.05, grain=(0, 1, 0))
     A.box("Timber", (LX / 2, GAL_Y - 0.3, G - 1.3), (LX - 2 * T + 0.6, 1.4, 1.6), bev=0.1, grain=(1, 0, 0))
-    for x in (2.6, 14.0, 26.0, 38.0, 50.0, 61.4):
+    for x in (T + 0.7, 14.0, 26.0, 38.0, 50.0, LX - T - 0.7):
         A.box("Timber", (x, GAL_Y - 0.3, (G - 2.0) / 2), (1.3, 1.3, G - 2.0), bev=0.1, grain=(0, 0, 1))
         A.collider((x, GAL_Y - 0.3, (G - 2.0) / 2), (1.3, 1.3, G - 2.0))
     y = T
@@ -204,40 +201,46 @@ def floors(A):
 
 
 def tower(A):
-    c = (LX + 4.2, -4.2)                     # SE (back) corner: the facade stays clear, the cap reads over the roof
-    A.push(M((c[0], c[1], 0)))
-    kit.round_tower(A, r=7.0, h=EAVE + 12.0, seed=450, windows=[dict(a=math.radians(-45), z=6.0, w=2.6, h=4.8),
-                                                                  dict(a=math.radians(-45), z=20.0, w=2.6, h=4.8),
-                                                                  dict(a=math.radians(10), z=31.0, w=2.6, h=4.8)],
-                    lean=(0.8, 0.5))
+    """round ashlar tower on the NE front corner (it reads over the facade from the square) with the steep slate
+    spire, its stone eaves course and pinnacles (kit.cap_spire - replaces the storybook witch hat)."""
+    cx, cy = TOWER_C
+    A.push(M((cx, cy, 0)))
+    kit.round_tower(A, r=TOWER_R, h=TOWER_H, seed=450, windows=[dict(a=math.radians(130), z=5.0, w=2.4, h=5.6),
+                                                                  dict(a=math.radians(100), z=19.0, w=2.4, h=5.6),
+                                                                  dict(a=math.radians(160), z=30.0, w=2.4, h=5.6)],
+                    lean=(0.5, 0.3))
+    # plinth ring at the foot (wet, mossy cells)
+    rnd = __import__("random").Random(451)
+    n = int(2 * math.pi * TOWER_R / 1.8)
+    for k in range(n):
+        a0, a1 = 2 * math.pi * (k + 0.03) / n, 2 * math.pi * (k + 0.97) / n
+        ro, ri = TOWER_R + 0.85, TOWER_R - 0.3
+        P = lambda a, rr, z: (math.cos(a) * rr, math.sin(a) * rr, z)
+        A.slab("StoneAtlas", [P(a1, ro, 0.0), P(a0, ro, 0.0), P(a0, ro - 0.45, 2.2), P(a1, ro - 0.45, 2.2)],
+               [P(a1, ri, 0.0), P(a0, ri, 0.0), P(a0, ri, 2.3), P(a1, ri, 2.3)], bevA=0.08, cell=rnd.randrange(12, 16))
     A.pop()
-    A.push(M((c[0] + 0.8, c[1] + 0.5, EAVE + 12.0)))
-    kit.witch_hat(A, r=7.4, h=20.0, mat="SlateAtlas", seed=451)
+    A.push(M((cx + 0.5, cy + 0.3, TOWER_H)))
+    kit.cap_spire(A, r=TOWER_R + 0.4, h=(TOWER_R + 0.4) * 3.6, seed=452)
     A.pop()
 
 
 def exterior_dressing(A):
-    # hanging sign on an iron bracket left of the door, two lantern posts flanking the entrance, door steps
-    sx, sy = LX - 24.0, LY
-    A.box("Iron", (sx, sy + 2.0, 13.2), (0.25, 4.4, 0.25), bev=0.03, grain=(0, 1, 0))
-    A.tube("Iron", [(sx, sy + 0.2, 11.4), (sx, sy + 1.2, 12.4), (sx, sy + 2.6, 13.1)], 0.08, segs=6)
+    """exported with the building: hanging sign on an iron bracket, door steps."""
+    sx, sy = LX / 2 + 5.8, LY
+    A.box("Iron", (sx, sy + 2.0, 15.2), (0.25, 4.4, 0.25), bev=0.03, grain=(0, 1, 0))
+    A.tube("Iron", [(sx, sy + 0.2, 13.4), (sx, sy + 1.2, 14.4), (sx, sy + 2.6, 15.1)], 0.08, segs=6)
     for k in (0.8, 3.4):
-        A.tube("Iron", [(sx, sy + k, 13.1), (sx, sy + k, 12.3)], 0.05, segs=4)
-    # sign board: Wood frame + Sign face (double-sided: two faces back to back)
-    A.box("Wood", (sx, sy + 2.1, 10.9), (0.35, 4.6, 2.6), bev=0.06, grain=(0, 1, 0))
+        A.tube("Iron", [(sx, sy + k, 15.1), (sx, sy + k, 14.3)], 0.05, segs=4)
+    A.box("Wood", (sx, sy + 2.1, 12.9), (0.35, 4.6, 2.6), bev=0.06, grain=(0, 1, 0))
     for side, xo in ((1, 0.19), (-1, -0.19)):
-        pts = [(sx + xo, sy + 2.1 - 2.15 * side, 9.75), (sx + xo, sy + 2.1 + 2.15 * side, 9.75),
-               (sx + xo, sy + 2.1 + 2.15 * side, 12.05), (sx + xo, sy + 2.1 - 2.15 * side, 12.05)]
+        pts = [(sx + xo, sy + 2.1 - 2.15 * side, 11.75), (sx + xo, sy + 2.1 + 2.15 * side, 11.75),
+               (sx + xo, sy + 2.1 + 2.15 * side, 14.05), (sx + xo, sy + 2.1 - 2.15 * side, 14.05)]
         P = A.P("Sign")
         uvs = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
-        P.add_face([A.T(p) for p in pts] if side == 1 else [A.T(p) for p in pts], uvs)
-    for lx in (LX / 2 - 8.0, LX / 2 + 8.0):
-        A.push(M((lx, LY + 4.5, 0), rz=(math.pi if lx < LX / 2 else 0.0)))
-        kit.lantern_post(A, h=11.0, seed=int(lx))
-        A.pop()
+        P.add_face([A.T(p) for p in pts], uvs)
     for k in range(2):
         A.box("StoneAtlas", (LX / 2, LY + 1.4 + k * 1.2, -0.25 - k * 0.35), (11.0 - k * 0.4, 1.6, 0.7), bev=0.1,
-              cell=(7 + k) % 16, front_axis="z")
+              cell=(12 + k) % 16, front_axis="z")
 
 
 def interior_props(A, rw):
@@ -252,7 +255,7 @@ def interior_props(A, rw):
     put(props.hearth, (T, 34.0, 0.0), rz=math.pi / 2, w=16.0, d=5.0, h_room=EAVE)
     put(props.bar_counter, (29.0, 15.2, 0.0), rz=math.pi, L=22.0, ret=8.0)
     put(props.back_bar, (29.0, T + 0.05, 0.0), rz=math.pi, L=22.0)
-    put(props.stairs, (58.0, 44.0, 0.0), rz=math.pi, width=6.0, rise=G, run=25.0)
+    put(props.stairs, (LX - T - 3.2, 44.0, 0.0), rz=math.pi, width=6.0, rise=G, run=25.0)
     put(props.stage, (46.0, 45.5, 0.0), rz=0.0, w=12.0, d=8.0, h=1.5)
     for (x, y) in ((17.0, 23.0), (17.0, 30.0), (17.0, 37.0), (45.0, 23.0), (45.0, 30.0), (45.0, 36.5)):
         put(props.long_table, (x, y, 0.0), L=10.0, seed=int(x * 10 + y))
@@ -316,72 +319,135 @@ def main():
 
 
 def street_dressing():
-    """render-only set dressing around the tavern (the props are exported as kit pieces Prop_Crates / Prop_Cart):
-    crates and barrels by the front wall, a cart in the square, barrels and a crate stack in the back yard."""
+    """render-only dressing of the square in front of the tavern, from the gothic set (art/gothic) + town props.
+    Density layers (ART_DIRECTION v2 s2): structure = tavern + tower + spire (3 heights); break-up = buttresses,
+    ruined wall end, broken pillar, gate piers; dressing = 3 clusters (door: stores, candles, lanterns, banner;
+    east yard: gate, fence, pillar, rubble, brazier; square: cart, ruin); clutter = loose stones, sacks, straw,
+    chips hugging the wall feet, the kerb and the ruin; decay = grime, moss, wet base, puddles on every surface."""
+    import random
     D = hm.Asset("StreetDressing", seed=77)
+    rnd = random.Random(78)
     def put(fn, loc, rz=0.0, **kw):
         D.push(M(loc, rz=rz)); fn(D, **kw); D.pop()
-    put(props.crate_stack, (LX - 12.0, LY + 3.0, 0.0), rz=0.1, seed=900)
-    put(props.cart, (13.0, LY + 17.0, 0.0), rz=2.6, seed=901)
-    put(props.barrel, (LX / 2 - 11.5, LY + 2.2, 0.0), seed=902)
-    put(props.barrel, (LX / 2 - 13.6, LY + 2.6, 0.0), r=1.15, h=2.9, seed=903)
-    put(props.crate_stack, (10.0, -6.0, 0.0), rz=2.9, seed=904)
-    put(props.barrel, (24.0, -3.4, 0.0), seed=905)
-    put(props.barrel, (27.0, -4.6, 0.0), seed=906, lying=True)
+    # cluster 1: the door
+    put(GS.clutter_stores, (16.5, LY + 5.4, 0.0), rz=math.pi + 0.06, seed=901)
+    put(GS.candle_group, (25.8, LY + 1.55, 0.0), rz=math.pi, seed=902, n=4)
+    put(GS.lantern_bracket, (26.3, LY, 0.0), rz=math.pi, seed=903, mount=8.0)
+    put(GS.lantern_bracket, (37.7, LY, 0.0), rz=math.pi, seed=904, mount=8.0)
+    put(GS.banner_tattered, (40.0, LY + 2.1, 0.0), rz=math.pi, seed=905, mount=12.6)
+    put(props.barrel, (45.6, LY + 2.0, 0.0), seed=906)
+    put(props.barrel, (47.7, LY + 2.6, 0.0), r=1.15, h=2.9, seed=907)
+    # cluster 2: the east yard under the tower
+    put(GS.brazier, (44.5, LY + 9.0, 0.0), seed=910)
+    put(GS.gate_iron, (61.0, LY + 13.5, 0.0), rz=math.pi, seed=911)
+    put(GS.fence_iron, (80.2, LY + 13.5, 0.0), rz=math.pi, seed=912)
+    put(GS.pillar_broken, (54.0, LY + 18.5, 0.0), rz=0.7, seed=913)
+    put(GS.rubble_pile, (0, 0, 0), seed=914, r=3.6, cx=50.5, cy=LY + 17.0, n=40)
+    # cluster 3: the square - a cart, a ruined wall end framing the left of the view
+    put(props.cart, (23.0, LY + 15.0, 0.0), rz=2.5, seed=920)
+    put(GS.ruin_wall_end, (46.5, LY + 22.0, 0.0), rz=math.pi / 2 + 0.15, seed=921, L=9.0, T=3.0, H=6.0)
+    put(GS.rubble_pile, (0, 0, 0), seed=922, r=2.4, cx=40.5, cy=LY + 26.0, n=18)
+    # clutter: loose stones + chips along the wall foot, the kerb of the steps and round the ruin; sacks; straw
+    def stone(x, y, s):
+        GS.rough_block(D, rnd, (x, y, s * 0.3), (s, s * rnd.uniform(0.6, 0.9), s * rnd.uniform(0.4, 0.7)), yaw=rnd.uniform(0, 3),
+                       tilt=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3)), cell=rnd.randrange(16))
+    n_cl = 0
+    for i in range(26):                               # wall foot (outside the plinth line), skipping the steps
+        x = rnd.uniform(4.0, 60.0)
+        if 25.0 < x < 39.0:
+            continue
+        stone(x, LY + rnd.uniform(1.0, 1.9), rnd.uniform(0.25, 0.7)); n_cl += 1
+    for i in range(10):                               # kerb of the steps
+        x = rnd.choice((rnd.uniform(25.0, 26.6), rnd.uniform(37.4, 39.0)))
+        stone(x, LY + rnd.uniform(1.0, 3.6), rnd.uniform(0.2, 0.45)); n_cl += 1
+    for i in range(14):                               # round the ruin and the pillar
+        stone(rnd.uniform(38.0, 56.0), LY + rnd.uniform(16.0, 30.0), rnd.uniform(0.25, 0.8)); n_cl += 1
+    for (x, y, sc, ly, yw) in ((12.2, LY + 3.0, 0.8, True, 0.4), (21.8, LY + 2.4, 0.75, False, 0.0), (49.6, LY + 3.4, 0.7, True, -0.6)):
+        GS.sack(D, rnd, x, y, s=sc, lying=ly, yaw=yw); n_cl += 1
+    for i in range(16):                               # straw blown along the wall
+        x = rnd.uniform(8.0, 24.0)
+        D.box("Hay", (x, LY + rnd.uniform(1.2, 4.5), 0.03), (rnd.uniform(0.5, 1.1), 0.06, 0.04), rot=(0, 0, rnd.uniform(0, 3)), bev=0.0)
+        n_cl += 1
+    # foreground clutter hugging the edges of the view: the ruin foot (left) and round the cart (right)
+    for i in range(12):
+        stone(rnd.uniform(46.8, 50.5), LY + rnd.uniform(21.0, 31.0), rnd.uniform(0.2, 0.75)); n_cl += 1
+    put(props.barrel, (49.4, LY + 27.5, 0.0), seed=930, lying=True); n_cl += 1
+    props.crate(D, 2.2, 931, 28.2, LY + 19.6, 0.0, 0.35); n_cl += 1
+    for (x, y, sc, ly, yw) in ((26.4, LY + 20.8, 0.7, False, 0.0), (29.8, LY + 21.4, 0.75, True, 1.1)):
+        GS.sack(D, rnd, x, y, s=sc, lying=ly, yaw=yw); n_cl += 1
+    for i in range(8):
+        stone(rnd.uniform(18.0, 30.0), LY + rnd.uniform(16.0, 24.0), rnd.uniform(0.18, 0.5)); n_cl += 1
+    for i in range(12):
+        D.box("Hay", (rnd.uniform(20.0, 31.0), LY + rnd.uniform(15.0, 23.0), 0.03), (rnd.uniform(0.5, 1.1), 0.06, 0.04),
+              rot=(0, 0, rnd.uniform(0, 3)), bev=0.0); n_cl += 1
+    for i in range(10):
+        GS.moss_tuft(D, rnd, rnd.uniform(46.5, 50.5), LY + rnd.uniform(20.0, 31.0), 0.0, rnd.uniform(0.35, 0.9))
+    for i in range(30):                               # moss in the shaded wall foot and the gutters between the steps and the plinth
+        x = rnd.uniform(4.0, 60.0)
+        if 26.0 < x < 38.0:
+            continue
+        GS.moss_tuft(D, rnd, x, LY + rnd.uniform(0.95, 1.6), 0.0, rnd.uniform(0.3, 0.85))
+    for (cx, cy) in ((24.4, LY + 3.9), (39.6, LY + 3.9), (41.4, LY + 3.9), (22.6, LY + 3.9)):   # buttress feet
+        for k in range(3):
+            GS.moss_tuft(D, rnd, cx + rnd.uniform(-1.4, 1.4), cy + rnd.uniform(0.0, 0.5), 0.0, rnd.uniform(0.3, 0.7))
     coll = bpy.data.collections.new("StreetDressing"); bpy.context.scene.collection.children.link(coll)
-    D.finish(coll)
+    root, objs = D.finish(coll)
+    print("STREET clutter pieces (loose):", n_cl)
+    return root
 
 
 def renders(root):
     NR.setup(samples=int(os.environ.get("TAV_SAMPLES", "160")), res=(1600, 1000), moon_strength=2.4, sky_strength=0.10)
     # the square in front (north, +Y) is cobbled; a dirt yard behind and to the sides
     NR.street(kit.cobble_tile, -500, 500, -500, 500, cobble_rects=[(-16.0, LY + 0.5, 6, 3), (-16.0, -16.0, 1, 4)], seed=400)
-    street_dressing()
+    droot = street_dressing()
     NR.wet()
     NR.hills()
     NR.no_card_shadows()
-    lights_ext = []
-    mist = NR.haze((-500, -500, -1), (500, 500, 70), density=0.0012, colour=(0.55, 0.48, 0.78), anisotropy=0.3, name="Mist")
+    mist = NR.haze((-500, -500, -1), (500, 500, 70), density=float(os.environ.get("TAV_MIST", "0.0016")), colour=(0.56, 0.64, 0.78),
+                   anisotropy=0.3, name="Mist")
     smoke = NR.haze((T + 0.1, T + 0.1, 0.05), (LX - T - 0.1, LY - T - 0.1, EAVE + 6), density=0.0035, colour=(0.95, 0.82, 0.66),
                     anisotropy=0.55, name="Smoke")
     NR.add_asset_lights(root, scale=3.0, kinds=("int", "spill"))
+    NR.add_asset_lights(droot, scale=3.0, kinds=("int", "spill"))
     moon = bpy.data.objects["Moon"]
     glass = bpy.data.materials["WindowGlow"]
     gb = next(n for n in glass.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     gcol = gb.inputs["Base Color"].links[0].from_socket
+    glow_ext = hm.EMIT["WindowGlow"] * float(os.environ.get("TAV_GLOW", "0.25"))      # dim, candle-lit windows
     shots = {
-        "ext_front_34": ((LX + 40, LY + 70, 22), (LX / 2, LY / 2, 18), 30),
-        "ext_front_street": ((LX / 2 - 22, LY + 34, 5.5), (LX / 2, LY, 13), 24),
+        "street_eye": ((30.0, LY + 34.0, 5.5), (42.0, LY, 13.0), 18),
+        "ext_front_34": ((LX + 62, LY + 96, 30), (LX / 2 + 4, LY / 2, 28), 26),
         "ext_back_34": ((-35, -55, 30), (LX / 2, LY / 2, 18), 30),
-        "int_hall_from_door": ((LX / 2, LY - 5, 6.0), (LX / 2 - 6, 12, 7), 18),
+        "int_hall_from_door": ((LX / 2, LY - 6, 6.0), (LX / 2 - 6, 12, 7), 18),
         "int_hearth": ((24, 30, 6.0), (T, 34, 6), 22),
-        "int_bar": ((36, 30, 6.0), (26, 8, 5), 24),
-        "int_gallery": ((40, 17, G + 5.5), (20, 40, 10), 20),
-        "int_stage_cards": ((28, 30, 7.0), (40, 46, 4), 20),
     }
     only = os.environ.get("TAV_SHOTS")
+    res_env = os.environ.get("TAV_RES")
+    if res_env:
+        w, h = res_env.split("x"); bpy.context.scene.render.resolution_x = int(w); bpy.context.scene.render.resolution_y = int(h)
     for name, (loc, tgt, lens) in shots.items():
         if only and name not in only.split(","):
             continue
-        ext = name.startswith("ext")
+        ext = not name.startswith("int")
         for o in [o for o in bpy.data.objects if o.name.startswith("MoonDisc")]:
             bpy.data.objects.remove(o)
-        # moon from behind the camera's side for exteriors (the front faces north)
-        az = 160.0 if loc[1] > LY / 2 else -55.0
-        moon.rotation_euler = (math.radians(90 - 30), 0, math.radians(az))
+        # moon low behind the building for the front views: the facade sits in cool shadow, rims catch the moonlight
+        az = float(os.environ.get("TAV_MOON_AZ", "150")) if loc[1] > LY / 2 else -55.0
+        moon.rotation_euler = (math.radians(90 - float(os.environ.get("TAV_MOON_EL", "34"))), 0, math.radians(az))
         mist.hide_render = not ext
         smoke.hide_render = ext
-        # night glass: lit from inside seen from the street, dark (reflecting the room) seen from inside
-        gb.inputs["Emission Strength"].default_value = hm.EMIT["WindowGlow"] if ext else 0.0
+        gb.inputs["Emission Strength"].default_value = glow_ext if ext else 0.0
         if ext and not gb.inputs["Base Color"].links:
             glass.node_tree.links.new(gcol, gb.inputs["Base Color"])
         elif not ext and gb.inputs["Base Color"].links:
             glass.node_tree.links.remove(gb.inputs["Base Color"].links[0])
-            gb.inputs["Base Color"].default_value = (0.03, 0.025, 0.02, 1)       # night outside: dark leaded glass
-        bpy.context.scene.view_settings.exposure = float(os.environ.get("TAV_EXP_EXT" if ext else "TAV_EXP_INT", "0.75" if ext else "1.65"))
+            gb.inputs["Base Color"].default_value = (0.03, 0.025, 0.02, 1)
+        bpy.context.scene.view_settings.exposure = float(os.environ.get("TAV_EXP_EXT" if ext else "TAV_EXP_INT", "0.7" if ext else "1.65"))
         cam = NR.camera(loc, tgt, lens=lens)
         if ext:
-            NR.moon_in_view(cam, right=-0.5 if name == "ext_back_34" else 0.66, up=0.62, size_deg=5.0)
+            NR.moon_in_view(cam, right=-0.62 if name == "ext_back_34" else 0.70, up=0.66, size_deg=2.2)
         NR.render(os.path.join(REN, name + ".png"))
+
 
 main()

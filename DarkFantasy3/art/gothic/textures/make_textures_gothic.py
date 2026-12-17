@@ -8,6 +8,7 @@ Writes <Name>_Color/Normal/Roughness.png next to this file + texture_report.json
   Hay        straw bale / loose straw
   Banner     tattered heavy wool banner, faded deep oxblood with a dull border; RGBA: torn, frayed hem and moth holes
   WaxOld     old tallow wax, yellowed and grimy (candles, drips, pools)
+  Moss       damp teal-green cushion moss (tufts in shaded joints, wall feet, rubble) - mossy_rock scan
 """
 import os, sys, json
 import numpy as np
@@ -94,5 +95,6 @@ def wax_old(rep):
 if __name__ == "__main__":
     rep = {}
     MT.tiling_from_scan("Limestone", "rock_face_03", "#5e646b", 0.19, 0.82, rep, sat=0.6, rough_widen=1.6)
+    MT.tiling_from_scan("Moss", "mossy_rock", "#3b6a5a", 0.20, 0.88, rep, sat=1.0, rough_widen=1.5)
     sacking(rep); hay(rep); banner(rep); wax_old(rep)
     json.dump(rep, open(os.path.join(HERE, "texture_report.json"), "w"), indent=1)

@@ -1,0 +1,32 @@
+{
+ "piece": "Rubble_Pile",
+ "about": "heap of broken masonry on a dirt mound (r 4.5) with a moulding fragment and a voussoir",
+ "tris_total": 2174,
+ "meshparts": {
+  "Rubble_Pile_Dirt": 178,
+  "Rubble_Pile_Moss": 408,
+  "Rubble_Pile_StoneAtlas": 1588
+ },
+ "size_studs": [
+  9.45,
+  9.45,
+  2.58
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    0.684,
+    -0.0
+   ],
+   "size": [
+    7.2,
+    1.368,
+    7.2
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

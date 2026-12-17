@@ -1,0 +1,33 @@
+{
+ "piece": "Display_Wall",
+ "about": "render-only backdrop for the wall-mounted pieces (not part of the set)",
+ "tris_total": 1380,
+ "meshparts": {
+  "Display_Wall_GrimeBase": 4,
+  "Display_Wall_GrimeStreak": 4,
+  "Display_Wall_Mortar": 12,
+  "Display_Wall_StoneAtlas": 1360
+ },
+ "size_studs": [
+  8.32,
+  4.52,
+  16.19
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    8.0,
+    -1.75
+   ],
+   "size": [
+    8.0,
+    16.0,
+    3.5
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

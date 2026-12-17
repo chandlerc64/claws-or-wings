@@ -32,7 +32,7 @@ PLAIN = {
     "BottleGlass": ((0.20, 0.45, 0.25), 0.0, "Glass, Transparency 0.35"),
     "Ale": ((0.55, 0.32, 0.08), 0.0, "SmoothPlastic, Color #8C5214"),
 }
-STUDS.update({"WindowGlow": 3.0, "LampGlass": 1.5, "Bark": 4.0})
+STUDS.update({"WindowGlow": 3.0, "WindowDark": 3.0, "LampGlass": 1.5, "Bark": 4.0})
 # textured materials whose maps live under another name
 TEX_ALIAS = {"WindowGlow": "AmberGlass", "LampGlass": "AmberGlass"}
 # textured emissive materials: emission colour = colour map, strength for Cycles (Roblox setup in materials.json)
@@ -41,6 +41,7 @@ NORMAL_STRENGTH = {"MushroomSkin": 0.3, "Plaster": 0.6}
 ALPHA_MATS = {"FlameCard", "GrimeStreak", "GrimeBase"}
 ROBLOX_NOTE = {
     "WindowGlow": "leaded amber glass: SurfaceAppearance with AmberGlass maps (ColorMap also as emissive), PointLight inside",
+    "WindowDark": "unlit leaded glass (a dark room): SurfaceAppearance with WindowDark maps, no emission, no light",
     "LampGlass": "lantern glass: AmberGlass maps, Material Neon or emissive SurfaceAppearance, PointLight at the lamp",
     "FlameCard": "fire cards: SurfaceAppearance AlphaMode Transparency + a Fire/ParticleEmitter using FlameCard_Color.png",
     "GrimeStreak": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off",

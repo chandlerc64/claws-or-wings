@@ -1,0 +1,48 @@
+{
+ "piece": "Ruin_WallEnd",
+ "about": "ruined 4-stud ashlar wall end, 12 long, stepping down from 14 to ~2, arcade springer stub, rubble at the foot",
+ "tris_total": 4174,
+ "meshparts": {
+  "Ruin_WallEnd_Dirt": 178,
+  "Ruin_WallEnd_GrimeBase": 4,
+  "Ruin_WallEnd_GrimeStreak": 4,
+  "Ruin_WallEnd_Mortar": 132,
+  "Ruin_WallEnd_Moss": 884,
+  "Ruin_WallEnd_StoneAtlas": 2972
+ },
+ "size_studs": [
+  17.74,
+  8.33,
+  15.17
+ ],
+ "colliders": [
+  {
+   "pos": [
+    13.0,
+    0.547,
+    -2.0
+   ],
+   "size": [
+    5.76,
+    1.094,
+    5.76
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    4.8,
+    5.6,
+    -2.0
+   ],
+   "size": [
+    9.6,
+    11.2,
+    4.0
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

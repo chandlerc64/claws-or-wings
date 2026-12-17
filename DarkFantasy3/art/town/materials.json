@@ -160,6 +160,14 @@
    "RoughnessMap": "textures/Wax_Roughness.png",
    "studs_per_tile": 2.0
   },
+  "WindowDark": {
+   "kind": "tiling",
+   "ColorMap": "textures/WindowDark_Color.png",
+   "NormalMap": "textures/WindowDark_Normal.png",
+   "RoughnessMap": "textures/WindowDark_Roughness.png",
+   "studs_per_tile": 3.0,
+   "roblox": "unlit leaded glass (a dark room): SurfaceAppearance with WindowDark maps, no emission, no light"
+  },
   "WindowGlow": {
    "kind": "tiling",
    "ColorMap": "textures/AmberGlass_Color.png",

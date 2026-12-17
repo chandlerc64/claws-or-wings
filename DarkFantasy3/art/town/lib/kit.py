@@ -329,7 +329,7 @@ def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0
     yg = depth_in
     arch = o.get("arch")
     poly = opening_poly(o, 16)
-    A.panel("WindowGlow", poly, [], yg, yg + 0.06, faces=(True, True))
+    A.panel("WindowGlow" if glow > 0 else "WindowDark", poly, [], yg, yg + 0.06, faces=(True, True))     # unlit room: dark glass
     fmat = "StoneAtlas" if arch else "Timber"
     fw = 0.34 if arch else 0.32
     _bar_chain(A, fmat, poly, yg - 0.12, fw, 0.5, closed=True, cellrnd=rnd)

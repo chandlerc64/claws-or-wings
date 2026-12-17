@@ -106,7 +106,7 @@ def _mat_emit_moon():
     limb = nt.nodes.new("ShaderNodeMix"); limb.data_type = "RGBA"; limb.blend_type = "MULTIPLY"
     nt.links.new(lw.outputs["Facing"], limb.inputs["Factor"]); nt.links.new(ramp.outputs["Color"], limb.inputs[6])
     limb.inputs[7].default_value = (0.45, 0.47, 0.6, 1)
-    nt.links.new(limb.outputs[2], em.inputs["Color"]); em.inputs["Strength"].default_value = 1.0
+    nt.links.new(limb.outputs[2], em.inputs["Color"]); em.inputs["Strength"].default_value = 0.6     # pale, not a Halloween spotlight
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
     return m
 

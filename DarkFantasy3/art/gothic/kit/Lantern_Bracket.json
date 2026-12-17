@@ -1,0 +1,49 @@
+{
+ "piece": "Lantern_Bracket",
+ "about": "wall-mounted scrolled iron bracket with a caged amber lantern; origin on the wall face at ground level",
+ "tris_total": 700,
+ "meshparts": {
+  "Lantern_Bracket_Flame": 24,
+  "Lantern_Bracket_GrimeStreak": 2,
+  "Lantern_Bracket_Iron": 630,
+  "Lantern_Bracket_LampGlass": 44
+ },
+ "size_studs": [
+  1.24,
+  3.14,
+  4.72
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    8.5,
+    1.3
+   ],
+   "size": [
+    1.2,
+    2.6,
+    2.6
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    0.0,
+    7.3,
+    2.45
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 18,
+   "brightness": 1.3,
+   "kind": "int"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

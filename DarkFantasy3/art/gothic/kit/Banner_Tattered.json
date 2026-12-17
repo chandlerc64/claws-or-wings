@@ -1,0 +1,31 @@
+{
+ "piece": "Banner_Tattered",
+ "about": "torn, faded oxblood wool banner on a wall rod and crossbar (alpha hem); origin on the wall face at ground level",
+ "tris_total": 702,
+ "meshparts": {
+  "Banner_Tattered_Banner": 528,
+  "Banner_Tattered_Iron": 174
+ },
+ "size_studs": [
+  4.84,
+  3.24,
+  8.95
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    8.5,
+    2.95
+   ],
+   "size": [
+    3.6,
+    8.0,
+    0.6
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

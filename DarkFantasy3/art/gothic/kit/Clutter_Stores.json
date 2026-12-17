@@ -1,0 +1,99 @@
+{
+ "piece": "Clutter_Stores",
+ "about": "lived-in stores: barrels, crates, burlap sacks, a twine-bound hay bale and loose straw",
+ "tris_total": 3344,
+ "meshparts": {
+  "Clutter_Stores_DoorPlanks": 116,
+  "Clutter_Stores_Hay": 196,
+  "Clutter_Stores_Iron": 288,
+  "Clutter_Stores_Sacking": 1048,
+  "Clutter_Stores_Wood": 1696
+ },
+ "size_studs": [
+  10.53,
+  6.44,
+  4.87
+ ],
+ "colliders": [
+  {
+   "pos": [
+    -2.6,
+    1.5,
+    -1.4
+   ],
+   "size": [
+    2.3,
+    3.0,
+    2.3
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    -0.3,
+    1.4,
+    -2.2
+   ],
+   "size": [
+    2.1,
+    2.8,
+    2.1
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    -1.5,
+    3.915,
+    -1.8
+   ],
+   "size": [
+    2.0,
+    1.79,
+    2.0
+   ],
+   "yaw_deg": 17.19
+  },
+  {
+   "pos": [
+    2.3,
+    1.193,
+    -1.6
+   ],
+   "size": [
+    2.8,
+    2.385,
+    2.8
+   ],
+   "yaw_deg": 6.88
+  },
+  {
+   "pos": [
+    2.1,
+    3.35,
+    -1.4
+   ],
+   "size": [
+    2.3,
+    1.889,
+    2.3
+   ],
+   "yaw_deg": -11.46
+  },
+  {
+   "pos": [
+    0.5,
+    1.5,
+    -0.8
+   ],
+   "size": [
+    8.0,
+    3.0,
+    5.0
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

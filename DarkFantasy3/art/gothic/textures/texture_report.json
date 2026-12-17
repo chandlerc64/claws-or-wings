@@ -8,6 +8,15 @@
   "rough_sd": 0.071,
   "nan": false
  },
+ "Moss": {
+  "src": "scan",
+  "lum_mean": 0.194,
+  "lum_min": 0.016,
+  "lum_max": 0.28,
+  "rough_mean": 0.874,
+  "rough_sd": 0.102,
+  "nan": false
+ },
  "Sacking": {
   "lum_mean": 0.343,
   "lum_min": 0.213,
