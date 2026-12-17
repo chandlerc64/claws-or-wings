@@ -1362,3 +1362,31 @@ Worth a look: a returning player probably shouldn't get it.
   137393225177064, enabled; marker enabled over Training.TrainingDummy, icon 95486695222842 tinted #eb9650. No new
   errors. Chandler's save put back (Done). Place saved v77.
 - Still to SEE on screen (item 13): the chevrons and broadhead against the night town.
+
+## Session 22d (2026-12-17): players wear the new rigid class outfits (Atlas, run 826), place v80
+
+- **Studio was never minimized.** The PC's display had gone to sleep (no input for ~9.5 h), so Studio drew no frames.
+  A 1-pixel mouse nudge woke it and screenshots worked again. Check `GetLastInputInfo` before blaming the window.
+- **Found:** players still wore the OLD layered set (`ServerStorage.DF3_Outfits`, IB_/WZ_/RG_ accessories). The
+  second-pass rigid sets (d5e8e9c) were only on `Workspace.ClassOutfitMannequins` (NOTES run 769: "Class selection is
+  NOT wired to players yet").
+- **Fixed:** `AvatarConfig.OutfitsFolder = "ClassOutfits"`. `AvatarService.wearOutfit` clones each piece of
+  `ServerStorage.ClassOutfits/<Class>` and welds it to its body part (attribute `Part`) at `C0 = Offset`, the same
+  way ShopService dresses the keepers. Pieces are Massless, no collide/query/touch, and tagged `OutfitItem`.
+  `AvatarController` keeps the pieces on `FirstPersonParts` drawn in first person (it no longer uses per-outfit
+  `FirstPerson` lists). Voidcrystal stays a showcase set, not a class. `DF3_Outfits` is unused (delete when Chandler says).
+- **Checked:** check.js passes; Studio == disk for all 3 scripts; place saved **v80**. Playtest: the character spawns
+  with 16 Wizard pieces and 0 accessories; `SetOutfit` Ironbound/Rogue swap in place. Walking and jumping for 4 s
+  (242 frames), every piece stayed exactly on its part (max drift 0.00000).
+- **Shots:** `docs/shots/outfits_run826/` (`0_before_*` = old layered set on a player, `1-5` = new).
+- **Open problem:** in the reopened Studio session, the **Wizard and Voidcrystal** SurfaceAppearance textures render
+  untextured (grey). This happens on the mannequins in Edit too, so it is not the code; Ironbound and Rogue are fine.
+  They were textured earlier the same day (shot 4). The assets are Approved, there are no errors naming their ids,
+  hiding the Town didn't help, and re-parenting the SAs didn't help. Next: check in a published client or a fresh
+  Studio restart; if they're still grey, re-upload the Wizard/Voidcrystal texture images.
+- **Look notes for Chandler/Preston:** hood openings show the Roblox face (smiley) on Wizard/Rogue. Rigid pieces leave
+  body skin showing between plates (Rogue thighs, Wizard shins). The player's own pants colour shows at the waist
+  (orange strip on the Rogue). Option: `Keep.Clothing = false` plus a dark under-suit body colour.
+- **Gotcha:** `solo_playtest stop` once dropped Studio to the start page ("Place is not open"). Reopen with
+  Roblox_Studio `open_place`; the first call can say opened while the list still shows not open, so call it twice.
+  Save before a playtest when you have unsaved edits.
