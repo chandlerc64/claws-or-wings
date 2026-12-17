@@ -1841,3 +1841,84 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   - Walking and jumping: no clipping seen on legs, tassets, faulds, sabatons or arms (`pc_06b` sheet, `pc_07`).
   - First person: the vambrace's open elbow end shows the bare forearm's flat cut end as a brown cap (`pc_10`).
 - Next: Chandler's OK on Ironbound (or Rook's fixes from the list above), then Wizard and Rogue the same way.
+
+## Session 22x (2026-12-17): the box body under the armour is hidden; Ironbound v2; Wizard built (Rook, run 887 piece 1469)
+- Found: the locked Man body's limbs and torso are chamfered BOXES (the thigh is a bevelled 0.76 x 0.83 cuboid; the
+  torso section fills its bounding box). Any rounded plate or sleeve fitted to the slices leaves the box corners standing
+  out along every limb and down the torso flanks. The first Ironbound export (dd424f9) has it; it hid in the previews
+  because the body was rendered near-black. Seen by rendering the body in flat red.
+  - Containing the corners would need rings ~1.35x the slice (bulky, thighs crossing), so instead:
+- Code: `AvatarConfig.HideUnderHelm` -> `AvatarConfig.HideUnderArmour` (`Parts[<class>]` = the body parts a set replaces;
+  "Head" also hides the face and hair). `AvatarService.HideHead` -> `AvatarService.HideBody(character, outfitName)`: hides
+  the listed parts while a set is worn, restores anything else it hid. Called from Dress and after Respawn's load.
+  Ironbound hides all 15 parts; Wizard all but the hands; Rogue = {} until built.
+- Art: every set ships a slim rounded dark under-layer per covered part (`kit/armour_set.under_layer`, one tube per
+  torso / arm / leg part, running 0.10 past each joint so neighbours overlap when bending). Hands and feet are the
+  gauntlets / boots. The preview renders read the hidden list straight from AvatarConfig.luau (one source).
+- New checks: `kit/coverage.py` (renders the hidden body against the set: interior see-through holes, gate 1 %; Ironbound
+  0.54 %, Wizard 0.29 %, junction margins only) and `kit/qa.sh <Set> <prefix>` (shared QA; ironbound/qa.sh removed).
+- Ironbound v2 export (needs re-uploading): under-layer + hidden body, and Atlas's in-engine findings (22w) fixed:
+  iron warmed a touch against the violet ambient, worn edges softer (edge_s 0.5), eye slit 0.14 tall, cape to the hips,
+  one short bevor lame ending at the neck pivot. 15 GLBs, 24,536 tris, QA pass 0 errors, coverage 0.58 %.
+- Wizard (`art/armor/r15/wizard/`): hood with dark face void and a peak, mantle, robe + bone stole + brass amulet, sash,
+  back pouch, hip skirt, tabards, upper + bell sleeves, hand wraps, split skirt (4 thigh + 4 ragged shin panels per leg,
+  open inside), boots. 15 GLBs, 16,472 tris, QA pass 0 errors. Held until Chandler OKs Ironbound in engine.
+- Gotchas:
+  - `paint(median=)` normalises each atlas to that luminance: dark cloth needs ~0.085 (0.13 turned near-black violet into lilac).
+  - A lofted hood whose tip rings go back DOWN folds the shell and `recalc_face_normals` flips it (invisible in Roblox).
+    Keep ring z monotonic.
+  - L/R boots and cuffs meet at the midline (z-fight): `inner=0.8-0.85` on their rings.
+- Next: Atlas re-uploads Ironbound v2 + pushes HideBody + shoots it; Chandler's OK; then Wizard in engine; then Rogue.
+- Rogue first pass (`art/armor/r15/rogue/`, held, not shown): close hood with cloth mask + dark eye band, jerkin +
+  baldric (`garments.strap`: a strap lying on a band's own superellipse) + collar, belt with a dagger across the back,
+  hip skirt + coat tails, ONE left pauldron, bracers, thigh flaps, tall strapped boots. 13 GLBs (hands bare), 15,428
+  tris, QA pass 0 errors, coverage 0.55 %. `AvatarConfig.HideUnderArmour.Rogue` filled (all but the hands).
+  Tuned since: warmer leather + charcoal cloth, eye band ramps in (rounded recess), `hood(void_min=)` keeps a shallow
+  mask ring cloth (not void), coverage.py output path made absolute. Still to judge: the hood reads a little helm-like.
+
+## Session 22y (2026-12-17): Ironbound v2 live in DF3 and reshot in-engine (Atlas, run 890), place v104
+- **Uploads** (Chandler, all 15 Approved, displayName `DF3 IronboundR15v2 <Part>`, Open Cloud `open_cloud_invoke`):
+  ids + new c/s in `art/armor/r15/ironbound/export/roblox_ids.json`; `outfit_data_r15.luau` regenerated
+  (`python -I tools/studio_import/outfit_data.py --r15 Ironbound`).
+- **Built** `ServerStorage.ClassArmour.Ironbound` with `build_armour_r15.luau`: all 15 theta=180, sizeErr 0.0000,
+  posErr 0.0000 (Head, LowerTorso, both UpperArms, both Hands, both Feet) or 0.0001 (UpperTorso, both LowerArms, both
+  UpperLegs, both LowerLegs), every piece textured. The v1 set is parked as `ServerStorage.DF3_ParkedPass3.Ironbound_v1`.
+- **Scripts** (diffed first: Studio == relay/889, then pushed, Studio == branch): Rook's `AvatarConfig.HideUnderArmour`
+  + `AvatarService.HideBody`.
+- **Playtest checks** (server evals): Ironbound player 15 pieces / 15 body parts at Transparency 1 / hair 1, no visible
+  Decal; Smith the same; -> Wizard 0 pieces, 0 hidden (all restored); -> Ironbound 15/15 again; `Respawn` and a real
+  death -> respawn 15/15. Server + client ready, no script errors.
+- **Shots** `docs/shots/r15_armor/v2_*` (v1 kept): PC `v2_pc_01..14` (square front/back/3/4, lantern front/back/3/4,
+  helm, walking + knee close-up `08b`, jumping, swing 1 front + back `10b`, swing 2, swing 3 + wind-up `12b`, Smith,
+  first person) and iPhone 13 landscape `v2_phone_01..14` (same list, one shot per swing). HUD hidden. Helper:
+  `tools/studio_import/shotcam_r15.luau` (spots and offsets in its header).
+- **Findings for Rook (meshes unchanged):**
+  - Box edges / holes: none seen. The hidden body never shows; knees, elbows, hips and neck show only the dark
+    under-layer, in the walk, jump and all 3 swings (`v2_pc_08b` close-up of a bent knee).
+  - Colour: in the open square the iron reads violet-black (`v2_pc_01..03`); under a lantern it goes pale warm pewter,
+    almost silver-beige, lighter than "dark iron" (`v2_pc_04..07`). Worn edges no longer read as lilac outlines in the
+    square; under the lantern they still show as thin pale rims.
+  - Eye slit: reads under the lantern at full-body distance on PC and phone (`v2_pc_04`, `v2_phone_04`); in the open
+    square it is still lost in the dark visor (`v2_pc_01`, `v2_phone_01`).
+  - Cape: short and stays on the back in swing 2, no board (`v2_pc_11`). It is a saturated tomato red, the brightest
+    thing on the set, especially under the lantern (`v2_pc_05`); in swing 3's twisted wind-up the rigid tongues stand
+    off the back a little (`v2_pc_12b`).
+  - Pauldron vs helm, swing 1: clear gap front and back (`v2_pc_10`, `v2_pc_10b`). Swing 3 wind-up (head turned ~43°):
+    the left pauldron's top lame meets the helm's lower side (`v2_pc_12b`), minor.
+  - Helm vs chest, swing 3: the bevor sits on the breastplate rim, nothing sinks in (`v2_pc_12`).
+  - Gorget band between helm and breastplate reads pale and blotchy in the helm close-up (`v2_pc_07`).
+  - First person: forearm armour, gauntlet and sword only; the open elbow end now shows the dark under-layer cap,
+    not bare skin (`v2_pc_14`).
+- Next: Chandler's OK on Ironbound v2 (or Rook's tweaks above), then Wizard in engine, then Rogue.
+
+## Session 22z (2026-12-17): Rook reviews Ironbound v2 in-engine (run 887), builds v3 colour pass
+- Reviewed Atlas's `v2_*` shots (22y): no holes, no box edges, swings clean. Held back from Chandler because of colour:
+  under a lantern the iron went pale silver-beige with camouflage blotches, the cape read tomato red, the gorget blotchy.
+- v3 (meshes unchanged, textures only): PLATE one step darker `(0.036,.033,.030)/(0.140,.131,.122)/(0.300,.282,.262)`,
+  `median=0.08` (was 0.13), new `paint(mottle=)` knob in `kit/qkit.py` (scales the broad forge blotches on metal; default
+  1.0 = unchanged for other sets, Ironbound 0.45), pale edges `(0.43,.405,.365)` at `edge_s 0.35`, cloth deep oxblood.
+  15 GLBs, 24,536 tris (same meshes), QA pass 0 errors, coverage 0.58 %.
+- Gotcha: `kit/coverage.py` now makes its out prefix absolute (Blender wrote a relative render path somewhere other than
+  where `os` looked for it).
+- Next: Atlas re-uploads the 4 Ironbound textures / 15 meshes as v3 and reshoots square + lantern; Wizard and Rogue
+  uploaded and built in ServerStorage alongside, shot walking / jumping, held for Chandler's OK on Ironbound.

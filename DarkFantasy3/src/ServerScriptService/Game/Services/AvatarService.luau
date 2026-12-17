@@ -94,32 +94,47 @@ local function headThings(character: Model): { BasePart | Decal }
 	return things
 end
 
--- AvatarConfig.HideUnderHelm: hide the head and what sits on it while a worn piece rides the helm part, show it again
--- otherwise. Each hidden thing keeps its own Transparency in HiddenAttribute, so showing restores exactly. Safe to call
--- again (accessories that load late are caught by the next call).
-function AvatarService.HideHead(character: Model)
-	local rule = AvatarConfig.HideUnderHelm
-	local helm = false
+-- AvatarConfig.HideUnderArmour: while a set is worn, hide the body parts it replaces (its under-layer takes their
+-- place) and, for "Head", the face and head accessories; show everything else that was hidden. Each hidden thing keeps
+-- its own Transparency in HiddenAttribute, so showing restores exactly. Safe to call again (accessories that load late
+-- are caught by the next call).
+function AvatarService.HideBody(character: Model, outfitName: string)
+	local rule = AvatarConfig.HideUnderArmour
+	local worn = false
 	for _, child in character:GetChildren() do
-		if child:GetAttribute(AvatarConfig.ItemAttribute) and child:GetAttribute("Part") == rule.HelmPart then
-			helm = true
+		if child:GetAttribute(AvatarConfig.ItemAttribute) then
+			worn = true
 			break
 		end
 	end
-	for _, thing in headThings(character) do
-		local old = thing:GetAttribute(rule.HiddenAttribute)
-		if helm and old == nil then
-			thing:SetAttribute(rule.HiddenAttribute, thing.Transparency)
-			thing.Transparency = 1
-		elseif not helm and old ~= nil then
-			thing.Transparency = old
-			thing:SetAttribute(rule.HiddenAttribute, nil)
+	local hide: { [Instance]: boolean } = {}
+	if worn then
+		for _, partName in rule.Parts[outfitName] do
+			if partName == "Head" then
+				for _, thing in headThings(character) do
+					hide[thing] = true
+				end
+			else
+				hide[character:WaitForChild(partName)] = true
+			end
+		end
+	end
+	for _, thing in character:GetDescendants() do
+		if thing:IsA("BasePart") or thing:IsA("Decal") then
+			local old = thing:GetAttribute(rule.HiddenAttribute)
+			if hide[thing] and old == nil then
+				thing:SetAttribute(rule.HiddenAttribute, thing.Transparency)
+				thing.Transparency = 1
+			elseif not hide[thing] and old ~= nil then
+				thing.Transparency = old
+				thing:SetAttribute(rule.HiddenAttribute, nil)
+			end
 		end
 	end
 end
 
 -- Weld a class's armour pieces onto a body (player character or NPC). Pieces already worn (ItemAttribute) come off
--- first, then the head is hidden or shown for the new set (HideHead). Returns how many were welded.
+-- first, then the body parts the new set replaces are hidden (HideBody). Returns how many were welded.
 function AvatarService.Dress(character: Model, outfitName: string): number
 	for _, child in character:GetChildren() do
 		if child:GetAttribute(AvatarConfig.ItemAttribute) then
@@ -128,7 +143,7 @@ function AvatarService.Dress(character: Model, outfitName: string): number
 	end
 	local set = armourSet(outfitName)
 	if not set then
-		AvatarService.HideHead(character)
+		AvatarService.HideBody(character, outfitName)
 		return 0
 	end
 	local count = 0
@@ -147,7 +162,7 @@ function AvatarService.Dress(character: Model, outfitName: string): number
 		piece.Parent = character
 		count += 1
 	end
-	AvatarService.HideHead(character)
+	AvatarService.HideBody(character, outfitName)
 	return count
 end
 
@@ -203,7 +218,7 @@ function AvatarService.Respawn(player: Player)
 	local character, outfit = player.Character, outfits[player]
 	if character and outfit then
 		AvatarService.ApplyUnderSuit(character, outfit)
-		AvatarService.HideHead(character) -- the hair accessory can land after CharacterAdded's Dress as well
+		AvatarService.HideBody(character, outfit) -- the hair accessory can land after CharacterAdded's Dress as well
 	end
 end
 

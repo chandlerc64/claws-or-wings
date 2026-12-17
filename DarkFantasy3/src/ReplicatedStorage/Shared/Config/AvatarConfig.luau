@@ -66,12 +66,32 @@ return {
 	},
 	DefaultClass = "Ironbound", -- class until the player picks one (ClassService) or `outfit <class>` (Cmdr)
 
-	-- Helms: when a worn set has a piece riding HelmPart, the head and everything on it (face, hair, hats) are hidden
-	-- (Transparency 1), so nothing pokes through the helm (the dynamic head's corners stand out of a round helm).
-	-- Taken off again when a set without a helm is worn. HiddenAttribute marks what was hidden, with its old value.
-	HideUnderHelm = {
-		HelmPart = "Head",
-		HiddenAttribute = "HiddenUnderHelm",
+	-- Body parts a worn set replaces. The Man body's limbs and torso are chamfered BOXES: a rounded plate or sleeve fitted
+	-- to them leaves the box corners standing out along every edge. So each set ships a slim, rounded dark under-layer
+	-- (padding / mail / trousers) for every body part it covers, and the body part itself is hidden (Transparency 1)
+	-- while the set is worn. "Head" hides the face and the head's accessories (hair) as well: helms and hoods.
+	-- Shown again when no set is worn or the class changes. HiddenAttribute marks what was hidden, with its old value.
+	HideUnderArmour = {
+		HiddenAttribute = "HiddenUnderArmour",
+		Parts = {
+			Ironbound = {
+				"Head", "UpperTorso", "LowerTorso",
+				"LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand",
+				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
+			},
+			-- the hands stay: a wizard's bare (under-suit) hands come out of the sleeves
+			Wizard = {
+				"Head", "UpperTorso", "LowerTorso",
+				"LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
+				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
+			},
+			-- the hands stay: the under-suit's dark oiled leather reads as gloves
+			Rogue = {
+				"Head", "UpperTorso", "LowerTorso",
+				"LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
+				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
+			},
+		},
 	},
 
 	-- Under-suit: the body below the head is painted in the class colour (through the character's BodyColors; the head

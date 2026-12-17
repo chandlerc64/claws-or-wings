@@ -5,15 +5,15 @@
  "meshes": {
   "Ironbound_Head": {
    "part": "Head",
-   "tris": 2960,
+   "tris": 2624,
    "c": [
     0.0,
-    0.0671,
+    0.1671,
     -0.0441
    ],
    "s": [
-    1.44,
-    1.72,
+    1.43,
+    1.52,
     1.7268
    ],
    "texture": "IB_Head.png",
@@ -60,99 +60,104 @@
   },
   "Ironbound_LeftLowerArm": {
    "part": "LeftLowerArm",
-   "tris": 1152,
+   "tris": 1508,
    "c": [
     -0.0006,
-    0.0245,
+    -0.0146,
     0.0075
    ],
    "s": [
     1.0452,
-    1.1582,
+    1.24,
     1.1495
    ],
    "texture": "IB_Arms.png",
    "pieces": [
     "IB_L_Couter",
-    "IB_L_Vambrace"
+    "IB_L_Vambrace",
+    "IB_L_UnderLowerArm"
    ]
   },
   "Ironbound_LeftLowerLeg": {
    "part": "LeftLowerLeg",
-   "tris": 892,
+   "tris": 1208,
    "c": [
     -0.0612,
-    0.144,
+    0.124,
     -0.0724
    ],
    "s": [
     0.8713,
-    1.1176,
+    1.1576,
     1.2145
    ],
    "texture": "IB_Legs.png",
    "pieces": [
     "IB_L_Poleyn",
-    "IB_L_Greave"
+    "IB_L_Greave",
+    "IB_L_UnderLowerLeg"
    ]
   },
   "Ironbound_LeftUpperArm": {
    "part": "LeftUpperArm",
-   "tris": 2352,
+   "tris": 2708,
    "c": [
-    -0.1965,
-    0.5033,
+    -0.194,
+    0.3433,
     -0.0203
    ],
    "s": [
-    1.3702,
-    1.3587,
+    1.3752,
+    1.6787,
     1.44
    ],
    "texture": "IB_Arms.png",
    "pieces": [
     "IB_L_Pauldron",
-    "IB_L_Rerebrace"
+    "IB_L_Rerebrace",
+    "IB_L_UnderUpperArm"
    ]
   },
   "Ironbound_LeftUpperLeg": {
    "part": "LeftUpperLeg",
-   "tris": 864,
+   "tris": 1220,
    "c": [
-    -0.1614,
-    -0.0053,
+    -0.1535,
+    0.0817,
     -0.0996
    ],
    "s": [
-    1.0418,
-    1.366,
+    1.0574,
+    2.02,
     1.2687
    ],
    "texture": "IB_Legs.png",
    "pieces": [
     "IB_L_Tasset1",
     "IB_L_Tasset2",
-    "IB_L_Cuisse"
+    "IB_L_Cuisse",
+    "IB_L_UnderUpperLeg"
    ]
   },
   "Ironbound_LowerTorso": {
    "part": "LowerTorso",
-   "tris": 1228,
+   "tris": 1544,
    "c": [
     0.0,
-    -0.1697,
+    -0.0497,
     0.0182
    ],
    "s": [
     1.98,
-    0.62,
+    0.86,
     1.54
    ],
    "texture": "IB_Torso.png",
    "pieces": [
     "IB_Belt",
     "IB_Fauld1",
-    "IB_Fauld2"
+    "IB_Fauld2",
+    "IB_UnderLowerTorso"
    ]
   },
   "Ironbound_RightFoot": {
@@ -193,100 +198,105 @@
   },
   "Ironbound_RightLowerArm": {
    "part": "RightLowerArm",
-   "tris": 1152,
+   "tris": 1508,
    "c": [
     0.0006,
-    0.0245,
+    -0.0146,
     0.0075
    ],
    "s": [
     1.0452,
-    1.1582,
+    1.24,
     1.1495
    ],
    "texture": "IB_Arms.png",
    "pieces": [
     "IB_R_Couter",
-    "IB_R_Vambrace"
+    "IB_R_Vambrace",
+    "IB_R_UnderLowerArm"
    ]
   },
   "Ironbound_RightLowerLeg": {
    "part": "RightLowerLeg",
-   "tris": 892,
+   "tris": 1208,
    "c": [
     0.0612,
-    0.144,
+    0.124,
     -0.0724
    ],
    "s": [
     0.8713,
-    1.1176,
+    1.1576,
     1.2145
    ],
    "texture": "IB_Legs.png",
    "pieces": [
     "IB_R_Poleyn",
-    "IB_R_Greave"
+    "IB_R_Greave",
+    "IB_R_UnderLowerLeg"
    ]
   },
   "Ironbound_RightUpperArm": {
    "part": "RightUpperArm",
-   "tris": 2352,
+   "tris": 2708,
    "c": [
-    0.1964,
-    0.5033,
+    0.1939,
+    0.3433,
     -0.0203
    ],
    "s": [
-    1.3702,
-    1.3587,
+    1.3752,
+    1.6787,
     1.44
    ],
    "texture": "IB_Arms.png",
    "pieces": [
     "IB_R_Pauldron",
-    "IB_R_Rerebrace"
+    "IB_R_Rerebrace",
+    "IB_R_UnderUpperArm"
    ]
   },
   "Ironbound_RightUpperLeg": {
    "part": "RightUpperLeg",
-   "tris": 864,
+   "tris": 1220,
    "c": [
-    0.1614,
-    -0.0053,
+    0.1535,
+    0.0817,
     -0.0995
    ],
    "s": [
-    1.0418,
-    1.366,
+    1.0574,
+    2.02,
     1.2687
    ],
    "texture": "IB_Legs.png",
    "pieces": [
     "IB_R_Tasset1",
     "IB_R_Tasset2",
-    "IB_R_Cuisse"
+    "IB_R_Cuisse",
+    "IB_R_UnderUpperLeg"
    ]
   },
   "Ironbound_UpperTorso": {
    "part": "UpperTorso",
-   "tris": 3532,
+   "tris": 3968,
    "c": [
-    0.0072,
-    -0.0953,
-    0.0978
+    0.0,
+    0.1922,
+    0.0284
    ],
    "s": [
-    2.1591,
-    2.6751,
-    2.2209
+    2.1448,
+    2.1,
+    2.082
    ],
    "texture": "IB_Torso.png",
    "pieces": [
     "IB_Gorget",
     "IB_Breastplate",
     "IB_Lame1",
-    "IB_Cape"
+    "IB_Cape",
+    "IB_UnderUpperTorso"
    ]
   }
  }

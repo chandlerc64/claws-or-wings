@@ -478,7 +478,8 @@ def stroke_lin(buf, p0, p1, W):
     sub = buf[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1]; np.maximum(sub, np.clip(1 - ds / W, 0, 1), out=sub)
 
 # ---------------------------------------------------------------- the painter
-def paint(s, size, png, bvh, glow_pts=(), ao_dist=0.50, ao_s=0.92, edge_w=0.026, wear_w=0.13, edge_s=0.9, seed=3, ss=2, bleed=12, lift=0.0, median=0.115, level=False, unit=1.0, glow_bvh=None, glow_r=0.11, glow_s=0.45):
+def paint(s, size, png, bvh, glow_pts=(), ao_dist=0.50, ao_s=0.92, edge_w=0.026, wear_w=0.13, edge_s=0.9, seed=3, ss=2, bleed=12, lift=0.0, median=0.115, level=False, unit=1.0, glow_bvh=None, glow_r=0.11, glow_s=0.45, mottle=1.0):
+    # mottle scales the broad forge blotches on metal (1 = the house look; Ironbound 0.45: lantern light turned them to camouflage)
     ob = s.ob; me = ob.data; S = size * ss
     ras = raster(me, S, np.ones(len(me.loops), np.float32))
     fidx = ras["fidx"]; cov = fidx >= 0; ys, xs = np.nonzero(cov); f = fidx[ys, xs]
@@ -497,8 +498,8 @@ def paint(s, size, png, bvh, glow_pts=(), ao_dist=0.50, ao_s=0.92, edge_w=0.026,
     metal, bone, fabric, leather, rock = kind == METAL, kind == BONE, kind == FABRIC, kind == LEATHER, kind == ROCK
 
     # tone: top light, a part is a touch lighter toward its top, broad forge blotches, a different cast per plate
-    t = 0.50 + 0.30 * N[:, 2] + 0.10 * (hgt - 0.5) + 0.30 * (big - 0.5) + lift
-    t = np.where(metal, t + 0.34 * (med - 0.5) + 0.12 * (fine - 0.5) + 0.14 * (prand - 0.5), t)
+    t = 0.50 + 0.30 * N[:, 2] + 0.10 * (hgt - 0.5) + 0.30 * np.where(metal, mottle, 1.0) * (big - 0.5) + lift
+    t = np.where(metal, t + 0.34 * mottle * (med - 0.5) + 0.12 * (fine - 0.5) + 0.14 * (prand - 0.5), t)
     g1 = stretched(P, D, 7.0, 0.07, seed + 4, warp=0.1)
     t = np.where(bone, t + 0.55 * (g1 - 0.5) + 0.10 * (prand - 0.5), t)
     t = np.where(fabric, t + 0.70 * (stretched(P, D, 3.0, 0.045, seed + 9, warp=0.25) - 0.5) + 0.30 * (stretched(P, D, 9.0, 0.12, seed + 10, warp=0.3) - 0.5) + 0.22 * (prand - 0.5) - 0.18 * (1 - hgt) ** 2, t)
