@@ -7,7 +7,11 @@
 	AI states: Idle (at its spawn) -> Notice (a player within NoticeRange it can SEE, or anyone who hurts it) ->
 	Chase (straight MoveTo with line of sight, PathfindingService around the crypt's colliders without) ->
 	Attack (stop, face, telegraph WindupTime, then strike) -> back to Chase. Lose the target (out of LeashRange from
-	the spawn, LoseAfter seconds unseen, or it died) -> Return to the spawn and heal. Death -> EnemyService.Died fires
+	the spawn, LoseAfter seconds unseen, or it died) -> Return to the spawn and heal.
+	Room leash (dungeon runs: EnemyService.Spawn(..., room)): an enemy spawned with a room only notices players inside
+	that room (Leash.Margin past its walls), never steps out of it, and stops at the wall when its target leaves. A
+	target that stays outside for Leash.GiveUp seconds is dropped and the enemy walks home, keeping its health
+	(Leash.Heal). If a player outside hurts it, it may hit back from inside the room for Leash.GiveUp seconds. Death -> EnemyService.Died fires
 	(model, type, killer Player?, position) for the loot system (plan item 6), the body breaks and fades.
 
 	Areas: enemies exist only while a player is inside an area's box; they spawn at the area's Spawns (offsets from
@@ -35,6 +39,15 @@ return {
 	DespawnAfter = 30, -- seconds an area stays populated after the last player left it
 	CorpseTime = 3, -- seconds the broken body stays before it is removed
 
+	-- Enemies spawned with a room (DungeonService) stay in it; the placed crypt's areas use LeashRange instead.
+	Leash = {
+		Margin = 1, -- studs past the room's walls that still count as inside (the doorway sill)
+		Inset = 1.5, -- studs inside the walls an enemy moves to when its target is at or past the wall
+		Stray = 4, -- studs outside its room an enemy may be pushed before it turns for home at once
+		GiveUp = 3, -- seconds a target may stay outside the room (or a provoker keep shooting in) before it walks home
+		Heal = false, -- heal on reaching home after a room give-up (the area leash still heals)
+	},
+
 	Types = {
 		-- Slow, hunched, hits very hard: the one you must block or dodge.
 		CryptGhoul = {
@@ -48,7 +61,7 @@ return {
 			Placeholder = { Color = Color3.fromRGB(86, 92, 78), Height = 6.2, Width = 2.6, Hunch = 18, Eyes = Color3.fromRGB(190, 170, 90) },
 			Animations = {
 				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
-				attack = 111145059229122, hit = 140318505304831, death = 106836368351100,
+				attack = 111145059229122, hit = 140318505304831, death = 91758928680288,
 			},
 			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
 		},
@@ -90,7 +103,7 @@ return {
 			Placeholder = { Color = Color3.fromRGB(24, 18, 34), Height = 6.6, Width = 2.2, Hunch = 6, Eyes = Color3.fromRGB(150, 90, 255) },
 			Animations = {
 				idle = 99753005368466, walk = 132150586208087, windup = 133974778110003,
-				attack = 132265618686468, hit = 99447177774623, death = 121034785866352,
+				attack = 132265618686468, hit = 99447177774623, death = 70495295221575,
 			},
 			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 0, DeathTime = 1.4, -- the float loop keeps its own pace
 		},
@@ -109,7 +122,7 @@ return {
 			Placeholder = { Color = Color3.fromRGB(70, 74, 62), Height = 8.6, Width = 3.6, Hunch = 20, Eyes = Color3.fromRGB(200, 60, 60) },
 			Animations = {
 				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
-				attack = 111145059229122, hit = 140318505304831, death = 106836368351100,
+				attack = 111145059229122, hit = 140318505304831, death = 91758928680288,
 			},
 			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
 		},
