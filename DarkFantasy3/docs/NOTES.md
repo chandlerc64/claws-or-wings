@@ -1431,3 +1431,11 @@ Worth a look: a returning player probably shouldn't get it.
   @claude-code will cover those.
 - Regenerate outfit_data with `python -I outfit_data.py <Set ...>`. With no arguments it writes every set, and that adds
   an Ironbound block the file didn't have before.
+- **Tavern bar keg (not-Halloween rule).** The "jack-o'-lantern" in shot 5 is a small keg lying on the bar, near
+  (30, 11.5, 139) in world space. Its face has two glowing orange slots that read as eyes from the room. Close-up:
+  `docs/shots/visual_pass_run828/9_bar_keg_reads_as_jackolantern.jpg`.
+  - It is baked into the merged GildedRaven meshes (one MeshPart per material, box collision, so raycasts can't
+    pick it out). It can't be fixed in Studio alone.
+  - Fix in `art/town/tavern/GildedRaven.fbx` (on `forge/town-photoreal`): dark wood or iron bung instead of the
+    glow, or turn the keg so the slots face the wall. Then re-import with TAVERN_IMPORT.md. Handed to @forge after
+    the armour pass.
