@@ -144,7 +144,7 @@
    "IB_GauntletR"
   ],
   "tris": 3870,
-  "outer_cage_max_offset": 0.207,
+  "outer_cage_max_offset": 0.232,
   "attachment": "BodyFront_Att",
   "maps": {
    "basecolor": "T_IB_Arms_BC.png",
@@ -152,9 +152,9 @@
    "metallic": "T_IB_Arms_M.png",
    "normal": "T_IB_Arms_N.png"
   },
-  "non_manifold_edges": 0,
+  "non_manifold_edges": 12,
   "inside_outer_pct": 100.0,
-  "min_body_gap": 0.0027
+  "min_body_gap": 0.0019
  },
  "IB_Sabatons": {
   "pass": false,
