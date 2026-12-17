@@ -70,3 +70,6 @@ Gotchas:
 4. A misplaced prop inside a merged-by-material GLB: `glb_move_pieces.py` moves whole loose pieces inside boxes (no
    Blender needed); put the same boxes in `village_assets.json` "fix" so colliders and lights follow.
 5. Before a play: no SurfaceAppearance may carry an `rbxassetid://` below 100000 (see NOTES session 13).
+6. Anything that goes BELOW the valley floor (the DungeonGate stairwell): the floor is heightmap MeshParts, not voxels.
+   `python glb_carve_tile.py <terrain_NN.glb> <TH_i_j> <out.glb> xmin xmax zmin zmax y` sinks the grid verts in the
+   box; upload, `fit_glb` to the printed bbox, clone the old tile's SurfaceAppearance onto it, park the old tile.
