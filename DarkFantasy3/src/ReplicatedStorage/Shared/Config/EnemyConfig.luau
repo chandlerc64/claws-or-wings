@@ -94,6 +94,25 @@ return {
 			},
 			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 0, DeathTime = 1.4, -- the float loop keeps its own pace
 		},
+		-- The dungeon-run boss (DungeonConfig.Boss): a bigger, slower, much tougher ghoul in the Sanctum.
+		-- Body = another type's body from BodiesFolder; Scale = Model:ScaleTo (HipHeight below is already scaled).
+		CryptGhoulBrute = {
+			DisplayName = "The Sexton",
+			Body = "CryptGhoul",
+			Scale = 1.4,
+			Health = 900,
+			WalkSpeed = 9,
+			HipHeight = 3.08, -- 2.2 * 1.4
+			NoticeRange = 60,
+			LeashRange = 140,
+			Attack = { Kind = "Melee", Range = 8.5, Damage = 34, Windup = 1.0, Cooldown = 2.0, Arc = 160 },
+			Placeholder = { Color = Color3.fromRGB(70, 74, 62), Height = 8.6, Width = 3.6, Hunch = 20, Eyes = Color3.fromRGB(200, 60, 60) },
+			Animations = {
+				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
+				attack = 111145059229122, hit = 140318505304831, death = 106836368351100,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
+		},
 	},
 
 	Areas = {
