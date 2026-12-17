@@ -19,8 +19,7 @@ local SoundController = require(script.Parent.SoundController)
 local PotionController = {}
 
 local player = Players.LocalPlayer
-local squares: { [string]: GuiObject } = {} -- the pack square (its 3D label)
-local groups: { [string]: CanvasGroup } = {} -- the CanvasGroup around it (dimmed at zero)
+local squares: { [string]: GuiObject } = {} -- the pack square per potion (dimmed at zero)
 local counts: { [string]: number } = {}
 local asked = -math.huge -- os.clock() of the last drink request (a count drop right after it = a drink, not a sale)
 
@@ -37,7 +36,7 @@ local function render()
 		end
 		counts[potion.Id] = count
 		UiPack.SetLabel(squares[potion.Id], string.format(Config.Hotbar.Label, keyName(potion), count))
-		groups[potion.Id].GroupTransparency = if count > 0 then 0 else Config.Hotbar.EmptyAlpha
+		UiPack.Dim(squares[potion.Id], count == 0)
 	end
 end
 
@@ -62,18 +61,11 @@ function PotionController.Start()
 	local context = Instance.new("InputContext")
 	context.Name = "PotionContext"
 	for _, potion in potions do
-		-- a CanvasGroup around the pack square, so a whole square can be dimmed at zero
-		local group = Instance.new("CanvasGroup")
-		group.Name = potion.Id
-		group.BackgroundTransparency = 1
-		group.Size = UDim2.fromOffset(hotbar.Size, hotbar.Size)
-		group.LayoutOrder = potion.Order
-		group.Parent = holder
 		local square = UiPack.Square({ Color = hotbar.Color, Icon = IconPick.Image(potion.Icon), Text = "" }, {
-			Name = "Square", Size = UDim2.fromScale(1, 1), Parent = group,
+			Name = potion.Id, Size = UDim2.fromOffset(hotbar.Size, hotbar.Size), LayoutOrder = potion.Order, Parent = holder,
 		})
 		square.Active = true
-		squares[potion.Id], groups[potion.Id] = square, group
+		squares[potion.Id] = square
 
 		local action = Instance.new("InputAction")
 		action.Name = "Drink" .. potion.Id

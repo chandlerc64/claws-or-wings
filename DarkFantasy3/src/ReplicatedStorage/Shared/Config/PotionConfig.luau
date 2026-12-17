@@ -40,7 +40,6 @@ return {
 		Gap = 10, -- px between squares
 		Lift = 78, -- px above the bottom edge (clear of the combat bars)
 		Color = "Dark",
-		EmptyAlpha = 0.55, -- transparency of a square you have none of
 		Label = "%s  x%d",
 		Sound = "Pickup", -- SoundConfig name played on a drink
 		Answer = 2, -- seconds after a drink request in which a drop in the count counts as that drink (not a sale)

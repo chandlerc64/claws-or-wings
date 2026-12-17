@@ -748,3 +748,35 @@ Atlas, run 795, branch `relay/795-dark-fantasy-3-place-81079930569057-plan` (mer
   on a NumberValue; the attribute was 92 while the label read 0) can't be seen until the window is visible.
 - **TODO:** a CryptWraith reached the arrival room 4 s into one run (player 140 -> 91): wraiths path through the 2 safe
   rooms; leash them to their room or give the first rooms a no-aggro zone.
+
+## Session 17 (2026-12-17): village shops (plan item 10, Rook, run 796 branch)
+
+What's on the branch (`relay/796-plan-item-10-village-shops-for-dark-fant`), not in the place yet:
+- **ShopConfig / ShopService / ShopController.** Three keepers are built at start in `Workspace.ShopKeepers`: blocky R15 from AvatarConfig, root anchored, dropped onto the floor by a ray from `Stand`, idle loop, and a wave when you walk within 14 studs. Each has a "Talk" prompt (E) that opens its UiPack window (Upgrades view plus tab column, menus Smith / Apothecary / Inn in UiPackConfig) and shows the keeper's greeting as a chat bubble.
+  - **Smith** (Brann): Buy the 10 `*_Common` pieces / Sell the bag at `Price * SellShare` / Upgrade one tier up to Fine for 0.6 of the next tier's price. If you wear your only copy, the new piece takes its slot.
+  - **Apothecary** (Mother Wren): Buy / Sell potions.
+  - **Inn** (Old Gideon): Rest for 10 Gold = full health and mana. It is refused, free of charge, when you are already full.
+  - Gold and items move only through `InventoryService.AddGold / Give / Take`. The server checks the stock, the mode and that you are within Reach 16 of the keeper. The window closes when you walk away.
+- **Items** (`Shared/Modules/Items`) is the one lookup for bag items: gear (GearItems, `Kind = "Gear"`) plus potions (PotionConfig, `Kind = "Potion"`). It also holds `Items.SellPrice` and `Items.Upgrade` (next tier and cost; shared by the server and the window). GearService.Give now validates with Items, so potions live in `data.Bag`.
+- **PotionConfig / PotionService / PotionController.** Health Draught (+60 health) and Mana Tincture (+60 mana) cost 25 each. The hotbar sits bottom centre: Z / X, D-pad left / right, or tap a square. It shows "key xN" and dims at 0. The drink is refused when you're at full (no potion used), and there is a 1.5 s cooldown. It goes through `CombatService.Restore(player, health, mana)` (new).
+
+Checked in a scratch place, solo playtest (mock ProfileStore):
+- Keepers spawn with an Animator and play the idle.
+- Smith: buying a helm and a longsword, upgrading the helm to Fine, then selling the sword took gold from 1000 to 889, which matches the prices.
+- Apothecary: 2 draughts + 1 tincture cost 75.
+- Pressing Z at 70/140 health healed to full and the count dropped 2 → 1.
+- Inn rest took health from 30 to 140 for 10 gold.
+- The windows render with tier-coloured names, green/red prices and tabs.
+
+Gotchas:
+- A CanvasGroup around a pack Square clips the square's label and outline. Dim with `UiPack.Dim(square, on)` instead.
+- `Players:CreateHumanoidModelFromDescription` models come with an Animator; no need to add one.
+
+TODO (DF3, Atlas):
+- Upload the 3 icons as Chandler and fill the ids in IconPicksConfig. Until then they show the Star fallback. The icons:
+  - PotionHealth = `Tools/Potion 1/Potion 1 Outline 256.png`
+  - PotionMana = `Tools/Potion 1/Potion 1 Blue Outline 256.png`
+  - InnRest = `General/Bed/Bed Red Outline 256.png`
+- Push into the place, then check that every `Stand` lands behind its counter and is clear of geometry. Tune the numbers in ShopConfig.
+- In the place: playtest the trades, then rejoin and check that gold and the bag are kept.
+- Keeper clothing: the Smith wears ClassOutfits/Ironbound and the Apothecary wears Wizard. Toolbox outfits are Chandler's or Preston's pick.
