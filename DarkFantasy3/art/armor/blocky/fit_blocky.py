@@ -26,6 +26,16 @@ SKIN = 0.015       # gap between the body box and the innermost layer (studs)
 OFFSET = 1.0       # how much of a piece's height above the old body it keeps
 # The custom body's head/hands/feet differ most in shape from the blocky parts; pieces on them keep a little less height.
 OFFSET_PART = {"Head": 0.9, "LeftHand": 0.8, "RightHand": 0.8, "LeftFoot": 0.85, "RightFoot": 0.85}
+# Armour pass 3 (ARMOR_CRITIQUE Ironbound 1-3), Ironbound only (Voidcrystal keeps its accepted fit):
+# - KEEP: how much of the souls piece's own curvature survives. Without it every vertex lands on the part box, so the
+#   bascinet became a cube and the breastplate a flat slab. The ray length becomes lerp(r_box, r_hull * s, keep),
+#   never below r_box (nothing sinks into the body); s scales the souls hull to the box (median r_box / r_hull).
+# - CORNER: a rounder box to wrap (the helm and chest lose the hard cube edges).
+# - OFFSET_PIECE: pauldrons keep 1.6x their height above the arm, so they stand off the arm box (a real shoulder).
+KEEP_SET = "Ironbound"
+KEEP_PART = {"Head": 0.6, "UpperTorso": 0.35}
+CORNER_PART = {"Head": 0.20, "UpperTorso": 0.15}
+OFFSET_PIECE = {"IB_PauldronL": 1.6, "IB_PauldronR": 1.6}
 
 
 def rbx_to_bl(v):
@@ -45,17 +55,17 @@ def load_blocky():
     return parts
 
 
-def ray_box(h, n):
+def ray_box(h, n, corner=CORNER):
     """distance from the box centre along unit dir n to the rounded box surface (half extents h)."""
     # grow the rounded box until it contains the real box's sharp corners (3D corner: rho * (1 - 1/sqrt 3)) plus a
     # skin gap, or the body's corners poke through the armour (first render: tan edges on every arm and the torso)
-    h = h + CORNER * (1 - 1 / math.sqrt(3)) + SKIN
+    h = h + corner * (1 - 1 / math.sqrt(3)) + SKIN
     lo, hi = 0.0, float(np.linalg.norm(h)) + 1.0
-    hh = h - CORNER
+    hh = h - corner
     for _ in range(40):
         t = 0.5 * (lo + hi)
         q = np.abs(n * t) - hh
-        sd = np.linalg.norm(np.maximum(q, 0)) + min(q.max(), 0.0) - CORNER
+        sd = np.linalg.norm(np.maximum(q, 0)) + min(q.max(), 0.0) - corner
         lo, hi = (t, hi) if sd < 0 else (lo, t)
     return 0.5 * (lo + hi)
 
@@ -132,10 +142,31 @@ def split_by_bone(ob):
     return pieces
 
 
-def remap(ob, bone, hulls, parts):
+_SCALE = {}
+
+
+def hull_scale(bone, hull, part, corner):
+    """median r_box / r_hull over the sphere: the souls hull scaled to the blocky box"""
+    if bone not in _SCALE:
+        n_ = 600
+        i = np.arange(n_) + 0.5
+        phi, th = np.arccos(1 - 2 * i / n_), math.pi * (1 + 5 ** 0.5) * i
+        rs = []
+        for d in np.stack([np.cos(th) * np.sin(phi), np.sin(th) * np.sin(phi), np.cos(phi)], 1):
+            rc = ray_hull(hull, d)
+            if rc:
+                rs.append(ray_box(part["h"], d, corner) / rc)
+        _SCALE[bone] = float(np.median(rs))
+    return _SCALE[bone]
+
+
+def remap(ob, bone, hulls, parts, set_name="", src=""):
     hull = hulls[bone]
     part = parts[bone]
-    k = OFFSET_PART.get(bone, OFFSET)
+    k = OFFSET_PIECE.get(src, OFFSET_PART.get(bone, OFFSET)) if set_name == KEEP_SET else OFFSET_PART.get(bone, OFFSET)
+    keep = KEEP_PART.get(bone, 0.0) if set_name == KEEP_SET else 0.0
+    corner = CORNER_PART.get(bone, CORNER) if set_name == KEEP_SET else CORNER
+    s = hull_scale(bone, hull, part, corner) if keep else 1.0
     mw = ob.matrix_world.copy()
     me = ob.data
     co = np.empty(len(me.vertices) * 3, np.float32)
@@ -155,9 +186,10 @@ def remap(ob, bone, hulls, parts):
         key = tuple(np.round(n, 3))
         if key not in cache:
             rc = ray_hull(hull, n)
-            cache[key] = (rc if rc is not None else r, ray_box(part["h"], n))
+            cache[key] = (rc if rc is not None else r, ray_box(part["h"], n, corner))
         rc, rb = cache[key]
-        out[i] = bc + n * (rb + (r - rc) * k)
+        base = max(rb, rb + (rc * s - rb) * keep)
+        out[i] = bc + n * (base + (r - rc) * k)
     # write back in world space (clear the parent/armature: pieces are rigid now)
     ob.parent = None
     ob.matrix_world = Matrix.Identity(4)
@@ -228,7 +260,7 @@ def fit():
         for ob in [o for o in coll.objects if o.type == "MESH"]:
             src = ob.name
             for bone, piece in split_by_bone(ob).items():
-                remap(piece, bone, hulls, parts)
+                remap(piece, bone, hulls, parts, set_name, src)
                 report.setdefault(set_name, {})[piece.name] = {"part": bone, "tris": sum(len(f.vertices) - 2 for f in piece.data.polygons), "from": src}
     # drop the custom body, its rig and the raid-boss extras (they stay in the souls file)
     for name in ("Body", "R15"):

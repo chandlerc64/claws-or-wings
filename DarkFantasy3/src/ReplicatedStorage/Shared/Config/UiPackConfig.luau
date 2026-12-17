@@ -108,6 +108,10 @@ return {
 		CompactHeight = 520,
 		Compact = 1.1, -- (was 1.32: the Index / Shop felt too big on phones, Preston 2026-10-13 in Steal A Halloween Egg)
 		FitMargin = 0.9, -- a window (tabs + header icon included) never takes more than this share of the screen (Window:Fit)
+		-- Short (CompactHeight) screens only: this share of the screen height at the BOTTOM stays clear of windows (fit and
+		-- centred above it), so a window never crowds the bottom HUD (Dark Fantasy 3's vitals bars sit in the bottom 0.093:
+		-- on an 844x390 phone the Gear window's bottom touched them, release playtest run 828, stop 16). 0 = off.
+		CompactBottom = 0.1,
 		TabWidth = 0.277, -- tab column width as a share of a 1.48-aspect window (the pack's Index)
 		TabHeight = 0.133, TabGap = 0.03, -- tab button height / gap (share of the column); many tabs shrink
 		Open = { From = 0.65, Time = 0.38, IconFrom = -38, IconTime = 0.55 },

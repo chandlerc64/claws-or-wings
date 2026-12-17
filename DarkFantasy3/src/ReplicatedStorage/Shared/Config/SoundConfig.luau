@@ -6,6 +6,9 @@
 ]]
 return {
 	Volume = 0.6,
+	-- ClientState.Settings key (0..1, Settings window): scales these UI sounds AND the Sfx master fader (AudioConfig:
+	-- combat, footsteps, ambience). SoundController applies it.
+	SettingKey = "SoundVolume",
 	Sounds = {
 		Click = { Id = "rbxassetid://17779566040", Volume = 0.4 },
 		Purchase = { Id = "rbxassetid://134810204798705", Volume = 0.6 }, -- cash register

@@ -1,7 +1,8 @@
 --[[
 	CameraController — first-person default with a third-person toggle (CameraConfig).
 	The toggle is an Input Action System action (keyboard + gamepad binding), so it works on every device
-	without ContextActionService. Client-only: the view is a local preference, nothing to replicate.
+	without ContextActionService. The view is a saved setting (CameraConfig.SettingKey, the Settings window's Camera
+	row): applied when the snapshot lands and on every change; the toggle key saves the new view too.
 	While a ClientState menu is open, a zero-size Modal button frees the first-person mouse so the window can be
 	clicked (CameraConfig.FreeMouseInMenus). Holding CameraConfig.FreeMouseKey frees it too (buttons that are not
 	windows). Each reason is one entry in a request table, so any number can hold the mouse without clobbering the
@@ -59,6 +60,7 @@ local function buildToggle()
 	context.Parent = player:WaitForChild("PlayerScripts")
 	action.Pressed:Connect(function()
 		CameraController.SetView(view == "First" and "Third" or "First")
+		ClientState.SetSetting(Config.SettingKey, view)
 	end)
 end
 
@@ -127,6 +129,16 @@ function CameraController.Start()
 		buildMouseFree()
 	end
 	apply()
+	-- the saved view (the Settings window, or the toggle key in an earlier session): on join once the snapshot lands,
+	-- and on every change
+	local function applySaved()
+		local saved = ClientState.Settings[Config.SettingKey]
+		if saved and saved ~= view then
+			CameraController.SetView(saved)
+		end
+	end
+	ClientState.On("Settings", applySaved)
+	applySaved() -- the snapshot may have landed while Start waited for PlayerGui
 	player.CharacterAdded:Connect(function()
 		task.defer(apply)
 	end)
