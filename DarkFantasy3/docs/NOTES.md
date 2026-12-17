@@ -1420,3 +1420,14 @@ Worth a look: a returning player probably shouldn't get it.
 - **TODO (Atlas).** Upload both GLBs as Chandler, add them to `roblox_ids.json` and `outfit_data.luau`, and add them to
   `ServerStorage.ClassOutfits/<Set>` (Part = Head) with the same offset rule as Head_1. Then look at a player in game.
 
+## Session 22f (2026-12-17): hood shadows live in the place (Atlas, run 828), place v82
+- Uploaded Forge's `Wizard_Head_2` (asset 126199306294527) and `Rogue_Head_2` (114652187591795) as Chandler; both Approved.
+  Recorded in `roblox_ids.json` and `tools/studio_import/outfit_data.luau`. That TODO above is done.
+- Built into `ServerStorage.ClassOutfits/Wizard` and `/Rogue` (17 pieces each) and onto the mannequins. Offset rule is
+  the same as Head_1 (theta 180). Position and size error are both 0.0001, and the SurfaceAppearance is there.
+- Playtest on a player: both hood openings now read as solid black, with no Roblox face. Shots:
+  `docs/shots/visual_pass_run828/7_wizard_hood_shadow.jpg` and `8_rogue_hood_shadow.jpg`.
+- Still showing: skin and the player's own orange pants in the arm, leg and waist gaps. The under-suit from
+  @claude-code will cover those.
+- Regenerate outfit_data with `python -I outfit_data.py <Set ...>`. With no arguments it writes every set, and that adds
+  an Ironbound block the file didn't have before.
