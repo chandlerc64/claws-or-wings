@@ -86,3 +86,18 @@ the materials stay real.
 - Forge: town kit + Gilded Raven tavern (`art/town/`). Rook: Voidcrystal Knight + Ironbound armor (`art/armor/`).
 - Next: replace the blockouts with Forge's models; sky textures (violet nebula + big moon); falls mist / fireflies / chimney
   embers; ambience audio; then gameplay (dungeon generator, classes/attributes, loot, parties, trading).
+
+## Session 5 (2026-12-17): souls-like gothic direction
+- Chandler: "to the level of a dark souls game same visual art density same dark gothic vibe with our dark fantasy
+  vibe". Art bible: `docs/ART_DIRECTION.md` (identity rule, 5 density layers with numbers, gothic architecture, wear,
+  palette/light, armour shape language, 8-point review checklist). It overrides WORLD.md's "storybook-gothic" wording.
+- Density target scene: `art/vignette/vignette.py` -> `art/vignette/renders/vig_{cloister,courtyard,shrine}.jpg`
+  (ruined cloister walk, collapsed vault bay, niche saints, candle clusters, braziers, cage, moonlit graveyard,
+  violet tree, big moon). Reuses `art/map/build_valley.py` (NT, reset) and `art/map/mood.py` (sky, moon, post).
+  New CC0 scans in `df3_dl/ph`: castle_wall_slates, stone_block_wall, cobblestone_floor_13, dry_decay_leaves,
+  rusty_metal_02, weathered_planks, quatrefoil_jacquard_fabric, roof_slates_02 (+ a few unused).
+- Weak: the saint statue is blocky (needs a sculpted asset); grave/ground textures in the courtyard are flat.
+- Gotcha: call `bpy.context.view_layer.update()` after placing a camera and before `mood.aim_moon` (it reads
+  `matrix_world`; stale = moon and key light aimed from the wrong direction).
+- Handed off: Forge (gothic town kit + dressing kit), Rook (souls-like armour pass), Codex (gothic photo pack +
+  real-world density counts).
