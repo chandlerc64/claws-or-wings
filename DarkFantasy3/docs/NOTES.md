@@ -137,6 +137,10 @@ game, it's a fine line between halloween and dark fantasy". Session 4 hit every 
 - `Lighting.Technology` can't be set from MCP: set it to **Future** in Properties by hand.
 - During session 1 the Studio viewport rendered nothing (blank even for a red test part at noon). Both screenshot tools
   returned an empty frame. The terrain was verified by raycasts instead.
+- Hamlet tower windows (`art/map/hamlet.py`, `spaced_angles`): every window in a row gets its own 120° slot, with a
+  random start and jitter only inside the slot, so there are always >= 2 studs of wall between windows. The old
+  independent `uniform(0, 2π)` draws put 4 pairs on top of each other with seed 404, including a lit/dark clip on the
+  bottom row of tower 5 (reported by Codex, run 716). Never place repeated wall details with independent random angles.
 - The Obsidian vault (`C:/RobloxVault`) isn't on this PC: the vault junction/card is still TODO.
 
 ## TODO
