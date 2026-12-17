@@ -32,12 +32,15 @@ return {
 	},
 
 	-- Scales of the locked body. BodyTypeScale 1 + ProportionScale 0 = Roblox's "Rthro normal" preset: the body parts
-	-- at their authored, realistic proportions (hip height 2.95, about 6.3 studs tall).
+	-- at their authored, realistic proportions. Height/Width/Depth/Head 0.95: the place's avatar height cap clamps this
+	-- body to 0.969 on players (LoadCharacterWithHumanoidDescriptionAsync, measured run 887) but not on NPCs built
+	-- with CreateHumanoidModelFromDescription, so a value under the cap keeps players and shopkeepers identical.
+	-- Result: hip height 2.80, about 6 studs tall.
 	Scales = {
-		HeightScale = 1,
-		WidthScale = 1,
-		DepthScale = 1,
-		HeadScale = 1,
+		HeightScale = 0.95,
+		WidthScale = 0.95,
+		DepthScale = 0.95,
+		HeadScale = 0.95,
 		BodyTypeScale = 1,
 		ProportionScale = 0,
 	},
