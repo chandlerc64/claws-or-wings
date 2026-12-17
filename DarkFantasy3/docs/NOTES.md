@@ -800,3 +800,23 @@ TODO (DF3, Atlas):
 - Push into the place, then check that every `Stand` lands behind its counter and is clear of geometry. Tune the numbers in ShopConfig.
 - In the place: playtest the trades, then rejoin and check that gold and the bag are kept.
 - Keeper clothing: the Smith wears ClassOutfits/Ironbound and the Apothecary wears Wizard. Toolbox outfits are Chandler's or Preston's pick.
+
+**Done in DF3 (Atlas, run 800, place v65):**
+- All 12 files were pushed after a diff. The 4 shared files matched f0bd83e. CombatService was relay/787's dummy-anim version, so the pushed file is a clean 3-way merge carrying both that change and `Restore`. Studio hashes = HEAD.
+- Icons are uploaded as Chandler, all moderation Approved:
+  - PotionHealth 125062113484330
+  - PotionMana 126355765698224
+  - InnRest 129585879057908
+  - Pack Potion 1 recoloured red/blue + a pack-style bed, from `art/ui/shop_icons/make_shop_icons.py`.
+- Keepers: the first build floated about 2 studs, because the floor ray hit the buildings' non-colliding visual meshes. Fixed with `RespectCanCollide = true` in ShopService.
+  - Feet are now on the floor colliders: smith 6.62, apothecary 7.11, inn 7.10.
+  - Facings are +X, -Z and -Z.
+  - Each keeper stands between its counter/anvil and the back shelves/forge, with no collider overlap. ShopConfig Stand/Face are unchanged.
+- Playtest (real DataStore):
+  - Smith: buy a Longsword_Common, sell an IronHelm_Worn, upgrade an unworn Breeches_Common → Fine.
+  - Smith, worn piece: upgrading the *worn* Longsword_Common → Fine kept the Weapon slot on Longsword_Fine.
+  - Gold went 312 → 115, exactly the prices.
+  - Apothecary: bought a draught (→ 90). At 86/156 health the Z InputAction drank it: count 1 → 0, health → full.
+  - Inn: rest at 50/156 → 156 for 10 gold (→ 80).
+  - After stop + start (rejoin): gold 80, the same bag and Equipped.
+- Gotcha: virtual key presses and screenshots fail while Studio is minimized. `InputAction:Fire(true)` from a client eval drives the real binding instead.
