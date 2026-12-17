@@ -521,3 +521,36 @@ Atlas, run 787. Place saved **v46**.
 - `DoorService`/`DoorConfig` exist in the place but only on branch `relay/758-fine-by-me-atlas-can-do-the-import`
   (145d21a), not on main: merge or copy them to `src/` so the source of truth holds.
 - Uploaded ids: `tools/studio_import/village_assets.json` (the first three tavern v4 uploads are unused).
+
+## Session 14 (2026-12-17): Forge's crypt enemy bodies + animations live (plan item 4, Studio half)
+Atlas, run 787, piece 1304. Place saved **v53**.
+- **Bodies:** `ServerStorage.DF3_EnemyBodies/{CryptGhoul, BoneArcher, CryptWraith}` from forge/town-photoreal 1176cc3
+  (`art/enemies/`), built with `art/enemies/studio/EnemyRigBuilder.luau`. Uploads (Chandler's account, all Approved) in
+  `art/enemies/roblox_ids.json`: 3 Model assets (the GLBs) + 18 Animation assets.
+- **Animation publish route (headless, works):** `B.MakeSequences(data)` in Edit -> robloxstudio `export_rbxm` of each
+  KeyframeSequence to `C:/Users/Chandler/Corex/df3_export/...rbxm` -> `open_cloud_invoke POST /assets/v1/assets`
+  `assetType "Animation"`, file content type `model/x-rbxm` -> poll the operation. Round-trip checked with
+  `KeyframeSequenceProvider:GetKeyframeSequenceAsync` (same keyframes/poses/loop/priority).
+- **Gotcha - importer half turn on rigs:** the GLB came in with every part's rotation = identity but x/z of every centre
+  negated (the half turn is baked into the meshes). EnemyRigBuilder now detects it and gives each part `* Ry(pi)`,
+  C1 `Ry(pi)^-1 *` and C0 `Ry(pi)^-1 *` for non-root parents. Checked: Motor6D chain error < 0.00015, posed (attack kf)
+  vs the file's FK < 1e-6 stud. The root is the body's only collider (CanCollide true).
+- **EnemyService wiring:** Animator tracks per enemy; idle/walk by real ground speed (walk paced to WalkCycleSpeed), windup
+  with the telegraph, attack at windup end, damage on the attack's KeyframeMarker (`strike` 0.133 s / `release` 0.067 s,
+  timer fallback MarkerAt+0.1), hit react on damage outside an attack (never over a windup), archer `Arrow` part
+  Transparency 1 except windup(`nock`)->`release`, the shot leaves from the Arrow part. Death: `Died` fires at once (loot
+  hook), the root is pinned, `death` plays (1.6/1.5/1.4 s), then the last pose is frozen (all parts anchored, joints gone,
+  no collisions) and EnemyController fades it (Death payload `Delay`). Placeholders only if a body is missing (warns).
+- **Why no physics tumble:** Forge's `death` ends with the ghoul's hands ~0.85 and the wraith's hands/tatters ~1.2 stud
+  (part centres) BELOW the floor; unanchored, those parts started inside the floor collider and fell out of the crypt.
+  **Forge: lift the death keyframes so no part goes under y 0** (then re-upload the 2 death anims, update EnemyConfig).
+- **Playtest (v53 code, solo, real InputActions):** all 6 crypt slots spawn real bodies; ghoul idle->walk->windup 0.8->
+  attack, 24 lands 0.13 s into attack; Ironbound block 24 -> 5; archer backs off with walk, arrow visible only in the
+  draw, 16 per shot from the Arrow part; wraith floats (root 4.2 = HipHeight 3.2 + 1), Rogue dodge took 0, undodged
+  lunge 12; hit react seen on all three; 6/6 kills with killer credited by `Died`; corpses keep the death pose on server
+  and client; slots respawned. Feet/root height exact (root - floor = HipHeight + 1 throughout). No script errors, no new
+  TexturePack errors (scan: no SA/MeshPart id < 100000 in the place).
+- **Test harness gotcha:** CombatController sends the CAMERA look as Aim; a scripted test must aim the camera at the
+  target, not only turn the root, or the server rejects/misses the swing.
+- **Not seen:** Studio is still minimized, so no screenshots/video of the bodies, textures or animations; all checks above
+  are numeric.

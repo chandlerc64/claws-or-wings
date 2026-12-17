@@ -1,7 +1,7 @@
 --[[
 	EnemyController - client feedback for crypt enemies (EnemyConfig; EnemyService decides everything).
-	EnemyEvent: arrows in flight and where they land, the wraith's lunge whoosh, and deaths (the broken body fades out
-	in a puff of grave dust). The wind-up telegraph and hit / hurt feedback come from CombatController.
+	EnemyEvent: arrows in flight and where they land, the wraith's lunge whoosh, and deaths (after the death animation
+	the broken body fades out in a puff of grave dust). The wind-up telegraph and hit / hurt feedback come from CombatController.
 ]]
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -112,10 +112,19 @@ local function onEvent(payload)
 			SoundController.Play("Swing", target.PrimaryPart, 0.7)
 		end
 	elseif kind == "Death" then
-		dust(payload.Position, 24, DUST_COLOR, 2.2)
-		if payload.Target then
-			fadeOut(payload.Target)
-		end
+		-- the server plays the death animation first (Delay s); the dust and the fade follow the collapse
+		local target = payload.Target
+		task.delay(tonumber(payload.Delay) or 0, function()
+			local at = payload.Position
+			local root = target and target.PrimaryPart
+			if root then
+				at = Vector3.new(root.Position.X, at.Y, root.Position.Z)
+			end
+			dust(at - Vector3.new(0, 2, 0), 24, DUST_COLOR, 2.2)
+			if target and target.Parent then
+				fadeOut(target)
+			end
+		end)
 	end
 end
 
