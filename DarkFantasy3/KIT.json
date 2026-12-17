@@ -1,0 +1,20 @@
+{
+  "kit": "C:\\Users\\Chandler\\RobloxKit",
+  "kitCommit": "9f64822f64607d590c34bc03cdfc1e3044ff4100",
+  "created": "2026-12-17T02:27:55.491Z",
+  "systems": [
+    "Data",
+    "Cmdr",
+    "Scheduler",
+    "UiKit",
+    "Audio",
+    "Topbar",
+    "Inventory",
+    "Device",
+    "UiPack",
+    "Notify",
+    "Attention",
+    "Hud"
+  ],
+  "added": []
+}
