@@ -59,7 +59,10 @@ return {
 		HeaderGradient = "Gold", -- UiPackConfig.Text kind on the STEP line
 		Accent = Color3.fromRGB(235, 170, 95), -- ember: the highlighted words (no cartoon yellow)
 		HeaderShare = 0.36, -- share of the group's height the STEP line takes
-		Skip = { Text = "SKIP", Confirm = "SKIP?", Palette = "Dark", ConfirmPalette = "Red", Window = 3, Width = 0.2 },
+		-- The SKIP pill: LEFT of the line (on a phone the right end meets the STRIKE button), centred on the group's
+		-- height; the STEP line and the step text keep clear of it (each 1 - 2 x Width wide, centred). Height 0.62 = a
+		-- ~32 px tap target on a phone (HudConfig.Touch scales the group 1.3).
+		Skip = { Text = "SKIP", Confirm = "SKIP?", Palette = "Dark", ConfirmPalette = "Red", Window = 3, Width = 0.15, Height = 0.62 },
 		Fade = 0.25, -- seconds the line fades between steps
 	},
 	Toast = {

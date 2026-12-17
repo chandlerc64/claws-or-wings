@@ -72,14 +72,16 @@ return {
 		-- Dark Fantasy 3, left edge: the party in your dungeon run (PartyController), one row per other member.
 		Party = { Size = UDim2.fromScale(0.5, 0.64), Position = UDim2.fromScale(0.012, 0.18), Anchor = Vector2.new(0, 0) }, -- top-anchored: rows grow down from under the topbar
 		-- Dark Fantasy 3, top centre: the tutorial's one objective line (TutorialController): STEP n / N, the step, SKIP.
-		Tutorial = { Size = UDim2.fromScale(1.1, 0.105), Position = UDim2.fromScale(0.5, 0.07), Anchor = Vector2.new(0.5, 0), MaxWidth = 0.62 },
+		-- A fixed 64 px down, under Roblox's top bar (a fixed ~58 px band holding the Class / Gear / Settings icons): a
+		-- Scale position sat inside that band on a phone (389 px tall) and the icons covered SKIP and the line's end.
+		Tutorial = { Size = UDim2.fromScale(1.1, 0.105), Position = UDim2.new(0.5, 0, 0, 64), Anchor = Vector2.new(0.5, 0), MaxWidth = 0.62 },
 		-- Any group may take MaxWidth = a cap as a share of the screen WIDTH (RelativeYY sizes follow the height, so on
 		-- squarish screens a wide group runs into the middle; Log Rolling capped Stats at 0.19 under its level bar).
 	},
 	-- Touch devices (UserInputService.PreferredInput Touch): these groups grow by Scale (a UIScale about their anchor)
 	-- so buttons are easy to tap. Stats / Status stay put: the thumbstick and jump button sit under the bottom corners.
 	-- 2026-10-14 Steal A Halloween Egg (Preston: "make buttons bigger on mobile"). Add Right / Offers when a game has them.
-	Touch = { Scale = 1.3, Groups = { "Left" } },
+	Touch = { Scale = 1.3, Groups = { "Left", "Tutorial" } }, -- DF3: Tutorial too, so its SKIP pill is a real tap target
 
 	-- Left column (Groups.Left.Pack, so no Box): two wide buttons, then a row of squares for the optional systems
 	-- (Needs). Missing systems leave no hole: rows close up and squares pack from the left. Add a button by listing

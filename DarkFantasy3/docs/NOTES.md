@@ -1213,3 +1213,98 @@ Atlas uploads the 21 clips as the place owner (handoff below). With Id 0 a move 
   destroy it (its boss vanishes with no Died). Wait for the player to be `run:inside` before testing. An isolation
   sweep (`ES.Remove` near the test enemy) must skip `run.boss`.
 - **Not seen:** Studio is minimized, so screenshot capture failed (no frame); every check above is numeric.
+
+## Session 22 (2026-12-17): first-session onboarding, the Tutorial (Rook, run 814 branch)
+
+New players got the Class window and nothing else. Now a 5-step tutorial runs off real game events, saved in
+ProfileStore (`data.Tutorial = { Step, Done, Skipped, Version }`). Built from the kit `systems/Tutorial`
+(config, service, controller), with the kit GuidePointer restyled for DF3.
+
+- **Branch base:** merged relay/787 (Ossuary, multi-kit DungeonService, `data.Dungeons`) and relay/808 (item 15 anim
+  ids) in first. Both are live in the place but were not on main, so the tutorial hooks the code the place runs.
+- **Steps** (`TutorialConfig.Steps`). The services that own each action report it, and only the current step moves:
+  1. Class: ClassService, after a successful pick.
+  2. Dummy x3: CombatService.DamageEnemy, dummy branch, `TutorialService.Tally`. The count shows live as "2/3".
+  3. Shop: ShopService keeper prompt, for the Smith or the Apothecary (not the Inn).
+  4. Gate: `DungeonService.Enter`.
+  5. Crypt: `Run:clear`, after the ReturnDelay sends you home, so the reward lands in the village.
+  Finishing pays `Reward = 50` gold through `InventoryService.AddGold` and sends ONE toast, "Tutorial complete:
+  **+50 gold**". There's no toast between steps (taste).
+- **Saves:** a finished or skipped tutorial never shows again. One left part-way resumes at its step (a Goal tally
+  restarts at 0). On load, a player who already has a class skips step 1, and a Crypt clear finishes step 5.
+  `SkipIf`: an old save with any dungeon clear is a veteran and never sees it. `Version` bump = everyone part-way
+  restarts at step 1.
+- **Screen** (taste: one instruction at a time, no GOAL card, no top band): one top-centre line in HUD group
+  `Tutorial`:
+  - a pack StatText "STEP n / N" with the Gold gradient
+  - the step in the notification look, with `**marked**` words in ember (`Emphasis.Marked`, new)
+  - a UiPack "SKIP" pill on its LEFT that asks once more as a red "SKIP?" (3 s window); skipping pays nothing
+  The group sits a fixed 64 px down, under Roblox's top bar. The first Scale position sat inside the bar on a phone
+  and the Class/Gear/Settings icons covered SKIP. SKIP on the right touched the phone's STRIKE button. HudConfig.Touch
+  scales the group 1.3 on touch, so SKIP is a ~33 px tap target.
+- **Pointer:** kit GuidePointer ("KEEP our beam pointer"). DF3 look: bone chevrons, an ember glow, an ember floor
+  ring + embers, no cartoon colours. Fixed a kit bug: the glow used the chevron colours (`G.Colors`).
+  Targets resolve live, so they need NO new anchors:
+  - the nearest `TrainingDummy` tag
+  - the nearest of `ShopKeepers.Smith` / `.Apothecary`
+  - the Portal-tagged part with `PortalId = "CryptGate"`
+  The pointer hides while `DungeonRun` is set.
+- **Restart:** Cmdr `tutorial <players> [step]` (TutorialService.Restart). It is refused inside a dungeon run:
+  "You can't restart the tutorial inside a dungeon".
+- **Require cycle:** CombatService -> TutorialService -> InventoryService -> GearService -> CombatService.
+  TutorialService requires InventoryService inside `Start()`.
+
+### Scratch test (Place1, PlaceId 0), all passed
+
+Place1 has no world, so I built test-only stand-ins there, NOT in src:
+- `Town.DungeonGate` with a walk-in Portal `CryptGate` at (-150, 3.5, 120) and a `GateArrival` pad at (-134.5, 0.2, 120)
+- an R15 `Training.TrainingDummy` at (8, 3, 34)
+- `Workspace.SunkenCrypt.Geometry`: 17 floor slabs, one per source cell of every room and variant
+
+PC, real input:
+- The Class click advanced. Three real attack clicks on the dummy showed 0/3 -> 2/3, then advanced.
+- The beam went to the Smith, the nearest, and not the Inn. A real E on the Smith prompt opened the shop and
+  advanced.
+- The beam went to the gate. Walking in started a run and advanced to the Crypt step, and the pointer hid in the run.
+- Cmdr restart in the run was refused. Killing the boss sent me home after 8 s: Done, +50 gold, one toast.
+
+Rejoin: unpublished places only have ProfileStore's mock (lost on Stop). A scratch-only Script `__RejoinHarness` seeds
+`ProfileStore.Test().MockStore` before the join:
+- a finished save shows nothing
+- a save at step 3 resumes at "STEP 3 / 5"
+
+Phone (iPhone 13 landscape, touch):
+- the line and SKIP are clear of the top bar and STRIKE
+- SKIP -> SKIP? -> skipped: Done + Skipped, gold unchanged, the line and beam gone
+
+check.js passes.
+
+### For the DF3 push (Atlas)
+
+- **Scripts:**
+  - configs: TutorialConfig, GuidePointerConfig, HudConfig
+  - modules: Emphasis, GuidePointer
+  - services: TutorialService, ClassService, CombatService, ShopService, DungeonService
+  - controller: TutorialController
+  - Cmdr: tutorial, tutorialServer
+- **Diff first:** the branch carries 787 + 808, so the only differences should be the tutorial ones.
+- **Nothing to place:** no anchors. The live dummy tag, ShopKeepers and the CryptGate portal are the targets.
+- **Look at it with the window visible:**
+  - the chevron, glow and marker images load in this game; if they're blank, re-upload `GuidePointerConfig` ids
+  - the line sits under the top bar with nothing covering it
+
+### Seen, not changed
+
+The Class window opens on every join, even for a player who already has a class. That's ClassController behaviour.
+Worth a look: a returning player probably shouldn't get it.
+
+### Generic lessons (for the kit; kit edits were blocked earlier, so they live here)
+
+- **HUD top-centre groups:** use a pixel Y offset (64 px) to clear Roblox's top bar. It's a fixed ~58 px band, so a
+  Scale position that clears it on PC (0.07 x 764 px) sits inside it on a phone (389 px tall).
+- **Tutorial in an unpublished place:** ProfileStore runs on its mock, which is lost on Stop. To test a rejoin, seed
+  `ProfileStore.Test().MockStore[StoreName][key]` from a scratch-only ServerScriptService Script before the join.
+  The record is `{ Data = profileData, MetaData = {...}, GlobalUpdates = { 0, {} } }`.
+- **Hooking a progress service into CombatService** makes a require cycle through InventoryService/GearService. Require
+  the far end inside `Start()`.
+- **Kit GuidePointer bug:** `Glow.Color` read `A.Colors` (the chevrons). It should read `G.Colors`.

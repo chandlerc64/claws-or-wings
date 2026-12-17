@@ -3,7 +3,7 @@
 	{ Index, Count, Id } or { Done = true }).
 	  The objective: one line at the top centre (HUD group TutorialConfig.Ui.Group): a pack "STEP n / N" header, the
 	  step's text in the notification look (its **marked** words in the ember Accent, a Goal step's live count from the
-	  TallyAttribute), and a SKIP pill that asks once more ("SKIP?") before it fires SkipTutorial.
+	  TallyAttribute), and a SKIP pill on its left that asks once more ("SKIP?") before it fires SkipTutorial.
 	  The pointer: the GuidePointer (GuidePointerConfig) to the step's Target (TutorialConfig.Targets), resolved every
 	  frame because keepers, the dummy and the gate stream in; hidden while the target's Hide attribute is set (inside a
 	  dungeon run) and while you stand on it.
@@ -117,9 +117,9 @@ local function build()
 	UiPack.TextGradient(header, U.HeaderGradient)
 	header.Parent = group
 	line = Ui.Label({ Name = "Objective", RichText = true, Title = true, AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, U.HeaderShare), Size = UDim2.fromScale(1, 1 - U.HeaderShare), ZIndex = 5, Parent = group })
-	skip = UiPack.Pill(U.Skip.Palette, U.Skip.Text, onSkip, { Name = "Skip", AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(U.Skip.Width, U.HeaderShare), Parent = group })
+		Position = UDim2.fromScale(0.5, U.HeaderShare), Size = UDim2.fromScale(1 - 2 * U.Skip.Width, 1 - U.HeaderShare), ZIndex = 5, Parent = group })
+	skip = UiPack.Pill(U.Skip.Palette, U.Skip.Text, onSkip, { Name = "Skip", AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromScale(U.Skip.Width, U.Skip.Height), Parent = group })
 	pointer = GuidePointer.new("Tutorial")
 end
 
