@@ -257,6 +257,24 @@ Chandler: "lets start getting stuff into the studio so we can start play testing
 - Out: Rook = outfits (Ironbound default, Wizard/Rogue swap) as layered accessories, he's in Team Create (SwickV2).
   Forge = Studio exports of the fixed tavern and the final crypt; Atlas imports them on the Studio PC.
 
+## Session 10 (2026-12-16): small village + the "too shiny" fix
+Chandler: "the map is wayyyy too big ... its a small village where you go into dungeons" + "the models are showing
+too shiny on some of the trees and others".
+- **Shine cause:** Roblox's GLB importer ignores glTF `metallicFactor = 0` and writes an ALL-WHITE MetalnessMap, so the
+  terrain, pines, rocks, cliffs, castle and the tavern (FBX route too) all rendered as polished metal. Checked by
+  reading the maps with EditableImage: 160 of 176 distinct metal maps were pure white (mean 252-254).
+  Fix: cleared `MetalnessMap` on 6,956 SurfaceAppearances (Workspace + ServerStorage DF3_PropTemplates,
+  DF3_V2Templates, DF3_OldMap, GildedRaven_v1). Kept: the 7 GildedRaven `*_Iron` parts and Rook's armour.
+  `tools/studio_import/fit_glb.luau` now clears it on every GLB fit (`opts.keepMetal` to opt out).
+  **Any new import: clear MetalnessMap unless the piece really is metal.**
+- **Village:** `tools/studio_import/village_bounds.luau`. Play area X -170..250, Z -40..320 (420 x 360) with invisible
+  walls (`Workspace.Map.VillageBounds`). Parked in `ServerStorage.DF3_FarMap` (nothing deleted): the cliff Hamlet +
+  its 34 scan cliffs, 1,295 far pines (> 650 studs; 1,887 left), 27 road lanterns outside the village (20 left),
+  34 far rocks. Ground chunks and Ravencrest stay as backdrop: parking the far ground left the castle floating.
+- Gotcha: the GLB terrain nodes (`TH_*_Node`, `TF_*_Node`) all pivot at world (0,0,0); use GetBoundingBox for position.
+- Open: the hero ground chunks around the tavern (rows TH_*_3 / TH_*_4) render flat lavender-white in Studio while the
+  outer chunks show grass; their ColorMaps read fine (olive, 1024). See below for what was found.
+
 ## Session 10b (2026-12-16): Sunken Crypt + entrance in the place, town -> tavern -> crypt playtest
 Atlas, run 751. Forge's hand-offs: tavern `forge/town-photoreal` @ 7eddab3, crypt `forge/crypt-pass3` @ 7ea3743.
 - **Gilded Raven v2** is live as `Workspace.Town.GildedRaven` (swap + doors done in the tavern-import run; the old

@@ -9,7 +9,7 @@ CFrame.Angles(0, pi, 0) frame, scales by the bbox ratio and moves the bbox centr
 
 Usage (execute_luau, Edit): local fit = <this chunk>; fit(model, {minX,minY,minZ}, {maxX,maxY,maxZ})
 ]]
-return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: boolean?, collide: boolean? }?)
+return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: boolean?, collide: boolean?, keepMetal: boolean? }?)
 	opts = opts or {}
 	local link = model:FindFirstChildWhichIsA("PackageLink")
 	if link then
@@ -53,6 +53,13 @@ return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: 
 	-- 4. move the bbox centre onto the manifest's
 	model:PivotTo(model:GetPivot() + ((tlo + thi) / 2 - (lo + hi) / 2))
 	for _, p in parts do
+		-- The GLB importer ignores glTF metallicFactor = 0 and writes an ALL-WHITE MetalnessMap, so every
+		-- surface renders as polished metal ("too shiny", 2026-12-16). Our exporters are all non-metal:
+		-- clear it. Pass opts.keepMetal = true for a GLB that really has metal.
+		local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+		if sa and not opts.keepMetal then
+			sa.MetalnessMap = ""
+		end
 		p.Anchored = opts.anchored ~= false
 		if opts.collide == false then
 			p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
