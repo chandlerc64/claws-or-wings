@@ -687,4 +687,4 @@ Atlas, run 787, piece 1310. Place saved **v56**.
 - The robloxstudio connector can't set HttpEnabled (it lacks the LocalUser capability). Set it through the Roblox_Studio connector, then run the push through either.
 - On Rook's PC, port 34991 belongs to another program. Run the servers with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set (41890 / 41891 this session).
 - `EnemyService.Died` is a BindableEvent's `.Event`, so tests can't `:Fire` it. Test with `LootService.Roll` + `LootService.Drop` instead.
-- The CombatController attack is on left mouse, so clicking Gear window buttons may also swing. Not handled yet.
+- Clicks in an open window no longer swing: CombatController.onAttack returns while ClientState.MenuOpen().
