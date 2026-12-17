@@ -1,0 +1,723 @@
+{
+ "units": "1 unit = 1 stud, Blender Z up, avatar faces -Y, avatar LEFT = +X. Height 5.8 studs. Pieces ride the R15 bone in 'rides' (rigid, weight 1.0); 'blend:' pieces (mail skirt, tabards, cape) carry smooth weights over the listed bones.",
+ "sets": {
+  "Voidcrystal_Knight": {
+   "pieces": {
+    "Body": {
+     "rides": "skinned",
+     "tris": 19000,
+     "materials": [
+      "Skin"
+     ]
+    },
+    "VC_ArmingSuit": {
+     "rides": "skinned",
+     "tris": 15723,
+     "materials": [
+      "S_VC_Gambeson"
+     ]
+    },
+    "VC_Helm": {
+     "rides": "Head",
+     "tris": 18102,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_Chest": {
+     "rides": "UpperTorso",
+     "tris": 19300,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_PauldronL": {
+     "rides": "LeftUpperArm",
+     "tris": 7756,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_PauldronR": {
+     "rides": "RightUpperArm",
+     "tris": 7770,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_VambraceL": {
+     "rides": "LeftLowerArm",
+     "tris": 14256,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_VambraceR": {
+     "rides": "RightLowerArm",
+     "tris": 14408,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_GauntletL": {
+     "rides": "LeftHand",
+     "tris": 7832,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_GauntletR": {
+     "rides": "RightHand",
+     "tris": 8046,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_Belt": {
+     "rides": "LowerTorso",
+     "tris": 19200,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_TassetL": {
+     "rides": "LeftUpperLeg",
+     "tris": 7664,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_TassetR": {
+     "rides": "RightUpperLeg",
+     "tris": 7664,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_CuisseL": {
+     "rides": "LeftUpperLeg",
+     "tris": 7008,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_CuisseR": {
+     "rides": "RightUpperLeg",
+     "tris": 7008,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_GreaveL": {
+     "rides": "LeftLowerLeg",
+     "tris": 15278,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_GreaveR": {
+     "rides": "RightLowerLeg",
+     "tris": 15056,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_SabatonL": {
+     "rides": "LeftFoot",
+     "tris": 18664,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_SabatonR": {
+     "rides": "RightFoot",
+     "tris": 18664,
+     "materials": [
+      "S_VC_Plate",
+      "S_VC_Trim",
+      "S_VC_Crystal",
+      "S_VC_Ember",
+      "S_VC_RuneCarved",
+      "S_VC_Leather"
+     ]
+    },
+    "VC_MailSkirt": {
+     "rides": "blend:LeftUpperLeg,LowerTorso,RightUpperLeg",
+     "tris": 8448,
+     "materials": [
+      "S_VC_Mail"
+     ]
+    },
+    "VC_CouterL": {
+     "rides": "LeftLowerArm",
+     "tris": 2266,
+     "materials": [
+      "S_VC_Plate"
+     ]
+    },
+    "VC_PoleynL": {
+     "rides": "LeftLowerLeg",
+     "tris": 2266,
+     "materials": [
+      "S_VC_Plate"
+     ]
+    },
+    "VC_CouterR": {
+     "rides": "RightLowerArm",
+     "tris": 2266,
+     "materials": [
+      "S_VC_Plate"
+     ]
+    },
+    "VC_PoleynR": {
+     "rides": "RightLowerLeg",
+     "tris": 2266,
+     "materials": [
+      "S_VC_Plate"
+     ]
+    },
+    "VC_TabardFront": {
+     "rides": "blend:LeftUpperLeg,LowerTorso,RightUpperLeg",
+     "tris": 7036,
+     "materials": [
+      "S_VC_Tabard"
+     ]
+    },
+    "VC_TabardBack": {
+     "rides": "blend:LeftUpperLeg,LowerTorso,RightUpperLeg",
+     "tris": 7036,
+     "materials": [
+      "S_VC_Tabard"
+     ]
+    },
+    "VC_SwordBelt": {
+     "rides": "LowerTorso",
+     "tris": 1272,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim",
+      "S_VC_Grip"
+     ]
+    },
+    "VC_Strap_LeftLowerLeg_0": {
+     "rides": "LeftLowerLeg",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Strap_LeftLowerLeg_1": {
+     "rides": "LeftLowerLeg",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Strap_RightLowerLeg_2": {
+     "rides": "RightLowerLeg",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Strap_RightLowerLeg_3": {
+     "rides": "RightLowerLeg",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Strap_LeftLowerArm_4": {
+     "rides": "LeftLowerArm",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Strap_RightLowerArm_5": {
+     "rides": "RightLowerArm",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Strap_LeftUpperLeg_6": {
+     "rides": "LeftUpperLeg",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Strap_RightUpperLeg_7": {
+     "rides": "RightUpperLeg",
+     "tris": 636,
+     "materials": [
+      "S_VC_Leather",
+      "S_VC_Trim"
+     ]
+    },
+    "VC_Cape": {
+     "rides": "blend:LowerTorso,UpperTorso",
+     "tris": 7036,
+     "materials": [
+      "S_VC_Cape"
+     ]
+    },
+    "VC_CapeClasps": {
+     "rides": "UpperTorso",
+     "tris": 236,
+     "materials": [
+      "S_VC_Trim"
+     ]
+    }
+   },
+   "tris_total": 293615,
+   "max_piece_tris": 19300
+  },
+  "Ironbound": {
+   "pieces": {
+    "Body": {
+     "rides": "skinned",
+     "tris": 19000,
+     "materials": [
+      "Skin"
+     ]
+    },
+    "IB_ArmingSuit": {
+     "rides": "skinned",
+     "tris": 15723,
+     "materials": [
+      "S_IB_Gambeson",
+      "S_IB_Trousers"
+     ]
+    },
+    "IB_Helm": {
+     "rides": "Head",
+     "tris": 17432,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_Chest": {
+     "rides": "UpperTorso",
+     "tris": 19152,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_PauldronL": {
+     "rides": "LeftUpperArm",
+     "tris": 3868,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_PauldronR": {
+     "rides": "RightUpperArm",
+     "tris": 3868,
+     "materials": [
+      "S_IB_IronOdd",
+      "S_IB_IronOdd",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_VambraceL": {
+     "rides": "LeftLowerArm",
+     "tris": 6880,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_VambraceR": {
+     "rides": "RightLowerArm",
+     "tris": 6880,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_GauntletL": {
+     "rides": "LeftHand",
+     "tris": 4148,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_GauntletR": {
+     "rides": "RightHand",
+     "tris": 4148,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_Belt": {
+     "rides": "LowerTorso",
+     "tris": 4768,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_TassetL": {
+     "rides": "LeftUpperLeg",
+     "tris": 3760,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_TassetR": {
+     "rides": "RightUpperLeg",
+     "tris": 3760,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_GreaveL": {
+     "rides": "LeftLowerLeg",
+     "tris": 11136,
+     "materials": [
+      "S_IB_IronOdd",
+      "S_IB_IronOdd",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_GreaveR": {
+     "rides": "RightLowerLeg",
+     "tris": 11136,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_SabatonL": {
+     "rides": "LeftFoot",
+     "tris": 11544,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_SabatonR": {
+     "rides": "RightFoot",
+     "tris": 11544,
+     "materials": [
+      "S_IB_Iron",
+      "S_IB_Iron",
+      "S_IB_Leather",
+      "S_IB_DarkLeather",
+      "S_IB_Mail",
+      "IB_Slit"
+     ]
+    },
+    "IB_MailSkirt": {
+     "rides": "blend:LeftUpperLeg,LowerTorso,RightUpperLeg",
+     "tris": 8448,
+     "materials": [
+      "S_IB_Mail"
+     ]
+    },
+    "IB_Patch0": {
+     "rides": "LeftUpperArm",
+     "tris": 396,
+     "materials": [
+      "S_IB_Patch"
+     ]
+    },
+    "IB_Patch1": {
+     "rides": "RightUpperArm",
+     "tris": 396,
+     "materials": [
+      "S_IB_Patch"
+     ]
+    },
+    "IB_Patch2": {
+     "rides": "RightUpperLeg",
+     "tris": 396,
+     "materials": [
+      "S_IB_Patch"
+     ]
+    },
+    "IB_CouterL": {
+     "rides": "LeftLowerArm",
+     "tris": 2266,
+     "materials": [
+      "S_IB_Iron"
+     ]
+    },
+    "IB_CouterR": {
+     "rides": "RightLowerArm",
+     "tris": 250,
+     "materials": [
+      "S_IB_Iron"
+     ]
+    },
+    "IB_TabardFront": {
+     "rides": "blend:LeftUpperLeg,LowerTorso,RightUpperLeg",
+     "tris": 7036,
+     "materials": [
+      "S_IB_Tabard"
+     ]
+    },
+    "IB_TabardBack": {
+     "rides": "blend:LeftUpperLeg,LowerTorso,RightUpperLeg",
+     "tris": 7036,
+     "materials": [
+      "S_IB_Tabard"
+     ]
+    },
+    "IB_TabardPatch": {
+     "rides": "blend:LeftUpperLeg,LowerTorso",
+     "tris": 396,
+     "materials": [
+      "S_IB_Patch"
+     ]
+    },
+    "IB_RopeBelt": {
+     "rides": "LowerTorso",
+     "tris": 1806,
+     "materials": [
+      "S_IB_Rope",
+      "S_IB_Patch"
+     ]
+    },
+    "IB_Strap_LeftLowerLeg_0": {
+     "rides": "LeftLowerLeg",
+     "tris": 636,
+     "materials": [
+      "S_IB_DarkLeather",
+      "S_IB_Iron"
+     ]
+    },
+    "IB_Strap_RightLowerLeg_1": {
+     "rides": "RightLowerLeg",
+     "tris": 636,
+     "materials": [
+      "S_IB_DarkLeather",
+      "S_IB_Iron"
+     ]
+    },
+    "IB_Strap_RightLowerLeg_2": {
+     "rides": "RightLowerLeg",
+     "tris": 636,
+     "materials": [
+      "S_IB_DarkLeather",
+      "S_IB_Iron"
+     ]
+    },
+    "IB_Strap_LeftLowerArm_3": {
+     "rides": "LeftLowerArm",
+     "tris": 636,
+     "materials": [
+      "S_IB_DarkLeather",
+      "S_IB_Iron"
+     ]
+    }
+   },
+   "tris_total": 189717,
+   "max_piece_tris": 19152
+  },
+  "Voidcrystal_RaidBossExtras": {
+   "pieces": {
+    "VC_HaloA": {
+     "rides": "Head",
+     "tris": 768,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ]
+    },
+    "VC_HaloB": {
+     "rides": "Head",
+     "tris": 768,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ]
+    },
+    "VC_Shards": {
+     "rides": "UpperTorso",
+     "tris": 532,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ]
+    },
+    "VC_BackCrystals": {
+     "rides": "UpperTorso",
+     "tris": 520,
+     "materials": [
+      "VC_Metal",
+      "VC_Trim",
+      "VC_Crystal",
+      "VC_Glow",
+      "VC_Rune",
+      "VC_Leather"
+     ]
+    }
+   },
+   "tris_total": 2588,
+   "max_piece_tris": 768
+  }
+ }
+}

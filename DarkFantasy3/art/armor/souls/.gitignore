@@ -1,0 +1,6 @@
+*.log
+_tmp*
+_probe.py
+*.blend1
+renders/*_q.png
+__pycache__/
