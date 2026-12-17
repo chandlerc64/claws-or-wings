@@ -13,9 +13,12 @@ LANES = [
     [(-150, 20), (-150, -150)],
     [(250, 15), (250, -130)],
     [(0, 95), (0, 125)],
-    [(-150, -150), (-320, -185)],
+    [(-150, -150), (-320, -185), (-420, -255), (-470, -360)],
 ]
 SQUARE = (-45.0, 25.0, 45.0, 95.0)  # x0, z0, x1, z1
+HAMLET = (280.0, -400.0, 172.0, 66.0)  # x, z, top height, radius: the cliff promontory with the mushroom towers
+import os as _os
+PEAKS = _os.environ.get("DF3_PEAKS", "1") == "1"
 
 
 def _smooth(e0, e1, x):
@@ -138,9 +141,31 @@ def height(x, z, detail=True):
     up = _smooth(0.0, -1.0, (x - falls_x(z, zr)) / width) * UPPER
     west = _smooth(-560, -900, x) * _smooth(50, 220, ad) * 240
     h = h + up + west
+    # jagged peaks (session 4, refs: dolomite spires behind the valley): ridged multifractal spires far from the river,
+    # biggest north, a lower serrated range south beyond the meadow
+    if PEAKS:
+        rid = 1 - np.abs(fbm(x, z, 210, 4, 7))
+        rid2 = 1 - np.abs(fbm(x, z, 70, 3, 1))
+        north_far = _smooth(520, 1000, ad) * (d < 0)
+        south_far = _smooth(560, 900, d) * (d > 0)
+        massif = np.maximum(fbm(x, z, 340, 3, 3) + 0.15, 0) * 300
+        spires = massif + rid ** 4.5 * 470 + rid2 ** 3 * 80
+        ccx, ccz = x - 950, z + 1050  # keep Ravencrest's crag standing alone (peaks behind it, not around it)
+        spires = spires * (1 - np.exp(-(ccx * ccx + ccz * ccz) / (2 * 330 * 330)))
+        rough = fbm(x, z, 24, 4, 9) * 16 + fbm(x, z, 9, 3, 2) * 5  # broken rock on the spires, not paper facets
+        spires = spires + rough * np.clip(spires / 120, 0, 1)
+        h = h + north_far * spires + south_far * (massif * 0.6 + rid ** 4.5 * 260 + rid2 ** 3 * 50)
     # Ravencrest crag
     cx, cz = x - 950, z + 1050
     h = h + np.exp(-(cx * cx + cz * cz) / (2 * 150 * 150)) * 200
+    # Cliffside hamlet (mushroom-capped towers, ref 1): a flat promontory with a sheer south face
+    hx, hz = x - HAMLET[0], (z - HAMLET[1]) * 1.35
+    hr = np.hypot(hx, hz) + fbm(x, z, 18, 3, 2) * 9
+    k = _smooth(HAMLET[3] + 16, HAMLET[3], hr)
+    h = h + (np.maximum(h, HAMLET[2] + fbm(x, z, 30, 2, 5) * 1.5) - h) * k
+    # broken rock on the cliff wall: ledges and fins instead of a smooth dome
+    wall = k * (1 - k) * 4
+    h = h + wall * (fbm(x, z, 9, 3, 7) * 7 + (1 - np.abs(fbm(x, z, 16, 2, 8))) ** 3 * 9)
     if detail:
         # small ground undulation on the flats, broken rock on the steeps
         h = h + fbm(x, z, 11, 3, 8) * 0.7
