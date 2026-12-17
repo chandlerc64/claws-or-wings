@@ -1,0 +1,303 @@
+{
+ "set": "Wizard",
+ "body": "locked R15 Man (art/armor/r15/reference)",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space",
+ "meshes": {
+  "Wizard_Head": {
+   "part": "Head",
+   "tris": 1404,
+   "c": [
+    0.0,
+    0.0771,
+    0.0453
+   ],
+   "s": [
+    2.3082,
+    1.74,
+    1.7511
+   ],
+   "texture": "WZ_Head.png",
+   "pieces": [
+    "WZ_Hood"
+   ]
+  },
+  "Wizard_LeftFoot": {
+   "part": "LeftFoot",
+   "tris": 524,
+   "c": [
+    -0.044,
+    -0.1036,
+    0.0166
+   ],
+   "s": [
+    0.7911,
+    0.74,
+    1.4261
+   ],
+   "texture": "WZ_Legs.png",
+   "pieces": [
+    "WZ_L_Boot"
+   ]
+  },
+  "Wizard_LeftHand": {
+   "part": "LeftHand",
+   "tris": 288,
+   "c": [
+    0.0264,
+    0.1803,
+    0.0412
+   ],
+   "s": [
+    0.9217,
+    0.28,
+    1.0669
+   ],
+   "texture": "WZ_Arms.png",
+   "pieces": [
+    "WZ_L_Glove"
+   ]
+  },
+  "Wizard_LeftLowerArm": {
+   "part": "LeftLowerArm",
+   "tris": 1252,
+   "c": [
+    -0.0287,
+    -0.2166,
+    -0.0391
+   ],
+   "s": [
+    1.2563,
+    1.644,
+    1.3245
+   ],
+   "texture": "WZ_Arms.png",
+   "pieces": [
+    "WZ_L_Bell",
+    "WZ_L_UnderLowerArm"
+   ]
+  },
+  "Wizard_LeftLowerLeg": {
+   "part": "LeftLowerLeg",
+   "tris": 1308,
+   "c": [
+    -0.1869,
+    0.0852,
+    -0.0034
+   ],
+   "s": [
+    1.0669,
+    1.08,
+    1.5066
+   ],
+   "texture": "WZ_Legs.png",
+   "pieces": [
+    "WZ_L_Hem1",
+    "WZ_L_Hem2",
+    "WZ_L_Hem3",
+    "WZ_L_Hem4",
+    "WZ_L_UnderLowerLeg"
+   ]
+  },
+  "Wizard_LeftUpperArm": {
+   "part": "LeftUpperArm",
+   "tris": 740,
+   "c": [
+    -0.0176,
+    0.104,
+    0.0099
+   ],
+   "s": [
+    1.1246,
+    1.2,
+    0.9442
+   ],
+   "texture": "WZ_Arms.png",
+   "pieces": [
+    "WZ_L_Sleeve",
+    "WZ_L_UnderUpperArm"
+   ]
+  },
+  "Wizard_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1348,
+   "c": [
+    -0.1795,
+    0.0817,
+    0.0095
+   ],
+   "s": [
+    1.1094,
+    2.02,
+    1.4976
+   ],
+   "texture": "WZ_Legs.png",
+   "pieces": [
+    "WZ_L_Panel1",
+    "WZ_L_Panel2",
+    "WZ_L_Panel3",
+    "WZ_L_Panel4",
+    "WZ_L_UnderUpperLeg"
+   ]
+  },
+  "Wizard_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 1732,
+   "c": [
+    0.0,
+    -0.2871,
+    0.0082
+   ],
+   "s": [
+    1.96,
+    1.3347,
+    1.7684
+   ],
+   "texture": "WZ_Torso.png",
+   "pieces": [
+    "WZ_Sash",
+    "WZ_Skirt",
+    "WZ_Tabard1",
+    "WZ_Tabard2",
+    "WZ_UnderLowerTorso"
+   ]
+  },
+  "Wizard_RightFoot": {
+   "part": "RightFoot",
+   "tris": 524,
+   "c": [
+    0.044,
+    -0.1035,
+    0.0167
+   ],
+   "s": [
+    0.7911,
+    0.74,
+    1.4261
+   ],
+   "texture": "WZ_Legs.png",
+   "pieces": [
+    "WZ_R_Boot"
+   ]
+  },
+  "Wizard_RightHand": {
+   "part": "RightHand",
+   "tris": 288,
+   "c": [
+    -0.0264,
+    0.1803,
+    0.0412
+   ],
+   "s": [
+    0.9217,
+    0.28,
+    1.0669
+   ],
+   "texture": "WZ_Arms.png",
+   "pieces": [
+    "WZ_R_Glove"
+   ]
+  },
+  "Wizard_RightLowerArm": {
+   "part": "RightLowerArm",
+   "tris": 1252,
+   "c": [
+    0.0287,
+    -0.2166,
+    -0.0391
+   ],
+   "s": [
+    1.2563,
+    1.644,
+    1.3245
+   ],
+   "texture": "WZ_Arms.png",
+   "pieces": [
+    "WZ_R_Bell",
+    "WZ_R_UnderLowerArm"
+   ]
+  },
+  "Wizard_RightLowerLeg": {
+   "part": "RightLowerLeg",
+   "tris": 1308,
+   "c": [
+    0.1869,
+    0.0852,
+    -0.0033
+   ],
+   "s": [
+    1.0669,
+    1.08,
+    1.5066
+   ],
+   "texture": "WZ_Legs.png",
+   "pieces": [
+    "WZ_R_Hem1",
+    "WZ_R_Hem2",
+    "WZ_R_Hem3",
+    "WZ_R_Hem4",
+    "WZ_R_UnderLowerLeg"
+   ]
+  },
+  "Wizard_RightUpperArm": {
+   "part": "RightUpperArm",
+   "tris": 740,
+   "c": [
+    0.0175,
+    0.104,
+    0.0099
+   ],
+   "s": [
+    1.1246,
+    1.2,
+    0.9442
+   ],
+   "texture": "WZ_Arms.png",
+   "pieces": [
+    "WZ_R_Sleeve",
+    "WZ_R_UnderUpperArm"
+   ]
+  },
+  "Wizard_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1348,
+   "c": [
+    0.1795,
+    0.0817,
+    0.0095
+   ],
+   "s": [
+    1.1094,
+    2.02,
+    1.4976
+   ],
+   "texture": "WZ_Legs.png",
+   "pieces": [
+    "WZ_R_Panel1",
+    "WZ_R_Panel2",
+    "WZ_R_Panel3",
+    "WZ_R_Panel4",
+    "WZ_R_UnderUpperLeg"
+   ]
+  },
+  "Wizard_UpperTorso": {
+   "part": "UpperTorso",
+   "tris": 2416,
+   "c": [
+    0.0,
+    0.1622,
+    0.0508
+   ],
+   "s": [
+    3.0,
+    2.04,
+    1.72
+   ],
+   "texture": "WZ_Torso.png",
+   "pieces": [
+    "WZ_Mantle",
+    "WZ_Robe",
+    "WZ_UnderUpperTorso"
+   ]
+  }
+ }
+}

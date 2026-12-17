@@ -1841,3 +1841,31 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   - Walking and jumping: no clipping seen on legs, tassets, faulds, sabatons or arms (`pc_06b` sheet, `pc_07`).
   - First person: the vambrace's open elbow end shows the bare forearm's flat cut end as a brown cap (`pc_10`).
 - Next: Chandler's OK on Ironbound (or Rook's fixes from the list above), then Wizard and Rogue the same way.
+
+## Session 22x (2026-12-17): the box body under the armour is hidden; Ironbound v2; Wizard built (Rook, run 887 piece 1469)
+- Found: the locked Man body's limbs and torso are chamfered BOXES (the thigh is a bevelled 0.76 x 0.83 cuboid; the
+  torso section fills its bounding box). Any rounded plate or sleeve fitted to the slices leaves the box corners standing
+  out along every limb and down the torso flanks. The first Ironbound export (dd424f9) has it; it hid in the previews
+  because the body was rendered near-black. Seen by rendering the body in flat red.
+  - Containing the corners would need rings ~1.35x the slice (bulky, thighs crossing), so instead:
+- Code: `AvatarConfig.HideUnderHelm` -> `AvatarConfig.HideUnderArmour` (`Parts[<class>]` = the body parts a set replaces;
+  "Head" also hides the face and hair). `AvatarService.HideHead` -> `AvatarService.HideBody(character, outfitName)`: hides
+  the listed parts while a set is worn, restores anything else it hid. Called from Dress and after Respawn's load.
+  Ironbound hides all 15 parts; Wizard all but the hands; Rogue = {} until built.
+- Art: every set ships a slim rounded dark under-layer per covered part (`kit/armour_set.under_layer`, one tube per
+  torso / arm / leg part, running 0.10 past each joint so neighbours overlap when bending). Hands and feet are the
+  gauntlets / boots. The preview renders read the hidden list straight from AvatarConfig.luau (one source).
+- New checks: `kit/coverage.py` (renders the hidden body against the set: interior see-through holes, gate 1 %; Ironbound
+  0.54 %, Wizard 0.29 %, junction margins only) and `kit/qa.sh <Set> <prefix>` (shared QA; ironbound/qa.sh removed).
+- Ironbound v2 export (needs re-uploading): under-layer + hidden body, and Atlas's in-engine findings (22w) fixed:
+  iron warmed a touch against the violet ambient, worn edges softer (edge_s 0.5), eye slit 0.14 tall, cape to the hips,
+  one short bevor lame ending at the neck pivot. 15 GLBs, 24,536 tris, QA pass 0 errors, coverage 0.58 %.
+- Wizard (`art/armor/r15/wizard/`): hood with dark face void and a peak, mantle, robe + bone stole + brass amulet, sash,
+  back pouch, hip skirt, tabards, upper + bell sleeves, hand wraps, split skirt (4 thigh + 4 ragged shin panels per leg,
+  open inside), boots. 15 GLBs, 16,472 tris, QA pass 0 errors. Held until Chandler OKs Ironbound in engine.
+- Gotchas:
+  - `paint(median=)` normalises each atlas to that luminance: dark cloth needs ~0.085 (0.13 turned near-black violet into lilac).
+  - A lofted hood whose tip rings go back DOWN folds the shell and `recalc_face_normals` flips it (invisible in Roblox).
+    Keep ring z monotonic.
+  - L/R boots and cuffs meet at the midline (z-fight): `inner=0.8-0.85` on their rings.
+- Next: Atlas re-uploads Ironbound v2 + pushes HideBody + shoots it; Chandler's OK; then Wizard in engine; then Rogue.
