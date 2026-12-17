@@ -1,0 +1,327 @@
+{
+  "model": "Crow",
+  "units": "studs",
+  "axes": "+Y forward, +X = the animal's left, +Z up, origin on the ground under the body",
+  "restBoundsMeasured": {
+    "min": [
+      -2.055,
+      -1.524,
+      0.015
+    ],
+    "max": [
+      2.055,
+      1.222,
+      1.421
+    ]
+  },
+  "posesTested": {
+    "rest": {},
+    "fold": {
+      "WingL1": [
+        -68.8,
+        18.7,
+        -87.9
+      ],
+      "WingL2": [
+        0.0,
+        -6.0,
+        180.0
+      ],
+      "WingL3": [
+        1.7,
+        -11.9,
+        171.8
+      ],
+      "WingR1": [
+        -68.8,
+        -18.7,
+        87.9
+      ],
+      "WingR2": [
+        0.0,
+        6.0,
+        -180.0
+      ],
+      "WingR3": [
+        1.7,
+        11.9,
+        -171.8
+      ],
+      "_open": [
+        "WingL2",
+        "WingL3",
+        "WingR2",
+        "WingR3"
+      ]
+    },
+    "foldPeck": {
+      "WingL1": [
+        -68.8,
+        18.7,
+        -87.9
+      ],
+      "WingL2": [
+        0.0,
+        -6.0,
+        180.0
+      ],
+      "WingL3": [
+        1.7,
+        -11.9,
+        171.8
+      ],
+      "WingR1": [
+        -68.8,
+        -18.7,
+        87.9
+      ],
+      "WingR2": [
+        0.0,
+        6.0,
+        -180.0
+      ],
+      "WingR3": [
+        1.7,
+        11.9,
+        -171.8
+      ],
+      "_open": [
+        "WingL2",
+        "WingL3",
+        "WingR2",
+        "WingR3"
+      ],
+      "Head": [
+        20,
+        0,
+        0
+      ],
+      "LegL": [
+        -20,
+        0,
+        0
+      ],
+      "LegR": [
+        -20,
+        0,
+        0
+      ]
+    },
+    "upstroke": {
+      "WingL1": [
+        0,
+        -40,
+        10
+      ],
+      "WingL2": [
+        0,
+        -20,
+        0
+      ],
+      "WingL3": [
+        0,
+        -15,
+        0
+      ],
+      "WingR1": [
+        0,
+        40,
+        -10
+      ],
+      "WingR2": [
+        0,
+        20,
+        0
+      ],
+      "WingR3": [
+        0,
+        15,
+        0
+      ],
+      "Head": [
+        -15,
+        0,
+        20
+      ],
+      "Tail1": [
+        15,
+        0,
+        0
+      ],
+      "LegL": [
+        40,
+        0,
+        0
+      ],
+      "LegR": [
+        40,
+        0,
+        0
+      ]
+    },
+    "downstroke": {
+      "WingL1": [
+        0,
+        35,
+        -10
+      ],
+      "WingL2": [
+        0,
+        15,
+        0
+      ],
+      "WingL3": [
+        0,
+        15,
+        0
+      ],
+      "WingR1": [
+        0,
+        -35,
+        10
+      ],
+      "WingR2": [
+        0,
+        -15,
+        0
+      ],
+      "WingR3": [
+        0,
+        -15,
+        0
+      ],
+      "Head": [
+        20,
+        0,
+        -20
+      ],
+      "Tail1": [
+        -10,
+        0,
+        15
+      ],
+      "LegL": [
+        -25,
+        0,
+        0
+      ],
+      "LegR": [
+        25,
+        0,
+        0
+      ]
+    }
+  },
+  "parts": [
+    {
+      "name": "Body1",
+      "parent": "CrowRig",
+      "pivot": [
+        0.0,
+        0.0,
+        0.825
+      ],
+      "quads": 376
+    },
+    {
+      "name": "Head",
+      "parent": "Body1",
+      "pivot": [
+        0.0,
+        0.42,
+        1.05
+      ],
+      "quads": 416
+    },
+    {
+      "name": "Tail1",
+      "parent": "Body1",
+      "pivot": [
+        0.0,
+        -0.6,
+        0.825
+      ],
+      "quads": 108
+    },
+    {
+      "name": "LegL",
+      "parent": "Body1",
+      "pivot": [
+        0.12,
+        -0.03,
+        0.54
+      ],
+      "quads": 180
+    },
+    {
+      "name": "LegR",
+      "parent": "Body1",
+      "pivot": [
+        -0.12,
+        -0.03,
+        0.54
+      ],
+      "quads": 180
+    },
+    {
+      "name": "WingL1",
+      "parent": "Body1",
+      "pivot": [
+        0.21,
+        0.12,
+        0.99
+      ],
+      "quads": 118
+    },
+    {
+      "name": "WingL2",
+      "parent": "WingL1",
+      "pivot": [
+        0.81,
+        0.036,
+        0.99
+      ],
+      "quads": 128
+    },
+    {
+      "name": "WingL3",
+      "parent": "WingL2",
+      "pivot": [
+        1.44,
+        -0.0522,
+        0.99
+      ],
+      "quads": 218
+    },
+    {
+      "name": "WingR1",
+      "parent": "Body1",
+      "pivot": [
+        -0.21,
+        0.12,
+        0.99
+      ],
+      "quads": 118
+    },
+    {
+      "name": "WingR2",
+      "parent": "WingR1",
+      "pivot": [
+        -0.81,
+        0.036,
+        0.99
+      ],
+      "quads": 128
+    },
+    {
+      "name": "WingR3",
+      "parent": "WingR2",
+      "pivot": [
+        -1.44,
+        -0.0522,
+        0.99
+      ],
+      "quads": 218
+    }
+  ]
+}

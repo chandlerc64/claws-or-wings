@@ -1,0 +1,236 @@
+{
+  "model": "Mouse",
+  "units": "studs",
+  "axes": "+Y forward (nose), +X = Mouse's left, +Z up, origin on ground under body",
+  "restBoundsMeasured": {
+    "min": [
+      -0.315,
+      -2.023,
+      0.0
+    ],
+    "max": [
+      0.315,
+      1.025,
+      0.851
+    ]
+  },
+  "posesTested": {
+    "rest": {},
+    "poseA": {
+      "LegFL": [
+        35,
+        0,
+        0
+      ],
+      "LegFR": [
+        -35,
+        0,
+        0
+      ],
+      "LegBL": [
+        -35,
+        0,
+        0
+      ],
+      "LegBR": [
+        35,
+        0,
+        0
+      ],
+      "Head": [
+        -15,
+        0,
+        25
+      ],
+      "Body2": [
+        0,
+        0,
+        -15
+      ],
+      "Tail1": [
+        0,
+        0,
+        30
+      ],
+      "Tail2": [
+        0,
+        0,
+        30
+      ],
+      "Tail3": [
+        0,
+        0,
+        30
+      ],
+      "Tail4": [
+        0,
+        0,
+        30
+      ]
+    },
+    "poseB": {
+      "LegFL": [
+        -35,
+        0,
+        0
+      ],
+      "LegFR": [
+        35,
+        0,
+        0
+      ],
+      "LegBL": [
+        35,
+        0,
+        0
+      ],
+      "LegBR": [
+        -35,
+        0,
+        0
+      ],
+      "Head": [
+        25,
+        0,
+        -25
+      ],
+      "Body2": [
+        20,
+        0,
+        0
+      ],
+      "Tail1": [
+        25,
+        0,
+        -20
+      ],
+      "Tail2": [
+        25,
+        0,
+        -20
+      ],
+      "Tail3": [
+        25,
+        0,
+        -20
+      ],
+      "Tail4": [
+        25,
+        0,
+        -20
+      ]
+    }
+  },
+  "parts": [
+    {
+      "name": "Body1",
+      "parent": "MouseRig",
+      "pivot": [
+        0.0,
+        0.25,
+        0.42
+      ],
+      "quads": 110
+    },
+    {
+      "name": "Body2",
+      "parent": "Body1",
+      "pivot": [
+        0.0,
+        -0.05,
+        0.42
+      ],
+      "quads": 110
+    },
+    {
+      "name": "Head",
+      "parent": "Body1",
+      "pivot": [
+        0.0,
+        0.55,
+        0.5
+      ],
+      "quads": 244
+    },
+    {
+      "name": "LegFL",
+      "parent": "Body1",
+      "pivot": [
+        0.13,
+        0.37,
+        0.3
+      ],
+      "quads": 44
+    },
+    {
+      "name": "LegFR",
+      "parent": "Body1",
+      "pivot": [
+        -0.13,
+        0.37,
+        0.3
+      ],
+      "quads": 44
+    },
+    {
+      "name": "LegBL",
+      "parent": "Body2",
+      "pivot": [
+        0.17,
+        -0.3,
+        0.3
+      ],
+      "quads": 44
+    },
+    {
+      "name": "LegBR",
+      "parent": "Body2",
+      "pivot": [
+        -0.17,
+        -0.3,
+        0.3
+      ],
+      "quads": 44
+    },
+    {
+      "name": "Tail1",
+      "parent": "Body2",
+      "pivot": [
+        0.0,
+        -0.62,
+        0.4
+      ],
+      "quads": 38
+    },
+    {
+      "name": "Tail2",
+      "parent": "Tail1",
+      "pivot": [
+        0.0,
+        -0.97,
+        0.36
+      ],
+      "quads": 38
+    },
+    {
+      "name": "Tail3",
+      "parent": "Tail2",
+      "pivot": [
+        0.0,
+        -1.32,
+        0.3
+      ],
+      "quads": 38
+    },
+    {
+      "name": "Tail4",
+      "parent": "Tail3",
+      "pivot": [
+        0.0,
+        -1.67,
+        0.22
+      ],
+      "quads": 30
+    }
+  ]
+}

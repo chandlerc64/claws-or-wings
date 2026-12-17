@@ -1,0 +1,235 @@
+{
+ "IB_Gambeson": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Shirt",
+  "order": 2,
+  "parts": [
+   "IB_ArmingSuit"
+  ],
+  "tris": 3871,
+  "outer_cage_max_offset": 0.081,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_IB_Gambeson_BC.png",
+   "roughness": "T_IB_Gambeson_R.png",
+   "metallic": "T_IB_Gambeson_M.png",
+   "normal": "T_IB_Gambeson_N.png"
+  },
+  "non_manifold_edges": 113,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0053
+ },
+ "IB_LegPlate": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Pants",
+  "order": 5,
+  "parts": [
+   "IB_TassetL",
+   "IB_TassetR",
+   "IB_GreaveL",
+   "IB_GreaveR"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.22,
+  "attachment": "WaistCenter_Att",
+  "maps": {
+   "basecolor": "T_IB_LegPlate_BC.png",
+   "roughness": "T_IB_LegPlate_R.png",
+   "metallic": "T_IB_LegPlate_M.png",
+   "normal": "T_IB_LegPlate_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0217
+ },
+ "IB_Cuirass": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Jacket",
+  "order": 8,
+  "parts": [
+   "IB_Chest",
+   "IB_Belt",
+   "IB_PauldronL",
+   "IB_PauldronR"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.326,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_IB_Cuirass_BC.png",
+   "roughness": "T_IB_Cuirass_R.png",
+   "metallic": "T_IB_Cuirass_M.png",
+   "normal": "T_IB_Cuirass_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0201
+ },
+ "IB_Arms": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Sweater",
+  "order": 9,
+  "parts": [
+   "IB_VambraceL",
+   "IB_VambraceR",
+   "IB_GauntletL",
+   "IB_GauntletR"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.232,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_IB_Arms_BC.png",
+   "roughness": "T_IB_Arms_R.png",
+   "metallic": "T_IB_Arms_M.png",
+   "normal": "T_IB_Arms_N.png"
+  },
+  "non_manifold_edges": 12,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0019
+ },
+ "IB_Sabatons": {
+  "pass": false,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": false,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Shoes",
+  "order": 10,
+  "parts": [
+   "IB_SabatonL",
+   "IB_SabatonR"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.455,
+  "attachment": "WaistCenter_Att",
+  "maps": {
+   "basecolor": "T_IB_Sabatons_BC.png",
+   "roughness": "T_IB_Sabatons_R.png",
+   "metallic": "T_IB_Sabatons_M.png",
+   "normal": "T_IB_Sabatons_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": -0.0068
+ },
+ "IB_Helm": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Hat",
+  "order": 12,
+  "parts": [
+   "IB_Helm"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.309,
+  "attachment": "Hat_Att",
+  "maps": {
+   "basecolor": "T_IB_Helm_BC.png",
+   "roughness": "T_IB_Helm_R.png",
+   "metallic": "T_IB_Helm_M.png",
+   "normal": "T_IB_Helm_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0018
+ },
+ "_all_pass": false
+}

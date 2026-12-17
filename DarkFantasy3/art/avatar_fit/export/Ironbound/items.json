@@ -1,0 +1,112 @@
+{
+ "set": "Ironbound",
+ "units": "1 Blender unit = 1 stud; Roblox template body (Combined-Template.blend)",
+ "items": {
+  "IB_Gambeson": {
+   "type": "Shirt",
+   "order": 2,
+   "parts": [
+    "IB_ArmingSuit"
+   ],
+   "tris": 3871,
+   "outer_cage_max_offset": 0.081,
+   "attachment": "BodyFront_Att",
+   "maps": {
+    "basecolor": "T_IB_Gambeson_BC.png",
+    "roughness": "T_IB_Gambeson_R.png",
+    "metallic": "T_IB_Gambeson_M.png",
+    "normal": "T_IB_Gambeson_N.png"
+   }
+  },
+  "IB_LegPlate": {
+   "type": "Pants",
+   "order": 5,
+   "parts": [
+    "IB_TassetL",
+    "IB_TassetR",
+    "IB_GreaveL",
+    "IB_GreaveR"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.22,
+   "attachment": "WaistCenter_Att",
+   "maps": {
+    "basecolor": "T_IB_LegPlate_BC.png",
+    "roughness": "T_IB_LegPlate_R.png",
+    "metallic": "T_IB_LegPlate_M.png",
+    "normal": "T_IB_LegPlate_N.png"
+   }
+  },
+  "IB_Cuirass": {
+   "type": "Jacket",
+   "order": 8,
+   "parts": [
+    "IB_Chest",
+    "IB_Belt",
+    "IB_PauldronL",
+    "IB_PauldronR"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.326,
+   "attachment": "BodyFront_Att",
+   "maps": {
+    "basecolor": "T_IB_Cuirass_BC.png",
+    "roughness": "T_IB_Cuirass_R.png",
+    "metallic": "T_IB_Cuirass_M.png",
+    "normal": "T_IB_Cuirass_N.png"
+   }
+  },
+  "IB_Arms": {
+   "type": "Sweater",
+   "order": 9,
+   "parts": [
+    "IB_VambraceL",
+    "IB_VambraceR",
+    "IB_GauntletL",
+    "IB_GauntletR"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.232,
+   "attachment": "BodyFront_Att",
+   "maps": {
+    "basecolor": "T_IB_Arms_BC.png",
+    "roughness": "T_IB_Arms_R.png",
+    "metallic": "T_IB_Arms_M.png",
+    "normal": "T_IB_Arms_N.png"
+   }
+  },
+  "IB_Sabatons": {
+   "type": "Shoes",
+   "order": 10,
+   "parts": [
+    "IB_SabatonL",
+    "IB_SabatonR"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.455,
+   "attachment": "WaistCenter_Att",
+   "maps": {
+    "basecolor": "T_IB_Sabatons_BC.png",
+    "roughness": "T_IB_Sabatons_R.png",
+    "metallic": "T_IB_Sabatons_M.png",
+    "normal": "T_IB_Sabatons_N.png"
+   }
+  },
+  "IB_Helm": {
+   "type": "Hat",
+   "order": 12,
+   "parts": [
+    "IB_Helm"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.309,
+   "attachment": "Hat_Att",
+   "maps": {
+    "basecolor": "T_IB_Helm_BC.png",
+    "roughness": "T_IB_Helm_R.png",
+    "metallic": "T_IB_Helm_M.png",
+    "normal": "T_IB_Helm_N.png"
+   }
+  }
+ }
+}

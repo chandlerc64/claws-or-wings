@@ -4,7 +4,8 @@
 	origin), so tools/map/place_props.luau can PivotTo a slot's base CFrame. Re-running for a name replaces it.
 	Run in Studio EDIT mode. Upload the colour maps first (Studio's upload_image), serve the dumps on localhost, then:
 		local import = loadstring(source)()
-		import("Rock_A", "http://127.0.0.1:35699/Rock_A_mesh.json", "rbxassetid://...", "Rock")
+		import("Rock_A", "http://127.0.0.1:35699/Rock_A_mesh.json", "rbxassetid://<colour>", "Rock", "rbxassetid://<roughness>")
+	The roughness map is art/props/Matte_Roughness.png (flat 0.95; uploaded id in art/animals/uploads.json).
 
 	Dump space: +Z up, Blender X = Roblox X, Blender Y = Roblox -Z, so (x, y, z) -> (x, z, -y): a plain rotation (the
 	animals' dumps mirror; these do not). Winding is still re-derived from the signed volume. UVs are v-up: 1 - v.
@@ -107,7 +108,7 @@ local function upload(em, name)
 	error(`upload {name}: {result}`)
 end
 
-return function(name: string, url: string, texture: string, kind: string)
+return function(name: string, url: string, texture: string, kind: string, roughnessMap: string)
 	assert(game.PlaceId == PLACE_ID, "WRONG PLACE")
 	assert(COLLISION[kind] ~= nil, `unknown kind {kind}`)
 	local data = HttpService:JSONDecode(HttpService:GetAsync(url))
@@ -123,7 +124,10 @@ return function(name: string, url: string, texture: string, kind: string)
 	})
 	assert((mesh.Size - size).Magnitude < 0.02, `{name}: size {mesh.Size} expected {size}`)
 	mesh.Name = name
-	mesh.TextureID = texture
+	local look = Instance.new("SurfaceAppearance") -- matte: colour map + a flat 0.95 roughness map
+	look.ColorMap = texture
+	look.RoughnessMap = roughnessMap
+	look.Parent = mesh
 	mesh.Color = Color3.new(1, 1, 1)
 	mesh.Material = Enum.Material.SmoothPlastic
 	mesh.Anchored = true

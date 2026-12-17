@@ -1,0 +1,351 @@
+{
+ "set": "Voidcrystal",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre: weld to that part with an identity offset",
+ "meshes": {
+  "Voidcrystal_Head_1": {
+   "part": "Head",
+   "tris": 19123,
+   "pieces": [
+    "VC_Helm",
+    "VC_ArmingSuit_Head"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_Head_1_BC.png",
+    "R": "textures/T_Voidcrystal_Head_1_R.png",
+    "M": "textures/T_Voidcrystal_Head_1_M.png",
+    "N": "textures/T_Voidcrystal_Head_1_N.png"
+   }
+  },
+  "Voidcrystal_UpperTorso_1": {
+   "part": "UpperTorso",
+   "tris": 19300,
+   "pieces": [
+    "VC_Chest"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_UpperTorso_1_BC.png",
+    "R": "textures/T_Voidcrystal_UpperTorso_1_R.png",
+    "M": "textures/T_Voidcrystal_UpperTorso_1_M.png",
+    "N": "textures/T_Voidcrystal_UpperTorso_1_N.png"
+   }
+  },
+  "Voidcrystal_UpperTorso_2": {
+   "part": "UpperTorso",
+   "tris": 3689,
+   "pieces": [
+    "VC_Cape_UpperTorso",
+    "VC_ArmingSuit_UpperTorso",
+    "VC_CapeClasps"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_UpperTorso_2_BC.png",
+    "R": "textures/T_Voidcrystal_UpperTorso_2_R.png",
+    "M": "textures/T_Voidcrystal_UpperTorso_2_M.png",
+    "N": "textures/T_Voidcrystal_UpperTorso_2_N.png"
+   }
+  },
+  "Voidcrystal_LowerTorso_1": {
+   "part": "LowerTorso",
+   "tris": 19200,
+   "pieces": [
+    "VC_Belt"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LowerTorso_1_BC.png",
+    "R": "textures/T_Voidcrystal_LowerTorso_1_R.png",
+    "M": "textures/T_Voidcrystal_LowerTorso_1_M.png",
+    "N": "textures/T_Voidcrystal_LowerTorso_1_N.png"
+   }
+  },
+  "Voidcrystal_LowerTorso_2": {
+   "part": "LowerTorso",
+   "tris": 18962,
+   "pieces": [
+    "VC_MailSkirt_LowerTorso",
+    "VC_Cape_LowerTorso",
+    "VC_TabardFront_LowerTorso",
+    "VC_TabardBack_LowerTorso",
+    "VC_SwordBelt"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LowerTorso_2_BC.png",
+    "R": "textures/T_Voidcrystal_LowerTorso_2_R.png",
+    "M": "textures/T_Voidcrystal_LowerTorso_2_M.png",
+    "N": "textures/T_Voidcrystal_LowerTorso_2_N.png"
+   }
+  },
+  "Voidcrystal_LowerTorso_3": {
+   "part": "LowerTorso",
+   "tris": 639,
+   "pieces": [
+    "VC_ArmingSuit_LowerTorso"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LowerTorso_3_BC.png",
+    "R": "textures/T_Voidcrystal_LowerTorso_3_R.png",
+    "M": "textures/T_Voidcrystal_LowerTorso_3_M.png",
+    "N": "textures/T_Voidcrystal_LowerTorso_3_N.png"
+   }
+  },
+  "Voidcrystal_LeftUpperArm_1": {
+   "part": "LeftUpperArm",
+   "tris": 9234,
+   "pieces": [
+    "VC_PauldronL",
+    "VC_ArmingSuit_LeftUpperArm"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftUpperArm_1_BC.png",
+    "R": "textures/T_Voidcrystal_LeftUpperArm_1_R.png",
+    "M": "textures/T_Voidcrystal_LeftUpperArm_1_M.png",
+    "N": "textures/T_Voidcrystal_LeftUpperArm_1_N.png"
+   }
+  },
+  "Voidcrystal_RightUpperArm_1": {
+   "part": "RightUpperArm",
+   "tris": 9399,
+   "pieces": [
+    "VC_PauldronR",
+    "VC_ArmingSuit_RightUpperArm"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightUpperArm_1_BC.png",
+    "R": "textures/T_Voidcrystal_RightUpperArm_1_R.png",
+    "M": "textures/T_Voidcrystal_RightUpperArm_1_M.png",
+    "N": "textures/T_Voidcrystal_RightUpperArm_1_N.png"
+   }
+  },
+  "Voidcrystal_LeftLowerArm_1": {
+   "part": "LeftLowerArm",
+   "tris": 17790,
+   "pieces": [
+    "VC_VambraceL",
+    "VC_CouterL",
+    "VC_Strap_LeftLowerArm_4",
+    "VC_ArmingSuit_LeftLowerArm"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftLowerArm_1_BC.png",
+    "R": "textures/T_Voidcrystal_LeftLowerArm_1_R.png",
+    "M": "textures/T_Voidcrystal_LeftLowerArm_1_M.png",
+    "N": "textures/T_Voidcrystal_LeftLowerArm_1_N.png"
+   }
+  },
+  "Voidcrystal_RightLowerArm_1": {
+   "part": "RightLowerArm",
+   "tris": 17785,
+   "pieces": [
+    "VC_VambraceR",
+    "VC_CouterR",
+    "VC_Strap_RightLowerArm_5",
+    "VC_ArmingSuit_RightLowerArm"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightLowerArm_1_BC.png",
+    "R": "textures/T_Voidcrystal_RightLowerArm_1_R.png",
+    "M": "textures/T_Voidcrystal_RightLowerArm_1_M.png",
+    "N": "textures/T_Voidcrystal_RightLowerArm_1_N.png"
+   }
+  },
+  "Voidcrystal_LeftHand_1": {
+   "part": "LeftHand",
+   "tris": 8728,
+   "pieces": [
+    "VC_GauntletL",
+    "VC_ArmingSuit_LeftHand"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftHand_1_BC.png",
+    "R": "textures/T_Voidcrystal_LeftHand_1_R.png",
+    "M": "textures/T_Voidcrystal_LeftHand_1_M.png",
+    "N": "textures/T_Voidcrystal_LeftHand_1_N.png"
+   }
+  },
+  "Voidcrystal_RightHand_1": {
+   "part": "RightHand",
+   "tris": 8909,
+   "pieces": [
+    "VC_GauntletR",
+    "VC_ArmingSuit_RightHand"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightHand_1_BC.png",
+    "R": "textures/T_Voidcrystal_RightHand_1_R.png",
+    "M": "textures/T_Voidcrystal_RightHand_1_M.png",
+    "N": "textures/T_Voidcrystal_RightHand_1_N.png"
+   }
+  },
+  "Voidcrystal_LeftUpperLeg_1": {
+   "part": "LeftUpperLeg",
+   "tris": 19016,
+   "pieces": [
+    "VC_TassetL",
+    "VC_CuisseL",
+    "VC_ArmingSuit_LeftUpperLeg",
+    "VC_MailSkirt_LeftUpperLeg",
+    "VC_Strap_LeftUpperLeg_6"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftUpperLeg_1_BC.png",
+    "R": "textures/T_Voidcrystal_LeftUpperLeg_1_R.png",
+    "M": "textures/T_Voidcrystal_LeftUpperLeg_1_M.png",
+    "N": "textures/T_Voidcrystal_LeftUpperLeg_1_N.png"
+   }
+  },
+  "Voidcrystal_LeftUpperLeg_2": {
+   "part": "LeftUpperLeg",
+   "tris": 2822,
+   "pieces": [
+    "VC_TabardBack_LeftUpperLeg",
+    "VC_TabardFront_LeftUpperLeg"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftUpperLeg_2_BC.png",
+    "R": "textures/T_Voidcrystal_LeftUpperLeg_2_R.png",
+    "M": "textures/T_Voidcrystal_LeftUpperLeg_2_M.png",
+    "N": "textures/T_Voidcrystal_LeftUpperLeg_2_N.png"
+   }
+  },
+  "Voidcrystal_RightUpperLeg_1": {
+   "part": "RightUpperLeg",
+   "tris": 19008,
+   "pieces": [
+    "VC_TassetR",
+    "VC_CuisseR",
+    "VC_ArmingSuit_RightUpperLeg",
+    "VC_MailSkirt_RightUpperLeg",
+    "VC_Strap_RightUpperLeg_7"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightUpperLeg_1_BC.png",
+    "R": "textures/T_Voidcrystal_RightUpperLeg_1_R.png",
+    "M": "textures/T_Voidcrystal_RightUpperLeg_1_M.png",
+    "N": "textures/T_Voidcrystal_RightUpperLeg_1_N.png"
+   }
+  },
+  "Voidcrystal_RightUpperLeg_2": {
+   "part": "RightUpperLeg",
+   "tris": 2958,
+   "pieces": [
+    "VC_TabardBack_RightUpperLeg",
+    "VC_TabardFront_RightUpperLeg"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightUpperLeg_2_BC.png",
+    "R": "textures/T_Voidcrystal_RightUpperLeg_2_R.png",
+    "M": "textures/T_Voidcrystal_RightUpperLeg_2_M.png",
+    "N": "textures/T_Voidcrystal_RightUpperLeg_2_N.png"
+   }
+  },
+  "Voidcrystal_LeftLowerLeg_1": {
+   "part": "LeftLowerLeg",
+   "tris": 19230,
+   "pieces": [
+    "VC_GreaveL",
+    "VC_PoleynL",
+    "VC_ArmingSuit_LeftLowerLeg",
+    "VC_Strap_LeftLowerLeg_0"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftLowerLeg_1_BC.png",
+    "R": "textures/T_Voidcrystal_LeftLowerLeg_1_R.png",
+    "M": "textures/T_Voidcrystal_LeftLowerLeg_1_M.png",
+    "N": "textures/T_Voidcrystal_LeftLowerLeg_1_N.png"
+   }
+  },
+  "Voidcrystal_LeftLowerLeg_2": {
+   "part": "LeftLowerLeg",
+   "tris": 636,
+   "pieces": [
+    "VC_Strap_LeftLowerLeg_1"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftLowerLeg_2_BC.png",
+    "R": "textures/T_Voidcrystal_LeftLowerLeg_2_R.png",
+    "M": "textures/T_Voidcrystal_LeftLowerLeg_2_M.png",
+    "N": "textures/T_Voidcrystal_LeftLowerLeg_2_N.png"
+   }
+  },
+  "Voidcrystal_RightLowerLeg_1": {
+   "part": "RightLowerLeg",
+   "tris": 19228,
+   "pieces": [
+    "VC_GreaveR",
+    "VC_PoleynR",
+    "VC_ArmingSuit_RightLowerLeg",
+    "VC_Strap_RightLowerLeg_2"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightLowerLeg_1_BC.png",
+    "R": "textures/T_Voidcrystal_RightLowerLeg_1_R.png",
+    "M": "textures/T_Voidcrystal_RightLowerLeg_1_M.png",
+    "N": "textures/T_Voidcrystal_RightLowerLeg_1_N.png"
+   }
+  },
+  "Voidcrystal_RightLowerLeg_2": {
+   "part": "RightLowerLeg",
+   "tris": 636,
+   "pieces": [
+    "VC_Strap_RightLowerLeg_3"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightLowerLeg_2_BC.png",
+    "R": "textures/T_Voidcrystal_RightLowerLeg_2_R.png",
+    "M": "textures/T_Voidcrystal_RightLowerLeg_2_M.png",
+    "N": "textures/T_Voidcrystal_RightLowerLeg_2_N.png"
+   }
+  },
+  "Voidcrystal_LeftFoot_1": {
+   "part": "LeftFoot",
+   "tris": 18664,
+   "pieces": [
+    "VC_SabatonL"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftFoot_1_BC.png",
+    "R": "textures/T_Voidcrystal_LeftFoot_1_R.png",
+    "M": "textures/T_Voidcrystal_LeftFoot_1_M.png",
+    "N": "textures/T_Voidcrystal_LeftFoot_1_N.png"
+   }
+  },
+  "Voidcrystal_LeftFoot_2": {
+   "part": "LeftFoot",
+   "tris": 899,
+   "pieces": [
+    "VC_ArmingSuit_LeftFoot"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_LeftFoot_2_BC.png",
+    "R": "textures/T_Voidcrystal_LeftFoot_2_R.png",
+    "M": "textures/T_Voidcrystal_LeftFoot_2_M.png",
+    "N": "textures/T_Voidcrystal_LeftFoot_2_N.png"
+   }
+  },
+  "Voidcrystal_RightFoot_1": {
+   "part": "RightFoot",
+   "tris": 18664,
+   "pieces": [
+    "VC_SabatonR"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightFoot_1_BC.png",
+    "R": "textures/T_Voidcrystal_RightFoot_1_R.png",
+    "M": "textures/T_Voidcrystal_RightFoot_1_M.png",
+    "N": "textures/T_Voidcrystal_RightFoot_1_N.png"
+   }
+  },
+  "Voidcrystal_RightFoot_2": {
+   "part": "RightFoot",
+   "tris": 900,
+   "pieces": [
+    "VC_ArmingSuit_RightFoot"
+   ],
+   "maps": {
+    "BC": "textures/T_Voidcrystal_RightFoot_2_BC.png",
+    "R": "textures/T_Voidcrystal_RightFoot_2_R.png",
+    "M": "textures/T_Voidcrystal_RightFoot_2_M.png",
+    "N": "textures/T_Voidcrystal_RightFoot_2_N.png"
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+Body1   quads  298  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Body2   quads  298  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Head    quads  464  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+EarL    quads  178  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+EarR    quads  178  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegFL   quads  136  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegFR   quads  136  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegBL   quads  246  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegBR   quads  246  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Tail1   quads  106  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+TOTAL quads 2286 = 4572 tris (budget 4600) OK
+mirror EarL/EarR: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+mirror LegFL/LegFR: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+mirror LegBL/LegBR: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+pose rest   joints sealed: OK, every child root ring inside its parent
+pose poseA  joints sealed: OK, every child root ring inside its parent
+pose poseB  joints sealed: OK, every child root ring inside its parent
+check same rig: OK same names/parents/pivots/poses as models/Rabbit/rabbit_rig.json
+check ears up: OK ears stand 0.76 studs above the skull (tip z 2.17)
+measured rest bounds: width 1.12, length 2.35 (y -1.158..1.190), height 2.16 (z 0.004..2.168)
+EXPORTED Rabbit.fbx

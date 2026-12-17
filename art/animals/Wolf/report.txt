@@ -1,0 +1,29 @@
+Body1   quads  268  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Body2   quads  268  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Head    quads  574  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+EarL    quads   70  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+EarR    quads   70  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegFL   quads  186  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegFR   quads  186  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegBL   quads  186  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+LegBR   quads  186  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Tail1   quads   82  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Tail2   quads   96  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+Tail3   quads  124  tris 0  ngons 0  boundary 0  non-manifold 0  OK
+TOTAL quads 2296 = 4592 tris (budget 4800) OK
+mirror EarL/EarR: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+mirror LegFL/LegFR: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+mirror LegBL/LegBR: max vertex error 0.0e+00, pivot error 0.0e+00 OK
+pose rest   joints sealed: OK, every child root ring inside its parent
+pose poseA  joints sealed: OK, every child root ring inside its parent
+pose poseB  joints sealed: OK, every child root ring inside its parent
+pose eat    joints sealed: OK, every child root ring inside its parent
+pose eatTurn joints sealed: OK, every child root ring inside its parent
+pose tailUp joints sealed: OK, every child root ring inside its parent
+pose tailUpSwish joints sealed: OK, every child root ring inside its parent
+check same layout: OK same part names/parents as the Fox rig
+check nose reach: OK eat pose (Head -40): lowest point of the head 1.01 studs; by head pitch: 40 deg 1.01, 55 deg 0.80, 70 deg 0.62, 90 deg 0.50
+check tail up: OK tailUp: tail tip z 0.62 (rest 0.45)
+check front taller: OK shoulder top z 2.26 vs hip top z 2.03
+measured rest bounds: width 1.13, length 4.75 (y -2.465..2.284), height 2.68 (z 0.004..2.686)
+EXPORTED Wolf.fbx

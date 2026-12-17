@@ -1,0 +1,1413 @@
+{
+ "creator": {
+  "userId": 10093357044
+ },
+ "uploaded": "2026-12-17",
+ "frame": "GLB in its body part's space, Roblox axes; the Roblox importer turns each mesh half a turn about Y, so the weld offset is CFrame(bbox c) * Ry(pi) (build_outfits.luau checks it per piece)",
+ "sets": {
+  "Ironbound": {
+   "Ironbound_Head_1": {
+    "assetId": 94388638310146,
+    "part": "Head",
+    "tris": 18629,
+    "pieces": [
+     "IB_Helm",
+     "IB_ArmingSuit_Head"
+    ],
+    "c": [
+     -0.0052,
+     -0.0305,
+     -0.0217
+    ],
+    "s": [
+     1.5236,
+     1.6759,
+     1.5583
+    ]
+   },
+   "Ironbound_UpperTorso_1": {
+    "assetId": 84895874446273,
+    "part": "UpperTorso",
+    "tris": 19152,
+    "pieces": [
+     "IB_Chest"
+    ],
+    "c": [
+     0.0005,
+     0.3241,
+     0.0058
+    ],
+    "s": [
+     3.2514,
+     2.0221,
+     1.4139
+    ]
+   },
+   "Ironbound_UpperTorso_2": {
+    "assetId": 73532959114366,
+    "part": "UpperTorso",
+    "tris": 869,
+    "pieces": [
+     "IB_ArmingSuit_UpperTorso"
+    ],
+    "c": [
+     -0.0054,
+     -0.0132,
+     0.0225
+    ],
+    "s": [
+     2.1652,
+     1.9222,
+     1.1959
+    ]
+   },
+   "Ironbound_LowerTorso_1": {
+    "assetId": 115378891193775,
+    "part": "LowerTorso",
+    "tris": 19483,
+    "pieces": [
+     "IB_MailSkirt_LowerTorso",
+     "IB_Belt",
+     "IB_TabardFront_LowerTorso",
+     "IB_TabardBack_LowerTorso",
+     "IB_ArmingSuit_LowerTorso"
+    ],
+    "c": [
+     0.0003,
+     -0.3478,
+     -0.0119
+    ],
+    "s": [
+     2.6775,
+     1.4183,
+     1.4213
+    ]
+   },
+   "Ironbound_LowerTorso_2": {
+    "assetId": 76627663338306,
+    "part": "LowerTorso",
+    "tris": 2188,
+    "pieces": [
+     "IB_RopeBelt",
+     "IB_TabardPatch_LowerTorso"
+    ],
+    "c": [
+     0.051,
+     -0.0989,
+     -0.0181
+    ],
+    "s": [
+     3.1092,
+     0.747,
+     1.3887
+    ]
+   },
+   "Ironbound_LeftUpperArm_1": {
+    "assetId": 129734017047626,
+    "part": "LeftUpperArm",
+    "tris": 6010,
+    "pieces": [
+     "IB_PauldronL",
+     "IB_ArmingSuit_LeftUpperArm",
+     "IB_Patch0"
+    ],
+    "c": [
+     -0.0022,
+     0.0165,
+     0.0122
+    ],
+    "s": [
+     1.3766,
+     1.6329,
+     1.3823
+    ]
+   },
+   "Ironbound_RightUpperArm_1": {
+    "assetId": 114555493423558,
+    "part": "RightUpperArm",
+    "tris": 5977,
+    "pieces": [
+     "IB_PauldronR",
+     "IB_ArmingSuit_RightUpperArm",
+     "IB_Patch1"
+    ],
+    "c": [
+     0.0026,
+     0.0213,
+     0.0127
+    ],
+    "s": [
+     1.3746,
+     1.6263,
+     1.3783
+    ]
+   },
+   "Ironbound_LeftLowerArm_1": {
+    "assetId": 108900563466082,
+    "part": "LeftLowerArm",
+    "tris": 10414,
+    "pieces": [
+     "IB_VambraceL",
+     "IB_CouterL",
+     "IB_Strap_LeftLowerArm_3",
+     "IB_ArmingSuit_LeftLowerArm"
+    ],
+    "c": [
+     0.0186,
+     -0.0064,
+     0.0356
+    ],
+    "s": [
+     1.2891,
+     1.4652,
+     1.3176
+    ]
+   },
+   "Ironbound_RightLowerArm_1": {
+    "assetId": 94192867851185,
+    "part": "RightLowerArm",
+    "tris": 7757,
+    "pieces": [
+     "IB_VambraceR",
+     "IB_ArmingSuit_RightLowerArm",
+     "IB_CouterR"
+    ],
+    "c": [
+     -0.024,
+     -0.0136,
+     0.0355
+    ],
+    "s": [
+     1.2993,
+     1.4351,
+     1.314
+    ]
+   },
+   "Ironbound_LeftHand_1": {
+    "assetId": 104579699835784,
+    "part": "LeftHand",
+    "tris": 8478,
+    "pieces": [
+     "IB_GauntletL",
+     "IB_ArmingSuit_LeftHand"
+    ],
+    "c": [
+     -0.0252,
+     0.1044,
+     0.0043
+    ],
+    "s": [
+     1.2057,
+     0.8148,
+     1.267
+    ]
+   },
+   "Ironbound_RightHand_1": {
+    "assetId": 95215018688777,
+    "part": "RightHand",
+    "tris": 8475,
+    "pieces": [
+     "IB_GauntletR",
+     "IB_ArmingSuit_RightHand"
+    ],
+    "c": [
+     0.0246,
+     0.1036,
+     0.0049
+    ],
+    "s": [
+     1.2067,
+     0.8117,
+     1.2667
+    ]
+   },
+   "Ironbound_LeftUpperLeg_1": {
+    "assetId": 82406768118944,
+    "part": "LeftUpperLeg",
+    "tris": 9926,
+    "pieces": [
+     "IB_TassetL",
+     "IB_ArmingSuit_LeftUpperLeg",
+     "IB_MailSkirt_LeftUpperLeg",
+     "IB_TabardBack_LeftUpperLeg",
+     "IB_TabardFront_LeftUpperLeg",
+     "IB_TabardPatch_LeftUpperLeg"
+    ],
+    "c": [
+     -0.0407,
+     0.0731,
+     0.0284
+    ],
+    "s": [
+     1.2585,
+     1.7771,
+     1.4869
+    ]
+   },
+   "Ironbound_RightUpperLeg_1": {
+    "assetId": 130749028018668,
+    "part": "RightUpperLeg",
+    "tris": 10354,
+    "pieces": [
+     "IB_TassetR",
+     "IB_ArmingSuit_RightUpperLeg",
+     "IB_MailSkirt_RightUpperLeg",
+     "IB_TabardFront_RightUpperLeg",
+     "IB_TabardBack_RightUpperLeg",
+     "IB_Patch2"
+    ],
+    "c": [
+     0.0441,
+     0.0647,
+     0.0353
+    ],
+    "s": [
+     1.2519,
+     1.7905,
+     1.4834
+    ]
+   },
+   "Ironbound_LeftLowerLeg_1": {
+    "assetId": 101526708692344,
+    "part": "LeftLowerLeg",
+    "tris": 13044,
+    "pieces": [
+     "IB_GreaveL",
+     "IB_ArmingSuit_LeftLowerLeg",
+     "IB_Strap_LeftLowerLeg_0"
+    ],
+    "c": [
+     0.001,
+     0.1247,
+     -0.0434
+    ],
+    "s": [
+     1.355,
+     2.0541,
+     1.2431
+    ]
+   },
+   "Ironbound_RightLowerLeg_1": {
+    "assetId": 121347776750283,
+    "part": "RightLowerLeg",
+    "tris": 13678,
+    "pieces": [
+     "IB_GreaveR",
+     "IB_ArmingSuit_RightLowerLeg",
+     "IB_Strap_RightLowerLeg_1",
+     "IB_Strap_RightLowerLeg_2"
+    ],
+    "c": [
+     -0.0012,
+     0.1246,
+     -0.0431
+    ],
+    "s": [
+     1.355,
+     2.049,
+     1.2432
+    ]
+   },
+   "Ironbound_LeftFoot_1": {
+    "assetId": 139763424093344,
+    "part": "LeftFoot",
+    "tris": 12443,
+    "pieces": [
+     "IB_SabatonL",
+     "IB_ArmingSuit_LeftFoot"
+    ],
+    "c": [
+     0.0009,
+     0.1978,
+     -0.0081
+    ],
+    "s": [
+     1.1825,
+     0.9085,
+     1.342
+    ]
+   },
+   "Ironbound_RightFoot_1": {
+    "assetId": 112405956897685,
+    "part": "RightFoot",
+    "tris": 12444,
+    "pieces": [
+     "IB_SabatonR",
+     "IB_ArmingSuit_RightFoot"
+    ],
+    "c": [
+     -0.0006,
+     0.2015,
+     -0.0092
+    ],
+    "s": [
+     1.1815,
+     0.9166,
+     1.34
+    ]
+   }
+  },
+  "Voidcrystal": {
+   "Voidcrystal_Head_1": {
+    "assetId": 128523072070009,
+    "part": "Head",
+    "tris": 19123,
+    "pieces": [
+     "VC_Helm",
+     "VC_ArmingSuit_Head"
+    ],
+    "c": [
+     -0.0009,
+     0.1385,
+     -0.0262
+    ],
+    "s": [
+     2.3135,
+     1.8339,
+     1.6206
+    ]
+   },
+   "Voidcrystal_UpperTorso_1": {
+    "assetId": 84108495768599,
+    "part": "UpperTorso",
+    "tris": 19300,
+    "pieces": [
+     "VC_Chest"
+    ],
+    "c": [
+     0.0012,
+     0.2733,
+     -0.0198
+    ],
+    "s": [
+     3.2973,
+     2.4385,
+     1.6167
+    ]
+   },
+   "Voidcrystal_UpperTorso_2": {
+    "assetId": 78360151790785,
+    "part": "UpperTorso",
+    "tris": 3689,
+    "pieces": [
+     "VC_Cape_UpperTorso",
+     "VC_ArmingSuit_UpperTorso",
+     "VC_CapeClasps"
+    ],
+    "c": [
+     -0.0054,
+     0.2272,
+     0.1587
+    ],
+    "s": [
+     2.1652,
+     2.4029,
+     1.4683
+    ]
+   },
+   "Voidcrystal_LowerTorso_1": {
+    "assetId": 122528399590379,
+    "part": "LowerTorso",
+    "tris": 19200,
+    "pieces": [
+     "VC_Belt"
+    ],
+    "c": [
+     0.0113,
+     -0.0182,
+     0.0133
+    ],
+    "s": [
+     2.5657,
+     0.7479,
+     1.53
+    ]
+   },
+   "Voidcrystal_LowerTorso_2": {
+    "assetId": 132440730750582,
+    "part": "LowerTorso",
+    "tris": 18962,
+    "pieces": [
+     "VC_MailSkirt_LowerTorso",
+     "VC_Cape_LowerTorso",
+     "VC_TabardFront_LowerTorso",
+     "VC_TabardBack_LowerTorso",
+     "VC_SwordBelt"
+    ],
+    "c": [
+     -0.0239,
+     -1.0365,
+     0.0584
+    ],
+    "s": [
+     3.0751,
+     3.1161,
+     1.7143
+    ]
+   },
+   "Voidcrystal_LowerTorso_3": {
+    "assetId": 92392407022193,
+    "part": "LowerTorso",
+    "tris": 639,
+    "pieces": [
+     "VC_ArmingSuit_LowerTorso"
+    ],
+    "c": [
+     -0.0328,
+     0.0159,
+     -0.0001
+    ],
+    "s": [
+     1.8448,
+     0.6492,
+     1.1931
+    ]
+   },
+   "Voidcrystal_LeftUpperArm_1": {
+    "assetId": 112989628785949,
+    "part": "LeftUpperArm",
+    "tris": 9234,
+    "pieces": [
+     "VC_PauldronL",
+     "VC_ArmingSuit_LeftUpperArm"
+    ],
+    "c": [
+     -0.0062,
+     0.0577,
+     0.003
+    ],
+    "s": [
+     1.536,
+     1.8644,
+     1.5609
+    ]
+   },
+   "Voidcrystal_RightUpperArm_1": {
+    "assetId": 87887760167628,
+    "part": "RightUpperArm",
+    "tris": 9399,
+    "pieces": [
+     "VC_PauldronR",
+     "VC_ArmingSuit_RightUpperArm"
+    ],
+    "c": [
+     0.0214,
+     0.1089,
+     0.0793
+    ],
+    "s": [
+     1.5711,
+     1.9553,
+     1.7044
+    ]
+   },
+   "Voidcrystal_LeftLowerArm_1": {
+    "assetId": 74285790980795,
+    "part": "LeftLowerArm",
+    "tris": 17790,
+    "pieces": [
+     "VC_VambraceL",
+     "VC_CouterL",
+     "VC_Strap_LeftLowerArm_4",
+     "VC_ArmingSuit_LeftLowerArm"
+    ],
+    "c": [
+     -0.002,
+     0.0386,
+     0.1281
+    ],
+    "s": [
+     1.3303,
+     1.7053,
+     1.5428
+    ]
+   },
+   "Voidcrystal_RightLowerArm_1": {
+    "assetId": 122162287835127,
+    "part": "RightLowerArm",
+    "tris": 17785,
+    "pieces": [
+     "VC_VambraceR",
+     "VC_CouterR",
+     "VC_Strap_RightLowerArm_5",
+     "VC_ArmingSuit_RightLowerArm"
+    ],
+    "c": [
+     -0.0039,
+     0.0441,
+     0.1267
+    ],
+    "s": [
+     1.3394,
+     1.7006,
+     1.5422
+    ]
+   },
+   "Voidcrystal_LeftHand_1": {
+    "assetId": 73835195173676,
+    "part": "LeftHand",
+    "tris": 8728,
+    "pieces": [
+     "VC_GauntletL",
+     "VC_ArmingSuit_LeftHand"
+    ],
+    "c": [
+     -0.0252,
+     0.1071,
+     0.0043
+    ],
+    "s": [
+     1.2057,
+     0.8529,
+     1.267
+    ]
+   },
+   "Voidcrystal_RightHand_1": {
+    "assetId": 79492382552374,
+    "part": "RightHand",
+    "tris": 8909,
+    "pieces": [
+     "VC_GauntletR",
+     "VC_ArmingSuit_RightHand"
+    ],
+    "c": [
+     0.0246,
+     0.1051,
+     -0.0052
+    ],
+    "s": [
+     1.2067,
+     0.8531,
+     1.2868
+    ]
+   },
+   "Voidcrystal_LeftUpperLeg_1": {
+    "assetId": 116309569002390,
+    "part": "LeftUpperLeg",
+    "tris": 19016,
+    "pieces": [
+     "VC_TassetL",
+     "VC_CuisseL",
+     "VC_ArmingSuit_LeftUpperLeg",
+     "VC_MailSkirt_LeftUpperLeg",
+     "VC_Strap_LeftUpperLeg_6"
+    ],
+    "c": [
+     0.0155,
+     0.0619,
+     0.025
+    ],
+    "s": [
+     1.4013,
+     1.8675,
+     1.3825
+    ]
+   },
+   "Voidcrystal_LeftUpperLeg_2": {
+    "assetId": 89323542912569,
+    "part": "LeftUpperLeg",
+    "tris": 2822,
+    "pieces": [
+     "VC_TabardBack_LeftUpperLeg",
+     "VC_TabardFront_LeftUpperLeg"
+    ],
+    "c": [
+     0.1519,
+     -0.4369,
+     0.0709
+    ],
+    "s": [
+     0.4096,
+     2.0789,
+     1.7044
+    ]
+   },
+   "Voidcrystal_RightUpperLeg_1": {
+    "assetId": 91676794626063,
+    "part": "RightUpperLeg",
+    "tris": 19008,
+    "pieces": [
+     "VC_TassetR",
+     "VC_CuisseR",
+     "VC_ArmingSuit_RightUpperLeg",
+     "VC_MailSkirt_RightUpperLeg",
+     "VC_Strap_RightUpperLeg_7"
+    ],
+    "c": [
+     -0.0163,
+     0.0662,
+     0.021
+    ],
+    "s": [
+     1.403,
+     1.8756,
+     1.3754
+    ]
+   },
+   "Voidcrystal_RightUpperLeg_2": {
+    "assetId": 130369121349943,
+    "part": "RightUpperLeg",
+    "tris": 2958,
+    "pieces": [
+     "VC_TabardBack_RightUpperLeg",
+     "VC_TabardFront_RightUpperLeg"
+    ],
+    "c": [
+     -0.1625,
+     -0.4389,
+     0.0743
+    ],
+    "s": [
+     0.4324,
+     2.1257,
+     1.7539
+    ]
+   },
+   "Voidcrystal_LeftLowerLeg_1": {
+    "assetId": 124084227695609,
+    "part": "LeftLowerLeg",
+    "tris": 19230,
+    "pieces": [
+     "VC_GreaveL",
+     "VC_PoleynL",
+     "VC_ArmingSuit_LeftLowerLeg",
+     "VC_Strap_LeftLowerLeg_0"
+    ],
+    "c": [
+     0.0053,
+     0.0705,
+     -0.1159
+    ],
+    "s": [
+     1.298,
+     1.9981,
+     1.4933
+    ]
+   },
+   "Voidcrystal_LeftLowerLeg_2": {
+    "assetId": 72295743390778,
+    "part": "LeftLowerLeg",
+    "tris": 636,
+    "pieces": [
+     "VC_Strap_LeftLowerLeg_1"
+    ],
+    "c": [
+     -0.0008,
+     -0.8108,
+     -0.1017
+    ],
+    "s": [
+     0.8189,
+     0.1287,
+     0.8249
+    ]
+   },
+   "Voidcrystal_RightLowerLeg_1": {
+    "assetId": 86807727959212,
+    "part": "RightLowerLeg",
+    "tris": 19228,
+    "pieces": [
+     "VC_GreaveR",
+     "VC_PoleynR",
+     "VC_ArmingSuit_RightLowerLeg",
+     "VC_Strap_RightLowerLeg_2"
+    ],
+    "c": [
+     -0.0046,
+     0.0711,
+     -0.1157
+    ],
+    "s": [
+     1.298,
+     1.9889,
+     1.4929
+    ]
+   },
+   "Voidcrystal_RightLowerLeg_2": {
+    "assetId": 103119793889401,
+    "part": "RightLowerLeg",
+    "tris": 636,
+    "pieces": [
+     "VC_Strap_RightLowerLeg_3"
+    ],
+    "c": [
+     -0.0017,
+     -0.8192,
+     -0.1031
+    ],
+    "s": [
+     0.8093,
+     0.1082,
+     0.82
+    ]
+   },
+   "Voidcrystal_LeftFoot_1": {
+    "assetId": 120059221704405,
+    "part": "LeftFoot",
+    "tris": 18664,
+    "pieces": [
+     "VC_SabatonL"
+    ],
+    "c": [
+     -0.001,
+     0.099,
+     0.0021
+    ],
+    "s": [
+     1.2336,
+     0.6383,
+     1.3755
+    ]
+   },
+   "Voidcrystal_LeftFoot_2": {
+    "assetId": 120672882586153,
+    "part": "LeftFoot",
+    "tris": 899,
+    "pieces": [
+     "VC_ArmingSuit_LeftFoot"
+    ],
+    "c": [
+     -0.0006,
+     0.0174,
+     0.0026
+    ],
+    "s": [
+     1.1017,
+     0.4897,
+     1.1894
+    ]
+   },
+   "Voidcrystal_RightFoot_1": {
+    "assetId": 98711891457046,
+    "part": "RightFoot",
+    "tris": 18664,
+    "pieces": [
+     "VC_SabatonR"
+    ],
+    "c": [
+     -0.0004,
+     0.0974,
+     0.0005
+    ],
+    "s": [
+     1.2314,
+     0.6362,
+     1.3739
+    ]
+   },
+   "Voidcrystal_RightFoot_2": {
+    "assetId": 122613852260851,
+    "part": "RightFoot",
+    "tris": 900,
+    "pieces": [
+     "VC_ArmingSuit_RightFoot"
+    ],
+    "c": [
+     -0.0008,
+     0.0185,
+     0.0025
+    ],
+    "s": [
+     1.1063,
+     0.4923,
+     1.1885
+    ]
+   }
+  },
+  "Wizard": {
+   "Wizard_Head_1": {
+    "assetId": 110841792895596,
+    "part": "Head",
+    "tris": 7376,
+    "pieces": [
+     "WZ_Hood"
+    ],
+    "c": [
+     -0.0009,
+     0.2091,
+     0.0315
+    ],
+    "s": [
+     1.9113,
+     1.3539,
+     1.9092
+    ]
+   },
+   "Wizard_UpperTorso_1": {
+    "assetId": 83446406586748,
+    "part": "UpperTorso",
+    "tris": 19220,
+    "pieces": [
+     "WZ_Mantle",
+     "WZ_RobeTorso"
+    ],
+    "c": [
+     0.0001,
+     0.067,
+     0.0009
+    ],
+    "s": [
+     4.3743,
+     2.0759,
+     1.6544
+    ]
+   },
+   "Wizard_UpperTorso_2": {
+    "assetId": 72238236176743,
+    "part": "UpperTorso",
+    "tris": 3258,
+    "pieces": [
+     "WZ_Staff",
+     "WZ_Clasp"
+    ],
+    "c": [
+     -0.1058,
+     0.2806,
+     0.1174
+    ],
+    "s": [
+     1.9473,
+     3.5285,
+     1.7348
+    ]
+   },
+   "Wizard_LowerTorso_1": {
+    "assetId": 127212148529626,
+    "part": "LowerTorso",
+    "tris": 12640,
+    "pieces": [
+     "WZ_BeltKit",
+     "WZ_Belt"
+    ],
+    "c": [
+     0.0004,
+     -0.2165,
+     0.0018
+    ],
+    "s": [
+     2.3801,
+     0.805,
+     1.5635
+    ]
+   },
+   "Wizard_LeftUpperArm_1": {
+    "assetId": 72338365186129,
+    "part": "LeftUpperArm",
+    "tris": 5728,
+    "pieces": [
+     "WZ_Sleeve_L"
+    ],
+    "c": [
+     -0.0428,
+     0.0115,
+     0.0003
+    ],
+    "s": [
+     1.1768,
+     1.2991,
+     1.265
+    ]
+   },
+   "Wizard_RightUpperArm_1": {
+    "assetId": 131308910979615,
+    "part": "RightUpperArm",
+    "tris": 5728,
+    "pieces": [
+     "WZ_Sleeve_R"
+    ],
+    "c": [
+     0.042,
+     0.0114,
+     0.0001
+    ],
+    "s": [
+     1.1794,
+     1.2991,
+     1.2635
+    ]
+   },
+   "Wizard_LeftLowerArm_1": {
+    "assetId": 107862320105327,
+    "part": "LeftLowerArm",
+    "tris": 7364,
+    "pieces": [
+     "WZ_BellSleeve_L"
+    ],
+    "c": [
+     -0.1416,
+     -0.1912,
+     0.008
+    ],
+    "s": [
+     1.4042,
+     1.0503,
+     1.6697
+    ]
+   },
+   "Wizard_RightLowerArm_1": {
+    "assetId": 107245161412685,
+    "part": "RightLowerArm",
+    "tris": 7344,
+    "pieces": [
+     "WZ_BellSleeve_R"
+    ],
+    "c": [
+     0.1435,
+     -0.2049,
+     0.011
+    ],
+    "s": [
+     1.4079,
+     1.0784,
+     1.6675
+    ]
+   },
+   "Wizard_LeftHand_1": {
+    "assetId": 87179124630129,
+    "part": "LeftHand",
+    "tris": 2296,
+    "pieces": [
+     "WZ_Glove_L"
+    ],
+    "c": [
+     0.0,
+     0.0023,
+     -0.0092
+    ],
+    "s": [
+     1.0774,
+     0.3907,
+     1.1397
+    ]
+   },
+   "Wizard_RightHand_1": {
+    "assetId": 97971114321473,
+    "part": "RightHand",
+    "tris": 2296,
+    "pieces": [
+     "WZ_Glove_R"
+    ],
+    "c": [
+     0.0,
+     0.0024,
+     -0.0092
+    ],
+    "s": [
+     1.0774,
+     0.3907,
+     1.1397
+    ]
+   },
+   "Wizard_LeftUpperLeg_1": {
+    "assetId": 104712428124667,
+    "part": "LeftUpperLeg",
+    "tris": 11388,
+    "pieces": [
+     "WZ_RobeSkirt_L",
+     "WZ_UnderRobeUpper_L"
+    ],
+    "c": [
+     -0.0846,
+     -0.2767,
+     -0.0018
+    ],
+    "s": [
+     1.597,
+     1.7324,
+     1.7638
+    ]
+   },
+   "Wizard_RightUpperLeg_1": {
+    "assetId": 95328654331345,
+    "part": "RightUpperLeg",
+    "tris": 11774,
+    "pieces": [
+     "WZ_RobeSkirt_R",
+     "WZ_UnderRobeUpper_R"
+    ],
+    "c": [
+     0.094,
+     -0.2805,
+     -0.0037
+    ],
+    "s": [
+     1.6089,
+     1.7409,
+     1.7665
+    ]
+   },
+   "Wizard_LeftLowerLeg_1": {
+    "assetId": 100850254018327,
+    "part": "LeftLowerLeg",
+    "tris": 7812,
+    "pieces": [
+     "WZ_BootShaft_L",
+     "WZ_UnderRobe_L"
+    ],
+    "c": [
+     -0.0287,
+     0.0003,
+     -0.0002
+    ],
+    "s": [
+     1.1585,
+     0.9186,
+     1.194
+    ]
+   },
+   "Wizard_RightLowerLeg_1": {
+    "assetId": 129050238204335,
+    "part": "RightLowerLeg",
+    "tris": 7780,
+    "pieces": [
+     "WZ_BootShaft_R",
+     "WZ_UnderRobe_R"
+    ],
+    "c": [
+     0.0276,
+     0.0004,
+     0.0012
+    ],
+    "s": [
+     1.1556,
+     0.9188,
+     1.1946
+    ]
+   },
+   "Wizard_LeftFoot_1": {
+    "assetId": 94419697332394,
+    "part": "LeftFoot",
+    "tris": 3194,
+    "pieces": [
+     "WZ_Boot_L"
+    ],
+    "c": [
+     -0.0239,
+     0.0025,
+     -0.0044
+    ],
+    "s": [
+     1.1676,
+     0.4509,
+     1.2122
+    ]
+   },
+   "Wizard_RightFoot_1": {
+    "assetId": 138718244626035,
+    "part": "RightFoot",
+    "tris": 3194,
+    "pieces": [
+     "WZ_Boot_R"
+    ],
+    "c": [
+     0.023,
+     0.0025,
+     -0.0044
+    ],
+    "s": [
+     1.1693,
+     0.451,
+     1.2122
+    ]
+   }
+  },
+  "Rogue": {
+   "Rogue_Head_1": {
+    "assetId": 116164875027605,
+    "part": "Head",
+    "tris": 10760,
+    "pieces": [
+     "RG_Hood",
+     "RG_Mask"
+    ],
+    "c": [
+     -0.0001,
+     0.0809,
+     0.0233
+    ],
+    "s": [
+     1.7983,
+     1.3103,
+     1.7863
+    ]
+   },
+   "Rogue_UpperTorso_1": {
+    "assetId": 104017443771409,
+    "part": "UpperTorso",
+    "tris": 18398,
+    "pieces": [
+     "RG_Cape",
+     "RG_Jerkin",
+     "RG_CapeClasps"
+    ],
+    "c": [
+     -0.0009,
+     -0.4325,
+     0.1515
+    ],
+    "s": [
+     2.4442,
+     2.7326,
+     1.4589
+    ]
+   },
+   "Rogue_UpperTorso_2": {
+    "assetId": 79798013764744,
+    "part": "UpperTorso",
+    "tris": 5500,
+    "pieces": [
+     "RG_Harness",
+     "RG_Scarf"
+    ],
+    "c": [
+     -0.0908,
+     0.1005,
+     -0.0023
+    ],
+    "s": [
+     1.6884,
+     1.747,
+     1.4619
+    ]
+   },
+   "Rogue_LowerTorso_1": {
+    "assetId": 111621679486307,
+    "part": "LowerTorso",
+    "tris": 6052,
+    "pieces": [
+     "RG_Belt",
+     "RG_BeltGear"
+    ],
+    "c": [
+     0.0,
+     -0.1495,
+     -0.005
+    ],
+    "s": [
+     2.061,
+     0.815,
+     1.288
+    ]
+   },
+   "Rogue_LeftUpperArm_1": {
+    "assetId": 128267016420630,
+    "part": "LeftUpperArm",
+    "tris": 14590,
+    "pieces": [
+     "RG_Spaulder_L",
+     "RG_Sleeve_L"
+    ],
+    "c": [
+     -0.0214,
+     0.0243,
+     -0.0
+    ],
+    "s": [
+     1.2763,
+     1.3234,
+     1.2862
+    ]
+   },
+   "Rogue_RightUpperArm_1": {
+    "assetId": 127705104487059,
+    "part": "RightUpperArm",
+    "tris": 4880,
+    "pieces": [
+     "RG_Sleeve_R"
+    ],
+    "c": [
+     0.0403,
+     0.0093,
+     -0.0009
+    ],
+    "s": [
+     1.2017,
+     1.2934,
+     1.2801
+    ]
+   },
+   "Rogue_LeftLowerArm_1": {
+    "assetId": 137010641787568,
+    "part": "LeftLowerArm",
+    "tris": 2840,
+    "pieces": [
+     "RG_Bracer_L"
+    ],
+    "c": [
+     -0.0425,
+     -0.2647,
+     -0.0
+    ],
+    "s": [
+     1.0543,
+     0.4921,
+     1.1404
+    ]
+   },
+   "Rogue_RightLowerArm_1": {
+    "assetId": 121032171576934,
+    "part": "RightLowerArm",
+    "tris": 2840,
+    "pieces": [
+     "RG_Bracer_R"
+    ],
+    "c": [
+     0.0425,
+     -0.2647,
+     0.0
+    ],
+    "s": [
+     1.0543,
+     0.4921,
+     1.1404
+    ]
+   },
+   "Rogue_LeftHand_1": {
+    "assetId": 134071348419141,
+    "part": "LeftHand",
+    "tris": 3440,
+    "pieces": [
+     "RG_Glove_L"
+    ],
+    "c": [
+     0.0,
+     0.0023,
+     -0.0166
+    ],
+    "s": [
+     1.0774,
+     0.3907,
+     1.1546
+    ]
+   },
+   "Rogue_RightHand_1": {
+    "assetId": 75373785636203,
+    "part": "RightHand",
+    "tris": 3440,
+    "pieces": [
+     "RG_Glove_R"
+    ],
+    "c": [
+     0.0,
+     0.0024,
+     -0.0166
+    ],
+    "s": [
+     1.0774,
+     0.3907,
+     1.1546
+    ]
+   },
+   "Rogue_LeftUpperLeg_1": {
+    "assetId": 75569012175221,
+    "part": "LeftUpperLeg",
+    "tris": 5948,
+    "pieces": [
+     "RG_Trouser_L",
+     "RG_Tasset_L"
+    ],
+    "c": [
+     -0.0614,
+     0.1591,
+     0.0
+    ],
+    "s": [
+     1.0966,
+     0.8621,
+     1.1997
+    ]
+   },
+   "Rogue_RightUpperLeg_1": {
+    "assetId": 132905572118916,
+    "part": "RightUpperLeg",
+    "tris": 8028,
+    "pieces": [
+     "RG_Trouser_R",
+     "RG_Tasset_R"
+    ],
+    "c": [
+     0.0596,
+     0.1591,
+     -0.0
+    ],
+    "s": [
+     1.1001,
+     0.8621,
+     1.1997
+    ]
+   },
+   "Rogue_LeftLowerLeg_1": {
+    "assetId": 139793442741711,
+    "part": "LeftLowerLeg",
+    "tris": 8752,
+    "pieces": [
+     "RG_BootShaft_L"
+    ],
+    "c": [
+     -0.0522,
+     0.0583,
+     0.0
+    ],
+    "s": [
+     1.1256,
+     1.0353,
+     1.2099
+    ]
+   },
+   "Rogue_RightLowerLeg_1": {
+    "assetId": 115035877166607,
+    "part": "RightLowerLeg",
+    "tris": 8752,
+    "pieces": [
+     "RG_BootShaft_R"
+    ],
+    "c": [
+     0.0525,
+     0.0584,
+     -0.0
+    ],
+    "s": [
+     1.1249,
+     1.0352,
+     1.2099
+    ]
+   },
+   "Rogue_LeftFoot_1": {
+    "assetId": 100801805541541,
+    "part": "LeftFoot",
+    "tris": 3194,
+    "pieces": [
+     "RG_Boot_L"
+    ],
+    "c": [
+     -0.0249,
+     0.0021,
+     -0.0044
+    ],
+    "s": [
+     1.1639,
+     0.4501,
+     1.2123
+    ]
+   },
+   "Rogue_RightFoot_1": {
+    "assetId": 79316447026659,
+    "part": "RightFoot",
+    "tris": 3194,
+    "pieces": [
+     "RG_Boot_R"
+    ],
+    "c": [
+     0.0262,
+     0.002,
+     -0.0044
+    ],
+    "s": [
+     1.1614,
+     0.4501,
+     1.2122
+    ]
+   }
+  }
+ }
+}

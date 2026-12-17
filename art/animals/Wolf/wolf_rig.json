@@ -1,0 +1,354 @@
+{
+  "model": "Wolf",
+  "units": "studs",
+  "axes": "+Y forward, +X = the animal's left, +Z up, origin on the ground under the body",
+  "restBoundsMeasured": {
+    "min": [
+      -0.563,
+      -2.465,
+      0.004
+    ],
+    "max": [
+      0.563,
+      2.284,
+      2.686
+    ]
+  },
+  "posesTested": {
+    "rest": {},
+    "poseA": {
+      "LegFL": [
+        30,
+        0,
+        0
+      ],
+      "LegFR": [
+        -30,
+        0,
+        0
+      ],
+      "LegBL": [
+        -30,
+        0,
+        0
+      ],
+      "LegBR": [
+        30,
+        0,
+        0
+      ],
+      "Head": [
+        -15,
+        0,
+        25
+      ],
+      "Body2": [
+        0,
+        0,
+        -10
+      ],
+      "EarL": [
+        20,
+        0,
+        0
+      ],
+      "EarR": [
+        -20,
+        0,
+        15
+      ],
+      "Tail1": [
+        0,
+        0,
+        25
+      ],
+      "Tail2": [
+        0,
+        0,
+        25
+      ],
+      "Tail3": [
+        0,
+        0,
+        25
+      ]
+    },
+    "poseB": {
+      "LegFL": [
+        -30,
+        0,
+        0
+      ],
+      "LegFR": [
+        30,
+        0,
+        0
+      ],
+      "LegBL": [
+        30,
+        0,
+        0
+      ],
+      "LegBR": [
+        -30,
+        0,
+        0
+      ],
+      "Head": [
+        20,
+        0,
+        -25
+      ],
+      "Body2": [
+        12,
+        0,
+        0
+      ],
+      "EarL": [
+        -20,
+        15,
+        0
+      ],
+      "EarR": [
+        25,
+        -15,
+        0
+      ],
+      "Tail1": [
+        25,
+        0,
+        -15
+      ],
+      "Tail2": [
+        25,
+        0,
+        -15
+      ],
+      "Tail3": [
+        25,
+        0,
+        -15
+      ]
+    },
+    "eat": {
+      "Head": [
+        -40,
+        0,
+        0
+      ],
+      "EarL": [
+        -20,
+        0,
+        0
+      ],
+      "EarR": [
+        -20,
+        0,
+        0
+      ],
+      "Tail1": [
+        10,
+        0,
+        0
+      ],
+      "Tail2": [
+        10,
+        0,
+        0
+      ]
+    },
+    "eatTurn": {
+      "Head": [
+        -40,
+        0,
+        20
+      ],
+      "Body2": [
+        6,
+        0,
+        0
+      ]
+    },
+    "tailUp": {
+      "Tail1": [
+        -15,
+        0,
+        0
+      ],
+      "Tail2": [
+        -15,
+        0,
+        0
+      ],
+      "Tail3": [
+        -15,
+        0,
+        0
+      ],
+      "Body2": [
+        12,
+        0,
+        0
+      ],
+      "LegFL": [
+        30,
+        0,
+        0
+      ],
+      "LegFR": [
+        -30,
+        0,
+        0
+      ],
+      "LegBL": [
+        -30,
+        0,
+        0
+      ],
+      "LegBR": [
+        30,
+        0,
+        0
+      ]
+    },
+    "tailUpSwish": {
+      "Tail1": [
+        -15,
+        0,
+        20
+      ],
+      "Tail2": [
+        -15,
+        0,
+        20
+      ],
+      "Tail3": [
+        -15,
+        0,
+        20
+      ]
+    }
+  },
+  "parts": [
+    {
+      "name": "Body1",
+      "parent": "WolfRig",
+      "pivot": [
+        0.0,
+        0.5075,
+        1.45
+      ],
+      "quads": 268
+    },
+    {
+      "name": "Body2",
+      "parent": "Body1",
+      "pivot": [
+        0.0,
+        -0.2175,
+        1.45
+      ],
+      "quads": 268
+    },
+    {
+      "name": "Head",
+      "parent": "Body1",
+      "pivot": [
+        0.0,
+        1.015,
+        1.769
+      ],
+      "quads": 574
+    },
+    {
+      "name": "EarL",
+      "parent": "Head",
+      "pivot": [
+        0.1595,
+        1.247,
+        2.291
+      ],
+      "quads": 70
+    },
+    {
+      "name": "EarR",
+      "parent": "Head",
+      "pivot": [
+        -0.1595,
+        1.247,
+        2.291
+      ],
+      "quads": 70
+    },
+    {
+      "name": "LegFL",
+      "parent": "Body1",
+      "pivot": [
+        0.2465,
+        0.725,
+        1.16
+      ],
+      "quads": 186
+    },
+    {
+      "name": "LegFR",
+      "parent": "Body1",
+      "pivot": [
+        -0.2465,
+        0.725,
+        1.16
+      ],
+      "quads": 186
+    },
+    {
+      "name": "LegBL",
+      "parent": "Body2",
+      "pivot": [
+        0.261,
+        -0.87,
+        1.218
+      ],
+      "quads": 186
+    },
+    {
+      "name": "LegBR",
+      "parent": "Body2",
+      "pivot": [
+        -0.261,
+        -0.87,
+        1.218
+      ],
+      "quads": 186
+    },
+    {
+      "name": "Tail1",
+      "parent": "Body2",
+      "pivot": [
+        0.0,
+        -1.247,
+        1.537
+      ],
+      "quads": 82
+    },
+    {
+      "name": "Tail2",
+      "parent": "Tail1",
+      "pivot": [
+        0.0,
+        -1.636,
+        1.1675
+      ],
+      "quads": 96
+    },
+    {
+      "name": "Tail3",
+      "parent": "Tail2",
+      "pivot": [
+        0.0,
+        -2.0249,
+        0.798
+      ],
+      "quads": 124
+    }
+  ]
+}

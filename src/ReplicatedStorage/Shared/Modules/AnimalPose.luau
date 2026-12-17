@@ -54,7 +54,37 @@ function AnimalPose.new(model: Model, id: string, kind: string)
 	self.Twitch = { At = -1, Next = seed:NextNumber(1, 3), Side = 1 }
 	self.AirTime, self.Clock = 0, 0
 	self.Pose = {}
+	if self.Tune.Crouch then
+		self.Frame = AnimalPose.Measure(self.Joints)
+	end
 	return self
+end
+
+-- the rest-pose distances a crouch needs, read off the joints (already scaled with the model):
+--   Back  studs from Body1's pivot back to Body2's    Front  studs from Body1's pivot forward to the front legs'
+--   Leg   front leg pivot height above the ground (Root sits on the ground)
+function AnimalPose.Measure(joints)
+	local body = joints.Body1.C1.Position -- Body1's pivot in Body1's own frame
+	local leg = joints.LegFL.C0.Position - body
+	return {
+		Back = (joints.Body2.C0.Position - body).Z,
+		Front = -leg.Z,
+		Leg = joints.Body1.C0.Position.Y + leg.Y,
+	}
+end
+
+-- a bite on tall legs: the shoulders sink, Body1 pitches nose-down just enough that Body2's pivot stays put (the
+-- rear stays planted after Body2 levels back), and the front legs splay forward so the feet stay on the ground
+function AnimalPose:Crouch(e: number)
+	local F = self.Frame
+	local sink = self.Tune.Crouch.Sink * self.Scale * e
+	local pitch = math.asin(clamp(sink / F.Back, 0, 0.7))
+	local drop = sink + F.Front * math.sin(pitch)
+	local splay = math.acos(clamp(1 - drop / F.Leg, -1, 1))
+	self:Set("Body1", CFrame.new(0, -sink, 0) * CFrame.Angles(-pitch, 0, 0))
+	self:Set("Body2", CFrame.Angles(pitch, 0, 0))
+	self:Set("LegFL", CFrame.Angles(pitch + splay, 0, 0))
+	self:Set("LegFR", CFrame.Angles(pitch + splay, 0, 0))
 end
 
 function AnimalPose:Set(name: string, cf: CFrame)
@@ -100,7 +130,9 @@ function AnimalPose:Moments(s, headDip: number, drop: number, chew: number)
 		local e = bump(s.Eat)
 		local d = drop * self.Scale * e
 		self:Set("Head", CFrame.new(0, -d, -d * 0.4) * yxz(-headDip * e + chew * sin(s.Eat * TAU * 3) * e, 0, 0))
-		self:Set("Body1", yxz(-headDip * 0.18 * e, 0, 0))
+		if not T.Crouch then -- a crouching animal pitches its body in Crouch instead
+			self:Set("Body1", yxz(-headDip * 0.18 * e, 0, 0))
+		end
 	end
 	if s.Hurt then
 		local h = 1 - s.Hurt
@@ -185,6 +217,9 @@ function AnimalPose:Quad(s, dt: number)
 	end
 
 	self:Moments(s, H.EatDip, H.Drop, H.Chew)
+	if s.Eat and T.Crouch then
+		self:Crouch(bump(s.Eat))
+	end
 end
 
 function AnimalPose:Bird(s, dt: number)

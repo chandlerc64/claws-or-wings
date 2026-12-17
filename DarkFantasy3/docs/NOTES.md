@@ -395,6 +395,90 @@ Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (
 - Rule: never leave a staged re-import overlapping the live model. Stage it offset (or Parent=nil / ServerStorage)
   and swap in one step: delete the old, move the new into place.
 
+## Blocky R15 for every player (2026-12-16, Rook)
+
+- **Decision (Preston, 2026-12-16):** every player spawns on the default blocky R15 body, so armour is built for ONE
+  body. `AvatarService` + `AvatarConfig` (keeps the player's colours, face, shirt/pants, hats/hair; replaces body
+  parts and scales; default animations). The body to build for: `art/avatar_fit/reference/` (README + measured json).
+- **Gotcha:** the reference = a fresh HumanoidDescription's default scales (BodyTypeScale 0.3, ProportionScale 1).
+  Zeroing them gives a different body (torso 2.0 x 1.6, hip 2.0).
+- **TODO:** push to the place (81079930569057) and playtest a spawn + death respawn. Game Settings > Avatar must be
+  R15 (the service warns at start if not). Not tested in DF3 yet: only the description build was checked in Studio.
+
+## Avatar fit (2026-12-16, Rook)
+
+- **Decision (Chandler, 2026-12-16):** every piece of clothing and armour is built for real Roblox avatars, so it
+  fits any player's body and any NPC. The method lives in `art/avatar_fit/README.md`.
+- **Pipeline:**
+  1. model on any body;
+  2. retarget onto Roblox's Combined Template body by cage;
+  3. package each group as a layered accessory (≤ 4k tris, 1024 PBR bake, `_InnerCage` / `_OuterCage`, R15 skin,
+     `_Att`);
+  4. validate;
+  5. preview it on the Rthro, Slender and Classic bodies.
+- **Ironbound:** done. 6 layered items, 23,221 tris for the whole set. Every check passes except one: the
+  Sabatons sit 0.007 studs inside the foot cage at a toe crease. The Gambeson also has open neck, wrist and ankle
+  edges.
+- **TODO:**
+  - Voidcrystal: layered plates, plus rigid Accessories for the halo, shards and back crystals.
+  - Wizard and Rogue (Atlas): same commands.
+  - Studio import test: needs an upload go-ahead.
+  - Cap the Gambeson's openings.
+  - Material pass: the bakes read darker and flatter than the Blender originals.
+
+## Souls-like armour vs 7b (2026-12-17, Rook)
+
+- The first souls pass (370d89e) failed ART_DIRECTION 7b: the Voidcrystal Knight read as neon violet (seven crystal
+  wounds, violet rune bands everywhere, a flat violet visor). Now there are three wounds (chest hero, right pauldron,
+  gauntlet), one desaturated violet at low emission, and a dark visor slot. Violet is under 1.1 % of every render.
+  Check: `art/armor/souls/CHECKLIST.md`.
+- **Gotcha:** Blender stamps the local `.blend` path into every PNG's text chunk by default. `souls_stage.render()`
+  turns it off; run `art/armor/souls/strip_png_meta.py <folder>` on any render folder before a push.
+- **TODO:** bake the armour materials to texture sets before the Studio import; Ironbound helm reads too clean up close.
+
+## Wizard + Rogue rebuilt on the blocky R15 (2026-12-16, Atlas)
+
+- **Decision (Rook's brief for Preston, "vortex armour quality"):** hard outfits are no longer layered clothing. Each
+  mesh is rigid to ONE blocky R15 part (custom property `part`) and split at every joint, at most 10k tris, no
+  decimation. Files: `art/classes/blocky/` (`ClassesBlocky.blend`, re-runnable `build_blocky.py`, README).
+  Collections `Wizard` (WZ_*) and `Rogue` (RG_*). Not imported into Studio yet.
+- **Check:** `build_blocky.py -- check` runs the RobloxKit art check once per body region (each region's boxes joined
+  into one `Main@Body` host, pieces named `<Piece>@Body`), then a garment-vs-garment z-fight pass. Both classes PASS.
+- **Gotchas (art check on clothing):**
+  - The kit counts two faces of different meshes as z-fighting when they face the same way within 0.02 (neighbouring
+    buckets too). Every overlapping layer keeps both of its faces 0.02 or more off the other layer's faces. With a
+    fold `grow`, add the fold amplitude to that margin.
+  - A limb's body-side (or between-the-legs) wall goes wholly inside the box (`inset`), or is left open
+    (`u_section`, as for the trousers and boot shafts). A wall on the box face z-fights the torso garments, the other
+    leg and the box.
+  - A strap or belt round a leg runs its inner side inside the box (`leg_strap`), or it crosses x=0 and meets the
+    other leg's strap. Keep strap tops and bottoms off box tops: the LowerLeg box top is at z 1.6425, inside the
+    UpperLeg box.
+  - `strap_path` builds outward from its points: the points are the strap's back face. Put them mid-wall.
+  - Boots: the upper flares into a lip, and the shaft starts inside it. A shaft that overlaps a straight boot top
+    always shares its walls.
+  - Group-less `Part` names fail "group off its parent" in the kit. Use `X@Body`.
+  - Cloth grime is a fixed 0.9-stud band up from the hem (`HEM`). As a share of piece height, short pieces went black.
+- **TODO:** Studio import, through the rigid-accessory path, per part; bake the materials to texture sets first.
+  The hoods are boxy because the head is a box: a softer hood crown is the next visual step.
+
+## Rigid class outfits in the place (2026-12-17, Atlas, run 769)
+
+- **In the place (saved v47):** `ServerStorage.ClassOutfits/<Set>` (Ironbound 17, Voidcrystal 24, Wizard 16, Rogue 16
+  MeshParts; each has its GLB's SurfaceAppearance, Massless, no collide/query/touch, attributes `Part`, `Offset`,
+  `AssetId`). `Workspace.ClassOutfitMannequins` = 4 blocky-R15 mannequins at x 8 / 12.5 / 17 / 21.5, z 12 (off the
+  SpawnLocation), facing the spawn, each piece welded to its body part with C0 = `Offset`. The layered set and its
+  mannequins are parked as `ServerStorage.ClassOutfits_LayeredOld` / `ClassOutfitMannequins_LayeredOld` (delete when
+  Chandler says). Class selection is NOT wired to players yet.
+- **Ids:** `art/armor/blocky/export/roblox_ids.json` (73 Model assets, all Approved, creator = Chandler).
+  Route: `tools/studio_import/build_outfits.luau` + `outfit_data.luau` (generated from the json), `glb_bbox.py`.
+- **Gotcha - importer half turn:** every GLB came in turned 180 deg about Y and recentred. Offset =
+  `Ry(pi) * importedCFrame` (= `CFrame(c_file) * Ry(pi)`); the script detects it per piece from the file bbox centre.
+  Measured on all 73: position error <= 0.0001, size error 0.
+- **Gotcha - screenshots:** with the Studio window minimized the viewport is 1x1; both `screen_capture` and
+  robloxstudio `capture_screenshot` time out, and `ContentProvider:PreloadAsync` on the outfit maps hangs. The visual
+  check (z-fighting, gaps, rotation, textures) needs the Studio window restored. No TexturePack errors in the console
+  for the playtest that loaded the outfits.
 ## Session 13 (2026-12-17): village + tavern fix round in the place (plan items 2, 8, and the TexturePack blocker)
 Atlas, run 787. Place saved **v46**.
 - **TexturePack blocker SOLVED (item 11 root cause).** The 9 failing "Referenced Asset NN is NOT found" numbers
