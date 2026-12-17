@@ -386,3 +386,11 @@ Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (
   ghoul's strike, the archer's arrow and the wraith's lunge; each type took damage from Rogue, Wizard and Ironbound and died
   with the killer credited. No script errors in the logs.
 - TODO: real bodies + animations (Forge 1292); arrow/lunge sounds use placeholders; tune counts once loot exists.
+
+## Gotcha (2026-12-17): tavern window "z-fighting" = two taverns stacked
+- Preston saw z-fighting on the Gilded Raven windows. Cause: the re-import staged as `Workspace.GR_v2_Staging`
+  sits on top of the live `Workspace.Town.GildedRaven`, ~0.0003 studs off, same glass meshes and maps.
+  With both shown, the amber glass gets vertical streaks; with the staging copy hidden the windows are clean.
+- The window build itself (glass panel at `yg`, lead came 0.055 in front, stone frame through it) has no coplanar faces.
+- Rule: never leave a staged re-import overlapping the live model. Stage it offset (or Parent=nil / ServerStorage)
+  and swap in one step: delete the old, move the new into place.
