@@ -1439,3 +1439,19 @@ Worth a look: a returning player probably shouldn't get it.
   - Fix in `art/town/tavern/GildedRaven.fbx` (on `forge/town-photoreal`): dark wood or iron bung instead of the
     glow, or turn the keg so the slots face the wall. Then re-import with TAVERN_IMPORT.md. Handed to @forge after
     the armour pass.
+## Session 22g (2026-12-17): class under-suit live (Atlas, run 828), place v83
+- @claude-code's under-suit (commit 14f84f7 on relay/832) couldn't be pushed from its PC: `chandlercarr-ux` gets a 403.
+  It came over as a `git format-patch` file in Relay and was applied with `git apply` as commit c931ffb.
+- What it does: `AvatarConfig.UnderSuit` colours (Ironbound 58,54,52 / Wizard 28,26,36 / Rogue 46,38,32).
+  `AvatarService.ApplyUnderSuit` paints the torso, arms, legs, hands and feet through BodyColors and directly, and
+  strips Shirt, Pants and ShirtGraphic; the head is left alone. It runs in wearOutfit and again after each respawn
+  load. `ShopService.dress` gives the Smith and the Apothecary the same suit; the Inn keeper has no outfit.
+- Push: Studio matched main for all 3 scripts before the push (AvatarConfig 3802:2026402266, AvatarService
+  6351:1717326219, ShopService 10687:1025636019). After the push it matches the branch (5456:1899219996,
+  7834:966048425, 10788:854901093), checked again after the playtest. node tools/check.js passes.
+- Playtest: all 3 classes have 17 pieces, the class colour on the body parts and no classic clothing. The same is
+  true after a death and respawn. No skin or orange pants show in the waist, arm or leg gaps. No errors in the logs.
+  Shots in `docs/shots/undersuit_run828/`: 1 Wizard, 2 Rogue, 3 Ironbound, 4 Ironbound side view (legs),
+  5 Smith keeper.
+- Seen in passing, already there before this change (for item 13): `Infinite yield possible on
+  PlayerGui:WaitForChild("CustomInventory")` from InventoryController line 150, about 5 s after the client starts.
