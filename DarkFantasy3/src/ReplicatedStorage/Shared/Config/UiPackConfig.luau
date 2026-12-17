@@ -192,6 +192,7 @@ return {
 		Index = { Source = "Index", Color = "Blue", Title = "Index", Icon = ICONS.Index, Tabs = true },
 		Upgrades = { Source = "Upgrades", Color = "Green", Title = "Upgrades", Icon = ICONS.Upgrades },
 		Settings = { Source = "Upgrades", Color = "Gray", Title = "Settings", Icon = ICONS.Gear }, -- grey header (Preston, both SAHE and Log Rolling)
+		Gear = { Source = "Upgrades", Color = "Purple", Title = "Gear", Icon = ICONS.Backpack }, -- Dark Fantasy 3: bag + equip (GearController)
 	},
 
 	-- HUD guis a purchase / claim celebration flies into, by kind (paths under PlayerGui: the Hud system's

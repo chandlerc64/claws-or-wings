@@ -34,10 +34,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.DungeonConfig)
 local EnemyConfig = require(ReplicatedStorage.Shared.Config.EnemyConfig)
 local PortalConfig = require(ReplicatedStorage.Shared.Config.PortalConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local GearConfig = require(ReplicatedStorage.Shared.Config.GearConfig)
+local GearItems = require(ReplicatedStorage.Shared.Modules.GearItems)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
-local DataService = require(script.Parent.DataService)
 local EnemyService = require(script.Parent.EnemyService)
 local InventoryService = require(script.Parent.InventoryService)
+local CombatService = require(script.Parent.CombatService)
 local NotifyService = require(script.Parent.NotifyService)
 local PortalService = require(script.Parent.PortalService)
 
@@ -635,26 +638,35 @@ function Run:onKill(model: Model)
 	end
 end
 
+-- A random GearItems id of `tier` that fits the player's class: any armour piece, or their class's weapon.
+local function rewardPiece(player: Player, tier: string): string
+	local class = if player.Character then CombatService.ClassOf(player.Character) else CombatConfig.DefaultClass
+	local bases = {}
+	for _, key in GearItems.Bases() do
+		local base = GearConfig.Bases[key]
+		if base.Class == nil or base.Class == class then
+			table.insert(bases, key)
+		end
+	end
+	return GearItems.Id(bases[math.random(1, #bases)], tier)
+end
+
 function Run:clear()
 	self.cleared = true
 	local seconds = math.floor(os.clock() - self.started)
 	local R = Config.Rewards
 	local gold = R.Gold + R.GoldPerRoom * #self.placements
-	local give = InventoryService.Give
 	for player in self.members do
-		DataService.AddCash(player, gold)
+		InventoryService.AddGold(player, gold)
 		local items, pending = {}, {}
 		for _, item in R.Items do
-			if typeof(give) == "function" then
-				local ok, err = pcall(give, player, item.Id, item.Qty)
-				if ok then
-					table.insert(items, { Id = item.Id, Qty = item.Qty })
-				else
-					warn(`[DungeonService] InventoryService.Give {item.Id} failed: {err}`)
-					table.insert(pending, item.Id)
-				end
+			local id = item.Id or rewardPiece(player, item.Tier)
+			local ok, given = pcall(InventoryService.Give, player, id, item.Qty)
+			if ok and given then
+				table.insert(items, { Id = id, Qty = item.Qty })
 			else
-				table.insert(pending, item.Id) -- the loot system (plan item 6) isn't in yet
+				warn(`[DungeonService] InventoryService.Give {id} failed: {given}`)
+				table.insert(pending, id)
 			end
 		end
 		event:Fire(player, { Kind = "Cleared", Gold = gold, Items = items, Pending = pending, Kills = self.kills,

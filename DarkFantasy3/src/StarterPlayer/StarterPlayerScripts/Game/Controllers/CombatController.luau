@@ -23,6 +23,7 @@ local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
 local Scheduler = require(ReplicatedStorage.Shared.Modules.Scheduler)
 local SoundController = require(script.Parent.SoundController)
+local ClientState = require(script.Parent.Parent.State.ClientState)
 
 local CombatController = {}
 
@@ -321,7 +322,7 @@ end
 
 local function onAttack()
 	local character = myCharacter()
-	if not character or character:GetAttribute("Blocking") then
+	if not character or character:GetAttribute("Blocking") or ClientState.MenuOpen() then -- a click in an open window (Gear, Settings...) is not a swing
 		return
 	end
 	local stats = Config.Classes[classOf(character)]

@@ -104,8 +104,8 @@ return {
 	Rewards = {
 		Gold = 120,
 		GoldPerRoom = 10,
-		-- Items go through InventoryService.Give(player, itemId, qty) once the loot system (plan item 6) provides it;
-		-- until then they are skipped (and listed as pending in the results).
-		Items = { { Id = "CryptRelic", Qty = 1 } },
+		-- Items go through InventoryService.Give(player, itemId, qty). An entry is a fixed GearItems Id, or a Tier:
+		-- a random piece of that tier that fits the player's class (their weapon or any armour).
+		Items = { { Tier = "Fine", Qty = 1 } },
 	},
 }
