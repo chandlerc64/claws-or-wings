@@ -1,0 +1,15 @@
+{
+  "note": "Open Cloud uploads on Chandler's account, 2026-12-17 (Atlas, piece 1325), from forge/town-photoreal b34c1e7. Models = <Name>.glb; dummy animations = EnemyRigBuilder.MakeSequences(TrainingDummyData) exported as .rbxm. WizardStaff emissive: the importer set EmissiveMaskContent to rbxassetid://6 (a glTF index), so the mask PNG is uploaded as its own Image and set by hand. All Approved.",
+  "models": {
+    "TrainingDummy": 116398416254453,
+    "IronboundLongsword": 77820539697468,
+    "WizardStaff": 139858070196827,
+    "RogueDagger": 78610640609644
+  },
+  "images": {
+    "WizardStaff_emissive": 103924906369058
+  },
+  "animations": {
+    "TrainingDummy": { "idle": 140711749324386, "hit": 106872838099662 }
+  }
+}

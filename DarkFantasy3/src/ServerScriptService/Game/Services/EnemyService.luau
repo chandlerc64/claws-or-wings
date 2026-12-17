@@ -16,8 +16,10 @@
 
 	API:
 	  EnemyService.Died:Connect(function(model, typeName, killer: Player?, position) end)   loot hook (plan item 6)
-	  EnemyService.Spawn(typeName, cframe, parent?) -> Model                                 a one-off enemy (tests, bosses,
-                                                                                         dungeon runs)
+	  EnemyService.Spawn(typeName, cframe, parent?, room?) -> Model                          a one-off enemy (tests, bosses,
+                                                                                         dungeon runs); room =
+                                                                                         { CFrame, Size } leashes it
+                                                                                         to that box (EnemyConfig.Leash)
 	  EnemyService.All() -> { Model }
 	  EnemyService.SetAreaActive(name, on)                                                  spawning on / off per area
   EnemyService.Remove(model)                                                             despawn now (no Died)
@@ -177,8 +179,11 @@ end
 local Enemy = {}
 Enemy.__index = Enemy
 
-function Enemy.new(typeName: string, cframe: CFrame, parent: Instance, home: Vector3?)
+function Enemy.new(typeName: string, cframe: CFrame, parent: Instance, home: Vector3?, room: { CFrame: CFrame, Size: Vector3 }?)
 	local self = setmetatable({}, Enemy)
+	self.room = room
+	self.outsideSince = nil :: number? -- when the target was first seen outside the room
+	self.provokedAt = -math.huge -- when a player last hurt it
 	self.type = typeName
 	self.spec = Config.Types[typeName]
 	self.model = makeBody(typeName)
@@ -317,11 +322,39 @@ function Enemy:canSee(root: BasePart): boolean
 	return workspace:Raycast(from, to - from, params) == nil
 end
 
+-- Room leash: is `position` inside this enemy's room (grown by `margin`)? Always true without a room.
+function Enemy:inRoom(position: Vector3, margin: number): boolean
+	local room = self.room
+	if not room then
+		return true
+	end
+	local rel = room.CFrame:PointToObjectSpace(position)
+	local half = room.Size / 2
+	return math.abs(rel.X) <= half.X + margin and math.abs(rel.Z) <= half.Z + margin and math.abs(rel.Y) <= half.Y + margin
+end
+
+-- `position` pulled inside the room, `inset` studs from its walls (unchanged without a room).
+function Enemy:clampToRoom(position: Vector3, inset: number): Vector3
+	local room = self.room
+	if not room then
+		return position
+	end
+	local rel = room.CFrame:PointToObjectSpace(position)
+	local hx, hz = math.max(0, room.Size.X / 2 - inset), math.max(0, room.Size.Z / 2 - inset)
+	return room.CFrame:PointToWorldSpace(Vector3.new(math.clamp(rel.X, -hx, hx), rel.Y, math.clamp(rel.Z, -hz, hz)))
+end
+
+-- Give up the target and walk home (keeping its health after a room give-up unless Leash.Heal).
+function Enemy:giveUp()
+	self.target, self.outsideSince, self.state = nil, nil, "Return"
+	self.healOnReturn = self.room == nil or Config.Leash.Heal
+end
+
 function Enemy:findTarget(): Player?
 	local best, bestDistance = nil, self.spec.NoticeRange
 	for _, p in Players:GetPlayers() do
 		local root = livingRoot(p)
-		if root then
+		if root and self:inRoom(root.Position, Config.Leash.Margin) then
 			local distance = (root.Position - self.root.Position).Magnitude
 			if distance < bestDistance and self:canSee(root) then
 				best, bestDistance = p, distance
@@ -337,6 +370,9 @@ function Enemy:onHurt()
 	end
 	if self.state == "Idle" or self.state == "Return" then
 		local attacker = Players:GetPlayerByUserId(self.model:GetAttribute("LastAttacker") or 0)
+		if attacker then
+			self.provokedAt = time()
+		end
 		if attacker and livingRoot(attacker) then
 			self.target = attacker
 			self.lastSeen = time()
@@ -415,7 +451,10 @@ function Enemy:think()
 	if self.state == "Return" then
 		if flat(self.home - self.root.Position).Magnitude < 4 then
 			self:stop()
-			self.humanoid.Health = self.humanoid.MaxHealth
+			if self.healOnReturn ~= false then
+				self.humanoid.Health = self.humanoid.MaxHealth
+			end
+			self.healOnReturn = nil
 			self.state = "Idle"
 		else
 			self:approach(self.home, false)
@@ -428,26 +467,44 @@ function Enemy:think()
 	end
 
 	-- Chase
+	local L = Config.Leash
 	local root = self.target and livingRoot(self.target)
-	if not root or flat(root.Position - self.home).Magnitude > spec.LeashRange then
-		self.target, self.state = nil, "Return"
+	if not root or (not self.room and flat(root.Position - self.home).Magnitude > spec.LeashRange) then
+		self:giveUp()
 		return
+	end
+	if not self:inRoom(self.root.Position, L.Stray) then
+		self:giveUp() -- pushed out of its room: home first
+		return
+	end
+	-- the target left the room: hold at the wall; drop it after GiveUp seconds outside (or since it last hurt us)
+	local outside = not self:inRoom(root.Position, L.Margin)
+	if outside then
+		self.outsideSince = self.outsideSince or now
+		if now - self.outsideSince > L.GiveUp and now - self.provokedAt > L.GiveUp then
+			self:giveUp()
+			return
+		end
+	else
+		self.outsideSince = nil
 	end
 	local visible = self:canSee(root)
 	if visible then
 		self.lastSeen = now
 	elseif now - self.lastSeen > Config.LoseAfter then
-		self.target, self.state = nil, "Return"
+		self:giveUp()
 		return
 	end
 	local offset = flat(root.Position - self.root.Position)
 	local distance = offset.Magnitude
 	local attack = spec.Attack
-	if visible and distance <= attack.Range then
+	-- only hit back at a target outside the room while provoked (it hurt us within GiveUp seconds)
+	local mayAttack = not outside or now - self.provokedAt <= L.GiveUp
+	if visible and distance <= attack.Range and mayAttack then
 		if spec.KeepAway and distance < spec.KeepAway then
 			-- archers back off from players who close in (and still shoot if cornered)
 			local away = if distance > 0.1 then -offset.Unit else self.root.CFrame.LookVector
-			self:moveTo(self.root.Position + away * 8)
+			self:moveTo(self:clampToRoom(self.root.Position + away * 8, L.Inset))
 			if now < self.attackReady then
 				return
 			end
@@ -460,6 +517,16 @@ function Enemy:think()
 			self:stop()
 			self:face(root.Position)
 		end
+		return
+	end
+	if self.room then
+		local goal = self:clampToRoom(root.Position, L.Inset)
+		if flat(goal - self.root.Position).Magnitude < 1.5 then
+			self:stop() -- at the wall: wait for the target to come back in
+			self:face(root.Position)
+			return
+		end
+		self:approach(goal, visible)
 		return
 	end
 	self:approach(root.Position, visible)
@@ -589,6 +656,11 @@ function Enemy:lunge(aimAt: Vector3)
 	local dir = if offset.Magnitude > 0.1 then offset.Unit else self.root.CFrame.LookVector
 	-- stop short of the target: a floating wraith that lunges over a player ends up standing on their head
 	local distance = math.clamp(offset.Magnitude - 2.5, 0, attack.Lunge)
+	if self.room then
+		-- a lunge never carries it out of its room
+		local stop = self:clampToRoom(self.root.Position + dir * distance, Config.Leash.LungeInset)
+		distance = math.min(distance, math.max(0, flat(stop - self.root.Position):Dot(dir)))
+	end
 	send({ Kind = "Lunge", Target = self.model })
 	local attachment = Instance.new("Attachment")
 	attachment.Parent = self.root
@@ -763,9 +835,9 @@ local function updateArea(area)
 	end
 end
 
-function EnemyService.Spawn(typeName: string, cframe: CFrame, parent: Instance?): Model
+function EnemyService.Spawn(typeName: string, cframe: CFrame, parent: Instance?, room: { CFrame: CFrame, Size: Vector3 }?): Model
 	assert(Config.Types[typeName], `[EnemyService] unknown enemy type {typeName}`)
-	return Enemy.new(typeName, cframe, parent or workspace, cframe.Position).model
+	return Enemy.new(typeName, cframe, parent or workspace, cframe.Position, room).model
 end
 
 function EnemyService.All(): { Model }

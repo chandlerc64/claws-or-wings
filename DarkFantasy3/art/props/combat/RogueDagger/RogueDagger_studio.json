@@ -1,0 +1,52 @@
+{
+ "glbs": [
+  {
+   "file": "RogueDagger.glb",
+   "min": [
+    -0.3,
+    -0.55,
+    -0.097
+   ],
+   "max": [
+    0.3,
+    1.25,
+    0.097
+   ]
+  }
+ ],
+ "colliders": [],
+ "doorways": [],
+ "tris": 3184,
+ "measured_length": 1.8,
+ "frame": "Roblox mesh-local: origin = Grip (centre of the fist), +Y up the blade/shaft, X = blade width",
+ "grip": {
+  "node": "Grip",
+  "pos_in_glb": [
+   0,
+   0,
+   0
+  ],
+  "offset_from_meshpart_centre": [
+   -0.0,
+   -0.35,
+   -0.0
+  ],
+  "axes": "+Y toward the tip, X across the blade, Z through the flat"
+ },
+ "weld": {
+  "part0": "RightHand (or LeftHand)",
+  "C0": "CFrame.new(0, -0.06, 0) * CFrame.Angles(-math.pi/2, 0, 0)",
+  "C1": "CFrame.new(-0.0, -0.35, -0.0)",
+  "note": "blade leaves the fist on the thumb side (hand -Z): forward with the arm down, up with the arm raised forward. If the importer half-turns meshes (as with the enemies), use C1 * CFrame.Angles(0, math.pi, 0)."
+ },
+ "grip_len": 0.9,
+ "length": 1.8,
+ "tris_total": 3184,
+ "maps": {
+  "color": "RogueDagger_color.png",
+  "rough": "RogueDagger_rough.png",
+  "normal": "RogueDagger_normal.png",
+  "metal": "RogueDagger_metal.png"
+ },
+ "emissive": null
+}

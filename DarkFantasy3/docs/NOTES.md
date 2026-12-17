@@ -749,7 +749,27 @@ Atlas, run 795, branch `relay/795-dark-fantasy-3-place-81079930569057-plan` (mer
 - **TODO:** a CryptWraith reached the arrival room 4 s into one run (player 140 -> 91): wraiths path through the 2 safe
   rooms; leash them to their room or give the first rooms a no-aggro zone.
 
-## Session 17 (2026-12-17): village shops (plan item 10, Rook, run 796 branch)
+## Session 17 (2026-12-17): dungeon-run enemies stay in their room (plan item 4 follow-up), place **v62**
+Atlas, run 798. Cause of the item-6 hit at the arrival (seed 5151): a dead-end Shrine sits straight north of the safe
+Tee, 48 studs down the arrival corridor; its wraith (NoticeRange 45, WalkSpeed 20) saw the player and ran in.
+- **Room leash** (`EnemyConfig.Leash`, `EnemyService.Spawn(type, cf, parent, room)`): DungeonService passes each enemy
+  its placement's box (`Run:roomBox(p)`: the union of the room's 16-stud cells, floor to `DungeonConfig.RoomHeight` 24).
+  A leashed enemy only notices players inside its room (Margin 1), moves to targets clamped Inset 1.5 inside its walls,
+  lunges stop LungeInset 3.5 inside (the wraith slid 0.56 past the wall at 1.5), holds at the wall when the target
+  leaves and gives up after GiveUp 3 s (walks home, keeps its health: Heal false). A player who hurts it from outside
+  can be hit back from inside for GiveUp s. Pushed > Stray 4 outside -> home. No room (the placed SunkenCrypt areas) =
+  the old LeashRange behaviour, unchanged; the boss gets the Sanctum box.
+- **Death v2 anims:** Forge 162e412 (ghoul/wraith death above the floor) published as Chandler: CryptGhoul death
+  91758928680288 (also the boss), CryptWraith death 70495295221575, both Approved, round-trip 5/5 and 4/4 keyframes;
+  `art/enemies/*/<Name>_death_v2.rbxm`, `roblox_ids.json` updated.
+- **Playtest (final build):** 3 runs (seeds 5151 / 4242 / 9090 -> 17009): standing at the arrival 20 s from full HP =
+  156/156 throughout, 0 enemy samples inside Descent + the 2 safe rooms, 0 enemies chasing; then in the nearest enemy
+  room the ghoul / archer chased and attacked (156 -> 113 / 129); back at the arrival it walked home and idled at 50 %
+  health; no enemy ever left its room (max 0.00 studs). Wraith in the 5151 shrine: fought inside (156 -> 126), gave up
+  3.8 s after the player stepped 4 studs out of the doorway, provoked 3 times from outside -> attacked from inside,
+  0.00 past the wall, health 52 -> 49 -> 46 (no heal). Placed SunkenCrypt: 6 enemies, no leash, still fight.
+
+## Session 17b (2026-12-17): village shops (plan item 10, Rook, run 796 branch)
 
 What's on the branch (`relay/796-plan-item-10-village-shops-for-dark-fant`), not in the place yet:
 - **ShopConfig / ShopService / ShopController.** Three keepers are built at start in `Workspace.ShopKeepers`: blocky R15 from AvatarConfig, root anchored, dropped onto the floor by a ray from `Stand`, idle loop, and a wave when you walk within 14 studs. Each has a "Talk" prompt (E) that opens its UiPack window (Upgrades view plus tab column, menus Smith / Apothecary / Inn in UiPackConfig) and shows the keeper's greeting as a chat bubble.
@@ -780,3 +800,117 @@ TODO (DF3, Atlas):
 - Push into the place, then check that every `Stand` lands behind its counter and is clear of geometry. Tune the numbers in ShopConfig.
 - In the place: playtest the trades, then rejoin and check that gold and the bag are kept.
 - Keeper clothing: the Smith wears ClassOutfits/Ironbound and the Apothecary wears Wizard. Toolbox outfits are Chandler's or Preston's pick.
+
+**Done in DF3 (Atlas, run 800, place v65):**
+- All 12 files were pushed after a diff. The 4 shared files matched f0bd83e. CombatService was relay/787's dummy-anim version, so the pushed file is a clean 3-way merge carrying both that change and `Restore`. Studio hashes = HEAD.
+- Icons are uploaded as Chandler, all moderation Approved:
+  - PotionHealth 125062113484330
+  - PotionMana 126355765698224
+  - InnRest 129585879057908
+  - Pack Potion 1 recoloured red/blue + a pack-style bed, from `art/ui/shop_icons/make_shop_icons.py`.
+- Keepers: the first build floated about 2 studs, because the floor ray hit the buildings' non-colliding visual meshes. Fixed with `RespectCanCollide = true` in ShopService.
+  - Feet are now on the floor colliders: smith 6.62, apothecary 7.11, inn 7.10.
+  - Facings are +X, -Z and -Z.
+  - Each keeper stands between its counter/anvil and the back shelves/forge, with no collider overlap. ShopConfig Stand/Face are unchanged.
+- Playtest (real DataStore):
+  - Smith: buy a Longsword_Common, sell an IronHelm_Worn, upgrade an unworn Breeches_Common → Fine.
+  - Smith, worn piece: upgrading the *worn* Longsword_Common → Fine kept the Weapon slot on Longsword_Fine.
+  - Gold went 312 → 115, exactly the prices.
+  - Apothecary: bought a draught (→ 90). At 86/156 health the Z InputAction drank it: count 1 → 0, health → full.
+  - Inn: rest at 50/156 → 156 for 10 gold (→ 80).
+  - After stop + start (rejoin): gold 80, the same bag and Equipped.
+- Gotcha: virtual key presses and screenshots fail while Studio is minimized. `InputAction:Fire(true)` from a client eval drives the real binding instead.
+
+## Session 18 (2026-12-17): death anims above the floor + training dummy and class weapons (plan items 4, 14), place **v64**
+Atlas, run 787, piece 1325 (built on run 798's merge, v62).
+- **Death anims:** ghoul + wraith v2 were already published by run 798 (91758928680288 / 70495295221575). Forge's
+  BoneArcher fix (4462d0c, foot no longer 0.26 under at t 0.43) published as Chandler: **102471528444819** (Approved),
+  `art/enemies/BoneArcher/BoneArcher_death_v2.rbxm`, EnemyConfig + `roblox_ids.json` updated.
+  Crypt playtest, one kill of each type with the new ids playing, sampled every 0.05 s for 2.4 s: lowest part CENTRE above
+  the floor ghoul +0.14 (LeftLowerArm), wraith +0.15 (Tatter2), archer +0.09 (RightFoot) (were -0.85 / -1.2). Lowest
+  bounding-box corner -0.23 / -0.25 / -0.05 (boxes overhang the mesh; Forge's vertex replay: -0.031 / +0.023 / -0.054 = soles).
+- **Freeze-and-fade kept on purpose:** limbs are CanCollide false (the root is the only collider), so a broken body can't
+  "settle" on the floor, it falls through it. The death animation IS the collapse; freezing its last pose (now above the
+  floor) is the design, not a workaround any more. EnemyService untouched.
+- **Uploads (Chandler, all Approved), `art/props/combat/roblox_ids.json`:** Models TrainingDummy 116398416254453,
+  IronboundLongsword 77820539697468, WizardStaff 139858070196827, RogueDagger 78610640609644; Image WizardStaff emissive
+  103924906369058; Animations dummy idle 140711749324386, hit 106872838099662.
+- **Gotcha - importer emissive index:** the staff GLB's SurfaceAppearance came in with `EmissiveMaskContent =
+  rbxassetid://6` (a glTF texture index, same bug as the crypt's 27..67 in v46) and fired one "Referenced Asset 6 is NOT
+  found" TexturePack error. Fix: upload `<Name>_emissive.png` as an Image and set EmissiveMaskContent / Tint (133,48,235) /
+  Strength 1 by hand; delete the raw import. Scan after: 0 SA ids < 100000 in the place, no TexturePack errors in playtests.
+- **Dummy:** `Workspace.Training.TrainingDummy` = Forge's GLB rigged with EnemyRigBuilder (half turn detected, motor error
+  0.00000), root anchored at the old spot (8, ground 6.38, 34) and yaw 29.7 deg, Humanoid (same name/display) + Animator,
+  tags Enemy + TrainingDummy, Base and Torso collide. Old block dummy in `ServerStorage.DF3_RemovedForDummy` (its tags
+  removed, attribute WasTags) because GetTagged also finds tagged models in ServerStorage.
+  `CombatConfig.Dummy.Animations` + `CombatService.dummyTracks`: idle loop, `hit` (Action) restarts on every hurt.
+- **Weapons:** new `WeaponConfig` / `WeaponService` / `WeaponController`. Server welds a clone of
+  `ServerStorage.DF3_Weapons.<Mesh>` to the body part per class (Outfit attribute; re-welds on `outfit`), in
+  `character.Weapon`; C1 = Grip offset * Ry(pi) (importer half turn). Client plays Roblox's R15 toolnone (507768375,
+  Action, right arm only: checked its keyframes) so the blade/staff stands up in front, and redraws the weapon parts in
+  first person after the camera step.
+  - **Gotcha:** Roblox's Animate script stops AND destroys every playing track when it starts (after spawn); the hold
+    track is re-played from its Stopped event.
+  - **Rogue off-hand:** a forward dagger on the left hand reached the head at the peak of Roblox's default run (left hand
+    to chin height) and the wrist bend cut it into the forearm; it is now a reverse grip welded to `LeftLowerArm`, flat
+    along the outside of the forearm, tip 7 deg out. Clearance over idle/walk/run in 4 directions: >= 0.018 stud from every
+    body part (only the hilt touches the fist). Staff shaft axis 0.17 from the lower arm; sword/staff/right dagger clear.
+- **Playtest (v64 code, solo, real Attack InputAction, camera aimed):** spawns Ironbound with the sword; Ironbound 3 swings
+  400 -> 316, Wizard 3 bolts 400 -> 322, Rogue 4 swings 400 -> 345; the hit flinch replicated to the client every time
+  (Torso rocks 10.5 deg), idle sway loops; dummy lowest point 6.37 on ground 6.38. No errors, no TexturePack errors.
+- **Not seen:** Studio still minimized: RenderStepped runs 0 frames (Heartbeat 61), so the first-person draw step and
+  every visual (staff glow, flinch, hold pose) are unverified by eye; screenshot capture failed ("no frame in 94 s").
+  First-person framing checked by numbers only: weapon centres 1.4 right / 1.9 ahead of the head, inside the 78 deg view.
+- **TODO:** class attack animations (item 15) will want to drive the arm instead of toolnone (`WeaponConfig.HoldAnimation`).
+
+## Session 18b (2026-12-17): class/outfit code onto main (Atlas, run 800, for plan item 14)
+- The class code that only lived in the place (from unmerged relay/754, c8b27c6) is now in src. Only the code was taken, not 754's older art.
+  - `AvatarConfig` (Outfits, DefaultOutfit, OutfitAttribute "Outfit", Accessories = false) and `AvatarService` (SetOutfit, wears DF3_Outfits layered items on every spawn).
+  - `AvatarController` (first-person arms and gloves).
+  - Cmdr `outfit <class> [players]`: `Commands/outfit`, `Commands/outfitServer` and `CmdrTypes/outfit`.
+  - relay/754's AvatarConfig/AvatarService already carried main's 91904a8 GameSettingsAvatar fix. The only line it drops is `Accessories = true`, which becomes `false` on purpose.
+- Place == branch: a fingerprint over all 255 scripts under Packages, Shared, SSS.Game, DevTools, ServerPackages and StarterPlayerScripts is identical (799778560). No push was needed.
+- Playtest:
+  - A new character is Ironbound, holding IronboundLongsword_RightHand, with 6 IB_* items.
+  - `outfit Wizard` → WizardStaff, 6 WZ_* items.
+  - `outfit Rogue` → RogueDagger right hand + left forearm, 6 RG_* items.
+  - `outfit Ironbound` → back to the sword.
+  - The class is kept on respawn, the client sees the Outfit/Weapon attributes, and there were no errors.
+- The class is per session (not in ProfileStore); a rejoin starts as Ironbound. TODO: a class pick (item 7) should save it.
+
+## Session 19 (2026-12-17): game UI from the UiPack (plan item 7, Rook, run 796 branch)
+
+Audit (main before this): Gear window, shops, potion hotbar, toasts/banners and the Gold stat were already pack
+screens. Missing / not pack: health was Roblox's CoreGui bar, mana/stamina were offset-sized bars inside
+CombatController, dungeon results were toasts only, no class pick, no party panel. Built:
+
+- **Vitals HUD** (`VitalsConfig` + `VitalsController`, HudConfig.Groups.Vitals, bottom centre): pack Bars with a
+  palette per vital (Health Red, Mana Blue, Stamina Green), icon-pack icons, "cur / max" text, a pale chip that holds
+  0.35 s then drains on a hit. CoreGui health off. A bar with max 0 hides (Ironbound / Rogue have no mana).
+  CombatController's old bars section is removed (it only feeds the attributes now).
+- **Potions** moved into a HUD group (`PotionConfig.Hotbar.Group = "Potions"`, above the vitals), sizes are shares.
+- **Class pick** (`ClassConfig` + `ClassService` + `ClassController`, pack Upgrades window "Class", topbar button):
+  first join opens it after 1.5 s; the pick is SAVED in `data.Class` (snapshot field) and re-applied on join via
+  `AvatarService.SetOutfit`. Refused inside a dungeon run ("Change class in the village."). Current class row shows a
+  grey Current button.
+- **Party panel** (`PartyConfig` + `PartyController`, HudConfig.Groups.Party, left edge under the topbar): one row per
+  OTHER member of your run (same `DungeonRun` attribute): class icon, name, pack health bar (grey when fallen). Hidden
+  solo / outside a run. Row ~24 px on a phone (390 px tall); group width 0.5 of the screen height so the name clears
+  the icon. 9+ members on a phone reach the thumbstick area (rare).
+- **Dungeon results** = pack Daily-source window "Results" (UiPackConfig.Menus.Results): DayCards GOLD / LOOT (one per
+  item, tier colour) / SLAIN / TIME after the CRYPT CLEARED banner; closes itself 3 s before the climb out.
+- Icons (icon pack, uploaded 2026-12-17, IconPicksConfig): VitalHealth 82719082491491, VitalMana 96232610634406,
+  VitalStamina 112586927978137, ClassIronbound 113713604650252, ClassWizard 98044796493359, ClassRogue 107293557739241,
+  Party 102035523944851, Skull 124300528683043.
+
+**HUD gold "0 while gold was 92" (Atlas):** not a wiring bug. HudStatsController tweens the counter; a minimized /
+hidden Studio window renders no frames, so TweenService and render-bound jobs never advance and the label sits at
+its old value. In a visible scratch playtest gold 0 -> 92 -> 132 read 92 then 132. Gotcha: judge HUD numbers only
+with the Studio window visible.
+
+Tested in a scratch place (PC 1217x764 and Device Simulator iPhone 13 landscape 844x390): class window (tap Choose on
+the phone: refused in a run, Rogue picked and saved outside), vitals + chip, party panel (ShowSelf flipped at runtime
+for a solo test), results window, no new errors. check.js passes.
+
+TODO (Atlas, DF3 place): push the item 7 scripts (list in the hand-off), playtest with Studio visible: first join opens
+Class, pick Wizard + rejoin keeps it, vitals, 2-player run shows the party panel, boss clear shows Results, gold HUD.

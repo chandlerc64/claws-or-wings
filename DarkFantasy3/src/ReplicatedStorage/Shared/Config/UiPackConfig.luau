@@ -197,6 +197,8 @@ return {
 		Smith = { Source = "Upgrades", Color = "Red", Title = "Smith", Icon = ICONS.Upgrades, Tabs = true },
 		Apothecary = { Source = "Upgrades", Color = "Purple", Title = "Apothecary", Icon = ICONS.Shop, Tabs = true },
 		Inn = { Source = "Upgrades", Color = "Orange", Title = "Inn", Icon = ICONS.Clock, Tabs = true },
+		Class = { Source = "Upgrades", Color = "Blue", Title = "Class", Icon = "rbxassetid://113713604650252" }, -- Dark Fantasy 3: class pick (ClassController)
+		Results = { Source = "Daily", Color = "Green", Title = "Crypt Cleared", Icon = ICONS.Gift }, -- Dark Fantasy 3: dungeon results (DungeonController)
 	},
 
 	-- HUD guis a purchase / claim celebration flies into, by kind (paths under PlayerGui: the Hud system's

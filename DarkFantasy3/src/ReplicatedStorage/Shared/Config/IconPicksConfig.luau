@@ -46,15 +46,26 @@ return {
 	PawWhite = { Path = "General/Paw/Paw Flat White 256.png", Id = 123878010594513, Fallback = "Paw" }, -- tint with ImageColor3
 	Moon = { Path = "Nature/Moon/Moon Outline 256.png", Id = 132959437604730, Fallback = "Star" },
 	Potion = { Path = "Tools/Potion 1/Potion 1 Purple Outline 256.png", Id = 116984289001710, Fallback = "Star" },
-	-- Dark Fantasy 3 potions + the inn's rest (PotionConfig.Potions[].Icon, ShopConfig.Rest.Icon)
-	PotionHealth = { Path = "Tools/Potion 1/Potion 1 Outline 256.png", Id = 0, Fallback = "Star" },
-	PotionMana = { Path = "Tools/Potion 1/Potion 1 Blue Outline 256.png", Id = 0, Fallback = "Star" },
-	InnRest = { Path = "General/Bed/Bed Red Outline 256.png", Id = 0, Fallback = "Star" },
+	-- Dark Fantasy 3 potions + the inn's rest (PotionConfig.Potions[].Icon, ShopConfig.Rest.Icon): the pack's Potion 1
+	-- recoloured red / blue and a bed drawn in the pack style (art/ui/shop_icons/make_shop_icons.py), uploaded as Chandler
+	PotionHealth = { Path = "DF3 art/ui/shop_icons/PotionHealth.png", Id = 125062113484330, Fallback = "Star" },
+	PotionMana = { Path = "DF3 art/ui/shop_icons/PotionMana.png", Id = 126355765698224, Fallback = "Star" },
+	InnRest = { Path = "DF3 art/ui/shop_icons/InnRest.png", Id = 129585879057908, Fallback = "Star" },
 	-- Dark Fantasy 3 gear slots (GearConfig.SlotIcons): drawn in the pack style by art/ui/gear_icons/make_gear_icons.py
 	-- (the pack has no helmet/chest/legs icons on the game owner's PC), uploaded as Chandler.
 	GearHead = { Path = "DF3 art/ui/gear_icons/GearHead.png", Id = 85407755247744, Fallback = "Star" },
 	GearChest = { Path = "DF3 art/ui/gear_icons/GearChest.png", Id = 130204403328486, Fallback = "Star" },
 	GearLegs = { Path = "DF3 art/ui/gear_icons/GearLegs.png", Id = 101665483214837, Fallback = "Star" },
 	GearWeapon = { Path = "DF3 art/ui/gear_icons/GearWeapon.png", Id = 88590727512257, Fallback = "Star" },
+	-- Dark Fantasy 3 HUD (plan item 7): vitals (VitalsConfig), class pick (ClassConfig), party panel, dungeon results.
+	-- Icon-pack art, uploaded 2026-12-17 (Rook, plan item 7).
+	VitalHealth = { Path = "General/Heart/Heart Outline 256.png", Id = 82719082491491, Fallback = "Star" },
+	VitalMana = { Path = "General/Lightning Bolt/Lightning Bolt Outline 256.png", Id = 96232610634406, Fallback = "Star" },
+	VitalStamina = { Path = "Player/Run/Run Outline 256.png", Id = 112586927978137, Fallback = "Star" },
+	ClassIronbound = { Path = "Weapons/Shield/Shield Silver Outline 256.png", Id = 113713604650252, Fallback = "Star" },
+	ClassWizard = { Path = "Weapons/Wizard Staff/Wizard Staff Outline 256.png", Id = 98044796493359, Fallback = "Star" },
+	ClassRogue = { Path = "Weapons/Dagger 2/Dagger 2 Bone Outline 256.png", Id = 107293557739241, Fallback = "Star" },
+	Party = { Path = "Player/Multiplayer/Multiplayer Outline 256.png", Id = 102035523944851, Fallback = "Star" },
+	Skull = { Path = "General/Skull/Skull Outline 256.png", Id = 124300528683043, Fallback = "Star" },
 	TrophyOutline = { Path = "General/Trophy/Trophy Outline 256.png", Id = 92719124304779, Fallback = "Trophy" }, -- leaderboard headers
 }

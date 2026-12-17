@@ -9,7 +9,7 @@
 	Feedback from CombatEvent: slashes for other players' swings, wizard bolts and their bursts, the nova ring,
 	damage numbers, a white hit flash on what was hit, a crimson telegraph on enemies winding up, camera shake,
 	a red screen edge when you are hurt (steel blue when the block took it).
-	The stamina / mana bars (UiPack.Bar) sit bottom centre; the HUD pass (plan item 7) restyles them.
+	The health / mana / stamina bars are VitalsController's (VitalsConfig).
 ]]
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -238,51 +238,6 @@ local function edgeFlash(color: Color3, strength: number)
 		frame.BackgroundColor3 = color
 		frame.BackgroundTransparency = 1 - strength
 		TweenService:Create(frame, TweenInfo.new(Config.HurtFlash, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 }):Play()
-	end
-end
-
--- Bars --------------------------------------------------------------------------------------------------------
-
-local bars = {}
-local function buildBars(screen: ScreenGui)
-	local holder = Instance.new("Frame")
-	holder.Name = "CombatBars"
-	holder.BackgroundTransparency = 1
-	holder.AnchorPoint = Vector2.new(0.5, 1)
-	holder.Position = UDim2.new(0.5, 0, 1, -18)
-	holder.Size = UDim2.fromOffset(300, 34)
-	holder.Parent = screen
-	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 6)
-	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	list.VerticalAlignment = Enum.VerticalAlignment.Bottom
-	list.Parent = holder
-	for i, spec in { { "Stamina", Color3.fromRGB(196, 170, 112) }, { "Mana", Color3.fromRGB(150, 70, 255) } } do
-		local bar = UiPack.Bar({ Name = spec[1], Size = UDim2.fromOffset(300, 14), LayoutOrder = i, Parent = holder })
-		local progress = bar:FindFirstChild("Progress")
-		if progress and progress:IsA("GuiObject") then
-			for _, child in progress:GetChildren() do
-				if child:IsA("UIGradient") then
-					child:Destroy()
-				end
-			end
-			if progress:IsA("ImageLabel") then
-				progress.ImageColor3 = spec[2]
-			end
-			progress.BackgroundColor3 = spec[2]
-		end
-		bars[spec[1]] = bar
-	end
-end
-
-local function updateBars()
-	local character = myCharacter()
-	for name, bar in bars do
-		local max = character and character:GetAttribute("Max" .. name) or 0
-		bar.Visible = max > 0
-		if max > 0 then
-			UiPack.SetBar(bar, (character:GetAttribute(name) or 0) / max)
-		end
 	end
 end
 
@@ -531,7 +486,6 @@ function CombatController.Start()
 
 	local screen = UiPack.Screen("Combat", 5)
 	buildEdges(screen)
-	buildBars(screen)
 	buildInput(screen)
 
 	RunService:BindToRenderStep("CombatShake", Enum.RenderPriority.Camera.Value + 1, function(dt)
@@ -540,7 +494,6 @@ function CombatController.Start()
 			camera.CFrame *= CFrame.Angles((math.random() - 0.5) * r, (math.random() - 0.5) * r, (math.random() - 0.5) * r * 0.5)
 			shake *= math.exp(-dt * 14)
 		end
-		updateBars()
 	end)
 end
 

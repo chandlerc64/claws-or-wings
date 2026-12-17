@@ -27,6 +27,24 @@ return {
 	-- DungeonController's big centred banners (NotifyController.Banner motion).
 	BannerMotion = { PopFrom = 0.6, In = 0.35, Hold = 1.8, Out = 0.7, OutScale = 1.12 },
 
+	-- The results window (UiPackConfig.Menus.Results, the pack's Daily window) after the boss dies: one pack day card per
+	-- reward and per stat. Each card: Label (top), an IconPicksConfig icon, the value under it. Items take their slot
+	-- icon (GearConfig.SlotIcons) / potion icon and their tier colour. The window closes itself as you climb out.
+	Results = {
+		Menu = "Results",
+		Title = "CRYPT CLEARED",
+		Cards = {
+			Gold = { Label = "GOLD", Icon = "CoinStack", Value = "+%s" },
+			Item = { Label = "LOOT", Value = "%s" }, -- %s = the item name (x N when more than one)
+			Kills = { Label = "SLAIN", Icon = "Skull", Value = "%d" },
+			Time = { Label = "TIME", Icon = "Timer", Value = "%d:%02d" },
+		},
+		CardSize = UDim2.fromScale(0.23, 0.46), -- one card, a share of the window body (4 per row, 2 rows)
+		-- Inside a card (the pack day card's claim pill is hidden): the icon in the middle, the value under it where the pill was.
+		Icon = { Size = UDim2.fromScale(0.9, 0.5), Position = UDim2.fromScale(0.5, 0.5) },
+		Value = { Size = UDim2.fromScale(0.9, 0.17), Position = UDim2.fromScale(0.5, 0.79) },
+	},
+
 	GatePortal = "CryptGate", -- the DungeonGate's walk-in PortalTrigger (PortalService.SetRoute takes it over)
 	ReturnPortal = "GateArrival", -- the forecourt pad players land on when the run is over
 	Enabled = true, -- false = the gate goes back to the fixed Sunken Crypt (PortalConfig Target)
@@ -44,6 +62,7 @@ return {
 	MainRooms = { Min = 4, Max = 6 }, -- rooms between the descent and the sanctum (plus any side shrines)
 	MaxRooms = 10, -- a layout with more rooms in total (descent + main + shrines + sanctum) is rejected and re-rolled
 	SafeRooms = 2, -- the first N main rooms stay empty: archers further in still see down a straight corridor (48 studs)
+	RoomHeight = 24, -- studs above the floor a room's leash box reaches (EnemyConfig.Leash): every enemy stays in its room
 	Attempts = 40, -- layout retries before giving up
 
 	Source = {

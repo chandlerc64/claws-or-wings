@@ -1,0 +1,34 @@
+{
+ "glbs": [
+  {
+   "file": "TrainingDummy.glb",
+   "min": [
+    -1.711,
+    -0.0113,
+    -1.5516
+   ],
+   "max": [
+    1.6914,
+    5.7836,
+    1.5533
+   ]
+  }
+ ],
+ "colliders": [],
+ "doorways": [],
+ "tris": 8004,
+ "parts": {
+  "Base": 1236,
+  "Torso": 5252,
+  "Head": 1516
+ },
+ "height": 5.76,
+ "maps": {
+  "color": "TrainingDummy_color.png",
+  "rough": "TrainingDummy_rough.png",
+  "normal": "TrainingDummy_normal.png",
+  "metal": "TrainingDummy_metal.png"
+ },
+ "frame": "Roblox model-local: origin = the ground point under the base centre (HumanoidRootPart pivot), faces -Z",
+ "note": "Rigid parts Base / Torso / Head; build the Motor6Ds with EnemyRigBuilder (B.Build(model, TrainingDummyData)); anims idle + hit. Keep tags TrainingDummy + Enemy and the Humanoid."
+}

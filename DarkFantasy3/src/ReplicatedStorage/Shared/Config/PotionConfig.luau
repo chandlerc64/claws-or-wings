@@ -33,12 +33,11 @@ return {
 		None = "You have no %s.",
 	},
 
-	-- Hotbar (PotionController): one pack Square per potion, bottom centre above the stamina / mana bars.
+	-- Hotbar (PotionController): one pack Square per potion, bottom centre above the vitals (VitalsConfig).
 	-- Label = "<key>  x<count>". Pressing the square (touch) or the key drinks one.
 	Hotbar = {
-		Size = 64, -- px, each square
-		Gap = 10, -- px between squares
-		Lift = 78, -- px above the bottom edge (clear of the combat bars)
+		Group = "Potions", -- HudConfig.Groups entry (sized by the screen height, above the vitals)
+		Gap = 0.12, -- share of the group width between squares (each square is the group's height wide)
 		Color = "Dark",
 		Label = "%s  x%d",
 		Sound = "Pickup", -- SoundConfig name played on a drink
