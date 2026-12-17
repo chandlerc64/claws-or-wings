@@ -14,3 +14,10 @@ r = np.asarray(Image.open(os.path.join(HERE, "AmberGlass_Roughness.png")).conver
 r2 = 0.24 + (r - r.mean()) * 3.0 + 0.06 * np.sin(np.linspace(0, 40, r.shape[0]))[:, None] * np.sin(np.linspace(0, 23, r.shape[1]))[None, :]      # old glass: smeared, uneven
 Image.fromarray((np.clip(r2, 0, 1) * 255).astype(np.uint8), "L").save(os.path.join(HERE, "WindowDark_Roughness.png"))
 print("WindowDark lum", round(float(dark.mean()), 3), "rough", round(float(r2.mean()), 3), "sd", round(float(r2.std()), 3))
+# WindowDarkMatte (dormers, polish round): the same dark leaded glass, but dusty and weathered - roughness ~0.65,
+# so an unlit dormer high on the roof never throws a white moon highlight.
+Image.fromarray((np.clip(dark, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(HERE, "WindowDarkMatte_Color.png"))
+Image.open(os.path.join(HERE, "AmberGlass_Normal.png")).save(os.path.join(HERE, "WindowDarkMatte_Normal.png"))
+r3 = 0.65 + (r - r.mean()) * 1.5
+Image.fromarray((np.clip(r3, 0, 1) * 255).astype(np.uint8), "L").save(os.path.join(HERE, "WindowDarkMatte_Roughness.png"))
+print("WindowDarkMatte rough", round(float(np.clip(r3, 0, 1).mean()), 3))

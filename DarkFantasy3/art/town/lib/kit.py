@@ -174,7 +174,8 @@ def wedge_stone(A, pts2d, T, rnd, out_d=0.34, in_d=0.34, mat="StoneAtlas", ext_i
 
 # ------------------------------------------------------------------ the fieldstone wall
 def stone_wall(A, L, H, T=2.0, openings=(), inner="stone", seed=1, frame_m=1.25, ends=(False, False),
-               course=(0.8, 1.65), stone_len=(1.0, 3.3), base_plinth=True, plinth=False, strings=(), cornice=False):
+               course=(0.8, 1.65), stone_len=(1.0, 3.3), base_plinth=True, plinth=False, strings=(), cornice=False,
+               colliders=True):
     """Fieldstone wall: mossy mortar core with holes, irregular coursed stones on the outer face (and inner face if
     inner='stone'; 'plaster' gives a plastered inside, None leaves the core).  Openings get dressed jamb stones,
     voussoir arches or lintels and sills.  ends=(left,right) True -> quoin stones wrapping that end."""
@@ -186,7 +187,8 @@ def stone_wall(A, L, H, T=2.0, openings=(), inner="stone", seed=1, frame_m=1.25,
     if inner == "plaster":
         A.panel("Plaster", [(0.05, 0.02), (L - 0.05, 0.02), (L - 0.05, H - 0.02), (0.05, H - 0.02)], holes,
                 T - 0.3, T + 0.08, faces=(False, True))
-    add_wall_colliders(A, L, H, T, ops)               # boxes around the openings - doors stay walkable
+    if colliders:                                     # (dormers on a roof skip them: unreachable)
+        add_wall_colliders(A, L, H, T, ops)           # boxes around the openings - doors stay walkable
 
     faces = ["out"] + (["in"] if inner == "stone" else [])
     quoin_m = 1.0
@@ -330,7 +332,7 @@ def _bar_chain(A, mat, pts, yy, wd, dp, closed=False, cellrnd=None):
         A.box(mat, (mid.x, yy, mid.y), (dv.length + wd * 0.9, dp, wd), rot=(0, -math.atan2(dv.y, dv.x), 0), bev=min(0.06, wd * 0.25), **kw)
 
 
-def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0):
+def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0, dark_mat="WindowDark"):
     """window set deep in its reveal.  Arched (gothic) windows: a stone frame, a stone mullion and simple
     tracery (two sub-lancets + an oculus) for openings 3+ studs wide, leaded diamond came, amber glass
     (WindowGlow, its own MeshPart).  Square windows keep an oak frame.  A dim warm light just inside."""
@@ -339,7 +341,7 @@ def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0
     yg = depth_in
     arch = o.get("arch")
     poly = opening_poly(o, 16)
-    A.panel("WindowGlow" if glow > 0 else "WindowDark", poly, [], yg, yg + 0.06, faces=(True, True))     # unlit room: dark glass
+    A.panel("WindowGlow" if glow > 0 else dark_mat, poly, [], yg, yg + 0.06, faces=(True, True))     # unlit room: dark glass
     fmat = "StoneAtlas" if arch else "Timber"
     fw = 0.34 if arch else 0.32
     _bar_chain(A, fmat, poly, yg - 0.12, fw, 0.5, closed=True, cellrnd=rnd)
@@ -633,8 +635,8 @@ def dormer(A, x, w=6.0, h=6.5, slope_pitch=52, mat="TerracottaAtlas", seed=7, gl
     o = dict(x=(w - 2.4) / 2, w=2.4, z=0.9, h=3.9, arch=True, sill=True)
     A.push(Matrix.Translation((x - w / 2, 0, 0)))
     stone_wall(A, w, h, T=Tf, openings=[o], inner="plaster", seed=seed, frame_m=0.75, ends=(True, True),
-               course=(0.7, 1.05), stone_len=(0.8, 1.7), base_plinth=False)
-    window(A, o, Tf, seed=seed, depth_in=Tf * 0.55, lattice=True, glow=glow)
+               course=(0.7, 1.05), stone_len=(0.8, 1.7), base_plinth=False, colliders=False)
+    window(A, o, Tf, seed=seed, depth_in=Tf * 0.55, lattice=True, glow=glow, dark_mat="WindowDarkMatte")
     # cheeks: coursed stone, top edge falling from h (front) to h*0.25 (back, where it dies into the roof)
     for side in (0, 1):
         if side == 0:      # left cheek, outer face -X: local x runs from the back (y=d) to the front (y=0)

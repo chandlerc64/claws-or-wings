@@ -168,6 +168,14 @@
    "studs_per_tile": 3.0,
    "roblox": "unlit leaded glass (a dark room): SurfaceAppearance with WindowDark maps, no emission, no light"
   },
+  "WindowDarkMatte": {
+   "kind": "tiling",
+   "ColorMap": "textures/WindowDarkMatte_Color.png",
+   "NormalMap": "textures/WindowDarkMatte_Normal.png",
+   "RoughnessMap": "textures/WindowDarkMatte_Roughness.png",
+   "studs_per_tile": 3.0,
+   "roblox": "unlit dusty leaded glass (dormers): SurfaceAppearance with WindowDarkMatte maps (rough, no moon highlight), no emission"
+  },
   "WindowGlow": {
    "kind": "tiling",
    "ColorMap": "textures/AmberGlass_Color.png",

@@ -1,18 +1,30 @@
 # The Gilded Raven: Studio hand-off
 
-The fixed tavern (stair foot clear, 4 inn rooms 14.25 × 9.6, 5 working swing doors), built from `c4ca6ce`.
+The fixed tavern (stair foot clear, 4 inn rooms 14.25 × 9.6, 5 working swing doors) with the gothic polish round:
+stone gabled dormers, flush tower masonry, matte dormer glass. Regenerated from `GildedRaven.fbx` after `8a8faa7`.
+
+**What changed since the `7eddab3` package (already in the place):**
+- Building GLBs are now **5** (`gildedraven_00..04`): the new dormer glass material pushed one mesh over the
+  100k-tris-per-file packing, so the interior Wood mesh got its own small file. Fit all five the same way.
+- **Colliders: identical** (same 197 boxes, positions, sizes, yaws). The stone dormers are on the roof, so they get none.
+- **Doors and hinges: identical**; the 5 `door_*_00.glb` files are unchanged from `7eddab3`.
+- **Lights: 77 -> 69.** The 5 old timber dormers each had a lit window (a `win` + a `spill` light, 10 lights). Now only
+  the middle front dormer is lit, dimly (2 lights at x 32): removed `win`/`spill` at x 14, 50 (north) and x 20, 44
+  (south) and the old x 32 pair; added the new x 32 pair. Every other light is unchanged.
+- New material `WindowDarkMatte` (unlit dormer glass, roughness ~0.65): maps embedded, listed in `materials.json`.
 Ready to upload. No Blender step is left.
 
 ## Files
 
 | File | What | Size |
 |---|---|---|
-| `gildedraven_00.glb` | props, iron, glass, wood, flames, moss | 9.4 MB |
-| `gildedraven_01.glb` | slate roof | 7.3 MB |
-| `gildedraven_02.glb` | stone walls A | 6.7 MB |
-| `gildedraven_03.glb` | stone walls B, timber, windows | 6.9 MB |
+| `gildedraven_00.glb` | props, iron, glass, flames, moss | 9.37 MB |
+| `gildedraven_01.glb` | slate roof | 6.95 MB |
+| `gildedraven_02.glb` | stone walls A | 6.66 MB |
+| `gildedraven_03.glb` | stone walls B, timber, windows | 7.16 MB |
+| `gildedraven_04.glb` | wood (interior) | 1.02 MB |
 | `door_FrontDoor_00.glb`, `door_InnDoor1..4_00.glb` | the 5 swing doors, modelled closed | 0.7 MB each |
-| `GildedRaven_studio.json` | frame, GLB bboxes, 197 colliders, 77 lights, 5 doors with hinges, 7 doorway probes | |
+| `GildedRaven_studio.json` | frame, GLB bboxes, 197 colliders, 69 lights, 5 doors with hinges, 7 doorway probes | |
 | `shots/tavern_plan.png`, `shots/tavern_iso.png` | GLBs re-imported, with colliders (red) and doorway probes (green) drawn over them | |
 
 Every GLB has ≤100k tris and is ≤20 MB. Maps are JPEG, max 1024, embedded (`fbx_to_glb.py` route, `materials.json`).
@@ -28,7 +40,7 @@ Each GLB's `min`/`max` in the JSON is in the same frame. Fit each GLB with `fit_
 
 ## Import
 
-1. Upload the 4 building GLBs and 5 door GLBs as Models, insert them, and run `fit_glb.luau` on each. Expect err 0.
+1. Upload the 5 building GLBs and 5 door GLBs as Models, insert them, and run `fit_glb.luau` on each. Expect err 0.
 2. Visual MeshParts: CanCollide off, Box fidelity. Use the plain materials from `TAVERN_IMPORT.md` step 3 (Flame/Ember Neon, etc.).
 3. Colliders: each entry is an invisible, anchored, CanCollide Part (`pos` = centre, `size`, `yaw_deg` about +Y).
    Walls are cut around every opening. There is no whole-wall slab.

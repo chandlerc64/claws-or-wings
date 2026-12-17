@@ -15,7 +15,7 @@
     69.7,
     3.44
    ],
-   "mb": 9.35,
+   "mb": 9.37,
    "meshes": [
     "GildedRaven_Ale",
     "GildedRaven_Bark",
@@ -45,44 +45,43 @@
    "file": "gildedraven_01.glb",
    "min": [
     -1.8,
-    -1.01,
-    -63.997
+    -0.135,
+    -62.896
    ],
    "max": [
-    76.094,
+    75.069,
     66.664,
     1.026
    ],
-   "mb": 7.26,
+   "mb": 6.95,
    "meshes": [
     "GildedRaven_SlateAtlas_2",
     "GildedRaven_SlateAtlas_3",
     "GildedRaven_SlateAtlas_4",
     "GildedRaven_Soot",
     "GildedRaven_StoneAtlas_1",
-    "GildedRaven_StoneAtlas_10",
-    "GildedRaven_StoneAtlas_11"
+    "GildedRaven_StoneAtlas_10"
    ]
   },
   {
    "file": "gildedraven_02.glb",
    "min": [
     -3.822,
-    -0.138,
-    -55.822
+    -1.01,
+    -63.997
    ],
    "max": [
-    67.822,
-    28.056,
+    76.094,
+    49.3,
     3.822
    ],
-   "mb": 6.67,
+   "mb": 6.66,
    "meshes": [
+    "GildedRaven_StoneAtlas_11",
     "GildedRaven_StoneAtlas_2",
     "GildedRaven_StoneAtlas_3",
     "GildedRaven_StoneAtlas_4",
-    "GildedRaven_StoneAtlas_5",
-    "GildedRaven_StoneAtlas_6"
+    "GildedRaven_StoneAtlas_5"
    ]
   },
   {
@@ -90,22 +89,40 @@
    "min": [
     -1.975,
     -1.436,
-    -62.836
+    -62.36
    ],
    "max": [
-    74.941,
-    64.571,
+    67.617,
+    59.22,
     2.553
    ],
-   "mb": 6.94,
+   "mb": 7.16,
    "meshes": [
+    "GildedRaven_StoneAtlas_6",
     "GildedRaven_StoneAtlas_7",
     "GildedRaven_StoneAtlas_8",
     "GildedRaven_StoneAtlas_9",
     "GildedRaven_Timber",
     "GildedRaven_Wax",
     "GildedRaven_WindowDark",
-    "GildedRaven_WindowGlow",
+    "GildedRaven_WindowDarkMatte",
+    "GildedRaven_WindowGlow"
+   ]
+  },
+  {
+   "file": "gildedraven_04.glb",
+   "min": [
+    3.8,
+    -0.058,
+    -56.436
+   ],
+   "max": [
+    60.1,
+    19.71,
+    -3.47
+   ],
+   "mb": 1.02,
+   "meshes": [
     "GildedRaven_Wood"
    ]
   }
@@ -3311,39 +3328,9 @@
   },
   {
    "pos": [
-    14.0,
-    35.267,
-    -46.15
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 12,
-   "brightness": 0.7,
-   "kind": "win"
-  },
-  {
-   "pos": [
-    14.0,
-    34.887,
-    -49.8
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 8,
-   "brightness": 0.4,
-   "kind": "spill"
-  },
-  {
-   "pos": [
     32.0,
-    35.267,
-    -46.15
+    35.017,
+    -45.95
    ],
    "color": [
     255,
@@ -3351,13 +3338,13 @@
     76
    ],
    "range": 12,
-   "brightness": 0.7,
+   "brightness": 0.24499999999999997,
    "kind": "win"
   },
   {
    "pos": [
     32.0,
-    34.887,
+    34.627,
     -49.8
    ],
    "color": [
@@ -3366,97 +3353,7 @@
     76
    ],
    "range": 8,
-   "brightness": 0.4,
-   "kind": "spill"
-  },
-  {
-   "pos": [
-    50.0,
-    35.267,
-    -46.15
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 12,
-   "brightness": 0.7,
-   "kind": "win"
-  },
-  {
-   "pos": [
-    50.0,
-    34.887,
-    -49.8
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 8,
-   "brightness": 0.4,
-   "kind": "spill"
-  },
-  {
-   "pos": [
-    20.0,
-    35.267,
-    -5.85
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 12,
-   "brightness": 0.7,
-   "kind": "win"
-  },
-  {
-   "pos": [
-    20.0,
-    34.887,
-    -2.2
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 8,
-   "brightness": 0.4,
-   "kind": "spill"
-  },
-  {
-   "pos": [
-    44.0,
-    35.267,
-    -5.85
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 12,
-   "brightness": 0.7,
-   "kind": "win"
-  },
-  {
-   "pos": [
-    44.0,
-    34.887,
-    -2.2
-   ],
-   "color": [
-    255,
-    158,
-    76
-   ],
-   "range": 8,
-   "brightness": 0.4,
+   "brightness": 0.13999999999999999,
    "kind": "spill"
   },
   {
