@@ -816,7 +816,13 @@ function Run:clear()
 	task.delay(Config.ReturnDelay, function()
 		for player in self.members do
 			if player.Parent then
-				PortalService.Send(player, Config.ReturnPortal)
+				if PortalService.Send(player, Config.ReturnPortal) then
+					-- leave the run at the move (screen black), not on the next check() up to CheckEvery after arriving,
+					-- so the client's grade swaps back to the village unseen
+					task.delay(PortalConfig.FadeOut, function()
+						self:leave(player, "Home")
+					end)
+				end
 				if self.kitName == TutorialConfig.Kit then
 					TutorialService.Advance(player, "Crypt") -- back in the village: the tutorial's reward lands there
 				end
