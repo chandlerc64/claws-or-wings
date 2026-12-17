@@ -262,6 +262,12 @@ def fit():
             for bone, piece in split_by_bone(ob).items():
                 remap(piece, bone, hulls, parts, set_name, src)
                 report.setdefault(set_name, {})[piece.name] = {"part": bone, "tris": sum(len(f.vertices) - 2 for f in piece.data.polygons), "from": src}
+    # Ironbound helm face pass on the fitted shape: T visor cut to a black backer, riveted brow band, keel
+    if "IB_Helm" in bpy.data.objects:
+        sys.path.insert(0, HERE)
+        import helm_detail
+        hd = helm_detail.apply(bpy.data.objects["IB_Helm"])
+        report.setdefault("Ironbound", {}).setdefault("IB_Helm", {}).update(tris=hd["tris1"], helm_detail=True)
     # drop the custom body, its rig and the raid-boss extras (they stay in the souls file)
     for name in ("Body", "R15"):
         bpy.data.objects.remove(bpy.data.objects[name])

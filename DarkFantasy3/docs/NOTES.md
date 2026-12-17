@@ -1683,3 +1683,9 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   speaker's content box (42..221 x 42..214). Preview of all three at 48 px: `art/ui/settings_icons/preview_48.png`.
 - TODO (Atlas): upload both as Chandler, set `IconPicksConfig.SettingsCamera.Id` / `SettingsMusic.Id`.
 - Gotcha: Pillow fits change the outline width. The script renders twice, so the outline lands on 6 px after the fit.
+## Session 22p (2026-12-17): Ironbound helm detail pass (Forge, branch `forge/ironbound-helm`)
+
+- `art/armor/blocky/helm_detail.py` gives `IB_Helm` a real visor slit, a T breath slot, a black matte backer (no glow), a riveted brow band, a sill and a crown keel. It is called from `fit_blocky.py fit`. Details are in `art/armor/blocky/README.md` "Helm detail".
+- Only `export/Ironbound/Ironbound_Head_1.glb` changed (`parts.json` tris 18629 -> 19003). GLB c/s are unchanged (-0.002,-0.4732,-0.0939 / 1.9765,2.7787,1.8443), so `outfit_data` needs no edit.
+- Render: `art/armor/blocky/renders/IronboundHelm_before_after.png` (close 3/4 + waist-up, with 150 px insets).
+- **TODO Atlas**: re-upload `Ironbound_Head_1.glb`, swap its id in `roblox_ids.json` / the outfit, and check posErr ≤ 1e-4. After that, the waist-up Ironbound icon can come back.

@@ -4,7 +4,7 @@
  "meshes": {
   "Ironbound_Head_1": {
    "part": "Head",
-   "tris": 18629,
+   "tris": 19003,
    "pieces": [
     "IB_Helm",
     "IB_ArmingSuit_Head"
