@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local PortalConfig = require(ReplicatedStorage.Shared.Config.PortalConfig)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
+local ClientState = require(script.Parent.Parent.State.ClientState)
 
 local PortalController = {}
 
@@ -21,6 +22,7 @@ end
 
 function PortalController.Start()
 	Net.Get("PortalEvent"):Connect(function(payload)
+		ClientState.Emit("PortalPhase", payload) -- LightingController times the grade swap to the black
 		if payload.Phase == "Out" then
 			fadeTo(0, PortalConfig.FadeOut)
 		elseif payload.Phase == "In" then
