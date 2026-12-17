@@ -1662,3 +1662,10 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
 - Gotchas: in a playtest the client owns its character, so a server `PivotTo` can be undone; pivot the local character from the client for staging. Stage clones: check facing in world coords, not with `cf * CFrame.new(..)` guesses. `python -I` can't see Pillow (user site-packages); use plain python for my own screenshots.
 - Settings test briefly changed Chandler's real save (SoundVolume 0); restored and re-verified `First/1/1`.
 - **Left**: Forge's tavern keg (`forge/tavern-keg` 3926691) needs gildedraven_00/_04 re-uploaded and swapped in; Codex review not done (tool broken); 2-player and audio checks by hand; Rook's Results-after-banner and phone layout untested in the DF3 place; publish itself.
+
+## Session 22n (2026-12-17): tavern keg fix live (Atlas, run 872), place v94
+
+- Forge's keg fix (`forge/tavern-keg` 3926691) is now in the place. I took only that commit's art onto relay/872; the forge branch is far behind main, and its NOTES.md would have overwritten ours, so ours was kept.
+- `gildedraven_00` / `_04` went through `glb_zero_metal.py` and were uploaded as Chandler: **115550915713334** / **104423627710841**, both Approved. `village_assets.json` updated.
+- Swap: inserted, fitted to the tavern frame (origin 8,7,152; err 0.0005 / 0.0004; bbox equal to the old parts), then copied each old MeshPart's Material, Color, CastShadow, collision and SA alpha onto its new twin by name. Only `GildedRaven_Gold` changed shape (the taps are gone). The old `gr_00` / `gr_04` are in `ServerStorage.DF3_RemovedKeg` for rollback.
+- Checked in a playtest: the room-side keg head is plain wood, with no "face" (`docs/shots/run872/01_keg_fixed_in_place.jpg`).
