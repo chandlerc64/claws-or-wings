@@ -21,6 +21,7 @@ import gothic as GS
 GS.register(hm, os.path.join(HERE, "..", "gothic", "textures"))
 import nightrender as NR
 hm.EMIT["FlameCard"] = 0.55
+hm.EMIT["LampGlass"] = 0.7          # render-only: keeps lantern glass orange, not blown white
 from kit import M
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -392,11 +393,13 @@ def herb_bundles(A, L=10.0, z=11.0, seed=1):
     A.box("Timber", (0, 0, z), (L, 0.3, 0.3), bev=0.04, grain=(1, 0, 0))
     x = -L / 2 + 0.6
     while x < L / 2 - 0.5:
-        drop = rnd.uniform(0.5, 1.2)
+        drop = rnd.uniform(0.3, 0.8)
         A.tube("Cloth", [(x, 0, z), (x, 0, z - drop)], 0.025, segs=4)
-        A.lathe(rnd.choice(("Cloth", "Moss", "Moss")), [(0.08, 0), (0.32, -0.6), (0.36, -1.4), (0.1, -1.7)], segs=7,
-                center=(x, 0, z - drop), cap_top=True)
-        x += rnd.uniform(0.6, 1.0)
+        k = rnd.uniform(0.75, 1.1)
+        A.lathe("Bark" if rnd.random() < 0.35 else "Moss", [(0.05, 0), (0.15 * k, -0.25), (0.2 * k, -0.6 * k), (0.17 * k, -0.85 * k), (0.06, -1.0 * k)],
+                segs=9, center=(x, 0, z - drop), rot=(rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), rnd.uniform(0, 3)), cap_top=True)
+        A.tube("Cloth", [(x - 0.12, 0, z - drop - 0.05), (x + 0.12, 0, z - drop - 0.05)], 0.04, segs=4)
+        x += rnd.uniform(0.45, 0.8)
 
 
 def cauldron(A, seed=1):
@@ -484,7 +487,363 @@ def smithy(A):
     return dict(eave=H, ridge=round(H + rz, 2), inside=[LX - 2 * T, LY - 2 * T])
 
 
-BUILDERS = {"Smithy": smithy}
+def ext_shot(H, d=None, lens=22):
+    d = d or max(LX, LY) * 0.75 + 6
+    SHOTS["ext"] = ((LX + d * 0.75, LY + d, 5.5), (LX / 2, LY / 2 + 1.5, H * 0.55), lens)
+
+
+def shop_counter(A, L=12.0, seed=1):
+    """a panelled oak shop counter (origin centre foot, customer side toward +Y), with the apothecary's things on it:
+    brass scales, a mortar and pestle, stoppered bottles, a ledger and two candles."""
+    rnd = random.Random(seed)
+    h, dep = 3.6, 2.0
+    A.box("DoorPlanks", (0, 0, h / 2 - 0.1), (L, dep - 0.3, h - 0.2), bev=0.05, grain=(0, 0, 1))
+    A.box("Wood", (0, 0, h - 0.1), (L + 0.4, dep + 0.2, 0.28), bev=0.07, grain=(1, 0, 0))
+    for x in [(-L / 2 + 0.2) + i * (L - 0.4) / 4 for i in range(5)]:
+        A.box("Timber", (x, dep / 2 - 0.1, h / 2 - 0.1), (0.4, 0.25, h - 0.3), bev=0.05, grain=(0, 0, 1))
+    A.box("Timber", (0, dep / 2 - 0.1, 0.25), (L, 0.3, 0.5), bev=0.05, grain=(1, 0, 0))
+    z = h + 0.04
+    # scales
+    A.lathe("Iron", [(0.4, 0), (0.15, 0.15), (0.08, 0.2), (0.06, 1.7)], segs=10, center=(-L / 2 + 1.6, 0.1, z))
+    A.box("Iron", (-L / 2 + 1.6, 0.1, z + 1.75), (1.8, 0.08, 0.08), bev=0.02)
+    for sx in (-1, 1):
+        A.tube("Iron", [(-L / 2 + 1.6 + sx * 0.85, 0.1, z + 1.75), (-L / 2 + 1.6 + sx * 0.85, 0.1, z + 0.85)], 0.02, segs=4)
+        A.lathe("Gold", [(0.0, 0), (0.38, 0.06), (0.42, 0.16)], segs=12, center=(-L / 2 + 1.6 + sx * 0.85, 0.1, z + 0.72), cap_top=False)
+    # mortar + pestle
+    A.lathe("StoneAtlas", [(0.35, 0), (0.45, 0.1), (0.48, 0.5), (0.38, 0.55)], segs=12, center=(-1.0, -0.2, z), cap_top=False)
+    A.tube("Wood", [(-1.0, -0.2, z + 0.25), (-0.8, -0.05, z + 1.1)], 0.07, segs=6)
+    # ledger
+    A.box("Cloth", (1.2, 0.0, z + 0.08), (1.4, 1.0, 0.16), rot=(0, 0, 0.12), bev=0.03)
+    A.box("Plaster", (1.2, 0.0, z + 0.17), (1.3, 0.9, 0.03), rot=(0, 0, 0.12), bev=0.0)
+    for i in range(5):
+        x = 2.4 + i * 0.55; r = rnd.uniform(0.15, 0.24); hh = rnd.uniform(0.5, 0.9)
+        mat = "MagicGlow" if i == 2 else "BottleGlass"
+        A.lathe("BottleGlass", [(r, 0), (r, hh * 0.7), (r * 0.45, hh * 0.85), (r * 0.4, hh)], segs=10, center=(x, -0.3, z))
+        if mat == "MagicGlow":
+            A.lathe("MagicGlow", [(r * 0.85, 0), (r * 0.85, hh * 0.5)], segs=10, center=(x, -0.3, z + 0.03))
+        A.lathe("Wood", [(r * 0.42, 0), (r * 0.42, 0.14)], segs=6, center=(x, -0.3, z + hh))
+    props.candle(A, -L / 2 + 3.2, -0.4, z, rnd, power=55)
+    props.candle(A, L / 2 - 0.8, -0.3, z, rnd, power=55)
+    A.collider((0, 0, h / 2), (L + 0.4, dep + 0.2, h))
+
+
+def upper_timber(A, z0, H2, T2, ops, seed):
+    """a timber-framed upper storey on the stone ground storey, windows in its openings."""
+    for i, (nm, p0, d, L) in enumerate(side_walls(LX, LY, T2)):
+        wops = ops.get(nm, [])
+        A.push(M((0, 0, z0)) @ wall_xf(p0, d))
+        kit.timber_storey(A, L, H2, T=T2, openings=wops, seed=seed + i)
+        for o in wops:
+            kit.window(A, o, T2, seed=seed + 20 + i * 7 + int(o["x"]), depth_in=T2 * 0.55, glow=o.get("glow", 0.0))
+        A.pop()
+
+
+def ceiling(A, T, z, step=4.0):
+    A.box("Planks", (LX / 2, LY / 2, z + 0.2), (LX - 2 * T + 0.2, LY - 2 * T + 0.2, 0.4), bev=0.0, grain=(1, 0, 0), front_axis="z")
+    x = T + step / 2
+    while x < LX - T:
+        A.box("Timber", (x, LY / 2, z - 0.4), (0.9, LY - 2 * T + 0.2, 1.1), bev=0.08, grain=(0, 1, 0))
+        x += step
+
+
+def hanging_sign(A, sx, sy, z, seed=1, glow_bottle=False):
+    """an iron bracket off the front wall with a hanging plank board (bottle silhouette for the apothecary)."""
+    A.box("Iron", (sx, sy + 1.6, z + 1.4), (0.18, 3.4, 0.18), bev=0.03, grain=(0, 1, 0))
+    A.tube("Iron", [(sx, sy + 0.2, z - 0.2), (sx, sy + 1.4, z + 0.8), (sx, sy + 2.6, z + 1.35)], 0.06, segs=6)
+    for yy in (sy + 1.2, sy + 2.9):
+        A.tube("Iron", [(sx, yy, z + 1.35), (sx, yy, z + 0.6)], 0.03, segs=4)
+    A.box("DoorPlanks", (sx, sy + 2.05, z - 0.3), (0.2, 2.4, 1.8), bev=0.05, grain=(0, 1, 0))
+    if glow_bottle:
+        for s in (-1, 1):
+            A.lathe("BottleGlass", [(0.38, 0), (0.42, 0.5), (0.18, 0.75), (0.14, 1.0)], segs=10, center=(sx + s * 0.16, sy + 2.05, z - 0.95), rot=(0, 0, 0))
+            A.lathe("MagicGlow", [(0.33, 0), (0.36, 0.35)], segs=10, center=(sx + s * 0.16, sy + 2.05, z - 0.9))
+
+
+def apothecary(A):
+    """Apothecary: 32 x 26, a stone shop storey (10) under a timber-framed upper storey (7), terracotta roof.  Enterable:
+    an iron-strapped front door that starts open (outward, like the tavern's), a counter across the shop with scales,
+    mortar and pestle and bottles, floor-to-ceiling shelving of jars on the back and side walls, herbs drying from a
+    pole, a cauldron with a violet tincture in the corner."""
+    T, H1, H2, T2, PITCH = 2.0, 10.0, 7.0, 1.2, 52.0
+    L = LX - T
+    door = dict(x=(L - 4.6) / 2, w=4.6, z=0.0, h=8.2, arch=True, door=True, threshold=True)
+    win = lambda x, g=0.0, w=3.6: dict(x=x, w=w, z=2.6, h=5.4, arch=True, sill=True, glow=g)
+    ops = {"N": [win(3.4, 1.0, 4.4), door, win(L - 3.4 - 4.4, 1.0, 4.4)],
+           "S": [win(6.0), win(L - 9.6)],
+           "E": [win((LY - T) / 2 - 1.8, 0.5)],
+           "W": [win((LY - T) / 2 - 1.8)]}
+    stone_shell(A, T, H1, ops, inner="plaster", seed=600, goth=dict(plinth=True, strings=(), cornice=True))
+    sq = lambda x, g=0.0: dict(x=x, w=3.0, z=1.9, h=3.4, arch=False, sill=True, glow=g)
+    L2 = LX - T2
+    upper_timber(A, H1, H2, T2, {"N": [sq(4.0, 0.55), sq(L2 / 2 - 1.5), sq(L2 - 7.0, 0.5)],
+                                 "S": [sq(5.0), sq(L2 - 8.0)], "E": [sq((LY - T2) / 2 - 1.5)], "W": [sq((LY - T2) / 2 - 1.5, 0.4)]}, 640)
+    footing(A, T, seed=601)
+    plank_floor(A, T, seed=602)
+    A.collider((LX / 2, LY / 2, -0.5), (LX, LY, 1.0))
+    ceiling(A, T, H1)
+    rz = roof_and_gables(A, T2, H1 + H2, PITCH, mat="TerracottaAtlas", seed=610, gable_window=True, glow=0.35, trusses=False,
+                         chimney_at=(LX * 0.78, T + 1.9))
+    dx0, dx1 = front_x(door)
+    swing_door("FrontDoor", wall_xf((LX, LY), (-1, 0)), door["x"], door["w"], door["h"], True, T * 0.55, 621, "left", -78.0, True)
+    doorway("Front door (onto the square)", dx0, dx1, 0.0, LY + 2.0, LY - T - 2.0)
+    # inside: counter across the shop, shelves behind and on the sides
+    cy = T + 7.5
+    put(A, shop_counter, (LX / 2 + 2.0, cy, 0.0), L=12.0, seed=630)
+    put(A, shelf_unit, (LX / 2 - 6.0, T, 0.0), rz=math.pi, L=8.0, H=9.0, seed=631)
+    put(A, shelf_unit, (LX / 2 + 6.0, T, 0.0), rz=math.pi, L=8.0, H=9.0, seed=632)
+    put(A, shelf_unit, (T, LY / 2 + 1.0, 0.0), rz=math.pi / 2, L=7.0, H=9.0, seed=633)
+    put(A, shelf_unit, (LX - T, LY / 2 + 5.5, 0.0), rz=-math.pi / 2, L=5.0, H=9.0, seed=634)
+    put(A, herb_bundles, (LX / 2 + 2.0, cy - 1.6, 0.0), L=12.0, z=9.0, seed=635)          # over the counter
+    put(A, herb_bundles, (T + 1.6, LY / 2 + 1.0, 0.0), rz=math.pi / 2, L=8.0, z=9.0, seed=636)
+    put(A, cauldron, (T + 3.0, LY - T - 3.2, 0.0), seed=637)
+    for (x, y, s) in ((LX - T - 1.8, LY - T - 1.8, 1), (LX - T - 1.8, LY - T - 4.4, 2)):
+        put(A, props.barrel, (x, y, 0.0), seed=640 + s, r=1.05, h=2.7)
+        A.collider((x, y, 1.35), (2.2, 2.2, 2.7))
+    props.crate(A, 2.2, 645, LX - T - 1.6, T + 1.6, 0.0, 0.15); A.collider((LX - T - 1.6, T + 1.6, 1.1), (2.4, 2.4, 2.2), 0.15)
+    hanging_lantern(A, LX * 0.32, LY * 0.6, H1 - 0.2, 3.0, power=150)
+    hanging_lantern(A, LX * 0.7, cy + 1.0, H1 - 0.2, 3.0, power=150)
+    A.light((LX / 2, LY - 1.0, 4.5), colour=(1.0, 0.55, 0.25), power=800, radius=0.8, roblox_range=14, brightness=0.6, kind="spill")
+    A.push(M((dx1 + 1.4, LY, 0.0), rz=math.pi)); GS.lantern_bracket(A, seed=650, mount=7.8); A.pop()
+    A.light((dx1 + 1.4, LY + 1.0, 7.0), colour=(1.0, 0.58, 0.28), power=260, radius=0.3, roblox_range=12, brightness=0.8, kind="spill")
+    hanging_sign(A, dx0 - 1.6, LY, 9.0, glow_bottle=True)
+    path_probe("Door to the counter (shop floor)", LX / 2 - 2.0, LX / 2 + 2.0, cy + 1.4, LY - T - 0.5)
+    path_probe("Round the counter's west end to the shelves", LX / 2 - 8.0, LX / 2 - 4.2, T + 1.6, cy + 3.0)
+    ext_shot(H1 + H2)
+    SHOTS["int_counter"] = ((LX / 2 - 2.0, LY - T - 1.2, 5.6), (LX / 2 + 1.0, T + 2.0, 4.0), 18)
+    return dict(eave=H1 + H2, ridge=round(H1 + H2 + rz, 2), inside=[LX - 2 * T, LY - 2 * T])
+
+
+HOUSE_V = {"House1": dict(seed=700, upper="timber", roof="SlateAtlas", door_x=0.3, glow=(0.9, 0.0, 0.5)),
+           "House2": dict(seed=720, upper="stone", roof="TerracottaAtlas", door_x=0.62, glow=(0.0, 0.9, 0.0)),
+           "House3": dict(seed=740, upper="stone", roof="SlateAtlas", door_x=0.4, glow=(0.9, 0.0, 0.0)),
+           "House4": dict(seed=760, upper="timber", roof="TerracottaAtlas", door_x=0.55, glow=(0.0, 0.9, 0.45))}
+
+
+def house(A):
+    """A village house (exterior; the door is shut): coursed stone ground storey, a timber-framed or stone upper storey,
+    slate or terracotta roof, chimney, lit or dark windows, a bench / barrel / wood by the door."""
+    V = HOUSE_V[NAME]; s = V["seed"]; rnd = random.Random(s)
+    T, H1, H2, T2, PITCH = 2.0, 9.0, 7.0, 1.2, 50.0 + rnd.uniform(-2, 4)
+    L = LX - T
+    dw = 4.2
+    door = dict(x=L * V["door_x"] - dw / 2, w=dw, z=0.0, h=7.6, arch=True, door=True, threshold=True)
+    g = V["glow"]
+    win = lambda x, gl=0.0: dict(x=x, w=3.0, z=2.8, h=4.6, arch=True, sill=True, glow=gl)
+    cand = [x / 2.0 for x in range(5, int((L - 5.6) * 2) + 1)]
+    free = [x for x in cand if x + 3.0 + 1.6 < door["x"] or x - 1.6 > door["x"] + dw]
+    others = sorted({min(free), max(free)})
+    assert len(others) == 2 and others[1] - others[0] > 5.0, others
+    ops = {"N": [door] + [win(x, g[k]) for k, x in enumerate(others)], "S": [win(L / 2 - 1.5)],
+           "E": [win((LY - T) / 2 - 1.5)], "W": [win((LY - T) / 2 - 1.5, g[2] * 0.6)]}
+    if V["upper"] == "stone":
+        upw = lambda x, gl=0.0: dict(x=x, w=2.8, z=H1 + 1.4, h=4.2, arch=True, sill=True, glow=gl)
+        ops["N"] = ops["N"] + [upw(3.2, g[1]), upw(L - 6.0, g[0] * 0.8)]
+        ops["S"] = ops["S"] + [upw(L / 2 - 1.4)]
+        stone_shell(A, T, H1 + H2, ops, inner=None, seed=s, goth=dict(plinth=True, strings=(H1,), cornice=True))
+        Tr = T
+    else:
+        stone_shell(A, T, H1, ops, inner=None, seed=s, goth=dict(plinth=True, strings=(), cornice=True))
+        sq = lambda x, gl=0.0: dict(x=x, w=2.8, z=1.8, h=3.2, arch=False, sill=True, glow=gl)
+        L2 = LX - T2
+        upper_timber(A, H1, H2, T2, {"N": [sq(3.2, g[1]), sq(L2 - 6.0, g[0] * 0.8)], "S": [sq(L2 / 2 - 1.4)],
+                                     "E": [sq((LY - T2) / 2 - 1.4)], "W": [sq((LY - T2) / 2 - 1.4)]}, s + 30)
+        Tr = T2
+    footing(A, T, seed=s + 1)
+    A.box("Dirt", (LX / 2, LY / 2, -0.3), (LX - 2 * T + 0.2, LY - 2 * T + 0.2, 0.6), front_axis="z")
+    rz = roof_and_gables(A, Tr, H1 + H2, PITCH, mat=V["roof"], seed=s + 10, gable_window=True, glow=0.3 if g[0] else 0.0,
+                         trusses=False, chimney_at=(LX * (0.22 if V["door_x"] > 0.5 else 0.78), LY - T - 1.9))
+    # the shut door (in the main mesh) + its collider
+    A.push(wall_xf((LX, LY), (-1, 0)))
+    kit.door_leaf(A, door["x"], dw, 0.0, door["h"], arch=True, y=T * 0.55, seed=s + 5)
+    A.collider((door["x"] + dw / 2, T * 0.55 + 0.16, door["h"] / 2), (dw, 0.5, door["h"]))
+    A.pop()
+    dx0, dx1 = front_x(door)
+    path_probe("Approach to the (shut) front door", (dx0 + dx1) / 2 - 2.0, (dx0 + dx1) / 2 + 2.0, LY + 0.4, LY + 4.4)
+    # outside dressing: a bench or a wood pile and a barrel by the door
+    side = 1 if dx1 + 6.0 < LX else -1
+    bx = dx1 + 3.4 if side > 0 else dx0 - 3.4
+    if rnd.random() < 0.5:
+        put(A, props.bench, (bx, LY + 1.4, 0.0), L=4.0, seed=s + 6)
+        A.collider((bx, LY + 1.4, 1.0), (4.2, 1.4, 2.0))
+    else:
+        for k in range(9):                               # stacked firewood
+            r = 0.32
+            A.lathe("Bark", [(r, 0), (r, 3.2)], segs=8, center=(bx - 1.2 + (k % 3) * 0.75, LY + 0.9 + (k // 3) * 0.0, 0.35 + (k // 3) * 0.62),
+                    rot=(math.pi / 2, 0, 0))
+        A.collider((bx, LY + 2.5, 1.0), (2.6, 3.4, 2.0))
+    bx2 = dx0 - 1.8 if side > 0 else dx1 + 1.8
+    put(A, props.barrel, (bx2, LY + 1.4, 0.0), seed=s + 7, r=1.0, h=2.6)
+    A.collider((bx2, LY + 1.4, 1.3), (2.1, 2.1, 2.6))
+    for k, lx in enumerate((dx0 - 1.3, dx1 + 1.3)):            # iron lanterns either side of the door: the warm practicals
+        A.push(M((lx, LY, 0.0), rz=math.pi)); GS.lantern_bracket(A, seed=s + 8 + k, mount=7.4); A.pop()
+        A.light((lx, LY + 1.0, 6.6), colour=(1.0, 0.58, 0.28), power=300, radius=0.3, roblox_range=12, brightness=0.8, kind="spill")
+    A.light(((dx0 + dx1) / 2, LY + 1.6, 5.0), colour=(1.0, 0.55, 0.25), power=120, radius=0.6, roblox_range=0, brightness=0, kind="spill")
+    ext_shot(H1 + H2)
+    return dict(eave=H1 + H2, ridge=round(H1 + H2 + rz, 2), upper=V["upper"], roof=V["roof"])
+
+
+def wall_run(A, p0, d, segs, T, seed):
+    """consecutive pieces along one wall line: ('wall', L, H, ops) | ('ruin', L, H) | ('gap', L)."""
+    x = 0.0
+    for k, sg in enumerate(segs):
+        A.push(wall_xf((p0[0] + d[0] * x, p0[1] + d[1] * x), d))
+        if sg[0] == "wall":
+            kit.stone_wall(A, sg[1], sg[2], T, sg[3], inner="stone", seed=seed + k, ends=(k == 0, False), plinth=True,
+                           strings=(6.5,) if sg[2] > 8 else ())
+        elif sg[0] == "ruin":
+            GS.ruin_wall_end(A, seed=seed + k, L=sg[1], T=T, H=sg[2])
+        elif sg[0] == "rubble":
+            GS.rubble_pile(A, seed=seed + k, r=sg[1] * 0.55, cx=sg[1] / 2, cy=T / 2)
+        A.pop()
+        x += sg[1]
+
+
+def chapel_ruin(A):
+    """Chapel ruin: a roofless gothic nave (26 x 48, walls 3 thick) - the west front still stands to its gable with an
+    empty lancet doorway, the side walls break down in ragged steps to rubble, square piers of the lost arcade stand
+    at different heights, an altar with candles at the east end; a graveyard with leaning stones and an iron fence
+    on the north side (local x 28..40)."""
+    T, H, NX = 3.0, 15.0, 26.0
+    lan = lambda x, w=3.4, h=8.0, z=4.0: dict(x=x, w=w, z=z, h=h, arch=True, empty=True, sill=True)
+    # back (east) wall, full height, a big empty east window
+    wall_run(A, (0, 0), (1, 0), [("wall", NX - T, H, [lan((NX - T) / 2 - 3.0, 6.0, 9.5, 3.5)])], T, 800)
+    # side walls (E side = +x at x=NX, W side x=0), broken
+    wall_run(A, (NX, 0), (0, 1), [("wall", 18.0, H, [lan(4.0), lan(12.0)]), ("ruin", 12.0, H), ("rubble", 8.0),
+                                  ("wall", 48.0 - T - 38.0, 4.5, [])], T, 810)
+    door = dict(x=(NX - T) / 2 - 3.0, w=6.0, z=0.0, h=12.0, arch=True, door=True, threshold=True)
+    wall_run(A, (NX, 48.0), (-1, 0), [("wall", NX - T, H, [door])], T, 820)
+    wall_run(A, (0, 48.0), (0, -1), [("wall", 10.0, H, [lan(3.5)]), ("ruin", 11.0, H - 1.0), ("rubble", 6.0),
+                                     ("wall", 48.0 - T - 27.0, 9.0, [lan(8.0, 3.0, 4.5, 2.2)])], T, 830)
+    # the west gable over the door, still standing
+    A.push(wall_xf((NX, 48.0), (-1, 0)))
+    kit.gable_stone(A, NX - T, H, H + 11.0, T=T, window_o=dict(x=(NX - T) / 2 - 1.4, w=2.8, z=H + 2.0, h=5.0, arch=True), seed=840, glow=0.0)
+    A.pop()
+    dx0, dx1 = NX - door["x"] - door["w"], NX - door["x"]
+    doorway("West door (empty lancet)", dx0, dx1, 0.0, 48.0 + 2.0, 48.0 - T - 2.0)
+    # floor: broken flags on dirt
+    rnd = random.Random(850)
+    A.box("Dirt", (NX / 2, 24.0, -0.3), (NX - 2 * T + 0.2, 48.0 - 2 * T + 0.2, 0.6), front_axis="z")
+    y = T + 0.1
+    while y < 48.0 - T - 0.5:
+        rh = rnd.uniform(2.4, 3.6); x = T + 0.1
+        while x < NX - T - 0.5:
+            rw = min(rnd.uniform(2.6, 4.4), NX - T - x)
+            if rnd.random() > 0.22:
+                A.box("StoneAtlas", (x + rw / 2, y + rh / 2, -0.1 + rnd.uniform(-0.06, 0.04)), (rw - 0.16, min(rh, 48 - T - y) - 0.16, 0.26),
+                      rot=(rnd.uniform(-0.02, 0.02), rnd.uniform(-0.02, 0.02), rnd.uniform(-0.03, 0.03)), bev=0.08, cell=rnd.randrange(12), front_axis="z")
+            x += rw
+        y += rh
+    A.collider((NX / 2, 24.0, -0.5), (NX, 48.0, 1.0))
+    # arcade piers (square, stepped plinth), broken at different heights
+    hs = [11.0, 4.0, 8.5, 2.2, 12.5, 6.0, 1.4, 9.5]
+    k = 0
+    for px in (7.5, NX - 7.5):
+        for py in (12.0, 20.0, 28.0, 36.0):
+            h = hs[k]; k += 1
+            GS.worn_block(A, rnd, (px, py, 0.5), (3.4, 3.4, 1.0), round_=0.2, cell=rnd.randrange(12))
+            z = 1.0
+            while z < h - 0.2:
+                ch = min(rnd.uniform(1.3, 1.9), h - z)
+                GS.worn_block(A, rnd, (px, py, z + ch / 2), (2.6, 2.6, ch), yaw=rnd.uniform(-0.04, 0.04), round_=0.22, cell=rnd.randrange(12))
+                z += ch
+            A.collider((px, py, h / 2), (3.4, 3.4, h))
+            if h < 5:
+                GS.rubble_pile(A, seed=860 + k, r=2.6, cx=px + rnd.uniform(-1.5, 1.5), cy=py + rnd.uniform(-1.5, 1.5), n=18)
+    # altar at the east end, candles
+    GS.worn_block(A, rnd, (NX / 2, T + 4.0, 0.5), (8.0, 4.0, 1.0), round_=0.2, cell=3)
+    GS.worn_block(A, rnd, (NX / 2, T + 4.0, 2.2), (6.0, 2.6, 2.4), round_=0.25, cell=5)
+    GS.worn_block(A, rnd, (NX / 2, T + 4.0, 3.65), (6.8, 3.0, 0.5), round_=0.15, cell=7)
+    A.collider((NX / 2, T + 4.0, 1.95), (8.0, 4.0, 3.9))
+    for i, x in enumerate((NX / 2 - 2.4, NX / 2 - 1.6, NX / 2 + 1.9, NX / 2 + 2.6)):
+        props.candle(A, x, T + 4.0 + (0.4 if i % 2 else -0.3), 3.9, rnd, holder=False, light=(i % 2 == 0), power=70)
+    GS.rubble_pile(A, seed=870, r=4.0, cx=NX - T - 4.0, cy=30.0, n=40)
+    GS.rubble_pile(A, seed=871, r=3.0, cx=T + 2.6, cy=19.0, n=26)
+    path_probe("Nave aisle, west door to the altar", NX / 2 - 2.0, NX / 2 + 2.0, T + 6.6, 48.0 - T - 0.5)
+    # graveyard: x 28..40
+    gx = [30.5, 34.0, 37.5]
+    for j, gy in enumerate(range(4, 46, 6)):
+        for i, x in enumerate(gx):
+            if (i + j) % 4 == 3:
+                continue
+            gravestone(A, rnd, x + rnd.uniform(-0.5, 0.5), gy + rnd.uniform(-0.6, 0.6), kind=(i + j) % 3 == 0)
+    for y0 in (0.6, 26.0):
+        A.push(M((39.6, y0, 0.0), rz=math.pi / 2)); GS.fence_iron(A, L=21.0 if y0 < 1 else 21.4, seed=880 + int(y0)); A.pop()
+    path_probe("Graveyard path (between the rows)", 31.9, 32.0 + 0.1, 1.0, 46.0) if False else None
+    path_probe("Graveyard path (between the stones)", 32.0 - 2.0 + 0.2, 32.0 + 0.2, 6.6, 9.4)
+    A.light((NX / 2, T + 6.0, 5.0), colour=(1.0, 0.55, 0.25), power=120, radius=0.8, roblox_range=0, brightness=0, kind="int")
+    for k, xx in enumerate((dx0 - 1.6, dx1 + 1.6)):                 # iron lanterns either side of the west door
+        A.push(M((xx, 48.0, 0.0), rz=math.pi)); GS.lantern_bracket(A, seed=890 + k, mount=8.0); A.pop()
+        A.light((xx, 48.0 + 1.0, 7.1), colour=(1.0, 0.58, 0.28), power=260, radius=0.3, roblox_range=12, brightness=0.8, kind="spill")
+    for (gx_, gy_) in ((30.5, 16.0), (34.0, 28.0), (37.5, 40.0)):    # grave candles in the graveyard
+        props.candle(A, gx_ + 0.9, gy_ - 0.9, 0.0, rnd, holder=False, light=True, power=60)
+    ext_shot(H, d=46, lens=20)
+    SHOTS["ext"] = ((LX + 24, 48.0 + 20, 16.0), (NX / 2 + 4, 22.0, 3.0), 20)
+    SHOTS["nave"] = ((NX / 2 + 2.0, 48.0 - T - 2.0, 5.5), (NX / 2, T + 4.0, 3.5), 18)
+    return dict(walls_max=H, gable_top=H + 11.0, nave=[NX, 48.0], graveyard_x=[28, 40])
+
+
+def well(A):
+    """the village well: a coursed stone drum, a timber winch frame with a little slate roof, rope, bucket."""
+    rnd = random.Random(900)
+    cx, cy, R = LX / 2, LY / 2, 3.1
+    n = 14
+    for c in range(3):
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5 * (c % 2)) / n
+            GS.worn_block(A, rnd, (cx + math.cos(a) * R, cy + math.sin(a) * R, 0.45 + c * 0.9), (1.5, 0.9, 0.86), yaw=a + math.pi / 2,
+                          round_=0.18, cell=rnd.randrange(12))
+    for i in range(n):                                   # coping
+        a = 2 * math.pi * (i + 0.25) / n
+        GS.worn_block(A, rnd, (cx + math.cos(a) * R, cy + math.sin(a) * R, 2.95), (1.55, 1.25, 0.4), yaw=a + math.pi / 2, round_=0.12, cell=rnd.randrange(12))
+    A.disc("Soot", (cx, cy, 0.6), R - 0.35, segs=20)
+    for sx in (-1, 1):
+        x = cx + sx * (R + 0.2)
+        A.box("Timber", (x, cy, 4.2), (0.7, 0.7, 8.4), bev=0.07, grain=(0, 0, 1))
+        A.box("Timber", (x, cy, 0.9), (0.9, 1.8, 0.6), bev=0.06)
+        A.collider((x, cy, 4.2), (0.8, 0.8, 8.4))
+    A.lathe("Wood", [(0.35, 0), (0.35, 2 * R + 0.4)], segs=10, center=(cx - R - 0.2, cy, 6.2), rot=(0, math.pi / 2, 0))
+    A.box("Iron", (cx + R + 0.7, cy, 6.2), (0.12, 0.12, 1.4), bev=0.02)
+    A.box("Iron", (cx + R + 0.7, cy - 0.5, 5.5), (0.12, 1.1, 0.12), bev=0.02)
+    A.tube("Cloth", [(cx, cy, 6.0), (cx, cy, 3.6)], 0.05, segs=5)
+    A.lathe("Wood", [(0.45, 0), (0.55, 0.9), (0.58, 1.0)], segs=12, center=(cx, cy, 2.6), cap_top=False)
+    for z in (2.8, 3.4):
+        A.lathe("Iron", [(0.5 + (z - 2.6) * 0.1, 0), (0.52 + (z - 2.6) * 0.1, 0.08)], segs=12, center=(cx, cy, z), cap_top=False, cap_bot=False)
+    A.push(M((cx - R - 1.0, cy - 2.6, 7.8)))
+    kit.gable_roof(A, 2 * R + 2.0, 5.2, 0.0, pitch_deg=38, overhang=0.6, mat="SlateAtlas", seed=910, sag=0.15, expo=1.0, sh_w=1.3, gable_ext=0.4)
+    A.pop()
+    A.collider((cx, cy, 1.6), (2 * R + 1.2, 2 * R + 1.2, 3.2))
+    A.tube("Iron", [(cx + R + 0.2, cy + 0.4, 7.4), (cx + R + 0.2, cy + 1.6, 7.4)], 0.05, segs=4)     # lantern arm off the post
+    hanging_lantern(A, cx + R + 0.2, cy + 1.6, 7.4, 1.4, power=260)
+    A.lathe("Wood", [(0.45, 0), (0.55, 0.9), (0.58, 1.0)], segs=12, center=(cx + R + 1.4, cy + 2.0, 0.0), cap_top=False)   # a spare bucket
+    for (nm, x0, x1, y0, y1) in (("north", cx - 2, cx + 2, LY + 0.2, LY + 4.2), ("south", cx - 2, cx + 2, -4.2, -0.2),
+                                 ("east", LX + 0.2, LX + 4.2, cy - 2, cy + 2), ("west", -4.2, -0.2, cy - 2, cy + 2)):
+        path_probe(f"Walk round the well ({nm})", x0, x1, y0, y1)
+    SHOTS["ext"] = ((LX + 10, LY + 14, 5.0), (cx, cy, 3.5), 24)
+    return dict(drum_r=R, height=11.0)
+
+
+def notice_board_post(A):
+    """the notice board by the tavern door: two oak posts, a little slate roof, papers pinned up, a lantern."""
+    cx = LX / 2; cy = 1.4
+    for sx in (-1, 1):
+        A.box("Timber", (cx + sx * 2.9, cy, 4.3), (0.6, 0.6, 8.6), bev=0.07, grain=(0, 0, 1))
+        A.box("StoneAtlas", (cx + sx * 2.9, cy, 0.25), (1.2, 1.2, 0.5), bev=0.08, cell=12)
+        A.collider((cx + sx * 2.9, cy, 4.3), (0.7, 0.7, 8.6))
+    put(A, props.notice_board, (cx, cy - 0.3, 0.0), rz=math.pi, seed=920)
+    A.box("Timber", (cx, cy, 7.9), (6.6, 0.6, 0.5), bev=0.06, grain=(1, 0, 0))
+    A.collider((cx, cy + 0.2, 5.5), (5.6, 0.6, 4.2))
+    A.push(M((cx - 3.8, cy - 1.6, 8.2)))
+    kit.gable_roof(A, 7.6, 3.2, 0.0, pitch_deg=40, overhang=0.4, mat="SlateAtlas", seed=921, sag=0.1, expo=0.9, sh_w=1.1, gable_ext=0.3)
+    A.pop()
+    hanging_lantern(A, cx + 3.4, cy + 1.1, 8.3, 1.8, power=260)
+    A.light((cx, cy + 2.2, 5.5), colour=(1.0, 0.58, 0.28), power=40, radius=0.4, roblox_range=0, brightness=0, kind="spill")
+    path_probe("In front of the board", cx - 2.0, cx + 2.0, LY + 0.3, LY + 4.3)
+    SHOTS["ext"] = ((LX + 7, LY + 11, 5.0), (cx, cy, 5.0), 26)
+    return dict(board=[5.0, 3.6])
+
+
+BUILDERS = {"Smithy": smithy, "Apothecary": apothecary, "ChapelRuin": chapel_ruin, "House1": house, "House2": house,
+            "House3": house, "House4": house, "Well": well, "NoticeBoard": notice_board_post}
 
 
 # ------------------------------------------------------------------ export + renders
