@@ -1,0 +1,130 @@
+{
+ "meshes": [
+  [
+   "DungeonGate_Bark",
+   2028
+  ],
+  [
+   "DungeonGate_Dirt",
+   178
+  ],
+  [
+   "DungeonGate_Ember",
+   2340
+  ],
+  [
+   "DungeonGate_Flame",
+   72
+  ],
+  [
+   "DungeonGate_FlameCard",
+   288
+  ],
+  [
+   "DungeonGate_GrimeBase",
+   16
+  ],
+  [
+   "DungeonGate_Iron",
+   6780
+  ],
+  [
+   "DungeonGate_LampGlass",
+   132
+  ],
+  [
+   "DungeonGate_Limestone",
+   17242
+  ],
+  [
+   "DungeonGate_Mortar",
+   274
+  ],
+  [
+   "DungeonGate_Moss",
+   5024
+  ],
+  [
+   "DungeonGate_MoundDirt",
+   1136
+  ],
+  [
+   "DungeonGate_Soot",
+   2192
+  ],
+  [
+   "DungeonGate_StoneAtlas_1",
+   19948
+  ],
+  [
+   "DungeonGate_StoneAtlas_2",
+   19926
+  ],
+  [
+   "DungeonGate_StoneAtlas_3",
+   8148
+  ]
+ ],
+ "tris": 85724,
+ "missing": [],
+ "min": [
+  -5.645854473114014,
+  -9.200000762939453,
+  -40.029998779296875
+ ],
+ "max": [
+  46.325504302978516,
+  49.19099426269531,
+  1.112067699432373
+ ],
+ "materials": [
+  "Bark",
+  "Dirt",
+  "Ember",
+  "Flame",
+  "FlameCard",
+  "GrimeBase",
+  "Iron",
+  "LampGlass",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "MoundDirt",
+  "Soot",
+  "StoneAtlas"
+ ],
+ "files": [
+  {
+   "file": "dungeongate_00.glb",
+   "meshes": [
+    "DungeonGate_Bark",
+    "DungeonGate_Dirt",
+    "DungeonGate_Ember",
+    "DungeonGate_Flame",
+    "DungeonGate_FlameCard",
+    "DungeonGate_GrimeBase",
+    "DungeonGate_Iron",
+    "DungeonGate_LampGlass",
+    "DungeonGate_Limestone",
+    "DungeonGate_Mortar",
+    "DungeonGate_Moss",
+    "DungeonGate_MoundDirt",
+    "DungeonGate_Soot",
+    "DungeonGate_StoneAtlas_1",
+    "DungeonGate_StoneAtlas_2",
+    "DungeonGate_StoneAtlas_3"
+   ],
+   "min": [
+    -5.645854473114014,
+    -9.200000762939453,
+    -40.029998779296875
+   ],
+   "max": [
+    46.325504302978516,
+    49.19099426269531,
+    1.112067699432373
+   ],
+   "mb": 7.71
+  }
+ ]
+}

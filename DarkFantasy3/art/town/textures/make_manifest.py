@@ -17,6 +17,12 @@ for f in sorted(os.listdir(HERE)):
     m = re.match(r"(.+)_(Color|Normal|Roughness|Metalness)\.png$", f)
     if m:
         files.setdefault(m.group(1), {})[m.group(2) + "Map"] = "textures/" + f
+# gothic-set maps the village uses too (tiling Limestone for rock, carved relief and curved stone)
+GOTHIC = os.path.join(ROOT, "..", "gothic", "textures")
+for f in sorted(os.listdir(GOTHIC)):
+    m = re.match(r"(Limestone)_(Color|Normal|Roughness)\.png$", f)
+    if m:
+        files.setdefault(m.group(1), {})[m.group(2) + "Map"] = "../gothic/textures/" + f
 
 out = {"_about": "MeshPart names end in _<Material>[_<chunk>]. Give each MeshPart a SurfaceAppearance with the files "
                   "below (ColorMap/NormalMap/RoughnessMap/MetalnessMap), or the plain setup. Tiling materials repeat every "

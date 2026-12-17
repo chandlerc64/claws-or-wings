@@ -25,6 +25,8 @@ B = {
     "House4":     dict(L=(26.0, 20.0), yaw=-90, wmin=(-132.0, 48.0), faces="east (west of the smithy)"),
     "Well":       dict(L=(9.0, 9.0),   yaw=0,   wmin=(-24.5, 57.5), faces="square, west half"),
     "NoticeBoard": dict(L=(7.0, 3.0),  yaw=0,   wmin=(18.5, 91.0), faces="north, beside the tavern door"),
+    # plan item 9: the Sunken Crypt mouth at the west edge, opening centred on world z 120, facing east down the lane
+    "DungeonGate": dict(L=(40.0, 40.0), yaw=-90, wmin=(-170.0, 100.0), faces="east, toward the square (opening at world z 120)", own="gate"),
 }
 AVOID = {"tavern": (8.0, 100.0, 72.0, 152.0), "tavern tower": (60.0, 89.0, 75.0, 100.0), "spawn+dummy": (-6.0, 14.0, 14.0, 40.0), "gate": (-162.0, 108.0, -138.0, 132.0)}
 
@@ -51,6 +53,8 @@ for name, b in B.items():
     floor = round(float(h.max()) + 0.25, 2)
     assert BOUNDS[0] <= wx0 and wx1 <= BOUNDS[2] and BOUNDS[1] <= wz0 and wz1 <= BOUNDS[3], (name, "outside VillageBounds")
     for k, (ax0, az0, ax1, az1) in rects.items():
+        if k == b.get("own"):
+            continue                      # the gate reservation is this building's own spot
         assert wx1 <= ax0 or wx0 >= ax1 or wz1 <= az0 or wz0 >= az1, (name, "overlaps", k)
     rects[name] = (wx0, wz0, wx1, wz1)
     fwd = rot(b["yaw"], 0.0, -1.0)

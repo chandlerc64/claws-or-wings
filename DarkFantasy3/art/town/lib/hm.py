@@ -32,9 +32,9 @@ PLAIN = {
     "BottleGlass": ((0.20, 0.45, 0.25), 0.0, "Glass, Transparency 0.35"),
     "Ale": ((0.55, 0.32, 0.08), 0.0, "SmoothPlastic, Color #8C5214"),
 }
-STUDS.update({"Moss": 2.0, "Limestone": 6.0, "WindowGlow": 3.0, "WindowDark": 3.0, "WindowDarkMatte": 3.0, "LampGlass": 1.5, "Bark": 4.0})
+STUDS.update({"Moss": 2.0, "Limestone": 6.0, "WindowGlow": 3.0, "WindowDark": 3.0, "WindowDarkMatte": 3.0, "LampGlass": 1.5, "Bark": 4.0, "MoundDirt": 10.0})
 # textured materials whose maps live under another name
-TEX_ALIAS = {"WindowGlow": "AmberGlass", "LampGlass": "AmberGlass"}
+TEX_ALIAS = {"WindowGlow": "AmberGlass", "LampGlass": "AmberGlass", "MoundDirt": "Dirt"}   # MoundDirt: open terrain sheets (authored winding)
 # textured emissive materials: emission colour = colour map, strength for Cycles (Roblox setup in materials.json)
 EMIT = {"WindowGlow": 0.85, "LampGlass": 1.6, "FlameCard": 1.9}
 NORMAL_STRENGTH = {"MushroomSkin": 0.3, "Plaster": 0.6}
@@ -49,7 +49,7 @@ ROBLOX_NOTE = {
     "GrimeBase": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off",
 }
 TRI_LIMIT = 20000          # Roblox MeshPart triangle limit
-OPEN_MATS = {"Sign", "FlameCard", "GrimeStreak", "GrimeBase"}   # single-sided / authored-winding sheets
+OPEN_MATS = {"Sign", "FlameCard", "GrimeStreak", "GrimeBase", "MoundDirt"}   # single-sided / authored-winding sheets
 
 
 # ------------------------------------------------------------------ scene / materials

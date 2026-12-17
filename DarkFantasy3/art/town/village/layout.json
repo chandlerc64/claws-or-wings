@@ -333,6 +333,39 @@
     -1.0
    ],
    "faces": "north, beside the tavern door"
+  },
+  "DungeonGate": {
+   "origin": [
+    -170.0,
+    7.36,
+    100.0
+   ],
+   "yaw_deg": -90,
+   "footprint_local": [
+    40.0,
+    40.0
+   ],
+   "world_aabb": {
+    "min": [
+     -170.0,
+     100.0
+    ],
+    "max": [
+     -130.0,
+     140.0
+    ]
+   },
+   "ground": {
+    "min": 5.82,
+    "max": 7.11
+   },
+   "footing_depth": 2.54,
+   "front_faces_world": [
+    1.0,
+    0,
+    -0.0
+   ],
+   "faces": "east, toward the square (opening at world z 120)"
   }
  }
 }

@@ -290,7 +290,9 @@ def interior_props(A, rw):
     # to the gallery posts (y 18.7), the card tables, the stage steps and the stair
     for (x, y) in ((17.0, 24.5), (17.0, 34.0), (45.0, 24.5), (45.0, 34.0)):
         put(props.long_table, (x, y, 0.0), L=10.0, seed=int(x * 10 + y))
-    put(props.card_table, (14.0, 45.0, 0.0), seed=501)
+    # card table (+4 stools) at mid-hall: the stage move (e32e2a8) left it sunk into the stage at (14, 45); Atlas moved it
+    # in the place (v46, Roblox +17 x / +16 z = here (31, 29), where v31 had it) and walk-tested round it
+    put(props.card_table, (31.0, 29.0, 0.0), seed=501)
     put(props.card_table, (24.0, 45.5, 0.0), seed=502)
     for (x, y) in ((20.0, 30.0), (36.0, 33.0), (52.0, 30.0)):
         put(props.chandelier, (x, y, EAVE - 1.5), r=3.4, drop=10.5, candles=12, seed=int(x))

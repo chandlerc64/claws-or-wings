@@ -81,12 +81,27 @@
    "emissive": true,
    "roblox": "lantern glass: AmberGlass maps, Material Neon or emissive SurfaceAppearance, PointLight at the lamp"
   },
+  "Limestone": {
+   "kind": "tiling",
+   "ColorMap": "../gothic/textures/Limestone_Color.png",
+   "NormalMap": "../gothic/textures/Limestone_Normal.png",
+   "RoughnessMap": "../gothic/textures/Limestone_Roughness.png",
+   "studs_per_tile": 6.0
+  },
   "Mortar": {
    "kind": "tiling",
    "ColorMap": "textures/Mortar_Color.png",
    "NormalMap": "textures/Mortar_Normal.png",
    "RoughnessMap": "textures/Mortar_Roughness.png",
    "studs_per_tile": 6.0
+  },
+  "MoundDirt": {
+   "kind": "tiling",
+   "ColorMap": "textures/Dirt_Color.png",
+   "NormalMap": "textures/Dirt_Normal.png",
+   "RoughnessMap": "textures/Dirt_Roughness.png",
+   "maps_from": "Dirt",
+   "studs_per_tile": 10.0
   },
   "MushroomGill": {
    "kind": "tiling",

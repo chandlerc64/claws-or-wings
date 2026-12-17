@@ -56,3 +56,18 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
   in the JSON check.
 - TODO (Atlas): EnemyService breaks the joints at once, so the death animation needs a delay. The Arrow part should
   show only from `nock` to `release`.
+
+## 2026-12-17 Sunken Crypt dungeon gate (Forge, plan item 9, first half)
+
+- `art/town/village/DungeonGate/studio/`: a barrow mouth at world (-170..-130, 100..140), yaw -90, facing the square,
+  opening at z 120. One GLB of 85.7k tris (largest mesh 19.9k), 105 colliders, 8 lights. door_check 11/11.
+  verify_glbs is clean.
+- Colliders `PortalTrigger` (tag Portal, PortalId CryptGate, Target CryptArrival) and `GateArrival` (return pad) are
+  CanCollide false. door_check now ignores can_collide=false boxes.
+- TODO (Atlas): import it, carve the terrain (`info.terrain_carve` to Air), and wire PortalService. The old
+  placeholder gate at (-90, 6.75, 120) can go.
+- The Gilded Raven card table + 4 stools are moved to mid-hall (31, 29) in `build_tavern.py`, to match Atlas's v46
+  Studio fix. The tavern package was not regenerated (Studio already has the fix).
+- Gotcha: the kit lantern's light sits inside the opaque LampGlass, so Cycles renders it black. The gate lowers those
+  lights 1.1 under the glass.
+- Gotcha: GrimeStreak drip decals read as icicles on a big flat facade. Dropped for the gate.

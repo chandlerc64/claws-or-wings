@@ -18,7 +18,8 @@ h = dict(
     tris=d["tris_total"], footprint_studs=d["footprint_studs"], info=d["info"],
     doors=d["doors"], doors_note=d["doors_note"] + (" Door GLBs: door_<Door>_00.glb, modelled closed, same frame." if d["doors"] else ""),
     colliders_note=("Invisible, anchored, CanCollide boxes (Transparency 1). pos = centre, yaw_deg about +Y, local frame. "
-                    "Visual MeshParts: CanCollide off."),
+                    "Visual MeshParts: CanCollide off. Entries with a 'name' and can_collide false are not walls: PortalTrigger "
+                    "(the portal volume) and GateArrival (the arrival pad) - Transparency 1, CanCollide off, Anchored."),
     colliders=d["colliders"],
     lights_note="PointLights, local frame. brightness/range already scaled for Roblox; 'win'/'spill' = window glow and outside spill.",
     lights=d["lights"], doorways=d["doorways"],

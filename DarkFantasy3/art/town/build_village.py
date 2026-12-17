@@ -844,8 +844,432 @@ def notice_board_post(A):
     return dict(board=[5.0, 3.6])
 
 
+# ------------------------------------------------------------------ dungeon gate (plan item 9)
+EXTRA_COLLIDERS = []     # named Roblox-local boxes added after the mesh colliders (PortalTrigger, GateArrival)
+GATE = {}                # extra handoff data (opening, portal, terrain carve)
+
+
+def rl_box(name, b0, b1, **kw):
+    """a named box from Blender-local corners -> Roblox-local collider entry."""
+    (x0, y0, z0), (x1, y1, z1) = b0, b1
+    d = dict(name=name, pos=[round((x0 + x1) / 2, 3), round((z0 + z1) / 2, 3), round(-(y0 + y1) / 2, 3)],
+             size=[round(x1 - x0, 3), round(z1 - z0, 3), round(y1 - y0, 3)], yaw_deg=0.0)
+    d.update(kw)
+    return d
+
+
+def boulder(A, rnd, c, r, sq=(1.0, 1.0, 0.75), yaw=0.0, tilt=0.0, mat="Limestone", nlat=6, nlon=10, rough=0.22, flat=0.55):
+    """a weathered rock: a lumpy, faceted ellipsoid with a flattened bed (sits on the ground / its neighbours)."""
+    ph = [rnd.uniform(0, 6.3) for _ in range(6)]
+    R = Matrix.Translation(Vector(c)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(tilt, 4, "X")
+    cuts = [(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.2, 1))).normalized(), rnd.uniform(0.5, 0.74))
+            for _ in range(5)]                                       # sheared facets: broken rock, not a pebble
+    def P(th, a):
+        d = Vector((math.sin(th) * math.cos(a), math.sin(th) * math.sin(a), math.cos(th)))
+        n = 1 + rough * (math.sin(d.x * 2.3 + ph[0]) * math.sin(d.y * 2.1 + ph[1]) +
+                         0.6 * math.sin(d.z * 3.1 + ph[2]) * math.sin(d.x * 3.7 + ph[3]) + 0.4 * math.sin(d.y * 5.3 + ph[4]))
+        n += rnd.uniform(-rough * 0.3, rough * 0.3)
+        for cn, cd in cuts:                                          # clamp to the cut planes
+            if d.dot(cn) * n > cd:
+                n = cd / max(0.2, d.dot(cn))
+        p = Vector((d.x * sq[0], d.y * sq[1], d.z * sq[2])) * r * n
+        p.z = max(p.z, -r * sq[2] * flat)
+        return tuple(R @ p)
+    rings = [[P(math.pi * i / nlat, 2 * math.pi * k / nlon + (0.3 if i % 2 else 0.0)) for k in range(nlon)]
+             for i in range(1, nlat)]
+    top, bot = P(0.0, 0.0), P(math.pi, 0.0)
+    for k in range(nlon):
+        k2 = (k + 1) % nlon
+        A.quad_tiled(mat, [top, rings[0][k], rings[0][k2]])
+        A.quad_tiled(mat, [bot, rings[-1][k2], rings[-1][k]])
+        for i in range(len(rings) - 1):
+            A.quad_tiled(mat, [rings[i][k], rings[i + 1][k], rings[i + 1][k2], rings[i][k2]])
+
+
+def mound_h(x, y):
+    """height of the barrow over Blender-local (x, y): an elongated earth mound behind the facade, kept 2.5 studs
+    above the tunnel vault everywhere over it."""
+    u = ((x - 20.0) / 24.0) ** 2 + ((y - 14.0) / 15.0) ** 2
+    base = 40.0 * max(0.0, 1.0 - u) ** 0.42
+    lump = 1.2 * math.sin(x * 0.37 + 1.3) * math.sin(y * 0.41 + 0.4) + 0.6 * math.sin(x * 0.9 + y * 0.7) + 0.35 * math.sin(x * 2.1 - y * 1.7)
+    h = base + lump * min(1.0, base / 5.0)
+    if 12.0 <= x <= 28.0 and 6.0 <= y <= 24.6:
+        h = max(h, (17.6 if y > 15.5 else 12.6) + 2.5)
+    return max(0.0, h)
+
+
+def relief_effigy(A, rnd, cx, z0, h=9.4, seed=0):
+    """a worn carved effigy in half relief on a wall face (wall frame: face at y=0, outward -y): a hooded knight
+    standing on a plinth, hands folded on a sword held point-down, cloak folds, under a pointed canopy."""
+    s = h / 9.4
+    A.push(M((cx, -0.15, z0)) @ Matrix.Diagonal((s, 0.62 * s, s, 1.0)))
+    A.lathe("Limestone", [(1.2, 0.0), (1.25, 0.3), (1.05, 1.8), (0.93, 3.6), (0.82, 5.0), (0.95, 5.9), (1.06, 6.6),
+                          (0.98, 7.15), (0.55, 7.5), (0.3, 7.65)], segs=14)
+    A.lathe("Limestone", [(0.0, 0.0), (0.5, 0.1), (0.64, 0.55), (0.6, 1.05), (0.42, 1.45), (0.12, 1.75), (0.0, 1.8)], segs=12,
+            center=(0, 0, 7.35), lean=(0.0, -0.25))
+    for k in range(6):                                                   # cloak folds over the front half
+        a = -math.pi / 2 + (k - 2.5) * 0.36 + rnd.uniform(-0.05, 0.05)
+        pts = []
+        for z in (0.15, 1.2, 2.4, 3.6, 4.6):
+            r = 1.22 - 0.06 * z + (0.04 if z > 4 else 0.0)
+            pts.append((math.cos(a + 0.04 * math.sin(z * 2 + k)) * r, math.sin(a) * r, z))
+        A.tube("Limestone", pts, 0.11, segs=5)
+    A.pop()
+    S = lambda x, y, z: (cx + x * s, -0.15 + 1.45 * y * s, z0 + z * s)
+    for sx in (-1, 1):                                                   # arms down to the folded hands
+        A.tube("Limestone", [S(sx * 0.92, -0.25, 6.5), S(sx * 0.9, -0.55, 5.35), S(sx * 0.3, -0.78, 5.95)], 0.24 * s, segs=6)
+    A.box("Limestone", S(0, -0.72, 3.25), (0.34 * s, 0.14 * s, 4.6 * s), bev=0.04)             # blade, point down
+    A.box("Limestone", S(0, -0.74, 5.6), (1.7 * s, 0.22 * s, 0.24 * s), bev=0.05)              # crossguard
+    A.box("Limestone", S(0, -0.76, 6.05), (0.24 * s, 0.24 * s, 0.75 * s), bev=0.04)            # grip
+    for zz in (5.85, 6.25):                                               # the two hands round the grip
+        A.lathe("Limestone", [(0.0, 0.0), (0.3, 0.07), (0.33, 0.2), (0.0, 0.33)], segs=8, center=S(0, -0.8, zz - 0.17))
+    A.lathe("Limestone", [(0.0, 0.0), (0.2, 0.06), (0.0, 0.3)], segs=8, center=S(0, -0.76, 6.42))
+    A.box("StoneAtlas", (cx, -0.55, z0 - 0.45), (2.9 * s, 1.15, 0.9), bev=0.1, cell=rnd.randrange(12))   # plinth
+    # pointed canopy (a little gable with a cusp) over the head
+    zc = z0 + 9.45 * s                                                    # a solid gablet canopy with a cusped arch under it
+    A.tri_prism("Limestone", [(cx - 1.75 * s, zc), (cx + 1.75 * s, zc), (cx, zc + 1.9 * s)], -0.95, 0.0)
+    for sx in (-1, 1):
+        A.box("StoneAtlas", (cx + sx * 0.88 * s, -1.0, zc + 0.98 * s), (2.3 * s, 0.4, 0.34), rot=(0, sx * math.atan2(1.9, 1.75), 0),
+              bev=0.05, cell=rnd.randrange(12))
+        A.box("Limestone", (cx + sx * 1.62 * s, -0.55, zc - 1.6 * s), (0.36, 0.7, 3.4 * s), bev=0.05)      # little shafts
+    A.lathe("Limestone", [(0.24, 0.0), (0.16, 0.5), (0.0, 0.9)], segs=6, center=(cx, -0.85, zc + 1.85 * s))
+
+
+def mourner(A, rnd, cx, z0, h=3.6, pose=0):
+    """a small hooded weeper for the frieze over the arch: broad cloaked shoulders, a rounded bowed hood, hands to
+    the face or folded."""
+    s = h / 3.6
+    A.push(M((cx, -0.15, z0)) @ Matrix.Diagonal((s, 0.7 * s, s, 1.0)))
+    A.lathe("Limestone", [(0.78, 0.0), (0.76, 0.5), (0.62, 1.5), (0.66, 2.15), (0.7, 2.45), (0.5, 2.7), (0.22, 2.8)], segs=12,
+            lean=(rnd.uniform(-0.06, 0.06), -0.1))
+    A.lathe("Limestone", [(0.0, 0.0), (0.36, 0.06), (0.46, 0.38), (0.42, 0.72), (0.24, 0.95), (0.0, 1.0)], segs=10, center=(0, -0.14, 2.55),
+            lean=(0.0, -0.28))
+    if pose == 0:                                                         # hands raised to the face
+        for sx in (-1, 1):
+            A.tube("Limestone", [(sx * 0.46, -0.1, 2.45), (sx * 0.4, -0.55, 2.0), (sx * 0.12, -0.6, 2.75)], 0.12, segs=5)
+    else:                                                                 # hands folded at the waist
+        for sx in (-1, 1):
+            A.tube("Limestone", [(sx * 0.48, -0.1, 2.45), (sx * 0.45, -0.45, 1.75), (sx * 0.05, -0.62, 1.7)], 0.12, segs=5)
+    A.pop()
+
+
+def portcullis(A, rnd, x0, x1, z_bot, z_top, y):
+    """an iron portcullis, raised: square bars on a grid with rivets, spiked feet, set in the jamb groove."""
+    n = 9
+    xs = [x0 + 0.35 + (x1 - x0 - 0.7) * k / (n - 1) for k in range(n)]
+    for x in xs:
+        A.box("Iron", (x, y, (z_bot + z_top) / 2), (0.3, 0.3, z_top - z_bot), bev=0.03, grain=(0, 0, 1))
+        A.lathe("Iron", [(0.0, 0.0), (0.21, 0.75)], segs=4, center=(x, y, z_bot - 0.75), cap_bot=False)   # spiked foot
+    z = z_bot + 0.35
+    while z < z_top - 0.3:
+        A.box("Iron", ((x0 + x1) / 2, y + 0.02, z), (x1 - x0, 0.36, 0.26), bev=0.03, grain=(1, 0, 0))
+        for x in xs:
+            A.box("Iron", (x, y + 0.22, z), (0.16, 0.08, 0.16), bev=0.02)           # rivet heads (outer face)
+        z += 1.45
+
+
+def cresset_pillar(A, h=7.6, seed=1):
+    rnd = random.Random(seed)
+    """a tall stone pillar crowned with an iron fire bowl (a beacon either side of the forecourt): stacked worn
+    drums, a moulded cap, a deep riveted bowl of embers and tall tongues of flame, the light just above the bowl."""
+    GS.worn_block(A, rnd, (0, 0, 0.45), (2.4, 2.4, 0.9), round_=0.18, cell=rnd.randrange(12, 16))
+    z = 0.9
+    while z < h - 0.9:
+        ch = min(rnd.uniform(1.1, 1.5), h - 0.9 - z)
+        GS.worn_block(A, rnd, (0, 0, z + ch / 2), (1.7, 1.7, ch - 0.06), yaw=rnd.uniform(-0.05, 0.05), round_=0.22, cell=rnd.randrange(12))
+        z += ch
+    GS.worn_block(A, rnd, (0, 0, h - 0.45), (2.2, 2.2, 0.9), round_=0.16, cell=rnd.randrange(12))
+    zb = h
+    A.lathe("Iron", [(0.35, 0.0), (0.9, 0.2), (1.35, 0.6), (1.5, 1.05), (1.38, 1.1), (1.22, 0.75), (0.7, 0.4), (0.2, 0.32)],
+            segs=16, center=(0, 0, zb), cap_bot=True, cap_top=False)
+    for k in range(8):                                                    # bowl straps
+        a = 2 * math.pi * k / 8
+        A.box("Iron", (1.18 * math.cos(a), 1.18 * math.sin(a), zb + 0.62), (0.12, 0.12, 0.85), rot=(0, 0, a), bev=0.02)
+    for i in range(30):
+        a = rnd.uniform(0, 2 * math.pi); d = 1.0 * math.sqrt(rnd.random())
+        sz = rnd.uniform(0.18, 0.36)
+        GS.rough_block(A, rnd, (math.cos(a) * d, math.sin(a) * d, zb + 0.75 + 0.25 * (1 - d)), (sz, sz * 0.85, sz * 0.6),
+                       yaw=rnd.uniform(0, 3), mat=("Ember" if rnd.random() < 0.5 else "Soot"), jag=0.25)
+    GS.flame_cards(A, rnd, 0, 0, zb + 0.85, 24, w=(0.8, 1.6), hh=(2.6, 5.2), spread=0.8)
+    A.light((0, 0, zb + 2.6), colour=(1.0, 0.55, 0.22), power=600, roblox_range=30, brightness=2.4, radius=0.7, kind="spill")
+    A.collider((0, 0, h / 2 + 0.5), (2.4, 2.4, h + 1.0))
+
+
+def dead_tree(A, rnd, base, h=11.0):
+    """a gnarled dead hawthorn on the barrow: twisted trunk, crooked bare limbs (a silhouette against the sky)."""
+    def limb(p, d, L, r, depth):
+        pts = [p]
+        q = Vector(p); dd = Vector(d).normalized()
+        for i in range(5):
+            dd = (dd + Vector((rnd.uniform(-0.35, 0.35), rnd.uniform(-0.35, 0.35), rnd.uniform(-0.1, 0.25)))).normalized()
+            q = q + dd * (L / 5)
+            pts.append(tuple(q))
+        A.tube("Bark", pts, r, segs=6 if depth < 2 else 4)
+        if depth < 3:
+            for _ in range(4 if depth == 0 else 3 if depth == 1 else 2):
+                i = rnd.randrange(1 if depth == 0 else 2, 6)
+                a = rnd.uniform(0, 2 * math.pi)
+                nd = Vector(dd) * 0.5 + Vector((math.cos(a), math.sin(a), rnd.uniform(0.05, 0.55)))
+                limb(pts[i], nd, L * rnd.uniform(0.55, 0.8), r * 0.58, depth + 1)
+    limb(base, (0.35, -0.2, 1.0), h * 0.5, 0.65, 0)
+    for k in range(4):                                                    # roots clutching the mound
+        a = k * math.pi / 2 + rnd.uniform(-0.4, 0.4)
+        A.tube("Bark", [base, (base[0] + math.cos(a) * 1.4, base[1] + math.sin(a) * 1.4, base[2] - 0.5),
+                        (base[0] + math.cos(a) * 2.6, base[1] + math.sin(a) * 2.6, base[2] - 1.2)], 0.28, segs=5)
+
+
+def dungeon_gate(A):
+    """The Sunken Crypt's mouth (plan item 9): a heavy gothic portal set into a barrow mound and two rock piles at the
+    village west edge, facing east down the lane to the square.  A deep pointed arch with big voussoirs and a raised
+    iron portcullis opens on a landing; a stair of worn treads drops 8 studs under a stepped stone vault to a
+    lower arch full of black.  Carved worn reliefs: two hooded knight effigies flanking the arch, a frieze of
+    weepers over it, a wheel sigil in the gable.  Two lantern posts and two braziers light the forecourt (warm);
+    nothing lights the stair foot.
+    Blender-local: front (east) = +Y.  Facade face y=28, tunnel y 7..24 (inside x 15..25), forecourt y 28..37.5,
+    front steps to y 40.  PortalTrigger just inside the opening; GateArrival on the forecourt (faces out)."""
+    rnd = random.Random(1000)
+    H, T, FY = 24.0, 4.0, 28.0
+    door = dict(x=13.0, w=10.0, z=0.0, h=16.0, arch=True, door=True, threshold=True)
+    # ---- facade (wall frame: local x = 38 - world x, outward = +Y world)
+    A.push(M((38.0, FY, 0.0), rz=math.pi))
+    kit.stone_wall(A, 36.0, H, T, [door], inner="stone", seed=1001, ends=(True, True), frame_m=1.9, plinth=True,
+                   strings=(18.4,), cornice=True)
+    for k, lx in enumerate((2.2, 33.8)):                                  # buttresses at both ends
+        kit.buttress(A, lx, 22.0, d=3.6, w=3.4, seed=1010 + k)
+        A.box("StoneAtlas", (lx, -0.4, 19.9), (1.8, 1.8, 2.4), bev=0.1, cell=rnd.randrange(12))       # pinnacle shaft
+        q = [(lx + 1.05 * sx, -0.4 + 1.05 * sy) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        A.slab("StoneAtlas", [(lx + (x - lx) * 0.1, -0.4 + (y + 0.4) * 0.1, 26.2) for x, y in q], [(x, y, 21.1) for x, y in q],
+               cell=rnd.randrange(12))
+        GS.jag_cyl(A, rnd, "Limestone", lx, -0.4, 0.22, 26.0, 26.9, 0.25, segs=8)                    # snapped finial
+    for k, lx in enumerate((7.6, 28.4)):                                  # relief panels: frame, field, effigy
+        A.box("Limestone", (lx, 0.0, 9.1), (5.0, 0.5, 13.2), bev=0.06)       # recessed field (front at -0.25)
+        for sx in (-1, 1):
+            A.box("StoneAtlas", (lx + sx * 2.75, -0.45, 9.1), (0.55, 0.9, 13.8), bev=0.08, cell=rnd.randrange(12))
+        A.box("StoneAtlas", (lx, -0.45, 2.25), (6.05, 0.95, 0.55), bev=0.08, cell=rnd.randrange(12))
+        A.box("StoneAtlas", (lx, -0.45, 15.95), (6.05, 0.95, 0.55), bev=0.08, cell=rnd.randrange(12))
+        relief_effigy(A, rnd, lx, 3.35, h=10.2, seed=k)
+    # frieze of weepers between the string course and the cornice
+    A.box("Limestone", (18.0, 0.0, 20.9), (25.6, 0.4, 4.1), bev=0.05)
+    for i in range(11):                                                   # colonnettes
+        x = 5.67 + i * 2.47
+        A.lathe("Limestone", [(0.26, 0.0), (0.2, 0.25), (0.17, 0.4), (0.17, 2.75), (0.25, 2.95), (0.28, 3.1)], segs=8, center=(x, -0.3, 19.0))
+    for i in range(10):
+        bx = 6.9 + i * 2.47                                               # pointed bay heads
+        A.tri_prism("Limestone", [(bx - 1.24, 22.1), (bx + 1.24, 22.1), (bx, 23.25)], -0.62, -0.1)
+        mourner(A, rnd, bx, 19.05, h=2.95 + rnd.uniform(-0.1, 0.08), pose=i % 2)
+    # gable over the cornice with a carved wheel and a broken finial
+    A.push(M((7.0, 0.0, 0.0)))
+    kit.gable_stone(A, 22.0, H, H + 7.5, T=3.0, window_o=None, seed=1020, glow=0.0)
+    A.pop()
+    wc = (18.0, -0.25, H + 2.9)
+    A.tube("Limestone", [(wc[0] + 1.75 * math.cos(2 * math.pi * k / 20), wc[1], wc[2] + 1.75 * math.sin(2 * math.pi * k / 20)) for k in range(20)],
+           0.3, segs=6, closed=True)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + 0.2
+        A.box("Limestone", (wc[0] + 0.85 * math.cos(a), wc[1] - 0.05, wc[2] + 0.85 * math.sin(a)), (1.45, 0.3, 0.26),
+              rot=(0, -a, 0), bev=0.05)
+    A.lathe("Limestone", [(0.0, 0.0), (0.45, 0.05), (0.42, 0.3), (0.0, 0.45)], segs=10, center=wc, rot=(math.pi / 2, 0, 0))
+    GS.jag_cyl(A, rnd, "Limestone", 18.0, 1.5, 0.45, H + 7.3, H + 9.2, 0.45, segs=10)
+    kit.decal(A, "GrimeBase", 0.0, 10.9, 3.0, 0.0, y=-0.36)
+    kit.decal(A, "GrimeBase", 25.1, 36.0, 3.0, 0.0, y=-0.36)
+    A.pop()
+    # ---- portcullis, raised into its slot: spiked feet hang at 10.45 (clear opening 8 x 10 below them)
+    portcullis(A, rnd, 14.8, 25.2, 11.2, 22.0, FY - 2.0)
+    # ---- the passage floor (in the wall) and the top landing: worn flags at z 0
+    def flags(x0, x1, y0, y1, z, seed):
+        r2 = random.Random(seed)
+        y = y0 + 0.05
+        while y < y1 - 0.3:
+            rh = min(r2.uniform(1.6, 2.6), y1 - y)
+            x = x0 + 0.05
+            while x < x1 - 0.3:
+                rw = min(r2.uniform(1.8, 3.4), x1 - x)
+                A.box("StoneAtlas", (x + rw / 2, y + rh / 2, z - 0.15 + r2.uniform(-0.03, 0.02)), (rw - 0.12, rh - 0.12, 0.3),
+                      rot=(0, 0, r2.uniform(-0.02, 0.02)), bev=0.07, cell=r2.randrange(16), front_axis="z")
+                x += rw
+            y += rh
+    flags(15.0, 25.0, 19.5, 28.0, 0.0, 1031)
+    A.box("Soot", (20.0, 23.75, -0.6), (10.0, 8.5, 0.6))                  # bed under the flags (no gaps to the void)
+    A.collider((20.0, 23.75, -0.5), (10.0, 8.5, 1.0))
+    # ---- the stair: 7 steps of 1 down (run 1.5) to a landing at -8; each tread two or three worn blocks
+    for i in range(1, 8):
+        y0, y1, zt = 19.5 - 1.5 * i, 21.0 - 1.5 * i, -float(i)
+        xa = 15.0
+        for w in ([3.4, 3.3, 3.3] if i % 2 else [4.6, 5.4]):
+            GS.worn_block(A, rnd, (xa + w / 2, (y0 + y1) / 2 + 0.02, zt - 0.5), (w - 0.08, 1.56, 1.0), yaw=rnd.uniform(-0.01, 0.01),
+                          round_=0.12, cell=rnd.randrange(12, 16) if rnd.random() < 0.4 else rnd.randrange(12))
+            xa += w
+        A.box("StoneAtlas", (20.0, (y0 + y1) / 2, zt - 1.6), (10.0, 1.5, 1.2), bev=0.04, cell=rnd.randrange(12))
+        A.collider((20.0, (y0 + y1) / 2, (zt - 9.5) / 2), (10.0, 1.5, zt + 9.5))
+    flags(15.0, 25.0, 7.0, 9.0, -8.0, 1032)
+    A.collider((20.0, 8.0, -8.5), (10.0, 2.0, 1.0))
+    # ---- tunnel walls (inside x 15..25, 2 thick), two vault sections (front springs at 7.34, back at 2.34)
+    SPR = {"front": 7.34, "back": 2.34}
+    for (p, rz, L, Hh) in (((15.0, 7.0, -9.0), math.pi / 2, 9.0, 9.0 + SPR["back"]), ((15.0, 16.0, -9.0), math.pi / 2, 8.0, 9.0 + SPR["front"]),
+                           ((25.0, 24.0, -9.0), -math.pi / 2, 8.0, 9.0 + SPR["front"]), ((25.0, 16.0, -9.0), -math.pi / 2, 9.0, 9.0 + SPR["back"])):
+        A.push(M(p, rz=rz))
+        kit.stone_wall(A, L, Hh, 2.0, [], inner=None, seed=1040 + int(p[0] + p[1]), course=(0.9, 1.5), stone_len=(1.2, 2.8))
+        A.pop()
+    def vault(y0, y1, zs, seed):
+        r2 = random.Random(seed)
+        o = dict(x=15.0, w=10.0, z=zs + 8.66 - 16.0, h=16.0, arch=True)
+        y = y0; ring = 0
+        while y < y1 - 0.2:
+            ln = min(r2.uniform(1.5, 1.9), y1 - y)
+            if y1 - (y + ln) < 0.8:
+                ln = y1 - y
+            n = 7 if ring % 2 else 8
+            A.push(M((0.0, y, 0.0)))
+            for half in (kit.arch_left, kit.arch_right):
+                for i in range(n):
+                    t0, t1 = i / n + (0.01 if i else 0), (i + 1) / n - (0.01 if i < n - 1 else 0)
+                    pts = [half(o, t0), half(o, t1), half(o, t1, 1.3), half(o, t0, 1.3)]
+                    if half is kit.arch_right:
+                        pts = [pts[1], pts[0], pts[3], pts[2]]
+                    kit.wedge_stone(A, pts, ln, r2, out_d=-0.03, in_d=-0.03)
+            A.pop()
+            y += ln; ring += 1
+    vault(16.0, 24.0, SPR["front"], 1051)
+    vault(7.0, 16.0, SPR["back"], 1052)
+    A.collider((20.0, 20.0, 18.0), (12.0, 8.0, 1.0))                     # roof slabs over the vault (mound cover)
+    A.collider((20.0, 11.5, 13.0), (12.0, 9.0, 1.0))
+    # the step down in the vault at y 16: a spandrel wall over the lower arch, facing the descent
+    A.push(M((25.0, 16.0, -9.0), rz=math.pi))
+    kit.stone_wall(A, 10.0, 25.0, 1.0, [dict(x=0.0, w=10.0, z=0.0, h=20.0, arch=True, empty=True)], inner=None, seed=1060, frame_m=1.3)
+    A.pop()
+    # back wall at y 7 with a narrow lancet into black
+    A.push(M((25.0, 7.0, -9.0), rz=math.pi))
+    kit.stone_wall(A, 10.0, 20.0, 1.2, [dict(x=2.0, w=6.0, z=1.0, h=8.6, arch=True, door=True)], inner=None, seed=1061, frame_m=1.2)
+    A.pop()
+    A.box("Soot", (20.0, 5.6, -4.0), (8.0, 0.8, 9.0))                     # the dark: an unlit sooty plug, nothing behind
+    A.collider((20.0, 6.2, -4.0), (7.0, 1.0, 9.0))
+    # ---- the barrow mound over the tunnel (open sheet, authored up) and its colliders
+    xs = [-4.0 + i * 1.5 for i in range(33)]; ys = [-1.0 + j * 1.28 for j in range(21)]
+    Hm = [[mound_h(x, y) for x in xs] for y in ys]
+    P_ = A.P("MoundDirt")
+    for j in range(len(ys) - 1):
+        for i in range(len(xs) - 1):
+            hs = (Hm[j][i], Hm[j][i + 1], Hm[j + 1][i + 1], Hm[j + 1][i])
+            if max(hs) <= 0.0:
+                continue
+            zz = [h - 0.25 if h > 0.0 else -1.6 for h in hs]           # the skirt dives into the terrain
+            pts = [(xs[i], ys[j], zz[0]), (xs[i + 1], ys[j], zz[1]), (xs[i + 1], ys[j + 1], zz[2]), (xs[i], ys[j + 1], zz[3])]
+            P_.face_tiled([A.T(p) for p in pts])
+    for cx in range(-4, 44, 4):                                           # columns a little under the surface (walkable)
+        for cy in range(-1, 23, 4):
+            hmin = min(mound_h(cx + a, cy + b) for a in (0.0, 2.0, 4.0) for b in (0.0, 2.0, 4.0)) - 0.6
+            over = cx < 28.0 and cx + 4 > 12.0 and cy + 4 > 6.0          # over the tunnel: start above the vault
+            z0 = (18.6 if cy + 4 > 15.5 else 13.6) if over else -1.5
+            if hmin - z0 > 0.6 and not (cy + 4 > 22.0 and 2.0 < cx + 2 < 38.0):     # (the facade covers its own strip)
+                A.collider((cx + 2.0, cy + 2.0, (z0 + hmin) / 2), (4.0, 4.0, hmin - z0))
+    for k in range(34):                                                   # outcrops breaking the turf
+        x, y = rnd.uniform(-1, 41), rnd.uniform(0, 22)
+        hh = mound_h(x, y)
+        if hh < 2.0:
+            continue
+        r = rnd.uniform(0.9, 2.2)
+        boulder(A, rnd, (x, y, hh - r * 0.35), r, sq=(rnd.uniform(1.0, 1.5), rnd.uniform(0.8, 1.2), 0.6), yaw=rnd.uniform(0, 3))
+    for k in range(40):                                                   # moss cushions in the turf
+        x, y = rnd.uniform(0, 40), rnd.uniform(1, 21)
+        hh = mound_h(x, y)
+        if hh > 3.0:
+            GS.moss_tuft(A, rnd, x, y, hh - 0.25, r=rnd.uniform(0.6, 1.4))
+    dead_tree(A, rnd, (27.5, 12.0, mound_h(27.5, 12.0) - 0.4), h=14.0)
+    # ---- crags the facade is cut into: front flanks outside the buttresses, shoulders behind rising over the cornice
+    for side in (0, 1):
+        sx = (lambda x: x) if side == 0 else (lambda x: 40.0 - x)
+        for (z, n, r) in ((-1.2, 6, 3.6), (3.4, 5, 3.2), (7.4, 4, 2.8), (10.8, 3, 2.4), (13.6, 2, 2.0)):      # front flank
+            for k in range(n):
+                x = sx(rnd.uniform(-2.2, 1.2)); y = rnd.uniform(23.0, 32.0 - z * 0.42)
+                boulder(A, rnd, (x, y, z + r * 0.45), r * rnd.uniform(0.75, 1.25), sq=(rnd.uniform(0.8, 1.2), rnd.uniform(1.0, 1.5), rnd.uniform(0.65, 0.9)),
+                        yaw=rnd.uniform(0, 3.2), tilt=rnd.uniform(-0.25, 0.25))
+        for k in range(16):                                               # rear shoulder: crags bedded in the hill flank
+            x = sx(rnd.uniform(-2.0, 10.0)); y = rnd.uniform(4.0, 21.5)
+            r = rnd.uniform(2.6, 4.6)
+            hh = mound_h(x, y)
+            boulder(A, rnd, (x, y, hh - r * 0.32), r, sq=(rnd.uniform(0.85, 1.35), rnd.uniform(0.85, 1.35), rnd.uniform(0.7, 1.0)),
+                    yaw=rnd.uniform(0, 3.2), tilt=rnd.uniform(-0.3, 0.3))
+        A.collider((sx(0.6), 27.5, 6.0), (6.4, 9.0, 14.4))
+    # ---- forecourt: worn flags, two front steps down, a stone kerb either side
+    flags(4.0, 36.0, 28.0, 37.5, 0.0, 1070)
+    A.box("Soot", (20.0, 32.75, -0.7), (32.0, 9.5, 0.8))
+    A.collider((20.0, 32.75, -0.6), (36.0, 9.5, 1.2))
+    for k, (y0, y1, zt) in enumerate(((37.5, 38.75, -0.45), (38.75, 40.0, -0.9))):
+        xa = 8.0
+        while xa < 31.9:
+            w = min(rnd.uniform(2.2, 3.6), 32.0 - xa)
+            GS.worn_block(A, rnd, (xa + w / 2, (y0 + y1) / 2, zt - 0.45), (w - 0.08, y1 - y0 - 0.06, 0.9),
+                          round_=0.14, cell=rnd.randrange(12, 16))
+            xa += w
+        A.box("StoneAtlas", (20.0, (y0 + y1) / 2, zt - 0.9 - FOOT / 2), (24.0, y1 - y0, FOOT), bev=0.05, cell=rnd.randrange(12, 16))
+        A.collider((20.0, (y0 + y1) / 2, zt - (FOOT + 0.9) / 2), (24.0, y1 - y0, FOOT + 0.9))
+    for x in (4.4, 35.6):                                                 # raised forecourt: dressed side edges
+        A.box("StoneAtlas", (x, 32.75, -FOOT / 2 - 0.05), (0.8, 9.5, FOOT), bev=0.05, cell=12)
+    for x in (5.6, 34.4):                                                 # cresset pillars at the forecourt corners
+        put(A, cresset_pillar, (x, 35.9, 0.0), h=7.6, seed=int(x * 10))
+    A.box("StoneAtlas", (20.0, 37.4, -FOOT / 2 - 0.5), (34.0, 0.8, FOOT), bev=0.05, cell=12)        # front footing
+    # ---- lights: two braziers by the arch, two lantern posts at the forecourt corners, a cresset on the stair wall
+    put(A, GS.brazier, (10.4, 31.6, 0.0), seed=1081)
+    put(A, GS.brazier, (29.6, 31.6, 0.0), seed=1082)
+    A.push(M((38.0, FY, 0.0), rz=math.pi))                                # iron lanterns on the buttress fronts
+    for k, lx in enumerate((2.2, 33.8)):
+        A.push(M((lx, -3.6, 0.0))); GS.lantern_bracket(A, seed=1083 + k, mount=9.0); A.pop()
+    A.pop()
+    A.push(M((15.0, 21.6, 0.0), rz=math.pi / 2)); GS.lantern_bracket(A, seed=1085, mount=8.6); A.pop()
+    for L in A.lights:                                                    # outdoor fires -> 'spill', the stair lamp stays 'int'
+        if L["p"][2] > 6.0:                                               # lantern lights sit inside the (opaque) glass:
+            L["p"][2] -= 1.1                                              # hang them just under the lamp instead
+        if L["p"][1] > 26.0:
+            L["kind"] = "spill"
+        else:                                                             # the one lamp over the top steps: a warm pool
+            L.update(w=260.0, range=20, brightness=1.8)
+    # dark is never pure black (DF3 target): a faint cold violet fill at the stair foot, no warm light down there
+    A.light((20.0, 12.0, -2.0), colour=(0.5, 0.32, 1.0), power=110, radius=1.5, roblox_range=14, brightness=0.6, kind="int")
+    # ---- rubble and moss at the foot of the facade, ivy-dark moss on the plinth
+    GS.rubble_pile(A, seed=1090, r=1.8, cx=38.0, cy=35.2, n=14)
+    for k in range(18):
+        x = rnd.choice((rnd.uniform(3.5, 12.0), rnd.uniform(28.0, 36.5))); y = rnd.uniform(28.2, 29.2)
+        GS.moss_tuft(A, rnd, x, y, 0.05, r=rnd.uniform(0.35, 0.8))
+    A.parts.pop("GrimeStreak", None)                                      # the kit's drip decals read as icicles here
+    # ---- door_check probes (Roblox-local)
+    doorway("Gate opening: forecourt -> top landing", 15.0, 25.0, 0.0, 37.0, 19.6)
+    DOORWAYS.append(dict(name="Clear opening 8 wide x 10 high (through the wall)", probe_min=[16.0, 0.1, -FY - 1.0],
+                         probe_max=[24.0, 10.1, -(FY - T) + 0.5]))
+    for i in range(1, 8):
+        path_probe(f"Stair tread {i} (top {-i})", 18.0, 22.0, 19.55 - 1.5 * i, 20.95 - 1.5 * i, z=-float(i))
+    path_probe("Landing at the stair foot", 18.0, 22.0, 7.3, 8.95, z=-8.0)
+    path_probe("Front steps up to the forecourt", 18.0, 22.0, 37.55, 38.7, z=-0.45)
+    # ---- portal data (named, non-colliding) + the terrain to carve in Studio
+    EXTRA_COLLIDERS.append(rl_box("PortalTrigger", (15.5, 19.8, 0.0), (24.5, 25.0, 10.0), can_collide=False, trigger=True,
+                                  note="Invisible, CanCollide/CanTouch-query only: PortalService volume just inside the opening "
+                                       "(the top landing). Tag 'Portal', PortalId 'CryptGate', Target 'CryptArrival'."))
+    EXTRA_COLLIDERS.append(rl_box("GateArrival", (16.0, 30.5, -0.2), (24.0, 34.5, 0.0), can_collide=False, trigger=False,
+                                  note="Arrival pad for players coming back out (CryptExit -> here): top face at floor level, "
+                                       "LookVector = local -Z = out of the gate toward the square."))
+    GATE.update(dict(
+        opening=dict(width=10.0, spring=7.34, apex=16.0, clear_box=[8.0, 10.0], portcullis_feet=10.45,
+                     centre_local=[20.0, 0.0, -26.0], note="pointed arch, wall 4 thick (local z -28..-24)"),
+        stair=dict(steps=7, rise=1.0, run=1.5, top_z=0.0, foot_z=-8.0, foot_local_z=[-9.0, -7.0]),
+        terrain_carve=dict(pos=[20.0, -4.75, -17.0], size=[14.0, 10.5, 22.0],
+                           note="Fill this box (Roblox-local, yaw with the placement) with Air: the stairwell goes 8-9 studs "
+                                "below the village floor. Terrain under the forecourt and mound can stay."),
+        darkness="The lancet at the stair foot is plugged with an unlit Soot block 2 studs behind it; no lights below the "
+                 "top landing (one wall lamp at local z -21.6, 8.6 up), so the descent fades to black."))
+    ox, oy, oz = LAYOUT["origin"]; a = -math.radians(LAYOUT["yaw_deg"])
+    def w2b(wx, wy, wz):                                                  # world (Roblox) -> Blender-local
+        dx, dy, dz = wx - ox, wy - oy, wz - oz
+        xl = dx * math.cos(a) + dz * math.sin(a); zl = -dx * math.sin(a) + dz * math.cos(a)
+        return (xl, -zl, dy)
+    SHOTS["square"] = (w2b(-44.0, 11.9, 100.0), (20.0, 26.0, 13.0), 40)   # eye level at the square's west edge, ~87 studs out
+    SHOTS["close"] = ((27.0, 54.0, 5.2), (20.0, 27.0, 8.6), 24)
+    SHOTS["int_stair"] = ((20.6, 23.4, 5.4), (19.6, 8.0, -6.5), 20)
+    return dict(facade=[36.0, H], gable_top=H + 9.2, mound_top=40.6, rock_spill_local_x=[-5.7, 46.4], opening=GATE["opening"], stair=GATE["stair"],
+                terrain_carve=GATE["terrain_carve"], darkness=GATE["darkness"])
+
+
 BUILDERS = {"Smithy": smithy, "Apothecary": apothecary, "ChapelRuin": chapel_ruin, "House1": house, "House2": house,
-            "House3": house, "House4": house, "Well": well, "NoticeBoard": notice_board_post}
+            "House3": house, "House4": house, "Well": well, "NoticeBoard": notice_board_post,
+            "DungeonGate": dungeon_gate}
 
 
 # ------------------------------------------------------------------ export + renders
@@ -887,7 +1311,7 @@ def main():
             L["brightness"] = round(L["brightness"] * ROBLOX_LIGHT.get(k, 0.35), 3)
     lights = [L for L in lights if L.get("brightness", 1) > 0 and L.get("range", 1) > 0]
     meta = dict(building=NAME, tris_total=tot, tris_by_material=mats, meshparts=parts, footprint_studs=[LX, LY],
-                colliders=hm.roblox_colliders(root), lights=lights, doors=doors, doorways=DOORWAYS, info=info,
+                colliders=hm.roblox_colliders(root) + EXTRA_COLLIDERS, lights=lights, doors=doors, doorways=DOORWAYS, info=info,
                 doors_note="Each swing door is its own FBX, modelled CLOSED in this building's frame. Import as a Model tagged "
                            "'SwingDoor' with OpenYaw, StartOpen and HingeOffset on its DoorPlanks MeshPart (as the tavern).",
                 placement=LAYOUT, frame="Roblox-local: origin = SW outside corner at floor level, +X along the front, +Y up, "
@@ -925,9 +1349,30 @@ def red_moon_disc(cam, right, up):
     return o
 
 
+def gate_ground():
+    """render-only ground for the gate: dirt ~1 stud under the floor (as the terrain there), a hole over the
+    stairwell, the cobbled lane running east to the square."""
+    G = hm.Asset("Street", seed=410)
+    for (x0, x1, y0, y1) in ((-300, 300, 28, 300), (-300, 13, -300, 28), (27, 300, -300, 28), (13, 27, -300, 6)):
+        G.box("Dirt", ((x0 + x1) / 2, (y0 + y1) / 2, -1.5), (x1 - x0, y1 - y0, 1.0), bev=0.0, front_axis="z")
+    for j in range(4):
+        G.push(Matrix.Translation((12.0, 40.0 + 16.0 * j, -1.0))); kit.cobble_tile(G, 16.0, 410 + j); G.pop()
+    coll = bpy.data.collections.new("Street"); bpy.context.scene.collection.children.link(coll)
+    G.finish(coll)
+
+
 def renders(root):
     moon = violet_night()
-    NR.street(kit.cobble_tile, -300, 300, -300, 300, cobble_rects=[(LX / 2 - 24.0, LY + 0.5, 3, 2)], seed=410)
+    if NAME == "DungeonGate":
+        gate_ground()
+        # render-only stand-in for Studio's violet Ambient/OutdoorAmbient (LightingConfig): a weak up-bounce off the
+        # forecourt so down-facing soffits and deep joints read dark violet, not crushed black (nothing exported)
+        b = bpy.data.lights.new("AmbientBounce", "AREA"); b.shape = "RECTANGLE"; b.size, b.size_y = 34.0, 14.0
+        b.energy = float(os.environ.get("GATE_BOUNCE", "900")); b.color = (0.55, 0.42, 1.0)
+        bo = bpy.data.objects.new("AmbientBounce", b); bpy.context.scene.collection.objects.link(bo)
+        bo.location = (20.0, 33.0, 0.6); bo.rotation_euler = (math.pi, 0.0, 0.0)
+    else:
+        NR.street(kit.cobble_tile, -300, 300, -300, 300, cobble_rects=[(LX / 2 - 24.0, LY + 0.5, 3, 2)], seed=410)
     NR.wet(mat_names=("Dirt",), cover=0.3)
     NR.hills()
     NR.no_card_shadows()
