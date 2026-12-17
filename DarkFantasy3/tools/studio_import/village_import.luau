@@ -92,8 +92,11 @@ function VI.colliders(b, place: CFrame, parent: Instance)
 	folder.Name = "Colliders"
 	for _, c in b.colliders do
 		local part = Instance.new("Part") -- taste-ok: blender-not-parts invisible collision shell from the Blender json
-		part.Name = "Col"
-		part.Anchored, part.CanCollide, part.CanTouch = true, true, false
+		part.Name = c.n or "Col"
+		part.Anchored, part.CanCollide, part.CanTouch = true, c.cc ~= false, false
+		if c.cc == false then
+			part.CanQuery = false -- a named marker volume (PortalTrigger, GateArrival), not a wall
+		end
 		part.Transparency = 1
 		part.Size = v3(c.s)
 		part.CFrame = place * CFrame.new(v3(c.p)) * CFrame.Angles(0, math.rad(c.y), 0)

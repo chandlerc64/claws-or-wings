@@ -5,16 +5,22 @@
 	lives in <area folder>.Enemies. One Heartbeat drives every enemy's Think on EnemyConfig.Think. Player attacks
 	reach enemies through CombatService (the tag); enemies hurt players only with CombatService.DamagePlayer.
 
+	Animation: the server plays the body's tracks (EnemyConfig Animations; they replicate): idle/walk by movement,
+	windup with the telegraph, attack at the strike (damage on the attack's KeyframeMarker), hit when hurt outside an
+	attack, death before the body breaks.
+
 	Client feedback: the telegraph is CombatService.Broadcast({ Kind = "Windup" }) (CombatController draws it);
 	arrows and deaths go out on EnemyEvent (EnemyController):
 	  { Kind = "Arrow", Id, Origin, Dir, Speed, Range }   { Kind = "ArrowEnd", Id, Position }
-	  { Kind = "Lunge", Target }                          { Kind = "Death", Target, Position }
+	  { Kind = "Lunge", Target }                          { Kind = "Death", Target, Position, Delay }
 
 	API:
 	  EnemyService.Died:Connect(function(model, typeName, killer: Player?, position) end)   loot hook (plan item 6)
-	  EnemyService.Spawn(typeName, cframe, parent?) -> Model                                 a one-off enemy (tests, bosses)
+	  EnemyService.Spawn(typeName, cframe, parent?) -> Model                                 a one-off enemy (tests, bosses,
+                                                                                         dungeon runs)
 	  EnemyService.All() -> { Model }
 	  EnemyService.SetAreaActive(name, on)                                                  spawning on / off per area
+  EnemyService.Remove(model)                                                             despawn now (no Died)
 ]]
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -128,13 +134,30 @@ end
 local function makeBody(typeName: string): Model
 	local spec = Config.Types[typeName]
 	local folder = ServerStorage:FindFirstChild(Config.BodiesFolder)
-	local template = folder and folder:FindFirstChild(typeName)
-	local model = if template then template:Clone() else placeholderBody(typeName, spec)
+	local bodyName = spec.Body or typeName -- a variant (a boss) can wear another type's body
+	local template = folder and folder:FindFirstChild(bodyName)
+	if not template then
+		warn(`[EnemyService] no body for {typeName} in ServerStorage.{Config.BodiesFolder}: using a PLACEHOLDER`)
+	end
+	local model = if template then template:Clone() else placeholderBody(bodyName, spec)
+	model.Name = typeName
+	if spec.Scale and spec.Scale ~= 1 then
+		model:ScaleTo(spec.Scale) -- joints and animations scale with it; HipHeight is set from the spec below
+	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if not humanoid then
 		humanoid = Instance.new("Humanoid")
 		humanoid.RigType = Enum.HumanoidRigType.R15 -- R15 honours HipHeight on a legless rig
 		humanoid.Parent = model
+	end
+	if not humanoid:FindFirstChildOfClass("Animator") then
+		Instance.new("Animator").Parent = humanoid
+	end
+	if spec.ArrowPart then
+		local arrow = model:FindFirstChild(spec.ArrowPart)
+		if arrow and arrow:IsA("BasePart") then
+			arrow.Transparency = 1 -- shown only between `nock` and `release`
+		end
 	end
 	humanoid.DisplayName = spec.DisplayName
 	humanoid.MaxHealth, humanoid.Health = spec.Health, spec.Health
@@ -174,14 +197,109 @@ function Enemy.new(typeName: string, cframe: CFrame, parent: Instance, home: Vec
 	self.model.Parent = parent
 	self.root:SetNetworkOwner(nil) -- the server moves enemies
 	enemies[self.model] = self
+	self.tracks = {} :: { [string]: AnimationTrack }
+	self.base = nil :: string? -- "idle" / "walk", whichever loop is playing
+	self:loadAnimations()
+	self:setBase("idle")
+	self.lastHealth = self.humanoid.Health
 
-	self.humanoid.HealthChanged:Connect(function()
+	self.humanoid.HealthChanged:Connect(function(health)
+		if health < self.lastHealth then
+			self:react()
+		end
+		self.lastHealth = health
 		self:onHurt()
 	end)
 	self.humanoid.Died:Once(function()
 		self:die()
 	end)
 	return self
+end
+
+-- Animation ------------------------------------------------------------------------------------------------------
+
+function Enemy:loadAnimations()
+	local ids = self.spec.Animations
+	local animator = self.humanoid:FindFirstChildOfClass("Animator")
+	if not ids or not animator or self.model:GetAttribute("Placeholder") then
+		return
+	end
+	for name, id in ids do
+		local animation = Instance.new("Animation")
+		animation.AnimationId = "rbxassetid://" .. id
+		local ok, track = pcall(function()
+			return animator:LoadAnimation(animation)
+		end)
+		if ok then
+			self.tracks[name] = track
+		else
+			warn(`[EnemyService] {self.type} {name}: {track}`)
+		end
+	end
+end
+
+function Enemy:play(name: string, fade: number?, speed: number?): AnimationTrack?
+	local track = self.tracks[name]
+	if track then
+		track:Play(fade or 0.1, 1, speed or 1)
+	end
+	return track
+end
+
+-- The movement loop: idle when still, walk (the wraith's float) when moving, paced to the real ground speed.
+function Enemy:setBase(name: string)
+	local track = self.tracks[name]
+	if self.base ~= name then
+		local old = self.base and self.tracks[self.base]
+		if old then
+			old:Stop(0.25)
+		end
+		self.base = name
+		if track then
+			track:Play(0.25)
+		end
+	end
+	if track and name == "walk" and self.spec.WalkCycleSpeed > 0 then
+		local speed = flat(self.root.AssemblyLinearVelocity).Magnitude
+		track:AdjustSpeed(math.clamp(speed / self.spec.WalkCycleSpeed, 0.6, 1.6))
+	end
+end
+
+function Enemy:updateMovementAnim()
+	if self.state == "Dead" then
+		return
+	end
+	local moving = flat(self.root.AssemblyLinearVelocity).Magnitude > 1.5
+	self:setBase(if moving and self.state ~= "Attack" then "walk" else "idle")
+end
+
+-- Hit react: a flinch on every hit, except over a windup or a strike (the telegraph is the player's window).
+function Enemy:react()
+	if self.state == "Dead" or self.state == "Attack" then
+		return
+	end
+	self:play("hit", 0.05)
+end
+
+-- Run fn once when `track` reaches marker `name`, or `fallback` seconds after now if the marker never comes
+-- (an unloaded animation, a dropped frame). Returns nothing; fn gets no arguments.
+local function onMarker(track: AnimationTrack?, name: string, fallback: number, fn: () -> ())
+	local done = false
+	local connection
+	local function fire()
+		if done then
+			return
+		end
+		done = true
+		if connection then
+			connection:Disconnect()
+		end
+		fn()
+	end
+	if track then
+		connection = track:GetMarkerReachedSignal(name):Connect(fire)
+	end
+	task.delay(fallback, fire)
 end
 
 function Enemy:eye(): Vector3
@@ -279,6 +397,7 @@ function Enemy:face(position: Vector3)
 end
 
 function Enemy:think()
+	self:updateMovementAnim()
 	if self.state == "Dead" or self.state == "Attack" then
 		return
 	end
@@ -356,6 +475,9 @@ function Enemy:attack(targetRoot: BasePart)
 	self.humanoid.AutoRotate = false
 	self:face(targetRoot.Position)
 	CombatService.Broadcast({ Kind = "Windup", Target = self.model, Time = attack.Windup })
+	self:setBase("idle")
+	self:play("windup", 0.1)
+	self:showArrow(true) -- the archer's windup starts on `nock`
 	local aimAt = targetRoot.Position
 	task.delay(attack.Windup, function()
 		if self.state ~= "Attack" then
@@ -365,16 +487,37 @@ function Enemy:attack(targetRoot: BasePart)
 			aimAt = targetRoot.Position -- archers and ghouls track you through the wind-up; dodge late
 			self:face(aimAt)
 		end
-		if attack.Kind == "Melee" then
-			self:strike(attack.Range + 1, attack.Arc, attack.Damage)
-			self:recover(0.35)
-		elseif attack.Kind == "Arrow" then
-			self:shoot(aimAt)
-			self:recover(0.25)
-		elseif attack.Kind == "Lunge" then
-			self:lunge(aimAt)
+		local windup = self.tracks.windup
+		local track = self:play("attack", 0.05)
+		if windup then
+			windup:Stop(0.05)
 		end
+		-- the hit lands on the attack's marker (strike / release), MarkerAt seconds in
+		onMarker(track, self.spec.Marker, self.spec.MarkerAt + 0.1, function()
+			if self.state ~= "Attack" then
+				return
+			end
+			if targetRoot.Parent and attack.Kind ~= "Lunge" then
+				aimAt = targetRoot.Position
+			end
+			if attack.Kind == "Melee" then
+				self:strike(attack.Range + 1, attack.Arc, attack.Damage)
+				self:recover(0.35)
+			elseif attack.Kind == "Arrow" then
+				self:shoot(aimAt)
+				self:recover(0.4)
+			elseif attack.Kind == "Lunge" then
+				self:lunge(aimAt)
+			end
+		end)
 	end)
+end
+
+function Enemy:showArrow(on: boolean)
+	local arrow = self.spec.ArrowPart and self.model:FindFirstChild(self.spec.ArrowPart)
+	if arrow and arrow:IsA("BasePart") then
+		arrow.Transparency = if on then 0 else 1
+	end
 end
 
 function Enemy:recover(seconds: number)
@@ -404,7 +547,12 @@ end
 
 function Enemy:shoot(aimAt: Vector3)
 	local attack = self.spec.Attack
-	local origin = self:eye() + self.root.CFrame.LookVector * 1.5
+	-- the shot leaves from the nocked Arrow part (hidden as it goes); placeholders shoot from the eyes
+	local arrowPart = self.spec.ArrowPart and self.model:FindFirstChild(self.spec.ArrowPart)
+	local origin = if arrowPart and arrowPart:IsA("BasePart")
+		then arrowPart.Position
+		else self:eye() + self.root.CFrame.LookVector * 1.5
+	self:showArrow(false)
 	local dir = ((aimAt + Vector3.new(0, 0.8, 0)) - origin).Unit
 	arrowId += 1
 	local id = arrowId
@@ -484,18 +632,50 @@ function Enemy:die()
 	local position = self.root.Position
 	local killer = Players:GetPlayerByUserId(self.model:GetAttribute("LastAttacker") or 0)
 	self.model:RemoveTag(CombatConfig.EnemyTag)
-	send({ Kind = "Death", Target = self.model, Position = position })
-	diedEvent:Fire(self.model, self.type, killer, position)
-	-- the body falls apart: welds go, parts tumble (no collisions with players), then it is removed
+	diedEvent:Fire(self.model, self.type, killer, position) -- loot hook (item 6): fires at the moment of death
+	-- the death animation plays first, on a pinned root (a Dead humanoid would topple); then the body freezes and fades
+	local deathTime = 0
+	local death = self.tracks.death
+	if death then
+		deathTime = self.spec.DeathTime or 1.5
+		for name, track in self.tracks do
+			if name ~= "death" then
+				track:Stop(0.1)
+			end
+		end
+		self.root.Anchored = true
+		death:Play(0.08)
+	end
+	self:showArrow(false)
 	for _, d in self.model:GetDescendants() do
-		if d:IsA("WeldConstraint") or d:IsA("Motor6D") then
-			d:Destroy()
-		elseif d:IsA("BasePart") then
-			d.CanCollide = d.Name ~= "HumanoidRootPart"
-			d.CanQuery = false
+		if d:IsA("BasePart") then
+			d.CanQuery = false -- no more hits on the corpse
 		end
 	end
-	task.delay(Config.CorpseTime, function()
+	send({ Kind = "Death", Target = self.model, Position = position, Delay = deathTime })
+	task.delay(deathTime, function()
+		if not self.model.Parent then
+			return
+		end
+		-- The collapse IS the death animation: freeze its last pose (every part anchored where it lies, joints gone,
+		-- nothing collides) and let EnemyController fade it out. A physics tumble after the collapse started parts
+		-- inside the floor collider and they fell through the crypt (playtest 2026-12-17).
+		if death then
+			death:AdjustSpeed(0)
+		end
+		for _, d in self.model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+			end
+		end
+		for _, d in self.model:GetDescendants() do
+			if d:IsA("WeldConstraint") or d:IsA("Motor6D") then
+				d:Destroy()
+			end
+		end
+	end)
+	task.delay(deathTime + Config.CorpseTime, function()
 		enemies[self.model] = nil
 		self.model:Destroy()
 		if self.onRemoved then
@@ -606,6 +786,16 @@ function EnemyService.SetAreaActive(name: string, on: boolean)
 				clearArea(area)
 			end
 		end
+	end
+end
+
+-- Remove an enemy now (no death, no Died, no loot): run cleanup (DungeonService) and admin.
+function EnemyService.Remove(model: Model)
+	local enemy = enemies[model]
+	if enemy then
+		enemy:destroy()
+	elseif model then
+		model:Destroy()
 	end
 end
 

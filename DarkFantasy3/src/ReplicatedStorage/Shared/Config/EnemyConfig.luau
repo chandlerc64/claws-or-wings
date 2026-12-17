@@ -14,8 +14,14 @@
 	Origin) and respawn RespawnTime after dying, never while a player stands within RespawnClear studs of the spot.
 	Nothing ever spawns in the village.
 
-	Bodies: Body = a Model in ServerStorage[BodiesFolder] (Forge's rigged creatures once delivered); until then
-	EnemyService builds a clearly flagged placeholder from Placeholder (Studio parts, named "PLACEHOLDER").
+	Bodies: a Model in ServerStorage[BodiesFolder] named like the type: Forge's rigged creatures (forge/town-photoreal
+	1176cc3, art/enemies/, built with art/enemies/studio/EnemyRigBuilder.luau). Only if a body is missing does
+	EnemyService build a clearly flagged placeholder from Placeholder (Studio parts, named "PLACEHOLDER").
+
+	Animations (published on Chandler's account, art/enemies/roblox_ids.json): idle / walk (by movement) / windup (the
+	telegraph) / attack / hit (when hurt, never over a windup) / death (played before the body breaks). Damage lands on
+	the attack's Marker (KeyframeMarker), or at MarkerAt seconds into the attack if the marker never arrives.
+	The archer's Arrow part shows from the windup's `nock` to the attack's `release`, and the shot leaves from it.
 ]]
 return {
 	Bridges = { "EnemyEvent" },
@@ -40,6 +46,11 @@ return {
 			LeashRange = 90,
 			Attack = { Kind = "Melee", Range = 6, Damage = 24, Windup = 0.8, Cooldown = 1.8, Arc = 140 },
 			Placeholder = { Color = Color3.fromRGB(86, 92, 78), Height = 6.2, Width = 2.6, Hunch = 18, Eyes = Color3.fromRGB(190, 170, 90) },
+			Animations = {
+				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
+				attack = 111145059229122, hit = 140318505304831, death = 106836368351100,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
 		},
 		-- Keeps its distance and shoots; weak up close.
 		BoneArcher = {
@@ -60,6 +71,12 @@ return {
 				Radius = 0.6,
 			},
 			Placeholder = { Color = Color3.fromRGB(196, 188, 168), Height = 5.8, Width = 1.8, Hunch = 0, Eyes = Color3.fromRGB(140, 200, 255) },
+			Animations = {
+				idle = 129848804860439, walk = 95062283945940, windup = 139779917849056,
+				attack = 130981854041266, hit = 123480926354725, death = 88407703010096,
+			},
+			Marker = "release", MarkerAt = 0.067, WalkCycleSpeed = 12, DeathTime = 1.5,
+			ArrowPart = "Arrow", -- shown from `nock` to `release`
 		},
 		-- Fast and frail: drifts in and lunges.
 		CryptWraith = {
@@ -71,6 +88,30 @@ return {
 			LeashRange = 100,
 			Attack = { Kind = "Lunge", Range = 11, Damage = 12, Windup = 0.45, Cooldown = 1.6, Lunge = 12, HitRadius = 4.5 },
 			Placeholder = { Color = Color3.fromRGB(24, 18, 34), Height = 6.6, Width = 2.2, Hunch = 6, Eyes = Color3.fromRGB(150, 90, 255) },
+			Animations = {
+				idle = 99753005368466, walk = 132150586208087, windup = 133974778110003,
+				attack = 132265618686468, hit = 99447177774623, death = 121034785866352,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 0, DeathTime = 1.4, -- the float loop keeps its own pace
+		},
+		-- The dungeon-run boss (DungeonConfig.Boss): a bigger, slower, much tougher ghoul in the Sanctum.
+		-- Body = another type's body from BodiesFolder; Scale = Model:ScaleTo (HipHeight below is already scaled).
+		CryptGhoulBrute = {
+			DisplayName = "The Sexton",
+			Body = "CryptGhoul",
+			Scale = 1.4,
+			Health = 900,
+			WalkSpeed = 9,
+			HipHeight = 3.08, -- 2.2 * 1.4
+			NoticeRange = 60,
+			LeashRange = 140,
+			Attack = { Kind = "Melee", Range = 8.5, Damage = 34, Windup = 1.0, Cooldown = 2.0, Arc = 160 },
+			Placeholder = { Color = Color3.fromRGB(70, 74, 62), Height = 8.6, Width = 3.6, Hunch = 20, Eyes = Color3.fromRGB(200, 60, 60) },
+			Animations = {
+				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
+				attack = 111145059229122, hit = 140318505304831, death = 106836368351100,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
 		},
 	},
 

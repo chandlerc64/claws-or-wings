@@ -569,3 +569,113 @@ In the place: re-baked with `art/armor/blocky/bake_export.py`, 32 GLBs uploaded 
 moderation Approved), `roblox_ids.json` + `tools/studio_import/outfit_data.luau` updated, swapped onto
 `Workspace.ClassOutfitMannequins` (all 32 posErr <= 0.0001, sizeErr 0; run-791 set parked in `ServerStorage.ClassOutfits_Prev`).
 Place saved v54. Studio screenshot skipped: capture times out while Studio is minimized.
+## Session 14 (2026-12-17): Forge's crypt enemy bodies + animations live (plan item 4, Studio half)
+Atlas, run 787, piece 1304. Place saved **v53**.
+- **Bodies:** `ServerStorage.DF3_EnemyBodies/{CryptGhoul, BoneArcher, CryptWraith}` from forge/town-photoreal 1176cc3
+  (`art/enemies/`), built with `art/enemies/studio/EnemyRigBuilder.luau`. Uploads (Chandler's account, all Approved) in
+  `art/enemies/roblox_ids.json`: 3 Model assets (the GLBs) + 18 Animation assets.
+- **Animation publish route (headless, works):** `B.MakeSequences(data)` in Edit -> robloxstudio `export_rbxm` of each
+  KeyframeSequence to `C:/Users/Chandler/Corex/df3_export/...rbxm` -> `open_cloud_invoke POST /assets/v1/assets`
+  `assetType "Animation"`, file content type `model/x-rbxm` -> poll the operation. Round-trip checked with
+  `KeyframeSequenceProvider:GetKeyframeSequenceAsync` (same keyframes/poses/loop/priority).
+- **Gotcha - importer half turn on rigs:** the GLB came in with every part's rotation = identity but x/z of every centre
+  negated (the half turn is baked into the meshes). EnemyRigBuilder now detects it and gives each part `* Ry(pi)`,
+  C1 `Ry(pi)^-1 *` and C0 `Ry(pi)^-1 *` for non-root parents. Checked: Motor6D chain error < 0.00015, posed (attack kf)
+  vs the file's FK < 1e-6 stud. The root is the body's only collider (CanCollide true).
+- **EnemyService wiring:** Animator tracks per enemy; idle/walk by real ground speed (walk paced to WalkCycleSpeed), windup
+  with the telegraph, attack at windup end, damage on the attack's KeyframeMarker (`strike` 0.133 s / `release` 0.067 s,
+  timer fallback MarkerAt+0.1), hit react on damage outside an attack (never over a windup), archer `Arrow` part
+  Transparency 1 except windup(`nock`)->`release`, the shot leaves from the Arrow part. Death: `Died` fires at once (loot
+  hook), the root is pinned, `death` plays (1.6/1.5/1.4 s), then the last pose is frozen (all parts anchored, joints gone,
+  no collisions) and EnemyController fades it (Death payload `Delay`). Placeholders only if a body is missing (warns).
+- **Why no physics tumble:** Forge's `death` ends with the ghoul's hands ~0.85 and the wraith's hands/tatters ~1.2 stud
+  (part centres) BELOW the floor; unanchored, those parts started inside the floor collider and fell out of the crypt.
+  **Forge: lift the death keyframes so no part goes under y 0** (then re-upload the 2 death anims, update EnemyConfig).
+- **Playtest (v53 code, solo, real InputActions):** all 6 crypt slots spawn real bodies; ghoul idle->walk->windup 0.8->
+  attack, 24 lands 0.13 s into attack; Ironbound block 24 -> 5; archer backs off with walk, arrow visible only in the
+  draw, 16 per shot from the Arrow part; wraith floats (root 4.2 = HipHeight 3.2 + 1), Rogue dodge took 0, undodged
+  lunge 12; hit react seen on all three; 6/6 kills with killer credited by `Died`; corpses keep the death pose on server
+  and client; slots respawned. Feet/root height exact (root - floor = HipHeight + 1 throughout). No script errors, no new
+  TexturePack errors (scan: no SA/MeshPart id < 100000 in the place).
+- **Test harness gotcha:** CombatController sends the CAMERA look as Aim; a scripted test must aim the camera at the
+  target, not only turn the root, or the server rejects/misses the swing.
+- **Not seen:** Studio is still minimized, so no screenshots/video of the bodies, textures or animations; all checks above
+  are numeric.
+
+## Session 15 (2026-12-17): DungeonGate in the place + PortalService wired (plan item 9, Atlas half)
+Atlas, run 787, piece 1310. Place saved **v56**.
+- **Gate:** `Workspace.Town.DungeonGate` from forge/town-photoreal b7715be (`art/town/village/DungeonGate/studio/`),
+  zero-metal re-applied, uploaded as Model 93060750197744 (Approved), built with `village_import.luau` (fit err 0.001,
+  world AABB x -171.1..-130.0, z 94.4..146.3, exactly the README extent), 105 colliders, 8 lights (Forge's values,
+  1.2/30 cresset spill .. 0.21/14 violet tunnel fill). Stair checked by ray: treads step 1 stud down from 7.36 to
+  -0.64 at x -162; the facade faces east (+X) to the square. No half-turn problem (that gotcha is rigs only).
+- **Old gate** (`Town.CryptGate` at x -86, Ravencrest lancets + lanterns + `CryptGatePortal`) parked in
+  `ServerStorage.DF3_RemovedForGate`; its Portal tag removed (attribute `WasPortal`), because `GetTagged` also finds
+  tagged parts in ServerStorage and `PortalService.Find` could pick the stale one.
+- **Terrain carve (gotcha):** the valley floor is heightmap **MeshParts** (`Map.Terrain.terrain_04.TH_3_4`, 41x41
+  verts on a 4-stud grid, glTF coords == world), not voxels: "fill with Air" does nothing (0 voxels there). New
+  `tools/studio_import/glb_carve_tile.py` cuts the tile out of `df3_export/v2/export/terrain_04.glb` and sinks the
+  20 grid verts in x -164..-152, z 112..128 to y -3; uploaded as 98959471272349, fitted (err 0.0001), the old tile's
+  SurfaceAppearance cloned on (no new TexturePack), same collision/props; old tile parked in `DF3_RemovedForGate`.
+  The slope to the untouched ring stays under the top landing (x -148: 6.3, x -150: 1.7, under tread 1 at 6.36) and
+  behind the soot plug (x -166: 2.0). Ids + box in `village_assets.json` "terrain_carve".
+- **Portals:** `village_data.py` now keeps named non-colliding volumes (`n`, `cc`); `village_import` makes them
+  CanCollide/CanQuery off markers. `DungeonGate.PortalTrigger` moved from the top landing to the stair foot
+  (local [20,-5,-9], 8x6x4 = last two treads + landing; Forge's spot kept in attribute `ForgePos`), tag Portal,
+  PortalId CryptGate, Target CryptArrival, **Walk = true**. `DungeonGate.GateArrival` = PortalId GateArrival (arrival
+  only, LookVector +X to the square). `SunkenCrypt.CryptExit` Target CryptGate -> **GateArrival** (prompt "Climb out").
+- **PortalService (src):** Walk portals = a server box check every 0.15 s (no prompt); prompts unchanged for the rest.
+  `Send` fades the client to violet-black (PortalEvent Out, 0.45 s), moves, holds 0.15 s, fades in 0.7 s
+  (`PortalController`, UiPack.Screen "PortalFade"). `PortalService.SetRoute(portalId, fn(player, portal))` overrides
+  a portal for **item 5** (build a run / gather a party at CryptGate) without touching parts; `Place()` = move now.
+- **Playtest (solo, server MoveTo/pathfinding, blocky R15):** spawn -> square -> forecourt 45/45 waypoints; forecourt
+  -> arch -> down the stair (root y 10.6 -> 2.8, one stud per tread, no snag) -> teleported 2.1 s after leaving the
+  forecourt -> CryptArrival (408,-196.8,797) standing, facing -Z; -> CryptExit (prompt in range) -> Send(Target) ->
+  forecourt GateArrival (-134.5, root 10.55, ground 7.38), facing +X, not inside the trigger; -> square 43/43;
+  second run square -> gate -> crypt 44/44, teleport again after 2.1 s. Client veil back to transparent. No new log
+  lines at all during the run (no script errors, no TexturePack errors); scan: 0 SA ids < 100000.
+- **Not seen:** Studio still minimized: no shots from the square or the arch. Whether the gate reads from the square at
+  night (8 warm lights + Neon flames) is unverified by eye. Next visible session: shot from the square (spawn) and at
+  the arch, and decide if the cresset spill needs a bump like the houses got.
+
+## Session 16 (2026-12-17): dungeon runs through the gate (plan item 5) + DoorService on the branch (item 16)
+Atlas, run 795, branch `relay/795-dark-fantasy-3-place-81079930569057-plan` (merged relay/787 first: EnemyService + gate).
+- **DungeonConfig / DungeonService / DungeonController.** The gate's walk-in portal (PortalId `CryptGate`) is taken over with
+  `PortalService.SetRoute`: walking in joins a gathering group (your Roblox party via `Player.PartyId`, else the public
+  group) for `GatherTime` 5 s ("Descending in N" toast), then everyone lands together at the stair foot of a FRESH layout.
+  A party member walking in while their party's run is going joins it. Max 10 players.
+- **Room kit = the placed Sunken Crypt, cut into 16-stud cells at server start** (406 pieces: MeshParts, invisible
+  colliders, practical lights). Rooms (cells in crypt-local grid, +j = crypt -Z): Descent (0,-1) entry, Straight (0,0)
+  +variants (0,3) (0,5), Moonwell (0,1) +(0,4), Tee (0,2) ports S N E, Shrine (1,2) port W, Sanctum 3x3 (-1..1, 6..8) port S.
+  No uploads: a run is clones of the crypt's own pieces turned in quarter turns. `CFrame.Angles(0, q*pi/2, 0)` takes
+  E -> N (crypt -Z), matching the kit README.
+- **Layout:** seeded random walk on the grid: Descent -> 4-6 main rooms (Straight / Moonwell / Tee; a Tee's spare port
+  always gets a Shrine) -> Sanctum; never overlapping, total <= 10 rooms (300 seeds: 0 failures, 6-10 rooms).
+- **Run areas:** `Workspace.DungeonRuns/Run_<id>` at (1800, -320, -1800) + 700 X per slot (8 slots), above
+  FallenPartsDestroyHeight -500. Arrival pads per player (sideways spread), a "Climb out" prompt pad at the stair top
+  (-> GateArrival). Membership checked every 1 s: died / left / outside the area -> out of the run; an empty run is
+  destroyed (enemies through the new `EnemyService.Remove`).
+- **Enemies:** `EnemyService.Spawn` per room from `DungeonConfig.Spawns`, count and health scaled per extra player
+  (+25% health each). The first 2 main rooms are quiet: with 1 quiet room, archers 2 rooms in shot the arrival down the
+  corridor (a player idle at the arrival died in ~7 s). **Boss** = new EnemyConfig type `CryptGhoulBrute` ("The Sexton",
+  900 HP, +60% per extra player): EnemyService now supports `Body` (wear another type's body) and `Scale` (Model:ScaleTo).
+- **End:** the boss's Died -> every member gets gold (`DataService.AddCash`, 120 + 10/room; the currency is still "Cash")
+  and items through `InventoryService.Give(player, id, qty)` IF it exists (Rook's item 6; until then listed as pending),
+  the rest of the enemies are removed, results toasts ("CRYPT CLEARED", "+200 gold", "9 slain in 0:11", "Climbing out"),
+  and after 8 s everyone is sent to GateArrival; the run is then empty and destroyed.
+- **Push route:** the PUSH.md HTTP loop is still blocked, so I used `push_rbxm.py` + `import_rbxm` into a stage folder, then
+  `.Source` copied over the existing scripts. Before overwriting, I checked that Studio's EnemyService, EnemyConfig and
+  PortalService match the branch byte for byte (Studio keeps CRLF).
+- **Playtests (place v58):**
+  - Solo: gate walk-in -> run 1 (7 rooms), landed standing.
+  - 2 players (multiplayer_playtest): both walked into the gate 1.5-2 s apart and landed in ONE run, side by side. The
+    first run had 8 rooms and the second a different 10-room layout. Then: kills credited, the boss banner on entering the
+    Sanctum (2/2), boss killed -> cleared, both got +200 Cash, the client showed the results, both returned to
+    GateArrival (3.7 / 5.4 studs) and the run folder was destroyed with 0 enemies left registered.
+  - Climb out -> the empty run was destroyed.
+  - Both players dying -> the run was destroyed.
+  - Final solo run on the shipped build: rooms 2-3 empty, player at 140/140 HP after 6 s idle.
+- **Item 16:** `DoorService.luau` + `DoorConfig.luau` from relay/758 (145d21a) are in src, identical to the place.
+- **TODO:** a real reward item once Rook's loot lands (`Rewards.Items` id "CryptRelic"); a Turn/Cross/Tomb would need
+  those assemblies placed in the crypt (kit.json has them) or uploaded; screenshots of a run once Studio is visible; the
+  boss's attack set is the ghoul's (no special moves yet).
