@@ -100,5 +100,10 @@ return {
 	-- First person: the arm parts that stay drawn, with the outfit pieces riding on them (the default camera hides the
 	-- whole character when zoomed in).
 	FirstPersonParts = { "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand" },
+	-- Outfit pieces (not the body parts under them) that are NOT drawn in first person, by the body part they ride on
+	-- (their attribute Part). Big shoulder plates and sleeves fill the screen from the eye; the forearms, hands, legs and
+	-- the weapon stay drawn because they are the combat read. Only this player's own view changes (LocalTransparencyModifier);
+	-- everyone else still sees the full armour. A part listed here wins over FirstPersonParts.
+	FirstPersonHideOutfit = { "Head", "UpperTorso", "LeftUpperArm", "RightUpperArm" },
 	FirstPersonDistance = 0.6, -- camera-to-head distance (studs) below which the view counts as first person
 }

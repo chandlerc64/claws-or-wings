@@ -1602,3 +1602,10 @@ use device coordinates directly. Effects shorter than the ~1.8 s capture gap: re
   - Live player through `AvatarService.SetOutfit`: Rogue and Ironbound each had 17 pieces, with 0 untextured.
   - Shots are in `docs/shots/armor_pass3/`.
 - Gotcha: `outfit_data.luau` starts with `return {`. When you prepend it as `local DATA =`, drop the `return`.
+- First-person armour hide (piece 1430, @claude-code patch `aee043e` on 371be36, applied with `git apply`):
+  - `AvatarConfig.FirstPersonHideOutfit` lists Head, UpperTorso, LeftUpperArm and RightUpperArm.
+  - AvatarController sets LocalTransparencyModifier = 1 on those pieces in first person only. It caches the part
+    lists and rebuilds them on ChildAdded/ChildRemoved.
+  - Pushed to Studio; the Studio hashes match the branch (Studio needed CRLF→LF).
+  - Ironbound in first person: lower arms and hands drawn (0), everything else hidden (1). The view is clear (shot 04).
+  - Back to third person: 0 pieces hidden. Other players are unaffected, because the hide is client-only.
