@@ -59,3 +59,14 @@ Gotchas:
    Checked: a lantern flame lands on its Blender light to 0.01 stud.
 5. Big placement lists (3,182 pines): write a `.rbxmx` ModuleScript and load it with robloxstudio `import_rbxm`
    instead of pasting data through execute_luau.
+
+## Town buildings (Forge's `<Name>_studio.json` packages: GLBs + colliders + lights + doors + placement)
+
+1. `glb_zero_metal.py` on every GLB, upload each as a Model, record the ids in `village_assets.json`.
+2. `python village_data.py <forge art/town> village_assets.json <out>/VillageImportData.luau`
+3. `push_rbxm.py` the three modules (`village_import`, `fit_glb`, `VillageImportData`) into `ServerStorage._Import`,
+   then in Edit: `local VI = require(game.ServerStorage._Import.village_import); VI.build(VI.data("Smithy"), workspace.Town)`.
+   It loads with `InsertService:LoadAsset`, fits, places, and adds Colliders / Lights / SwingDoors. Delete `_Import` after.
+4. A misplaced prop inside a merged-by-material GLB: `glb_move_pieces.py` moves whole loose pieces inside boxes (no
+   Blender needed); put the same boxes in `village_assets.json` "fix" so colliders and lights follow.
+5. Before a play: no SurfaceAppearance may carry an `rbxassetid://` below 100000 (see NOTES session 13).

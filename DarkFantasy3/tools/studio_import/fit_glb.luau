@@ -9,7 +9,7 @@ CFrame.Angles(0, pi, 0) frame, scales by the bbox ratio and moves the bbox centr
 
 Usage (execute_luau, Edit): local fit = <this chunk>; fit(model, {minX,minY,minZ}, {maxX,maxY,maxZ})
 ]]
-return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: boolean?, collide: boolean? }?)
+return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: boolean?, collide: boolean?, clearMetal: boolean? }?)
 	opts = opts or {}
 	local link = model:FindFirstChildWhichIsA("PackageLink")
 	if link then
@@ -53,6 +53,16 @@ return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: 
 	-- 4. move the bbox centre onto the manifest's
 	model:PivotTo(model:GetPivot() + ((tlo + thi) / 2 - (lo + hi) / 2))
 	for _, p in parts do
+		-- Metal: fix the "everything is polished metal" bug in the file: run glb_zero_metal.py on each GLB
+		-- before upload (Blender's exporter writes metal = white when a material has no metal map; Roblox
+		-- ignores metallicFactor). opts.clearMetal clears MetalnessMap here instead. (The 2026-12-16 "edited
+		-- SAs render white" TexturePack failure was NOT caused by editing: 20 crypt SAs had
+		-- EmissiveMaskContent = rbxassetid://27..67, glTF texture indices, which failed every TexturePack
+		-- upload in the place. Cleared 2026-12-17; village_import.luau guards new imports.)
+		local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+		if sa and opts.clearMetal then
+			sa.MetalnessMap = ""
+		end
 		p.Anchored = opts.anchored ~= false
 		if opts.collide == false then
 			p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
