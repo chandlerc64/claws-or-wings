@@ -5,7 +5,7 @@
    "rides": "skinned"
   },
   "VC_Helm": {
-   "tris": 18102,
+   "tris": 17926,
    "rides": "Head"
   },
   "VC_Chest": {
@@ -13,11 +13,11 @@
    "rides": "UpperTorso"
   },
   "VC_PauldronL": {
-   "tris": 7756,
+   "tris": 7488,
    "rides": "LeftUpperArm"
   },
   "VC_PauldronR": {
-   "tris": 7770,
+   "tris": 7686,
    "rides": "RightUpperArm"
   },
   "VC_VambraceL": {
@@ -25,15 +25,15 @@
    "rides": "LeftLowerArm"
   },
   "VC_VambraceR": {
-   "tris": 14408,
+   "tris": 14256,
    "rides": "RightLowerArm"
   },
   "VC_GauntletL": {
-   "tris": 7832,
+   "tris": 8700,
    "rides": "LeftHand"
   },
   "VC_GauntletR": {
-   "tris": 8046,
+   "tris": 8884,
    "rides": "RightHand"
   },
   "VC_Belt": {
@@ -57,7 +57,7 @@
    "rides": "RightUpperLeg"
   },
   "VC_GreaveL": {
-   "tris": 15278,
+   "tris": 15056,
    "rides": "LeftLowerLeg"
   },
   "VC_GreaveR": {
@@ -175,11 +175,11 @@
    "rides": "RightLowerArm"
   },
   "IB_GauntletL": {
-   "tris": 4148,
+   "tris": 8450,
    "rides": "LeftHand"
   },
   "IB_GauntletR": {
-   "tris": 4148,
+   "tris": 8450,
    "rides": "RightHand"
   },
   "IB_Belt": {

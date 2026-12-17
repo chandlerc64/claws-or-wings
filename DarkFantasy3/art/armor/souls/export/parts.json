@@ -19,7 +19,7 @@
     },
     "VC_Helm": {
      "rides": "Head",
-     "tris": 18102,
+     "tris": 17926,
      "materials": [
       "S_VC_Plate",
       "S_VC_Trim",
@@ -43,7 +43,7 @@
     },
     "VC_PauldronL": {
      "rides": "LeftUpperArm",
-     "tris": 7756,
+     "tris": 7488,
      "materials": [
       "S_VC_Plate",
       "S_VC_Trim",
@@ -55,7 +55,7 @@
     },
     "VC_PauldronR": {
      "rides": "RightUpperArm",
-     "tris": 7770,
+     "tris": 7686,
      "materials": [
       "S_VC_Plate",
       "S_VC_Trim",
@@ -79,7 +79,7 @@
     },
     "VC_VambraceR": {
      "rides": "RightLowerArm",
-     "tris": 14408,
+     "tris": 14256,
      "materials": [
       "S_VC_Plate",
       "S_VC_Trim",
@@ -91,7 +91,7 @@
     },
     "VC_GauntletL": {
      "rides": "LeftHand",
-     "tris": 7832,
+     "tris": 8700,
      "materials": [
       "S_VC_Plate",
       "S_VC_Trim",
@@ -103,7 +103,7 @@
     },
     "VC_GauntletR": {
      "rides": "RightHand",
-     "tris": 8046,
+     "tris": 8884,
      "materials": [
       "S_VC_Plate",
       "S_VC_Trim",
@@ -175,7 +175,7 @@
     },
     "VC_GreaveL": {
      "rides": "LeftLowerLeg",
-     "tris": 15278,
+     "tris": 15056,
      "materials": [
       "S_VC_Plate",
       "S_VC_Trim",
@@ -358,7 +358,7 @@
      ]
     }
    },
-   "tris_total": 293615,
+   "tris_total": 294419,
    "max_piece_tris": 19300
   },
   "Ironbound": {
@@ -452,7 +452,7 @@
     },
     "IB_GauntletL": {
      "rides": "LeftHand",
-     "tris": 4148,
+     "tris": 8450,
      "materials": [
       "S_IB_Iron",
       "S_IB_Iron",
@@ -464,7 +464,7 @@
     },
     "IB_GauntletR": {
      "rides": "RightHand",
-     "tris": 4148,
+     "tris": 8450,
      "materials": [
       "S_IB_Iron",
       "S_IB_Iron",
@@ -662,7 +662,7 @@
      ]
     }
    },
-   "tris_total": 189717,
+   "tris_total": 198321,
    "max_piece_tris": 19152
   },
   "Voidcrystal_RaidBossExtras": {

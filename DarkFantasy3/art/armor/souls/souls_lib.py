@@ -665,9 +665,9 @@ def mat_plate(name, tone, edge_col=(0.50, 0.50, 0.52), rough=(0.42, 0.66), rust=
         lines = AL.mathn(m, "LESS_THAN", vor.outputs["Distance"], width, -1500, 1950)
         cm = AL.mathn(m, "MULTIPLY", lines, AL.maprange(m, crack, 0.2, 0.8, 0, 1, -1600, 2050), -1400, 1950, clamp=True)
         scorch = AL.maprange(m, cr, 0.0, 0.8, 0, 0.85, -1400, 2100)
-        col = AL.mixc(m, scorch, col, (0.004, 0.003, 0.006), -500, 500)
+        col = AL.mixc(m, scorch, col, (0.016, 0.014, 0.018), -500, 500)
         col = AL.mixc(m, cm, col, (0.02, 0.01, 0.03), -400, 500)
-        AL.L(m, AL.mathn(m, "MULTIPLY", cm, 0.45, -1300, 1950), p.inputs["Emission Strength"])
+        AL.L(m, AL.mathn(m, "MULTIPLY", cm, 0.16, -1300, 1950), p.inputs["Emission Strength"])
         p.inputs["Emission Color"].default_value = tuple(crack_glow) + (1.0,)
         bp2 = AL.N(m, "ShaderNodeBump", -400, -400)
         bp2.inputs["Strength"].default_value = 0.8
@@ -799,12 +799,12 @@ def mat_crystal_cursed(name):
     n1 = AL.noise(m, tc.outputs["Object"], 6.0, -900, -250, detail=4)
     core = AL.maprange(m, lw.outputs["Facing"], 0.0, 1.0, 1.0, 0.15, -650, 300)
     glow = AL.mathn(m, "MULTIPLY", core, AL.maprange(m, n1, 0.3, 0.7, 0.4, 1.0, -650, -250), -450, 100)
-    p.inputs["Base Color"].default_value = (0.03, 0.012, 0.06, 1)
-    p.inputs["Roughness"].default_value = 0.22
+    p.inputs["Base Color"].default_value = (0.022, 0.018, 0.03, 1)  # smoky, near-black violet: old, not gem-bright
+    p.inputs["Roughness"].default_value = 0.32
     p.inputs["Transmission Weight"].default_value = 0.2
     p.inputs["IOR"].default_value = 1.55
-    p.inputs["Emission Color"].default_value = (0.40, 0.12, 0.92, 1)
-    AL.L(m, AL.mathn(m, "MULTIPLY", AL.mathn(m, "POWER", glow, 2.0, -400, 100), 0.25, -300, 100), p.inputs["Emission Strength"])
+    p.inputs["Emission Color"].default_value = (0.30, 0.15, 0.52, 1)
+    AL.L(m, AL.mathn(m, "MULTIPLY", AL.mathn(m, "POWER", glow, 2.0, -400, 100), 0.14, -300, 100), p.inputs["Emission Strength"])
     rb = AL.N(m, "ShaderNodeBump", -400, -400)
     rb.inputs["Strength"].default_value = 0.25
     AL.L(m, AL.noise(m, tc.outputs["Object"], 25.0, -650, -450, detail=2), rb.inputs["Height"])
@@ -829,7 +829,7 @@ def mat_rune_carved(name, rune_img, glyphs, glow=(0.42, 0.12, 0.95), strength=0.
     vec, rest = scaled_rest(m, 1.1, -1000, -400)
     st = scan(m, "rusty_metal_04", vec, -700, -400, maps=("diffuse",))
     band = lum_tint(m, st["diffuse"], (0.12, 0.12, 0.13), 0.1, -450, -400)
-    col = AL.mixc(m, bw.outputs[0], band, (0.008, 0.004, 0.012), -250, 0)
+    col = AL.mixc(m, bw.outputs[0], band, (0.016, 0.014, 0.02), -250, 0)
     AL.L(m, col, p.inputs["Base Color"])
     p.inputs["Metallic"].default_value = 0.8
     AL.L(m, AL.mixc(m, bw.outputs[0], (0.45, 0.45, 0.45), (0.8, 0.8, 0.8), -250, -200), p.inputs["Roughness"])
@@ -848,7 +848,7 @@ def mat_ember(name, colour, strength):
     """a dark slot (visor, gem setting) lit faintly from inside: dark albedo, low emission"""
     m = fresh(name)
     p = AL.principled(m)
-    p.inputs["Base Color"].default_value = (0.01, 0.005, 0.015, 1)
+    p.inputs["Base Color"].default_value = (0.018, 0.016, 0.02, 1)
     p.inputs["Roughness"].default_value = 0.3
     p.inputs["Emission Color"].default_value = tuple(colour) + (1.0,)
     p.inputs["Emission Strength"].default_value = strength

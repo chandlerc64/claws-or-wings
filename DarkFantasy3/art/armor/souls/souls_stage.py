@@ -63,7 +63,7 @@ def world():
     env = nt.nodes.new("ShaderNodeTexEnvironment")
     env.image = SL.img("moonlit_golf_1k.hdr", False)
     bg_refl = nt.nodes.new("ShaderNodeBackground")
-    bg_refl.inputs["Strength"].default_value = 0.10
+    bg_refl.inputs["Strength"].default_value = 0.22  # lifts the blackest iron off pure black
     hsv = nt.nodes.new("ShaderNodeHueSaturation")
     hsv.inputs["Saturation"].default_value = 0.3
     nt.links.new(env.outputs[0], hsv.inputs["Color"])
@@ -92,9 +92,9 @@ def lantern(coll, pos):
     iron = SL.mat_plate("Stage_LanternIron", (0.10, 0.10, 0.11), rust=0.9, mud=0.0)
     glass = SL.fresh("Stage_LanternGlow")
     p = AL.principled(glass)
-    p.inputs["Base Color"].default_value = (1.0, 0.6, 0.3, 1)
+    p.inputs["Base Color"].default_value = (1.0, 0.42, 0.12, 1)
     p.inputs["Emission Color"].default_value = AMBER + (1.0,)
-    p.inputs["Emission Strength"].default_value = 14.0
+    p.inputs["Emission Strength"].default_value = 1.1  # above ~1.5 AgX burns it to white: keep it reading amber
     bm = bmesh.new()
     x, y, z = pos
     SL.box(bm, V((x, y, (z - 0.35) / 2)), V((0.05, 0, 0)), V((0, 0.05, 0)), V((0, 0, (z - 0.35) / 2)), 0)
@@ -236,6 +236,8 @@ def render(cam, path, w, h, samples):
     sc.render.resolution_percentage = 100
     sc.cycles.samples = samples
     sc.render.image_settings.file_format = "PNG"
+    sc.render.use_stamp_filename = False  # the PNG text chunk would carry this PC's .blend path into the public repo
+    sc.render.use_stamp_date = sc.render.use_stamp_time = sc.render.use_stamp_render_time = False
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print("@@ rendered", path)
