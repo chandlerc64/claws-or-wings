@@ -20,7 +20,9 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 NAME = ARGS[0] if ARGS else "CryptGhoul"
 MODE = ARGS[1] if len(ARGS) > 1 else "full"
 OUT = os.path.join(HERE, NAME)
-os.makedirs(OUT, exist_ok=True)
+LIB = os.environ.get("ENEMY_LIB") == "1"         # imported as a library (art/props/combat/build_combat.py)
+if not LIB:
+    os.makedirs(OUT, exist_ok=True)
 TAU = math.pi * 2
 
 
@@ -1659,4 +1661,5 @@ def main():
     print(f"DONE {NAME}: {tot} tris")
 
 
-main()
+if not LIB:
+    main()

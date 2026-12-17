@@ -71,3 +71,17 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
 - Gotcha: the kit lantern's light sits inside the opaque LampGlass, so Cycles renders it black. The gate lowers those
   lights 1.1 under the glass.
 - Gotcha: GrimeStreak drip decals read as icicles on a big flat facade. Dropped for the gate.
+
+## 2026-12-17 Crypt death anims + combat props (Forge, plan items 4 and 14)
+
+- CryptGhoul and CryptWraith `death` keyframes are lifted (162e412): the lowest point over a 30 fps replay is
+  ghoul -0.031 (standing soles at t=0) and wraith +0.023. Atlas re-uploads those 2 anims. BoneArcher's death still
+  dips a foot 0.26 under at t=0.43 (not in scope).
+- `build_enemies.py` can be imported as a library with `ENEMY_LIB=1` (no folder, no main()).
+- `art/props/combat/`: TrainingDummy (8.0k tris, Base/Torso/Head rig + idle/hit), IronboundLongsword (8.7k),
+  WizardStaff (3.4k, crystal-only emissive mask), RogueDagger (3.2k, clone for the left hand). Each weapon GLB has
+  an empty `Grip` (fist centre, +Y up the blade); the README holds the weld C0/C1. verify_glbs is clean on all four.
+- TODO (Atlas): import them, swap the placeholder dummy near spawn (keep tags TrainingDummy + Enemy, Humanoid),
+  and weld the weapons per class.
+- Gotcha: `blender --factory-startup` scenes still hold the default Cube. Scripted render scenes must clear it.
+- Gotcha: AgX washes a bright violet emission to near-white. A dim crystal needs a look-dev strength of ~0.2.
