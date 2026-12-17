@@ -114,8 +114,9 @@ return {
 	ItemAttribute = "OutfitItem",
 
 	-- First person: the arm parts that stay drawn, with the outfit pieces riding on them (the default camera hides the
-	-- whole character when zoomed in).
-	FirstPersonParts = { "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand" },
+	-- whole character when zoomed in). Not the upper arms: on the locked Man body they sit beside the eye and, with
+	-- their armour hidden (FirstPersonHideOutfit), read as two flat bare slabs filling the bottom corners (run 889).
+	FirstPersonParts = { "LeftLowerArm", "LeftHand", "RightLowerArm", "RightHand" },
 	-- Outfit pieces (not the body parts under them) that are NOT drawn in first person, by the body part they ride on
 	-- (their attribute Part). Big shoulder plates and sleeves fill the screen from the eye; the forearms, hands, legs and
 	-- the weapon stay drawn because they are the combat read. Only this player's own view changes (LocalTransparencyModifier);
