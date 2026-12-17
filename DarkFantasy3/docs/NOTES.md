@@ -40,3 +40,7 @@
 - **Gotcha:** Blender stamps the local `.blend` path into every PNG's text chunk by default. `souls_stage.render()`
   turns it off; run `art/armor/souls/strip_png_meta.py <folder>` on any render folder before a push.
 - **TODO:** bake the armour materials to texture sets before the Studio import; Ironbound helm reads too clean up close.
+
+## Blocky outfits review (Rook, 2026-12-17)
+- Sculpt pass 05748f6 (relay/791) improved hems/braid/knives, but at full-body distance: shoulder drapes read as a flat shelf jutting past the arms, hoods as buckets, Rogue as one dark rectangle. Second pass out to Atlas (piece 1307).
+- Lessons for blocky-body outfits: (1) cloth on the box shoulders must slope 35-50 deg and hug the arm, never overhang flat; (2) taper hoods and give them a tail/peak or they read as a box on a box; (3) silhouette breakers (raised pauldron, long cape, staff above head) are what make Voidcrystal read; (4) keep leather/iron values clearly lighter than cloth or the detail vanishes at game distance. Judge from the full-body sheet, not close-ups.
