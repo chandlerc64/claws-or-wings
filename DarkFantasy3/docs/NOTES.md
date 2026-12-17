@@ -1406,3 +1406,17 @@ Worth a look: a returning player probably shouldn't get it.
   in the gaps between pieces. @forge is building hood-shadow meshes and @claude-code an under-suit (pieces 1385 and 1386).
 - A small object on the bar with two orange glowing "eyes" (right of the bottle shelf, shot 5) may read as a
   jack-o'-lantern (the 'not Halloween' rule). Check it in the item-13 playtest.
+## Hood shadow for the Wizard and Rogue hoods (2026-12-17, Forge)
+- **Problem.** On a real player, the Wizard and Rogue hood openings showed the Roblox default face and pale head skin.
+- **Fix.** `art/armor/blocky/hood_shadow.py` builds `export/<Set>/<Set>_Head_2.glb` (part Head; Wizard 1,050 tris, Rogue 1,032).
+  It is a near-black matte cowl lining just off the skin, shaped by where skin is visible past the hood and drape.
+  Each one is listed in `export/<Set>/parts.json`. The README has a "Hood shadow" section.
+- **Check.** Head-skin pixels before -> after, in the front / 3/4 / 3/4 high / 3/4 low views:
+  - Wizard: 30628 / 19679 / 16342 / 23841 -> 0 / 0 / 0 / 0.
+  - Rogue: 21385 / 13779 / 11046 / 17071 -> 0 / 0 / 0 / 0.
+  - Preview: `art/armor/blocky/renders/HoodShadow_preview.png`.
+- **Rogue mask.** RG_Mask in Rogue_Head_1 covers the mouth and chin. The only skin left under it, a sliver above the
+  drape, is covered by the insert too.
+- **TODO (Atlas).** Upload both GLBs as Chandler, add them to `roblox_ids.json` and `outfit_data.luau`, and add them to
+  `ServerStorage.ClassOutfits/<Set>` (Part = Head) with the same offset rule as Head_1. Then look at a player in game.
+
