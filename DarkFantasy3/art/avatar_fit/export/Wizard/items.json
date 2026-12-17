@@ -1,0 +1,128 @@
+{
+ "set": "Wizard",
+ "units": "1 Blender unit = 1 stud; Roblox template body (Combined-Template.blend)",
+ "items": {
+  "WZ_Robe": {
+   "type": "Shirt",
+   "order": 3,
+   "parts": [
+    "WZ_Robe",
+    "WZ_SleeveLeft",
+    "WZ_SleeveRight"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 1.251,
+   "attachment": "BodyFront_Att",
+   "maps": {
+    "basecolor": "T_WZ_Robe_BC.png",
+    "roughness": "T_WZ_Robe_R.png",
+    "metallic": "T_WZ_Robe_M.png",
+    "normal": "T_WZ_Robe_N.png"
+   }
+  },
+  "WZ_BeltKit": {
+   "type": "Pants",
+   "order": 6,
+   "parts": [
+    "WZ_Belt",
+    "WZ_Buckle",
+    "WZ_Pouch0",
+    "WZ_PouchStud1",
+    "WZ_Pouch2",
+    "WZ_PouchStud3",
+    "WZ_Pouch4",
+    "WZ_PouchStud5",
+    "WZ_Vial0",
+    "WZ_Cork0",
+    "WZ_Vial1",
+    "WZ_Cork1",
+    "WZ_Vial2",
+    "WZ_Cork2",
+    "WZ_ScrollCase",
+    "WZ_Grimoire",
+    "WZ_GrimoireIron",
+    "WZ_Chain"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.428,
+   "attachment": "WaistCenter_Att",
+   "maps": {
+    "basecolor": "T_WZ_BeltKit_BC.png",
+    "roughness": "T_WZ_BeltKit_R.png",
+    "metallic": "T_WZ_BeltKit_M.png",
+    "normal": "T_WZ_BeltKit_N.png"
+   }
+  },
+  "WZ_Mantle": {
+   "type": "Jacket",
+   "order": 8,
+   "parts": [
+    "WZ_Mantle",
+    "WZ_Stole"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.59,
+   "attachment": "BodyFront_Att",
+   "maps": {
+    "basecolor": "T_WZ_Mantle_BC.png",
+    "roughness": "T_WZ_Mantle_R.png",
+    "metallic": "T_WZ_Mantle_M.png",
+    "normal": "T_WZ_Mantle_N.png"
+   }
+  },
+  "WZ_Gloves": {
+   "type": "Sweater",
+   "order": 9,
+   "parts": [
+    "WZ_GloveLeftPalm",
+    "WZ_GloveLeftFingers",
+    "WZ_GloveRightPalm",
+    "WZ_GloveRightFingers"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.165,
+   "attachment": "BodyFront_Att",
+   "maps": {
+    "basecolor": "T_WZ_Gloves_BC.png",
+    "roughness": "T_WZ_Gloves_R.png",
+    "metallic": "T_WZ_Gloves_M.png",
+    "normal": "T_WZ_Gloves_N.png"
+   }
+  },
+  "WZ_Boots": {
+   "type": "Shoes",
+   "order": 10,
+   "parts": [
+    "WZ_BootShaftLeft",
+    "WZ_BootFootLeft",
+    "WZ_BootShaftRight",
+    "WZ_BootFootRight"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.355,
+   "attachment": "WaistCenter_Att",
+   "maps": {
+    "basecolor": "T_WZ_Boots_BC.png",
+    "roughness": "T_WZ_Boots_R.png",
+    "metallic": "T_WZ_Boots_M.png",
+    "normal": "T_WZ_Boots_N.png"
+   }
+  },
+  "WZ_Hood": {
+   "type": "Hat",
+   "order": 12,
+   "parts": [
+    "WZ_Hood"
+   ],
+   "tris": 3870,
+   "outer_cage_max_offset": 0.548,
+   "attachment": "Hat_Att",
+   "maps": {
+    "basecolor": "T_WZ_Hood_BC.png",
+    "roughness": "T_WZ_Hood_R.png",
+    "metallic": "T_WZ_Hood_M.png",
+    "normal": "T_WZ_Hood_N.png"
+   }
+  }
+ }
+}

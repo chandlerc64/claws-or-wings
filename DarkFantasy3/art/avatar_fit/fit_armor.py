@@ -5,6 +5,7 @@
 import os, sys, json, importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "armor"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "classes"))  # studio.py copy (Wizard/Rogue)
 import bpy
 import numpy as np
 from mathutils import Vector as V, Matrix
@@ -15,6 +16,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(HERE, "work")
 RENDERS = os.path.join(HERE, "renders")
 SRC_BLEND = os.path.join(HERE, "..", "armor", "ArmorSets.blend")
+# which source .blend holds each set (all on the same custom body + "R15" rig, collection named after the set)
+SOURCES = {"Wizard": os.path.join(HERE, "..", "classes", "ClassSets.blend"),
+           "Rogue": os.path.join(HERE, "..", "classes", "ClassSets.blend")}
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 STAGE, SET = (ARGS + ["", ""])[:2]
 LIFT = 3.0  # template LowerTorso sits at z = 0, feet at -2.99: lift onto the render stage floor
@@ -31,7 +35,30 @@ GROUPS = {
         ("IB_Sabatons", "Shoes", 10, ["IB_SabatonL", "IB_SabatonR"]),
         ("IB_Helm", "Hat", 12, ["IB_Helm"]),
     ],
+    # Atlas's class sets (art/classes). The staff, knives and dagger blades stay out: weapons become Tools.
+    "Wizard": [
+        ("WZ_Robe", "Shirt", 3, ["WZ_Robe", "WZ_SleeveLeft", "WZ_SleeveRight"]),
+        ("WZ_BeltKit", "Pants", 6, ["WZ_Belt", "WZ_Buckle", "WZ_Pouch0", "WZ_PouchStud1", "WZ_Pouch2", "WZ_PouchStud3",
+                                     "WZ_Pouch4", "WZ_PouchStud5", "WZ_Vial0", "WZ_Cork0", "WZ_Vial1", "WZ_Cork1",
+                                     "WZ_Vial2", "WZ_Cork2", "WZ_ScrollCase", "WZ_Grimoire", "WZ_GrimoireIron", "WZ_Chain"]),
+        ("WZ_Mantle", "Jacket", 8, ["WZ_Mantle", "WZ_Stole"]),
+        ("WZ_Gloves", "Sweater", 9, ["WZ_GloveLeftPalm", "WZ_GloveLeftFingers", "WZ_GloveRightPalm", "WZ_GloveRightFingers"]),
+        ("WZ_Boots", "Shoes", 10, ["WZ_BootShaftLeft", "WZ_BootFootLeft", "WZ_BootShaftRight", "WZ_BootFootRight"]),
+        ("WZ_Hood", "Hat", 12, ["WZ_Hood"]),
+    ],
+    "Rogue": [
+        ("RG_Underlayer", "Shirt", 2, ["RG_Shirt", "RG_SleeveLeft", "RG_SleeveRight", "RG_TrouserLeft", "RG_TrouserRight"]),
+        ("RG_Jerkin", "Jacket", 7, ["RG_Jerkin", "RG_Belt", "RG_ThighPouch"]),
+        ("RG_Gear", "Jacket", 8, ["RG_Pauldron", "RG_PauldronLame0", "RG_PauldronLame1", "RG_PauldronRivets",
+                                  "RG_Baldric", "RG_Knives", "RG_BackDagger"]),
+        ("RG_Arms", "Sweater", 9, ["RG_BracerLeft", "RG_GloveLeftPalm", "RG_GloveLeftFingers", "RG_GloveLeftPlates",
+                                   "RG_BracerRight", "RG_GloveRightPalm", "RG_GloveRightFingers", "RG_GloveRightPlates"]),
+        ("RG_Boots", "Shoes", 10, ["RG_BootShaftLeft", "RG_BootFootLeft", "RG_BootShaftRight", "RG_BootFootRight"]),
+        ("RG_Hood", "Hat", 12, ["RG_Hood", "RG_Cape", "RG_Mask"]),
+    ],
 }
+# base layers: cloth worn against the skin keeps the under-suit gap (folds kept: no snap, just pushed clear)
+BASE_LAYER = ("RG_Shirt", "RG_SleeveLeft", "RG_SleeveRight", "RG_TrouserLeft", "RG_TrouserRight")
 SKIN_TIGHT = 0.012  # under-suits (smooth-skinned, *ArmingSuit) hug the template cage at this gap
 CLEAR = 0.03  # every rigid plate keeps at least this gap
 
@@ -41,7 +68,7 @@ def clear_scene():
 
 
 def load_source(set_name):
-    with bpy.data.libraries.load(SRC_BLEND, link=False) as (src, dst):
+    with bpy.data.libraries.load(SOURCES.get(set_name, SRC_BLEND), link=False) as (src, dst):
         dst.objects = [n for n in src.objects if n in ("Body", "R15")]
         dst.collections = [set_name]
     rig = next(o for o in dst.objects if o.name == "R15")
@@ -83,7 +110,8 @@ def retarget(set_name):
     for ob in garments:
         if ob.name.endswith("ArmingSuit"):
             F.snap_to_surface(ob, bvh, SKIN_TIGHT)
-        worst = F.push_clear(ob, bvh, SKIN_TIGHT if ob.name.endswith("ArmingSuit") else CLEAR)
+        tight = ob.name.endswith("ArmingSuit") or ob.name in BASE_LAYER
+        worst = F.push_clear(ob, bvh, SKIN_TIGHT if tight else CLEAR)
         report[ob.name] = {"bones": sorted(W[ob.name]), "min_clearance": round(worst, 4)}
         print("@@", ob.name, report[ob.name])
     # the visual body for renders: Roblox's Rthro mannequin, wrapped from its own cage onto the template cage

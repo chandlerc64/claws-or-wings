@@ -8,6 +8,7 @@ import os, sys, json, math, importlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "armor"))
+sys.path.append(os.path.join(HERE, "..", "classes"))  # studio.py copy (Wizard/Rogue)
 sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".claude", "skills", "blender-texture-baking", "scripts"))
 import bpy, bmesh
 import numpy as np
@@ -134,7 +135,7 @@ def wire_material(low, name):
 def package(set_name):
     os.makedirs(OUT, exist_ok=True)
     for o in bpy.data.objects:  # free the item names (an item may share its name with its only source piece)
-        if o.type == "MESH" and o.name[:3] in ("IB_", "VC_"):
+        if o.type == "MESH" and o.name[:3] in ("IB_", "VC_", "WZ_", "RG_"):
             o.name = o.name + "_src"
     arm = bpy.data.objects["Roblox_R15"]
     cage = bpy.data.objects["Template_Cage"]

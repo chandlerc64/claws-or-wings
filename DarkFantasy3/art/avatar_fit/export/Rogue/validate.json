@@ -1,0 +1,249 @@
+{
+ "RG_Underlayer": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Shirt",
+  "order": 2,
+  "parts": [
+   "RG_Shirt",
+   "RG_SleeveLeft",
+   "RG_SleeveRight",
+   "RG_TrouserLeft",
+   "RG_TrouserRight"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.397,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_RG_Underlayer_BC.png",
+   "roughness": "T_RG_Underlayer_R.png",
+   "metallic": "T_RG_Underlayer_M.png",
+   "normal": "T_RG_Underlayer_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.008
+ },
+ "RG_Jerkin": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Jacket",
+  "order": 7,
+  "parts": [
+   "RG_Jerkin",
+   "RG_Belt",
+   "RG_ThighPouch"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.342,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_RG_Jerkin_BC.png",
+   "roughness": "T_RG_Jerkin_R.png",
+   "metallic": "T_RG_Jerkin_M.png",
+   "normal": "T_RG_Jerkin_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0197
+ },
+ "RG_Gear": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Jacket",
+  "order": 8,
+  "parts": [
+   "RG_Pauldron",
+   "RG_PauldronLame0",
+   "RG_PauldronLame1",
+   "RG_PauldronRivets",
+   "RG_Baldric",
+   "RG_Knives",
+   "RG_BackDagger"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.245,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_RG_Gear_BC.png",
+   "roughness": "T_RG_Gear_R.png",
+   "metallic": "T_RG_Gear_M.png",
+   "normal": "T_RG_Gear_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0292
+ },
+ "RG_Arms": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Sweater",
+  "order": 9,
+  "parts": [
+   "RG_BracerLeft",
+   "RG_GloveLeftPalm",
+   "RG_GloveLeftFingers",
+   "RG_GloveLeftPlates",
+   "RG_BracerRight",
+   "RG_GloveRightPalm",
+   "RG_GloveRightFingers",
+   "RG_GloveRightPlates"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.155,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_RG_Arms_BC.png",
+   "roughness": "T_RG_Arms_R.png",
+   "metallic": "T_RG_Arms_M.png",
+   "normal": "T_RG_Arms_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0007
+ },
+ "RG_Boots": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Shoes",
+  "order": 10,
+  "parts": [
+   "RG_BootShaftLeft",
+   "RG_BootFootLeft",
+   "RG_BootShaftRight",
+   "RG_BootFootRight"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.37,
+  "attachment": "WaistCenter_Att",
+  "maps": {
+   "basecolor": "T_RG_Boots_BC.png",
+   "roughness": "T_RG_Boots_R.png",
+   "metallic": "T_RG_Boots_M.png",
+   "normal": "T_RG_Boots_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.008
+ },
+ "RG_Hood": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Hat",
+  "order": 12,
+  "parts": [
+   "RG_Hood",
+   "RG_Cape",
+   "RG_Mask"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.806,
+  "attachment": "Hat_Att",
+  "maps": {
+   "basecolor": "T_RG_Hood_BC.png",
+   "roughness": "T_RG_Hood_R.png",
+   "metallic": "T_RG_Hood_M.png",
+   "normal": "T_RG_Hood_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": -0.0012
+ },
+ "_all_pass": true
+}
