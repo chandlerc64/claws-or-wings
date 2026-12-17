@@ -554,3 +554,39 @@ Atlas, run 787, piece 1304. Place saved **v53**.
   target, not only turn the root, or the server rejects/misses the swing.
 - **Not seen:** Studio is still minimized, so no screenshots/video of the bodies, textures or animations; all checks above
   are numeric.
+
+## Session 15 (2026-12-17): DungeonGate in the place + PortalService wired (plan item 9, Atlas half)
+Atlas, run 787, piece 1310. Place saved **v56**.
+- **Gate:** `Workspace.Town.DungeonGate` from forge/town-photoreal b7715be (`art/town/village/DungeonGate/studio/`),
+  zero-metal re-applied, uploaded as Model 93060750197744 (Approved), built with `village_import.luau` (fit err 0.001,
+  world AABB x -171.1..-130.0, z 94.4..146.3, exactly the README extent), 105 colliders, 8 lights (Forge's values,
+  1.2/30 cresset spill .. 0.21/14 violet tunnel fill). Stair checked by ray: treads step 1 stud down from 7.36 to
+  -0.64 at x -162; the facade faces east (+X) to the square. No half-turn problem (that gotcha is rigs only).
+- **Old gate** (`Town.CryptGate` at x -86, Ravencrest lancets + lanterns + `CryptGatePortal`) parked in
+  `ServerStorage.DF3_RemovedForGate`; its Portal tag removed (attribute `WasPortal`), because `GetTagged` also finds
+  tagged parts in ServerStorage and `PortalService.Find` could pick the stale one.
+- **Terrain carve (gotcha):** the valley floor is heightmap **MeshParts** (`Map.Terrain.terrain_04.TH_3_4`, 41x41
+  verts on a 4-stud grid, glTF coords == world), not voxels: "fill with Air" does nothing (0 voxels there). New
+  `tools/studio_import/glb_carve_tile.py` cuts the tile out of `df3_export/v2/export/terrain_04.glb` and sinks the
+  20 grid verts in x -164..-152, z 112..128 to y -3; uploaded as 98959471272349, fitted (err 0.0001), the old tile's
+  SurfaceAppearance cloned on (no new TexturePack), same collision/props; old tile parked in `DF3_RemovedForGate`.
+  The slope to the untouched ring stays under the top landing (x -148: 6.3, x -150: 1.7, under tread 1 at 6.36) and
+  behind the soot plug (x -166: 2.0). Ids + box in `village_assets.json` "terrain_carve".
+- **Portals:** `village_data.py` now keeps named non-colliding volumes (`n`, `cc`); `village_import` makes them
+  CanCollide/CanQuery off markers. `DungeonGate.PortalTrigger` moved from the top landing to the stair foot
+  (local [20,-5,-9], 8x6x4 = last two treads + landing; Forge's spot kept in attribute `ForgePos`), tag Portal,
+  PortalId CryptGate, Target CryptArrival, **Walk = true**. `DungeonGate.GateArrival` = PortalId GateArrival (arrival
+  only, LookVector +X to the square). `SunkenCrypt.CryptExit` Target CryptGate -> **GateArrival** (prompt "Climb out").
+- **PortalService (src):** Walk portals = a server box check every 0.15 s (no prompt); prompts unchanged for the rest.
+  `Send` fades the client to violet-black (PortalEvent Out, 0.45 s), moves, holds 0.15 s, fades in 0.7 s
+  (`PortalController`, UiPack.Screen "PortalFade"). `PortalService.SetRoute(portalId, fn(player, portal))` overrides
+  a portal for **item 5** (build a run / gather a party at CryptGate) without touching parts; `Place()` = move now.
+- **Playtest (solo, server MoveTo/pathfinding, blocky R15):** spawn -> square -> forecourt 45/45 waypoints; forecourt
+  -> arch -> down the stair (root y 10.6 -> 2.8, one stud per tread, no snag) -> teleported 2.1 s after leaving the
+  forecourt -> CryptArrival (408,-196.8,797) standing, facing -Z; -> CryptExit (prompt in range) -> Send(Target) ->
+  forecourt GateArrival (-134.5, root 10.55, ground 7.38), facing +X, not inside the trigger; -> square 43/43;
+  second run square -> gate -> crypt 44/44, teleport again after 2.1 s. Client veil back to transparent. No new log
+  lines at all during the run (no script errors, no TexturePack errors); scan: 0 SA ids < 100000.
+- **Not seen:** Studio still minimized: no shots from the square or the arch. Whether the gate reads from the square at
+  night (8 warm lights + Neon flames) is unverified by eye. Next visible session: shot from the square (spawn) and at
+  the arch, and decide if the cresset spill needs a bump like the houses got.

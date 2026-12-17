@@ -86,6 +86,9 @@ for name, ids in assets["buildings"].items():
         doors.append({"name": d["name"], "id": ids[f], "min": lo, "max": hi, "hinge": d["hinge"],
                       "openYaw": d["open_yaw_deg"], "startOpen": d.get("start_open", False), "planks": planks})
     colliders = [{"p": list(c["pos"]), "s": c["size"], "y": c.get("yaw_deg", 0)} for c in j["colliders"]]
+    for c, src in zip(colliders, j["colliders"]):  # named volumes (PortalTrigger, GateArrival): markers, not walls
+        if src.get("name"):
+            c["n"], c["cc"] = src["name"], src.get("can_collide", True)
     lights = [{"p": list(l["pos"]), "c": l["color"], "r": l["range"], "b": l["brightness"], "k": l["kind"]}
               for l in j["lights"]]
     # same move as glb_move_pieces.py applied to the GLBs (assets.json "fix"): colliders/lights inside the boxes
