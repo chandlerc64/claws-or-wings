@@ -1702,3 +1702,18 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   - Not changed (cosmetic): the grade starts tweening before the portal fade, and returns up to 1 s after arriving home.
 - **Listing check** (Gemini failed on its CLI setup; done here): pass/fail table in PUBLISH.md. **Icon** is now a waist-up visored Ironbound at the gate; the old icon is `icon_512_alt_party_gate.png`.
 - Pushed scripts this session (len:hash): CombatFxConfig 14786:947680748, CombatFxController 6913:1739854061, IconPicksConfig 7382:51090456, DungeonService 34858:2055323372, AvatarController 3939:1686564091.
+
+## Session 22r (2026-12-17): grade swap inside the portal fade (Atlas, run 884), place v97
+- Fixed a reviewer note: the dungeon grade used to tween in view before the portal fade. On the return home, it cleared up to 1 s after arrival (next `check()`).
+- `LightingController` now keeps `blackAt`, the time the latest portal "Out" fade reaches black. When `DungeonKit` changes inside a fade, it waits for black and swaps over `PortalConfig.FadeHold`. Otherwise it tweens as before.
+- The kit's one-client-connect rule applies: only `PortalController` connects `PortalEvent`. It relays the phase through `ClientState.Emit("PortalPhase", payload)`, and `LightingController` listens with `ClientState.On`.
+- `DungeonService` boss-kill return: the player leaves the run `PortalConfig.FadeOut` after `PortalService.Send(ReturnPortal)`. The attributes clear at the move, while the screen is black.
+- Verified in a solo playtest with a client probe:
+  - Entering SunkenCrypt: Saturation went 0.113 → -0.140 entirely at veil=0.00.
+  - `run:clear()` return: the kit went to nil and Saturation went -0.135 → 0.120, all at veil=0.00.
+- Hashes in Studio match disk: LightingController 4209:1042085731, PortalController 1539:786391647, DungeonService 35136:2017124929.
+- Handed out this run:
+  - Rook (piece 1457): HUD colour pass (vitals bars, SKILL Iron, Settings text sizes and button colour).
+  - Forge (piece 1458): Ironbound gorget without the mouth-like cut-out.
+  - Atlas (piece 1459): integrates both.
+- Still on Chandler: HANDCHECK.md (2 players and audio), the blood on/off choice (`CombatFxConfig.Blood`), and publishing (PUBLISH.md).
