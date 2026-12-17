@@ -1800,7 +1800,49 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
 - Next: Atlas uploads as Chandler, builds `ServerStorage.ClassArmour.Ironbound` and shoots it in DF3 (`docs/shots/r15_armor/`).
   Then Chandler OKs it, and Wizard and Rogue are built the same way.
 
-## Session 22w (2026-12-17): the box body under the armour is hidden; Ironbound v2; Wizard built (Rook, run 887 piece 1469)
+## Session 22w (2026-12-17): Ironbound (R15 rebuild) live in DF3 and shot in-engine (Atlas, run 889), place v103
+- **Uploads** (Chandler, all 15 Approved, displayName `DF3 IronboundR15 <Part>`): ids in
+  `art/armor/r15/ironbound/export/roblox_ids.json`. The GLBs carry only a base-colour map, so the importer gives each
+  MeshPart a TextureID and no SurfaceAppearance: no metalness at all (nothing for the violet sky to tint).
+- **Built** `ServerStorage.ClassArmour.Ironbound` with `tools/studio_import/build_armour_r15.luau` + DATA from
+  `python -I tools/studio_import/outfit_data.py --r15 Ironbound` (writes `outfit_data_r15.luau`). All 15: theta=180,
+  sizeErr 0.0000, posErr 0.0000 (Head, LowerTorso, Upper/LeftRight arms, hands, RightUpperLeg, feet) or 0.0001
+  (UpperTorso, both LowerArms, LeftUpperLeg, both LowerLegs). Attributes Part/Offset/AssetId, Massless, no
+  collide/query/touch, SmoothPlastic.
+- **Scripts pushed** (Studio == branch): Rook's `HideUnderHelm` (AvatarConfig) + `HideHead` (AvatarService), and my
+  `FirstPersonParts` change (below). Pushed through a private `python -m http.server 35991` on `src/` (sync.js ports
+  may be in use by another run); robloxstudio MCP must use `localhost`, `127.0.0.1` is refused as a private IP.
+- **Checked in a playtest:**
+  - Ironbound: 15 pieces, all textured. Head + Hat1 (hair) Transparency 1; the Man head's face is FaceControls (no
+    Decal), so hiding the head hides it. After a respawn: 15 pieces, head/hair hidden at t = 0, 0.2, 0.5, 1, 2, 4 s.
+  - Class switch Ironbound -> Wizard (0 pieces, head 0, hair 0) -> Ironbound (15, head 1, hair 1).
+  - Smith wears the set (ShopConfig Look.Outfit Ironbound), head and hair hidden.
+  - First person: FirstPersonHideOutfit hides Head/UpperTorso/upper-arm pieces. But the Man body's own upper arms
+    (FirstPersonParts) then showed as two flat bare slabs in the bottom corners (`pc_10_first_person_before_fix.jpg`).
+    Fix: `FirstPersonParts` = lower arms + hands only. After: forearm armour, gauntlet and sword only (`pc_10`).
+  - No script errors; server/client ready.
+- **Shots** `docs/shots/r15_armor/`: PC `pc_01..10` (front, back, 3/4, helm, pauldron, walking + sheet, jumping, three
+  sword swings, Smith, first person) and iPhone 13 landscape `phone_01..07` (front, back, 3/4, helm, walking, jumping,
+  swing). Third person: ShotCam bound at RenderPriority.Last+5, AutoRotate off (the camera lock turns the body to face
+  the camera look, so with AutoRotate on every shot comes out as the back), walking = `hum:Move` bound at
+  RenderPriority.Last (a Heartbeat Move is overwritten by the default controls), poses frozen with AdjustSpeed(0).
+- **Findings for Rook (meshes unchanged):**
+  - Helm: no hair or face through it, ever. The eye slit reads only in the close-up; at full-body distance on PC and
+    phone the visor reads as a plain dark face with no slit (`pc_01`, `phone_01`).
+  - Iron colour: violet-black in the open plaza (violet ambient; `pc_01`, `pc_03`, `phone_01`), dark grey-brown iron
+    under the lanterns (`pc_06`, `pc_07`). The pale painted plate edges read as thin lilac outlines on every plate at
+    full-body distance.
+  - Cape (UpperTorso, IB_Cape): rigid, so when the torso pitches forward (swing 2) the five tongues stick straight out
+    behind like a board (`pc_08c`).
+  - RightUpperArm pauldron: with the sword arm raised (swing 1 wind-up) its lames slide into the back of the helm's
+    bevor/neck lames (`pc_08b`).
+  - Helm vs gorget: head pitched down (swing 3) sinks the bevor lames into the gorget/breastplate top; the left
+    pauldron's top lame touches the helm side (`pc_08d`). Minor.
+  - Walking and jumping: no clipping seen on legs, tassets, faulds, sabatons or arms (`pc_06b` sheet, `pc_07`).
+  - First person: the vambrace's open elbow end shows the bare forearm's flat cut end as a brown cap (`pc_10`).
+- Next: Chandler's OK on Ironbound (or Rook's fixes from the list above), then Wizard and Rogue the same way.
+
+## Session 22x (2026-12-17): the box body under the armour is hidden; Ironbound v2; Wizard built (Rook, run 887 piece 1469)
 - Found: the locked Man body's limbs and torso are chamfered BOXES (the thigh is a bevelled 0.76 x 0.83 cuboid; the
   torso section fills its bounding box). Any rounded plate or sleeve fitted to the slices leaves the box corners standing
   out along every limb and down the torso flanks. The first Ironbound export (dd424f9) has it; it hid in the previews
