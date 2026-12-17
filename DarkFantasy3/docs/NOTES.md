@@ -334,3 +334,33 @@ Atlas, run 751. Chandler's shot: tavern interior blown out to cream/yellow.
   87416718509651, 120494907236096, 113794385875622, 125972334996249. Swap = move its gr_00..04 into
   `Workspace.Town.GildedRaven` (park the current gr_00..03) and turn off the dormer win/spill pairs at world x 22, 58
   (z~104) and x 28, 52 (z~148). Do it once TexturePacks upload again (renders untextured until then).
+
+## Session 11 (2026-12-17): combat core (plan item 3)
+Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (saved v37).
+- **Class = the character's `Outfit` attribute** (AvatarService, default Ironbound). Ironbound: sword 3-chain
+  22/22/34, hold Ability = block (80% of a frontal hit, paid in stamina; empty bar = guard break 1.5 s, walk 8).
+  Wizard: void bolt 26 (12 mana, server-stepped spherecast, 110 studs/s), Ability = Nova 20 in 11 studs (35 mana).
+  Rogue: dagger 4-chain 11/11/13/20, x1.5 from behind, Ability = dodge dash 20 studs with 0.35 s i-frames.
+- **Server authority:** the client sends only `CombatAction { Action, Aim }`; the server checks alive / cooldown /
+  cost / aim within 100 deg of its own facing, then finds hits itself (box in front of ITS HumanoidRootPart, bolt
+  stepped on Heartbeat). Targets = Models tagged `Enemy` with a Humanoid. `CombatService.DamagePlayer(player, n,
+  from)` (block + dodge applied) and `DamageEnemy(model, n, attacker, pos)` are the API the crypt enemies will use.
+- **Input:** Input Action System context built by the controller (`PlayerScripts.CombatInputs.CombatContext`):
+  Attack = LMB / R2 / STRIKE button, Ability = RMB or Q / L2 / SKILL button. The touch buttons show only when
+  `UserInputService.PreferredInput` is Touch. Stamina / mana bars bottom centre (UiPack.Bar; item 7 restyles).
+- **Training dummy:** `Workspace.Training.TrainingDummy` (8, 6.4, 34) by the spawn, tags `TrainingDummy` + `Enemy`.
+  400 HP, never dies (breaks at 1 HP, stands up after 3 s, heals after 6 s idle), counters 0.9 s after a hit with a
+  crimson telegraph: 14 damage to everyone within 9 studs (block it / dodge it). **Placeholder Studio parts** until
+  Forge models it.
+- **Playtest results (solo, inputs fired through the real InputActions):** Ironbound chain 22/22/34, counter 14,
+  blocked counter 3 (stamina -11.2, walk 8 -> 16 on release). Wizard bolt from 14 studs 26 (mana 100 -> 88), Nova 20.
+  Rogue chain 55 total, backstab 17, dash 24 studs, DamagePlayer during dodge 0 / after 10. Death -> respawn at the
+  village SpawnLocation after 3.25 s, still Rogue, full pools. Damage number + hit flash + slash parts spawn.
+- **New push route (better than pasting):** `python tools/studio_import/push_rbxm.py <out.rbxm> <files...>` writes an
+  XML model of ModuleScripts; `mcp__robloxstudio__import_rbxm` with `source.path` loads it into a staging folder, then
+  move each script over the old one. The out path must be under `C:/Users/Chandler/Corex/df3_export/`.
+- **Gotchas:** Scheduler tiers are `Frame` / `Motion` / `Gui` (not "Render"); a hidden Studio window renders no
+  frames, so set LocalPlayer attribute `PerfStats = "Drive"` to see render jobs run in a playtest. The first swing
+  right after spawn can be rejected (server facing not settled yet).
+- **Not done:** no attack animations (the arms don't move; Rook owns animations), no weapon models, sounds are the
+  kit's stock Swing/Hit. Health still uses Roblox's default regen and bar.

@@ -120,7 +120,9 @@ local function onCharacter(player: Player, character: Model)
 	humanoid.Health = humanoid.MaxHealth
 	character:GetAttributeChangedSignal(Config.ClassAttribute):Connect(function()
 		if states[player] == state then
+			-- a new class starts with full pools (a Wizard switched from Ironbound would otherwise start on 0 mana)
 			setBlocking(state, false)
+			state.stamina, state.mana = math.huge, math.huge
 			applyClass(state)
 		end
 	end)
