@@ -1,0 +1,546 @@
+{
+ "Ironbound": {
+  "IB_ArmingSuit_RightFoot": {
+   "part": "RightFoot",
+   "tris": 900,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_RightLowerLeg": {
+   "part": "RightLowerLeg",
+   "tris": 1270,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_RightHand": {
+   "part": "RightHand",
+   "tris": 25,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1948,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 639,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_RightLowerArm": {
+   "part": "RightLowerArm",
+   "tris": 627,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_RightUpperArm": {
+   "part": "RightUpperArm",
+   "tris": 1713,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_UpperTorso": {
+   "part": "UpperTorso",
+   "tris": 869,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_Head": {
+   "part": "Head",
+   "tris": 1197,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_LeftFoot": {
+   "part": "LeftFoot",
+   "tris": 899,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_LeftLowerLeg": {
+   "part": "LeftLowerLeg",
+   "tris": 1272,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1958,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_LeftHand": {
+   "part": "LeftHand",
+   "tris": 28,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_LeftUpperArm": {
+   "part": "LeftUpperArm",
+   "tris": 1746,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_ArmingSuit_LeftLowerArm": {
+   "part": "LeftLowerArm",
+   "tris": 632,
+   "from": "IB_ArmingSuit"
+  },
+  "IB_Helm": {
+   "part": "Head",
+   "tris": 17432,
+   "from": "IB_Helm"
+  },
+  "IB_Chest": {
+   "part": "UpperTorso",
+   "tris": 19152,
+   "from": "IB_Chest"
+  },
+  "IB_PauldronL": {
+   "part": "LeftUpperArm",
+   "tris": 3868,
+   "from": "IB_PauldronL"
+  },
+  "IB_PauldronR": {
+   "part": "RightUpperArm",
+   "tris": 3868,
+   "from": "IB_PauldronR"
+  },
+  "IB_VambraceL": {
+   "part": "LeftLowerArm",
+   "tris": 6880,
+   "from": "IB_VambraceL"
+  },
+  "IB_VambraceR": {
+   "part": "RightLowerArm",
+   "tris": 6880,
+   "from": "IB_VambraceR"
+  },
+  "IB_GauntletL": {
+   "part": "LeftHand",
+   "tris": 8450,
+   "from": "IB_GauntletL"
+  },
+  "IB_GauntletR": {
+   "part": "RightHand",
+   "tris": 8450,
+   "from": "IB_GauntletR"
+  },
+  "IB_Belt": {
+   "part": "LowerTorso",
+   "tris": 4768,
+   "from": "IB_Belt"
+  },
+  "IB_TassetL": {
+   "part": "LeftUpperLeg",
+   "tris": 3760,
+   "from": "IB_TassetL"
+  },
+  "IB_TassetR": {
+   "part": "RightUpperLeg",
+   "tris": 3760,
+   "from": "IB_TassetR"
+  },
+  "IB_GreaveL": {
+   "part": "LeftLowerLeg",
+   "tris": 11136,
+   "from": "IB_GreaveL"
+  },
+  "IB_GreaveR": {
+   "part": "RightLowerLeg",
+   "tris": 11136,
+   "from": "IB_GreaveR"
+  },
+  "IB_SabatonL": {
+   "part": "LeftFoot",
+   "tris": 11544,
+   "from": "IB_SabatonL"
+  },
+  "IB_SabatonR": {
+   "part": "RightFoot",
+   "tris": 11544,
+   "from": "IB_SabatonR"
+  },
+  "IB_MailSkirt_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 5016,
+   "from": "IB_MailSkirt"
+  },
+  "IB_MailSkirt_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1722,
+   "from": "IB_MailSkirt"
+  },
+  "IB_MailSkirt_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1710,
+   "from": "IB_MailSkirt"
+  },
+  "IB_Patch0": {
+   "part": "LeftUpperArm",
+   "tris": 396,
+   "from": "IB_Patch0"
+  },
+  "IB_Patch1": {
+   "part": "RightUpperArm",
+   "tris": 396,
+   "from": "IB_Patch1"
+  },
+  "IB_Patch2": {
+   "part": "RightUpperLeg",
+   "tris": 396,
+   "from": "IB_Patch2"
+  },
+  "IB_CouterL": {
+   "part": "LeftLowerArm",
+   "tris": 2266,
+   "from": "IB_CouterL"
+  },
+  "IB_CouterR": {
+   "part": "RightLowerArm",
+   "tris": 250,
+   "from": "IB_CouterR"
+  },
+  "IB_TabardFront_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 4618,
+   "from": "IB_TabardFront"
+  },
+  "IB_TabardFront_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1286,
+   "from": "IB_TabardFront"
+  },
+  "IB_TabardFront_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1132,
+   "from": "IB_TabardFront"
+  },
+  "IB_TabardBack_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 4442,
+   "from": "IB_TabardBack"
+  },
+  "IB_TabardBack_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1340,
+   "from": "IB_TabardBack"
+  },
+  "IB_TabardBack_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1254,
+   "from": "IB_TabardBack"
+  },
+  "IB_TabardPatch_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 382,
+   "from": "IB_TabardPatch"
+  },
+  "IB_TabardPatch_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 14,
+   "from": "IB_TabardPatch"
+  },
+  "IB_RopeBelt": {
+   "part": "LowerTorso",
+   "tris": 1806,
+   "from": "IB_RopeBelt"
+  },
+  "IB_Strap_LeftLowerLeg_0": {
+   "part": "LeftLowerLeg",
+   "tris": 636,
+   "from": "IB_Strap_LeftLowerLeg_0"
+  },
+  "IB_Strap_RightLowerLeg_1": {
+   "part": "RightLowerLeg",
+   "tris": 636,
+   "from": "IB_Strap_RightLowerLeg_1"
+  },
+  "IB_Strap_RightLowerLeg_2": {
+   "part": "RightLowerLeg",
+   "tris": 636,
+   "from": "IB_Strap_RightLowerLeg_2"
+  },
+  "IB_Strap_LeftLowerArm_3": {
+   "part": "LeftLowerArm",
+   "tris": 636,
+   "from": "IB_Strap_LeftLowerArm_3"
+  }
+ },
+ "Voidcrystal": {
+  "VC_ArmingSuit_RightFoot": {
+   "part": "RightFoot",
+   "tris": 900,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_RightLowerLeg": {
+   "part": "RightLowerLeg",
+   "tris": 1270,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_RightHand": {
+   "part": "RightHand",
+   "tris": 25,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1948,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 639,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_RightLowerArm": {
+   "part": "RightLowerArm",
+   "tris": 627,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_RightUpperArm": {
+   "part": "RightUpperArm",
+   "tris": 1713,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_UpperTorso": {
+   "part": "UpperTorso",
+   "tris": 869,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_Head": {
+   "part": "Head",
+   "tris": 1197,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_LeftFoot": {
+   "part": "LeftFoot",
+   "tris": 899,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_LeftLowerLeg": {
+   "part": "LeftLowerLeg",
+   "tris": 1272,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1958,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_LeftHand": {
+   "part": "LeftHand",
+   "tris": 28,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_LeftUpperArm": {
+   "part": "LeftUpperArm",
+   "tris": 1746,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_ArmingSuit_LeftLowerArm": {
+   "part": "LeftLowerArm",
+   "tris": 632,
+   "from": "VC_ArmingSuit"
+  },
+  "VC_Helm": {
+   "part": "Head",
+   "tris": 17926,
+   "from": "VC_Helm"
+  },
+  "VC_Chest": {
+   "part": "UpperTorso",
+   "tris": 19300,
+   "from": "VC_Chest"
+  },
+  "VC_PauldronL": {
+   "part": "LeftUpperArm",
+   "tris": 7488,
+   "from": "VC_PauldronL"
+  },
+  "VC_PauldronR": {
+   "part": "RightUpperArm",
+   "tris": 7686,
+   "from": "VC_PauldronR"
+  },
+  "VC_VambraceL": {
+   "part": "LeftLowerArm",
+   "tris": 14256,
+   "from": "VC_VambraceL"
+  },
+  "VC_VambraceR": {
+   "part": "RightLowerArm",
+   "tris": 14256,
+   "from": "VC_VambraceR"
+  },
+  "VC_GauntletL": {
+   "part": "LeftHand",
+   "tris": 8700,
+   "from": "VC_GauntletL"
+  },
+  "VC_GauntletR": {
+   "part": "RightHand",
+   "tris": 8884,
+   "from": "VC_GauntletR"
+  },
+  "VC_Belt": {
+   "part": "LowerTorso",
+   "tris": 19200,
+   "from": "VC_Belt"
+  },
+  "VC_TassetL": {
+   "part": "LeftUpperLeg",
+   "tris": 7664,
+   "from": "VC_TassetL"
+  },
+  "VC_TassetR": {
+   "part": "RightUpperLeg",
+   "tris": 7664,
+   "from": "VC_TassetR"
+  },
+  "VC_CuisseL": {
+   "part": "LeftUpperLeg",
+   "tris": 7008,
+   "from": "VC_CuisseL"
+  },
+  "VC_CuisseR": {
+   "part": "RightUpperLeg",
+   "tris": 7008,
+   "from": "VC_CuisseR"
+  },
+  "VC_GreaveL": {
+   "part": "LeftLowerLeg",
+   "tris": 15056,
+   "from": "VC_GreaveL"
+  },
+  "VC_GreaveR": {
+   "part": "RightLowerLeg",
+   "tris": 15056,
+   "from": "VC_GreaveR"
+  },
+  "VC_SabatonL": {
+   "part": "LeftFoot",
+   "tris": 18664,
+   "from": "VC_SabatonL"
+  },
+  "VC_SabatonR": {
+   "part": "RightFoot",
+   "tris": 18664,
+   "from": "VC_SabatonR"
+  },
+  "VC_MailSkirt_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 4946,
+   "from": "VC_MailSkirt"
+  },
+  "VC_MailSkirt_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1750,
+   "from": "VC_MailSkirt"
+  },
+  "VC_MailSkirt_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1752,
+   "from": "VC_MailSkirt"
+  },
+  "VC_CouterL": {
+   "part": "LeftLowerArm",
+   "tris": 2266,
+   "from": "VC_CouterL"
+  },
+  "VC_PoleynL": {
+   "part": "LeftLowerLeg",
+   "tris": 2266,
+   "from": "VC_PoleynL"
+  },
+  "VC_CouterR": {
+   "part": "RightLowerArm",
+   "tris": 2266,
+   "from": "VC_CouterR"
+  },
+  "VC_PoleynR": {
+   "part": "RightLowerLeg",
+   "tris": 2266,
+   "from": "VC_PoleynR"
+  },
+  "VC_TabardFront_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 4182,
+   "from": "VC_TabardFront"
+  },
+  "VC_TabardFront_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1478,
+   "from": "VC_TabardFront"
+  },
+  "VC_TabardFront_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1376,
+   "from": "VC_TabardFront"
+  },
+  "VC_TabardBack_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 4110,
+   "from": "VC_TabardBack"
+  },
+  "VC_TabardBack_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 1446,
+   "from": "VC_TabardBack"
+  },
+  "VC_TabardBack_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 1480,
+   "from": "VC_TabardBack"
+  },
+  "VC_SwordBelt": {
+   "part": "LowerTorso",
+   "tris": 1272,
+   "from": "VC_SwordBelt"
+  },
+  "VC_Strap_LeftLowerLeg_0": {
+   "part": "LeftLowerLeg",
+   "tris": 636,
+   "from": "VC_Strap_LeftLowerLeg_0"
+  },
+  "VC_Strap_LeftLowerLeg_1": {
+   "part": "LeftLowerLeg",
+   "tris": 636,
+   "from": "VC_Strap_LeftLowerLeg_1"
+  },
+  "VC_Strap_RightLowerLeg_2": {
+   "part": "RightLowerLeg",
+   "tris": 636,
+   "from": "VC_Strap_RightLowerLeg_2"
+  },
+  "VC_Strap_RightLowerLeg_3": {
+   "part": "RightLowerLeg",
+   "tris": 636,
+   "from": "VC_Strap_RightLowerLeg_3"
+  },
+  "VC_Strap_LeftLowerArm_4": {
+   "part": "LeftLowerArm",
+   "tris": 636,
+   "from": "VC_Strap_LeftLowerArm_4"
+  },
+  "VC_Strap_RightLowerArm_5": {
+   "part": "RightLowerArm",
+   "tris": 636,
+   "from": "VC_Strap_RightLowerArm_5"
+  },
+  "VC_Strap_LeftUpperLeg_6": {
+   "part": "LeftUpperLeg",
+   "tris": 636,
+   "from": "VC_Strap_LeftUpperLeg_6"
+  },
+  "VC_Strap_RightUpperLeg_7": {
+   "part": "RightUpperLeg",
+   "tris": 636,
+   "from": "VC_Strap_RightUpperLeg_7"
+  },
+  "VC_Cape_UpperTorso": {
+   "part": "UpperTorso",
+   "tris": 2584,
+   "from": "VC_Cape"
+  },
+  "VC_Cape_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 4452,
+   "from": "VC_Cape"
+  },
+  "VC_CapeClasps": {
+   "part": "UpperTorso",
+   "tris": 236,
+   "from": "VC_CapeClasps"
+  }
+ }
+}

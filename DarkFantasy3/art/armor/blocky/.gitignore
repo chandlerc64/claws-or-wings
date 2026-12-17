@@ -1,0 +1,6 @@
+_tmp/
+*.blend1
+ArmorBlocky.blend
+export/*/Baked_*.blend
+export/*/textures/
+renders/*_q.png
