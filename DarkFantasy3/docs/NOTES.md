@@ -202,3 +202,14 @@ Chandler: "I cant even enter the tavern".
 - Checked: playtest walk from the square (40, 90) through the front door to the hall (40, 124) and back out.
 - Source fix still needed in Forge's kit: drop the coarse `A.collider` when the builder supplies `wall_colliders`,
   or the next tavern/shop export brings the slabs back. Until then, re-run the containment check after each import.
+
+## Blocky R15 for every player (2026-12-16)
+
+- Preston: every player spawns on the default blocky R15 body. `AvatarService` + `AvatarConfig` (Rook), reference
+  body in `art/avatar_fit/reference/` (`r15_blocky_official.json` + README). Build all armour for that body only.
+- Gotcha (Atlas): `StarterPlayer.GameSettingsAvatar` is RobloxScript-only; a game Script reading it throws
+  "lacking capability RobloxScript". Rook's first `Start()` read it before `CharacterAutoLoads = false`, so the
+  service died and players kept their own bodies. The rig check now looks at the loaded character's `Humanoid.RigType`.
+- Checked in the live DF3 server: a blocky description built the AvatarService way gives head 1.159, upper torso
+  1.943 x 1.698 x 1.004, hip height 2.192 = the reference; accessories kept.
+- TODO: push into the place and test a real spawn + respawn (a playtest was running in DF3 Studio).
