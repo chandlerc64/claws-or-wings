@@ -1649,3 +1649,16 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
 - If the kit ports are busy, run serve/sync with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set to spare ports. Inside Studio use `localhost`, not `127.0.0.1`.
 - To read `DataService` state in a playtest, create a runtime Script in ServerScriptService (it shares the game's require cache;
   execute_luau doesn't).
+
+## Session 22m (2026-12-17): integration of run 865 pieces, dungeon grade, publish retake (Atlas, run 865), place v93
+
+- **Merged** Rook's `relay/868-df3-ui-piece` (Settings window, Sound/Music/Camera, UI minors). All 17 files pushed to Studio, len:hash checked; new modules SettingsConfig, SettingsMenu, SettingsService created. Settings label fix: Music row desc is now "Village and dungeon music" (the old text rendered oversized).
+- **Settings icon**: bone speaker `art/ui/settings_icons/SettingsSound.png` (drawn by `df3_export/scripts/speaker_icon.py`) uploaded, id 95465356800464, Approved. Camera/Music still use the Eye/Music fallbacks: the kit icon pack isn't on this PC.
+- **Per-dungeon grade** (Hydra's piece failed, done here): `LightingConfig.Dungeons.{SunkenCrypt,DrownedOssuary}` override Lighting/Atmosphere/ColorCorrection keys; `DungeonService` sets player attribute `DungeonKit` on join and clears it on leave; new client `LightingController` tweens to it (1.2 s) and back to the village values. `LightingController.Preview(kit|nil)` for command-bar tuning. Crypt CC is TintColor 212,228,255 / Saturation -0.14 (cooled again during the retake).
+- **Ossuary place data**: its 11 violet PointLights were the magenta source; Light_cold -> 128,160,210 (5), Light_fill -> 104,120,160 (6). Edit-mode change, saved in the place.
+- **Blood questionnaire** (Gemini's piece failed, done here): answers in PUBLISH.md, giving **Mild**. Swap Rogue HitFx/CritFx to sparks if "no blood" is wanted.
+- **First-person hide** (Claude Code's patch aee043e) applied: head/torso/upper-arm outfit pieces hidden locally in first person only.
+- **Publish retake**: icon + 3 thumbs re-shot with armour pass 3 and the grades (see PUBLISH.md "Captured"). Raw frames in `C:/Users/Chandler/Corex/df3_export/publish_raw/`.
+- Gotchas: in a playtest the client owns its character, so a server `PivotTo` can be undone; pivot the local character from the client for staging. Stage clones: check facing in world coords, not with `cf * CFrame.new(..)` guesses. `python -I` can't see Pillow (user site-packages); use plain python for my own screenshots.
+- Settings test briefly changed Chandler's real save (SoundVolume 0); restored and re-verified `First/1/1`.
+- **Left**: Forge's tavern keg (`forge/tavern-keg` 3926691) needs gildedraven_00/_04 re-uploaded and swapped in; Codex review not done (tool broken); 2-player and audio checks by hand; Rook's Results-after-banner and phone layout untested in the DF3 place; publish itself.
