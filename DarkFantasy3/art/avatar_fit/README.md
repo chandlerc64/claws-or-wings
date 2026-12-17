@@ -23,7 +23,7 @@ Rogue) go through the same three commands.
 3. **Package each wearable group** (`package.py package`):
    - **Mesh:** the group's pieces are joined into one mesh, decimated to at most 3,950 triangles (the cap is
      4,000), given one fresh UV atlas, and pushed clear of the cage again.
-   - **Textures:** a 1024 PBR set is baked from the full-detail pieces: colour (AO folded in), normal (OpenGL),
+   - **Textures:** a 1024 PBR set is baked from the full-detail pieces: colour (no AO fold, see Gotchas), normal (OpenGL),
      roughness and metalness. These are the files a SurfaceAppearance takes.
    - **Skin:** weights go onto the template R15 armature, at most 4 bones per vertex, normalised.
    - **`<Item>_InnerCage`:** the template cage, untouched (vertex order, count and UVs are what Roblox matches on).
@@ -103,7 +103,19 @@ blender -b --factory-startup --python-exit-code 1 -P package.py -- bodies Ironbo
 
 This step uploads meshes and images to Roblox, so it waits for a person's go-ahead.
 
+**Upload from the account that owns the place.** Dark Fantasy 3 (universe 10789125052) belongs to user
+10093357044. An image or mesh uploaded by another account won't load in that game without asset permissions, so
+the import runs in a Studio signed in as the place's owner (Chandler's PC), not on Preston's PC (user 409532794).
+
 ## Gotchas learned here
+
+- **Don't fold a baked AO into the colour.** The low shell sits 0.006–0.03 studs outside the high pieces and the
+  plates overlap, so a selected-to-active AO bake comes out near black (0.02–0.12, even with the scene isolated,
+  a 0.25-stud AO distance and the low made ray-invisible). The old `0.5 + 0.5*AO` fold halved every colour map:
+  the Ironbound cuirass rendered 0.22 against 0.56 for its source under the same light. Without the fold the
+  baked colour matches the source (0.61 vs 0.58), and the creases still read, because the source materials
+  darken them from the `cavity` attribute. Metal items still render about 20% darker than their source in a white
+  studio; that's geometry the 3,950-triangle mesh can't hold, not the maps.
 
 - **Stale transforms.** Objects appended from a library or imported from FBX keep a stale `matrix_world` until
   `view_layer.update()`. Read transforms only after that call.

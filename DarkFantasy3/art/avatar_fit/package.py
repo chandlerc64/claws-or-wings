@@ -93,21 +93,12 @@ def make_low(high, name, cage_bvh, cage):
 def bake(low, high, name):
     import bake_maps
     importlib.reload(bake_maps)
-    r = bake_maps.run(low=low.name, high=[high.name], maps=["basecolor", "roughness", "metallic", "normal", "ao"],
-                      res=TEX, samples=16, margin_px=8, extrusion=0.03, out=OUT, name=name)
-    # Roblox has no AO slot: fold half of it into the colour so creases stay dark in game
-    bc = bpy.data.images.load(bpy.path.abspath(r["maps"]["basecolor"]), check_existing=True)
-    ao = bpy.data.images.load(bpy.path.abspath(r["maps"]["ao"]), check_existing=True)
-    a = np.empty(TEX * TEX * 4, np.float32)
-    o = np.empty(TEX * TEX * 4, np.float32)
-    bc.pixels.foreach_get(a)
-    ao.pixels.foreach_get(o)
-    a = a.reshape(-1, 4)
-    a[:, :3] *= (0.5 + 0.5 * o.reshape(-1, 4)[:, :1])
-    bc.pixels.foreach_set(a.ravel())
-    bc.save()
-    os.remove(bpy.path.abspath(ao.filepath_raw))
-    return r
+    # No AO fold. The source materials already darken their creases from the `cavity` attribute, so the baked
+    # colour carries them. A baked AO is unusable here: the low shell sits 0.006-0.03 studs outside the high
+    # pieces and the plates overlap, so AO measured 0.02-0.12 (near black) and the old 0.5 + 0.5*AO fold
+    # halved every colour map (cuirass rendered 0.22 vs 0.56 for the source under the same light).
+    return bake_maps.run(low=low.name, high=[high.name], maps=["basecolor", "roughness", "metallic", "normal"],
+                         res=TEX, samples=16, margin_px=8, extrusion=0.03, out=OUT, name=name)
 
 
 def wire_material(low, name):
