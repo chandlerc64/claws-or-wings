@@ -1,0 +1,338 @@
+{
+ "frame": "World = CFrame.new(origin) * CFrame.Angles(0, math.rad(yaw_deg), 0) * localPos. Local frame per building: origin = SW outside corner at floor level, +X along the front, +Y up, +Z to the back (the front faces local -Z). Ground from valley_core.height (relay/751).",
+ "bounds": {
+  "x": [
+   -170.0,
+   250.0
+  ],
+  "z": [
+   -40.0,
+   320.0
+  ]
+ },
+ "avoid": {
+  "tavern": [
+   8.0,
+   100.0,
+   72.0,
+   152.0
+  ],
+  "tavern tower": [
+   60.0,
+   89.0,
+   75.0,
+   100.0
+  ],
+  "spawn+dummy": [
+   -6.0,
+   14.0,
+   14.0,
+   40.0
+  ],
+  "gate": [
+   -162.0,
+   108.0,
+   -138.0,
+   132.0
+  ]
+ },
+ "buildings": {
+  "Smithy": {
+   "origin": [
+    -92.0,
+    6.62,
+    42.0
+   ],
+   "yaw_deg": -90,
+   "footprint_local": [
+    36.0,
+    28.0
+   ],
+   "world_aabb": {
+    "min": [
+     -92.0,
+     42.0
+    ],
+    "max": [
+     -64.0,
+     78.0
+    ]
+   },
+   "ground": {
+    "min": 5.39,
+    "max": 6.37
+   },
+   "footing_depth": 2.23,
+   "front_faces_world": [
+    1.0,
+    0,
+    -0.0
+   ],
+   "faces": "east, onto the west side of the square"
+  },
+  "Apothecary": {
+   "origin": [
+    -48.0,
+    7.11,
+    128.0
+   ],
+   "yaw_deg": 0,
+   "footprint_local": [
+    32.0,
+    26.0
+   ],
+   "world_aabb": {
+    "min": [
+     -48.0,
+     102.0
+    ],
+    "max": [
+     -16.0,
+     128.0
+    ]
+   },
+   "ground": {
+    "min": 5.7,
+    "max": 6.86
+   },
+   "footing_depth": 2.41,
+   "front_faces_world": [
+    0.0,
+    0,
+    -1.0
+   ],
+   "faces": "north, onto the square (south row, west of the south lane)"
+  },
+  "ChapelRuin": {
+   "origin": [
+    160.0,
+    6.66,
+    84.0
+   ],
+   "yaw_deg": 90,
+   "footprint_local": [
+    40.0,
+    48.0
+   ],
+   "world_aabb": {
+    "min": [
+     112.0,
+     44.0
+    ],
+    "max": [
+     160.0,
+     84.0
+    ]
+   },
+   "ground": {
+    "min": 5.21,
+    "max": 6.41
+   },
+   "footing_depth": 2.45,
+   "front_faces_world": [
+    -1.0,
+    0,
+    -0.0
+   ],
+   "faces": "west, toward the square (graveyard on its north side)"
+  },
+  "House1": {
+   "origin": [
+    -16.0,
+    6.58,
+    -14.0
+   ],
+   "yaw_deg": 180,
+   "footprint_local": [
+    26.0,
+    20.0
+   ],
+   "world_aabb": {
+    "min": [
+     -42.0,
+     -14.0
+    ],
+    "max": [
+     -16.0,
+     6.0
+    ]
+   },
+   "ground": {
+    "min": 5.77,
+    "max": 6.33
+   },
+   "footing_depth": 1.81,
+   "front_faces_world": [
+    -0.0,
+    0,
+    1.0
+   ],
+   "faces": "south, onto the main lane north of the square"
+  },
+  "House2": {
+   "origin": [
+    40.0,
+    6.53,
+    -16.0
+   ],
+   "yaw_deg": 180,
+   "footprint_local": [
+    26.0,
+    20.0
+   ],
+   "world_aabb": {
+    "min": [
+     14.0,
+     -16.0
+    ],
+    "max": [
+     40.0,
+     4.0
+    ]
+   },
+   "ground": {
+    "min": 5.32,
+    "max": 6.28
+   },
+   "footing_depth": 2.21,
+   "front_faces_world": [
+    -0.0,
+    0,
+    1.0
+   ],
+   "faces": "south, onto the main lane north of the square"
+  },
+  "House3": {
+   "origin": [
+    84.0,
+    7.13,
+    128.0
+   ],
+   "yaw_deg": 0,
+   "footprint_local": [
+    26.0,
+    20.0
+   ],
+   "world_aabb": {
+    "min": [
+     84.0,
+     108.0
+    ],
+    "max": [
+     110.0,
+     128.0
+    ]
+   },
+   "ground": {
+    "min": 5.6,
+    "max": 6.88
+   },
+   "footing_depth": 2.53,
+   "front_faces_world": [
+    0.0,
+    0,
+    -1.0
+   ],
+   "faces": "north (east of the tavern)"
+  },
+  "House4": {
+   "origin": [
+    -132.0,
+    6.66,
+    48.0
+   ],
+   "yaw_deg": -90,
+   "footprint_local": [
+    26.0,
+    20.0
+   ],
+   "world_aabb": {
+    "min": [
+     -132.0,
+     48.0
+    ],
+    "max": [
+     -112.0,
+     74.0
+    ]
+   },
+   "ground": {
+    "min": 5.56,
+    "max": 6.41
+   },
+   "footing_depth": 2.1,
+   "front_faces_world": [
+    1.0,
+    0,
+    -0.0
+   ],
+   "faces": "east (west of the smithy)"
+  },
+  "Well": {
+   "origin": [
+    -24.5,
+    6.38,
+    66.5
+   ],
+   "yaw_deg": 0,
+   "footprint_local": [
+    9.0,
+    9.0
+   ],
+   "world_aabb": {
+    "min": [
+     -24.5,
+     57.5
+    ],
+    "max": [
+     -15.5,
+     66.5
+    ]
+   },
+   "ground": {
+    "min": 5.6,
+    "max": 6.13
+   },
+   "footing_depth": 1.78,
+   "front_faces_world": [
+    0.0,
+    0,
+    -1.0
+   ],
+   "faces": "square, west half"
+  },
+  "NoticeBoard": {
+   "origin": [
+    18.5,
+    6.26,
+    94.0
+   ],
+   "yaw_deg": 0,
+   "footprint_local": [
+    7.0,
+    3.0
+   ],
+   "world_aabb": {
+    "min": [
+     18.5,
+     91.0
+    ],
+    "max": [
+     25.5,
+     94.0
+    ]
+   },
+   "ground": {
+    "min": 5.78,
+    "max": 6.01
+   },
+   "footing_depth": 1.48,
+   "front_faces_world": [
+    0.0,
+    0,
+    -1.0
+   ],
+   "faces": "north, beside the tavern door"
+  }
+ }
+}
