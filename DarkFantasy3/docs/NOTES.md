@@ -1669,3 +1669,9 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
 - `gildedraven_00` / `_04` went through `glb_zero_metal.py` and were uploaded as Chandler: **115550915713334** / **104423627710841**, both Approved. `village_assets.json` updated.
 - Swap: inserted, fitted to the tavern frame (origin 8,7,152; err 0.0005 / 0.0004; bbox equal to the old parts), then copied each old MeshPart's Material, Color, CastShadow, collision and SA alpha onto its new twin by name. Only `GildedRaven_Gold` changed shape (the taps are gone). The old `gr_00` / `gr_04` are in `ServerStorage.DF3_RemovedKeg` for rollback.
 - Checked in a playtest: the room-side keg head is plain wood, with no "face" (`docs/shots/run872/01_keg_fixed_in_place.jpg`).
+- **Phone check in DF3** (iPhone 13 landscape, Device Simulator), shots 02-04 in `docs/shots/run872/`:
+  - The HUD fits. The touch STRIKE button was the kit's hot-pink `Red`; it now uses a new `UiPackConfig.Colors.Blood` (oxblood). SKILL uses `Iron`, but still reads silver because the pack's sheen layer stays light.
+  - The Settings window fits the phone, and STRIKE/SKILL hide while it's open (HideTouchInMenus).
+  - Still kit-bright: the vitals bars (neon green stamina, pink-red health). The Settings row descriptions scale to different sizes (the Camera row is larger than the others).
+  - Pushed UiPackConfig and CombatController (hashes 16768:1670356050 / 20236:1020091035).
+  - Mouse clicks in the Simulator don't open topbar menus; use `ClientState.OpenMenu("Settings")` to check a layout.
