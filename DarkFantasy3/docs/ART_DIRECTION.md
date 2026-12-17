@@ -107,6 +107,20 @@ Light rules:
   castle under a blood moon): take palette and the fantasy silhouettes.
 - **Real museum armour** (worn medieval harness): take layering, straps, wear.
 
+## 7b. Dark fantasy, NOT Halloween (Chandler, 2026-12-17)
+
+"it feels too much like a halloween game its a fine line between halloween and dark fantasy." The line:
+- **Colour:** the night is cold blue-grey (#1A2230 -> #2C3A4E), with violet only as a faint tint in the sky. Never
+  purple + orange together as the scene's main colours. Warm light is a few dim candle/lantern pools, not orange everywhere.
+- **Moon:** small and pale, not a giant glowing disc. A blood moon is dark wine red and rare (Ravencrest only).
+- **Props:** grim and lived-in, not spooky decorations. No pumpkins, no cartoon skulls, no bone piles in the open,
+  no cobweb curtains, no neon-green moss, no graveyard on every corner. Bones and graves only where the story puts
+  them (crypts, ossuaries, a real graveyard).
+- **Shapes:** heavy, believable gothic masonry and real mountains, not witch hats, spiky cartoon spires or glowing
+  mushroom caps.
+- **Magic:** rare and restrained (a faint rune, one crystal), never glowing dots and neon everywhere.
+- **Test:** would it fit a grim medieval film still? If it would fit a Halloween poster, pull it back.
+
 ## 8. Review checklist (every model, every shot, before it is shown)
 
 1. Does it read as *gothic* at thumbnail size (pointed, vertical, heavy)?
