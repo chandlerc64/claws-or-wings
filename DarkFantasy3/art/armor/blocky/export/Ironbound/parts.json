@@ -1,0 +1,261 @@
+{
+ "set": "Ironbound",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre: weld to that part with an identity offset",
+ "meshes": {
+  "Ironbound_Head_1": {
+   "part": "Head",
+   "tris": 18629,
+   "pieces": [
+    "IB_Helm",
+    "IB_ArmingSuit_Head"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_Head_1_BC.png",
+    "R": "textures/T_Ironbound_Head_1_R.png",
+    "M": "textures/T_Ironbound_Head_1_M.png",
+    "N": "textures/T_Ironbound_Head_1_N.png"
+   }
+  },
+  "Ironbound_UpperTorso_1": {
+   "part": "UpperTorso",
+   "tris": 19152,
+   "pieces": [
+    "IB_Chest"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_UpperTorso_1_BC.png",
+    "R": "textures/T_Ironbound_UpperTorso_1_R.png",
+    "M": "textures/T_Ironbound_UpperTorso_1_M.png",
+    "N": "textures/T_Ironbound_UpperTorso_1_N.png"
+   }
+  },
+  "Ironbound_UpperTorso_2": {
+   "part": "UpperTorso",
+   "tris": 869,
+   "pieces": [
+    "IB_ArmingSuit_UpperTorso"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_UpperTorso_2_BC.png",
+    "R": "textures/T_Ironbound_UpperTorso_2_R.png",
+    "M": "textures/T_Ironbound_UpperTorso_2_M.png",
+    "N": "textures/T_Ironbound_UpperTorso_2_N.png"
+   }
+  },
+  "Ironbound_LowerTorso_1": {
+   "part": "LowerTorso",
+   "tris": 19483,
+   "pieces": [
+    "IB_MailSkirt_LowerTorso",
+    "IB_Belt",
+    "IB_TabardFront_LowerTorso",
+    "IB_TabardBack_LowerTorso",
+    "IB_ArmingSuit_LowerTorso"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LowerTorso_1_BC.png",
+    "R": "textures/T_Ironbound_LowerTorso_1_R.png",
+    "M": "textures/T_Ironbound_LowerTorso_1_M.png",
+    "N": "textures/T_Ironbound_LowerTorso_1_N.png"
+   }
+  },
+  "Ironbound_LowerTorso_2": {
+   "part": "LowerTorso",
+   "tris": 2188,
+   "pieces": [
+    "IB_RopeBelt",
+    "IB_TabardPatch_LowerTorso"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LowerTorso_2_BC.png",
+    "R": "textures/T_Ironbound_LowerTorso_2_R.png",
+    "M": "textures/T_Ironbound_LowerTorso_2_M.png",
+    "N": "textures/T_Ironbound_LowerTorso_2_N.png"
+   }
+  },
+  "Ironbound_LeftUpperArm_1": {
+   "part": "LeftUpperArm",
+   "tris": 6010,
+   "pieces": [
+    "IB_PauldronL",
+    "IB_ArmingSuit_LeftUpperArm",
+    "IB_Patch0"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LeftUpperArm_1_BC.png",
+    "R": "textures/T_Ironbound_LeftUpperArm_1_R.png",
+    "M": "textures/T_Ironbound_LeftUpperArm_1_M.png",
+    "N": "textures/T_Ironbound_LeftUpperArm_1_N.png"
+   }
+  },
+  "Ironbound_RightUpperArm_1": {
+   "part": "RightUpperArm",
+   "tris": 5977,
+   "pieces": [
+    "IB_PauldronR",
+    "IB_ArmingSuit_RightUpperArm",
+    "IB_Patch1"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_RightUpperArm_1_BC.png",
+    "R": "textures/T_Ironbound_RightUpperArm_1_R.png",
+    "M": "textures/T_Ironbound_RightUpperArm_1_M.png",
+    "N": "textures/T_Ironbound_RightUpperArm_1_N.png"
+   }
+  },
+  "Ironbound_LeftLowerArm_1": {
+   "part": "LeftLowerArm",
+   "tris": 10414,
+   "pieces": [
+    "IB_VambraceL",
+    "IB_CouterL",
+    "IB_Strap_LeftLowerArm_3",
+    "IB_ArmingSuit_LeftLowerArm"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LeftLowerArm_1_BC.png",
+    "R": "textures/T_Ironbound_LeftLowerArm_1_R.png",
+    "M": "textures/T_Ironbound_LeftLowerArm_1_M.png",
+    "N": "textures/T_Ironbound_LeftLowerArm_1_N.png"
+   }
+  },
+  "Ironbound_RightLowerArm_1": {
+   "part": "RightLowerArm",
+   "tris": 7757,
+   "pieces": [
+    "IB_VambraceR",
+    "IB_ArmingSuit_RightLowerArm",
+    "IB_CouterR"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_RightLowerArm_1_BC.png",
+    "R": "textures/T_Ironbound_RightLowerArm_1_R.png",
+    "M": "textures/T_Ironbound_RightLowerArm_1_M.png",
+    "N": "textures/T_Ironbound_RightLowerArm_1_N.png"
+   }
+  },
+  "Ironbound_LeftHand_1": {
+   "part": "LeftHand",
+   "tris": 8478,
+   "pieces": [
+    "IB_GauntletL",
+    "IB_ArmingSuit_LeftHand"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LeftHand_1_BC.png",
+    "R": "textures/T_Ironbound_LeftHand_1_R.png",
+    "M": "textures/T_Ironbound_LeftHand_1_M.png",
+    "N": "textures/T_Ironbound_LeftHand_1_N.png"
+   }
+  },
+  "Ironbound_RightHand_1": {
+   "part": "RightHand",
+   "tris": 8475,
+   "pieces": [
+    "IB_GauntletR",
+    "IB_ArmingSuit_RightHand"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_RightHand_1_BC.png",
+    "R": "textures/T_Ironbound_RightHand_1_R.png",
+    "M": "textures/T_Ironbound_RightHand_1_M.png",
+    "N": "textures/T_Ironbound_RightHand_1_N.png"
+   }
+  },
+  "Ironbound_LeftUpperLeg_1": {
+   "part": "LeftUpperLeg",
+   "tris": 9926,
+   "pieces": [
+    "IB_TassetL",
+    "IB_ArmingSuit_LeftUpperLeg",
+    "IB_MailSkirt_LeftUpperLeg",
+    "IB_TabardBack_LeftUpperLeg",
+    "IB_TabardFront_LeftUpperLeg",
+    "IB_TabardPatch_LeftUpperLeg"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LeftUpperLeg_1_BC.png",
+    "R": "textures/T_Ironbound_LeftUpperLeg_1_R.png",
+    "M": "textures/T_Ironbound_LeftUpperLeg_1_M.png",
+    "N": "textures/T_Ironbound_LeftUpperLeg_1_N.png"
+   }
+  },
+  "Ironbound_RightUpperLeg_1": {
+   "part": "RightUpperLeg",
+   "tris": 10354,
+   "pieces": [
+    "IB_TassetR",
+    "IB_ArmingSuit_RightUpperLeg",
+    "IB_MailSkirt_RightUpperLeg",
+    "IB_TabardFront_RightUpperLeg",
+    "IB_TabardBack_RightUpperLeg",
+    "IB_Patch2"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_RightUpperLeg_1_BC.png",
+    "R": "textures/T_Ironbound_RightUpperLeg_1_R.png",
+    "M": "textures/T_Ironbound_RightUpperLeg_1_M.png",
+    "N": "textures/T_Ironbound_RightUpperLeg_1_N.png"
+   }
+  },
+  "Ironbound_LeftLowerLeg_1": {
+   "part": "LeftLowerLeg",
+   "tris": 13044,
+   "pieces": [
+    "IB_GreaveL",
+    "IB_ArmingSuit_LeftLowerLeg",
+    "IB_Strap_LeftLowerLeg_0"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LeftLowerLeg_1_BC.png",
+    "R": "textures/T_Ironbound_LeftLowerLeg_1_R.png",
+    "M": "textures/T_Ironbound_LeftLowerLeg_1_M.png",
+    "N": "textures/T_Ironbound_LeftLowerLeg_1_N.png"
+   }
+  },
+  "Ironbound_RightLowerLeg_1": {
+   "part": "RightLowerLeg",
+   "tris": 13678,
+   "pieces": [
+    "IB_GreaveR",
+    "IB_ArmingSuit_RightLowerLeg",
+    "IB_Strap_RightLowerLeg_1",
+    "IB_Strap_RightLowerLeg_2"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_RightLowerLeg_1_BC.png",
+    "R": "textures/T_Ironbound_RightLowerLeg_1_R.png",
+    "M": "textures/T_Ironbound_RightLowerLeg_1_M.png",
+    "N": "textures/T_Ironbound_RightLowerLeg_1_N.png"
+   }
+  },
+  "Ironbound_LeftFoot_1": {
+   "part": "LeftFoot",
+   "tris": 12443,
+   "pieces": [
+    "IB_SabatonL",
+    "IB_ArmingSuit_LeftFoot"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_LeftFoot_1_BC.png",
+    "R": "textures/T_Ironbound_LeftFoot_1_R.png",
+    "M": "textures/T_Ironbound_LeftFoot_1_M.png",
+    "N": "textures/T_Ironbound_LeftFoot_1_N.png"
+   }
+  },
+  "Ironbound_RightFoot_1": {
+   "part": "RightFoot",
+   "tris": 12444,
+   "pieces": [
+    "IB_SabatonR",
+    "IB_ArmingSuit_RightFoot"
+   ],
+   "maps": {
+    "BC": "textures/T_Ironbound_RightFoot_1_BC.png",
+    "R": "textures/T_Ironbound_RightFoot_1_R.png",
+    "M": "textures/T_Ironbound_RightFoot_1_M.png",
+    "N": "textures/T_Ironbound_RightFoot_1_N.png"
+   }
+  }
+ }
+}
