@@ -2,48 +2,47 @@
   "parts": {
     "Flagstone": {
       "triangles": [
-        1752
+        2040
       ],
       "lights": []
     },
     "Broken": {
       "triangles": [
-        2232
+        2520
       ],
       "lights": []
     },
     "Drain": {
       "triangles": [
-        2268
+        2556
       ],
       "lights": []
     },
     "Wall": {
       "triangles": [
-        7060,
-        4192
+        6666,
+        522
       ],
       "lights": []
     },
     "Ossuary": {
       "triangles": [
-        7148,
-        6436,
-        716
+        6601,
+        3334
       ],
       "lights": []
     },
     "Loculus": {
       "triangles": [
-        7148,
-        4038
+        6712,
+        1070
       ],
       "lights": [
         [
           [
             3.0,
-            1.5099999904632568,
-            2.369999885559082
+            1.2599999904632568,
+            2.359999895095825
           ],
           276
         ]
@@ -51,13 +50,13 @@
     },
     "Ruin": {
       "triangles": [
-        4840
+        3500
       ],
       "lights": []
     },
     "Lancet": {
       "triangles": [
-        6780
+        4844
       ],
       "lights": []
     },
@@ -75,25 +74,25 @@
     },
     "Inner": {
       "triangles": [
-        2468
+        2420
       ],
       "lights": []
     },
     "Outer": {
       "triangles": [
-        2468
+        2420
       ],
       "lights": []
     },
     "Pillar": {
       "triangles": [
-        548
+        500
       ],
       "lights": []
     },
     "HighPier": {
       "triangles": [
-        548
+        500
       ],
       "lights": []
     },
@@ -179,7 +178,7 @@
     },
     "Saint": {
       "triangles": [
-        3228
+        6316
       ],
       "lights": [
         [
@@ -225,14 +224,13 @@
     },
     "Clerestory": {
       "triangles": [
-        6536,
-        512
+        6472
       ],
       "lights": []
     },
     "Censer": {
       "triangles": [
-        3308
+        2764
       ],
       "lights": []
     },

@@ -50,6 +50,13 @@ def flush():
         ox=U(.02,.98-a*(w-x));oy=U(.02,.98-b*(h-y))
         for j,(s,t) in zip(p.loop_indices,coords):
             uv.data[j].uv=((k%4+ox+(s-x)*a)/4,(3-k//4+oy+(t-y)*b)/4)
+    if origin=='Ossuary':
+        # Undersides embedded in the shelves
+        bm=bmesh.new();bm.from_mesh(mesh);bm.normal_update()
+        hidden=[f for f in bm.faces if len(f.verts)==7 and f.normal.z<-.99 and
+                any(abs(f.calc_center_median().z-(1.99+i*1.65))<.001 for i in range(4))]
+        bmesh.ops.delete(bm,geom=hidden,context='FACES')
+        bm.to_mesh(mesh);bm.free();mesh.update()
     mesh.calc_loop_triangles()
     assert len(mesh.loop_triangles)<10000
     parts[origin].append(mesh)
@@ -89,8 +96,8 @@ def chain(x,y,z,count=13):
         rows=[]
         for j in range(8):
             a=tau*j/8;row=[]
-            for l in range(4):
-                b=tau*l/4;u=(.145+.036*cos(b))*cos(a);v=.036*sin(b)
+            for l in range(3):
+                b=tau*l/3;u=(.145+.036*cos(b))*cos(a);v=.036*sin(b)
                 row.append((x+(u if i%2 else v),y+(v if i%2 else u),z-i*.43+(.27+.036*cos(b))*sin(a)))
             rows.append(row)
         rings(rows,5,True)
@@ -109,11 +116,11 @@ def scatter(x,y,n=14):
         rod((X,Y,.1),(X+.64,Y+.25,.1),.057,7)
         for t in [0,1]:lathe(X+t*.64,Y+t*.25,.015,[(0,.08),(.1,.12),(.18,.06)],7,5)
 def skull(x,y,z):
-    lathe(x,y,z,[(0,.17),(.24,.27),(.36,.405),(.65,.415),(.87,.32),(.96,.15)],7,8,1.05)
+    lathe(x,y,z,[(0,.17),(.24,.27),(.36,.405),(.65,.415),(.87,.32),(.96,.15)],7,7,1.05)
     for s in [-1,1]:
-        lathe(x+s*.177,y-.372,z+.45,[(0,.08),(.12,.153),(.24,.073)],14,6,.56)
+        lathe(x+s*.177,y-.372,z+.45,[(0,.08),(.12,.153),(.24,.073)],14,5,.56)
     rod((x,y-.36,z+.245),(x,y-.44,z+.43),.082,14,4,.018)
-    for i in range(5):box(x+(i-2)*.076,y-.275,z+.12,.062,.11,.135,7)
+    for i in range(3):box(x+(i-1)*.115,y-.264,z+.12,.098,.11,.135,7)
 def arch(w,base,top,y,k=13,thick=.5,depth=.56):
     for side in (-1,1):
         pts=[(8+side*w*(1-t*t),y,base+(top-base)*t) for t in [j/12 for j in range(13)]]
@@ -130,7 +137,7 @@ def pier(x,y,h,r):
     lathe(x,y,0,[(0,r*1.3),(.48,r*1.3),(.65,r),(.88,r*1.1),(1.1,r*.79),(h-1.4,r*.79),(h-1.25,r),(h-1,r*.93),(h-.36,r*1.29),(h,r*1.29)],15,12)
     for i in range(6):
         a=tau*i/6
-        lathe(x+.76*r*cos(a),y+.76*r*sin(a),.75,[(0,r*.27),(.55,r*.225),(h-2.2,r*.225),(h-1.72,r*.34)],13,7)
+        lathe(x+.76*r*cos(a),y+.76*r*sin(a),.75,[(0,r*.27),(.55,r*.225),(h-2.2,r*.225),(h-1.72,r*.34)],13,6)
 def floor(name):
     begin(name)
     box(8,8,-.63,16,16,.76,4)
@@ -146,7 +153,9 @@ def floor(name):
             else:box(x,y,-.22+U(-.026,0),3.16,3.16,.44,pick([1,1,1,15]),U(.04,.095))
     for i in range(6):
         x=pick([2.3,13.7]);y=U(2,14)
-        lathe(x,y,-.037,[(0,.82),(.046,U(.4,1.17))],9,11,U(.54,1.6))
+        r=U(.58,1.35)
+        outline=[(x+r*cos(a)*(1+.22*sin(a*5)),y+r*sin(a)*1.16*(1+.21*cos(a*3))) for a in (tau*j/23 for j in range(23))]
+        rings([[(u,v,z) for u,v in outline] for z in [-.035,.005]],9)
     flush()
 def wall(name):
     global M
@@ -158,7 +167,12 @@ def wall(name):
         count=max(1,round(w/3.4));a=x
         for j in range(count):
             b=x+w if j==count-1 else x+w*(j+1)/count+U(-.58,.58)
-            box((a+b)/2,.78,z,b-a-.036,U(.49,.68),h-.044,pick([15,0,0,15,3] if z<3 else [0,0,15]),.057);a=b
+            front=U(1.028,1.134)
+            rings([[(a+.02+r,y,z-h/2+.02+r),(a+.02+r,y,z+h/2-.02-r),
+                    (b-.02-r,y,z+h/2-.02-r),(b-.02-r,y,z-h/2+.02+r)]
+                   for y,r in [(.74,0),(front-.055,0),(front,.055)]],
+                  pick([15,0,0,15,3] if z<3 else [0,0,15]))
+            a=b
     for j in range(16):
         z=j*1.5+.75
         w=6 if door and j<6 else 6*max(0,1-((j-6)/6)**2) if door else 4.5 if niche and 1<=j<6 else 0
@@ -177,22 +191,23 @@ def wall(name):
             for x in [.75,15.25]:box(x,.86,z,1.5,1,h,13,.05)
         else:box(8,.87,z,16,1,h,15,.065)
     if door:
-        for x in [1.34,14.66]:pier(x,.9,9,.65)
-        arch(6.6,9,18,.88,13,.61);arch(6.96,9,18.92,1.16,15,.23)
+        for x in [1.12,14.88]:pier(x,.9,9,.65)
+        arch(6.6,9,18,.88,13,.57);arch(6.96,9,18.92,1.16,15,.23)
     else:
         arch(6.91,8.9,15,1.19,15,.34);arch(6.35,8.9,14.37,1.16,13,.115)
-        for x in [1.1,14.9]:chain(x,1.72,14,12)
+        for x in [1.1,14.9]:chain(x,1.72,14,8)
         web(1.4,1.55,14.55);roots(14,1.19,22)
         if niche:
             box(8,.09,5.22,9,.14,7.54,14)
             for z in [1.56,8.97]:box(8,.77,z,9.7,1.52,.31,13,.06)
             if name=='Ossuary':
                 for j in range(4):
+                    M=I
                     z=1.84+1.65*j
-                    box(8,.7,z,9,1.21,.21,15,.04)
+                    box(8,.81,z,9,1.51,.31,13,.042)
                     for i in range(7):
                         if (j*7+i)%5 in (0,3):continue
-                        M=T(4.4+i*1.19,.85,z+.13,pi+U(-.6,.6));skull(0,0,0)
+                        M=T(4.4+i*1.19,.85,z+.15,pi+U(-.6,.6));skull(0,0,0)
                 M=I
             else:
                 for z in [3.47,5.84,8.1]:
@@ -206,7 +221,9 @@ def wall(name):
                 box(x,1.3,8,2.5,.42,.45,13,.06)
     for x in ([1,15] if door else [3,12.7]):
         scatter(x,1.52,8)
-        if x<5 and name=='Loculus':candles(x,1.51,1.13,3)
+        if x<5 and name=='Loculus':
+            box(x,1.31,1.05,1.48,1.28,.15,0,.036)
+            candles(x,1.26,1.12,3)
     flush()
 def vault(name,size,rise,base,broken=False):
     begin(name)
@@ -260,7 +277,7 @@ def assets():
         for i in range(16):
             for s in [-1,1]:
                 M=T(0,0,0,0 if s==1 else pi/2)
-                box(1,.51 if s==1 or name=='Outer' else -.51,.75+i*1.5,2,.99,1.46,15,.06)
+                box(1 if s==1 else 1.51,.51 if s==1 or name=='Outer' else -.51,.75+i*1.5,2 if s==1 else .98,.99,1.46,15,.06)
         M=I;pier(.72,.72,24,.93);flush()
     begin('Pillar');pier(8,8,24,1.4);flush()
     begin('HighPier');pier(8,8,27,1.82);flush()
@@ -288,11 +305,32 @@ def assets():
     lathe(8,12,2.1,[(0,1.89),(.37,1.82),(3,1.36),(4.6,1.02),(6.4,1.48),(6.86,1.57),(7.33,.87)],0,32,.79,.145)
     for s in [-1,1]:
         rod((8+s*1.47,12,8.72),(8+s*1.84,11.36,6.51),.64,15,12,.87)
-        rod((8+s*1.84,11.36,6.51),(8+s*.32,10.55,7.3),.87,15,12,.47)
+        rod((8+s*1.84,11.36,6.51),(8+s*.32,10.55,7.3),.78,15,18,.41)
         rod((8+s*.32,10.55,7.3),(8+s*.12,10.52,8.11),.26,13,8,.165)
         rod((8+s*1.21,11.4,8.87),(8+s*.27,10.95,6.53),.21,13)
-    lathe(8,12,8.64,[(0,1.53),(.7,1.12),(1.8,.98),(2.38,.66),(2.53,.18)],15,16,1.2)
-    lathe(8,10.98,8.99,[(0,.35),(.57,.75),(1.37,.57),(1.83,.12)],14,12,.45)
+    lathe(8,10.73,8.99,[(0,.35),(.57,.75),(1.37,.57),(1.83,.12)],14,20,.61)
+    # Heavy carved cowl, recessed face, scalloped stone mantle and folded sleeves
+    for side in [-1,1]:
+        hood=[(8+side*x,y,z) for x,y,z in [(1.54,11.54,8.37),(1.21,11.11,8.89),(.95,10.62,9.4),(.82,10.38,10.07),(.58,10.22,10.65),(.24,10.12,10.97),(0,10.08,11.14)]]
+        for a,c in zip(hood,hood[1:]):
+            rod(a,c,.16,0,8)
+            for j in range(6):
+                def fold(p):
+                    x,y,z=p
+                    return (x+side*.057*sin(j),y+.18+j*.22,z-.035*j)
+                rod(fold(a),fold(c),.211,15,7)
+    lathe(8,11.72,8.54,[(0,1.48),(.62,1.08),(1.35,.93),(2,.79),(2.48,.29)],15,28,.77,.035)
+    for s in [-1,1]:
+        for j in range(3):
+            a=(8+s*(.83+j*.115),10.82-j*.05,9.58-j*.12)
+            b=(8+s*(1.21+j*.14),10.83-j*.066,8.53-j*.15)
+            rod(a,b,.099,13,8,.141)
+            rod(b,(8+s*.48,10.64,6.33-j*.23),.132,15,9,.052)
+        for j in range(5):
+            rod((8+s*(1.76-j*.28),10.72-j*.142,6.38+j*.22),
+                (8+s*(1.35-j*.18),11.12,4.37+j*.19),.21,0,7,.033)
+        for j in range(4):
+            rod((8+s*(.08+.048*j),10.25,7.46),(8+s*(.05+.061*j),10.33,8.22-.052*j),.057,13,7)
     for i in range(24):
         a=i*tau/24;b=(i+1)*tau/24
         def halo(a,r):return (8+r*cos(a),12.8,9.73+r*sin(a))
@@ -429,8 +467,9 @@ flush()
 compose();setup()
 
 def layout():
-    return [('Descent',T(0,-16,12)),('Straight',I),('Moonwell',T(0,16)),('Tee',T(16,32,0,pi/2)),
-            ('Shrine',T(16,48,0,-pi/2)),('Straight',T(0,48)),('Moonwell',T(0,64)),('Straight',T(0,80)),('Sanctum',T(-16,96))]
+    import runpy
+    grid=runpy.run_path('layout.py')
+    return [(name,T(x,y,z,q*pi/2)) for name,(x,y,z,q) in grid['check'](grid['proof']())]
 def shot():
     for name,q in layout():instance(name,q,True)
     for y in [24,72]:
@@ -445,11 +484,16 @@ def shot():
     light((8,140,8),2700,(.32,.39,.63))
     mist=bpy.data.materials.new('Dust');mist.use_nodes=True
     nt=mist.node_tree;nt.nodes.remove(nt.nodes['Principled BSDF'])
-    vol=nt.nodes.new('ShaderNodeVolumeScatter');vol.inputs['Density'].default_value=.005
-    vol.inputs['Anisotropy'].default_value=.22
-    nt.links.new(vol.outputs[0],nt.nodes['Material Output'].inputs['Volume'])
     bpy.ops.mesh.primitive_cube_add(size=2,location=(8,68,15))
     ob=bpy.context.object;ob.scale=(39,90,33);ob.data.materials.append(mist)
+    S.view_settings.exposure=.32
+    # Veiling light from dust in the air keeps the toe above black.
+    nv=nt.nodes.new('ShaderNodeVolumePrincipled')
+    nv.inputs['Density'].default_value=.005
+    nv.inputs['Anisotropy'].default_value=.22
+    nv.inputs['Emission Strength'].default_value=.00028
+    nv.inputs['Emission Color'].default_value=(.24,.32,.52,1)
+    nt.links.new(nv.outputs[0],nt.nodes['Material Output'].inputs['Volume'])
     views=[('corridor',(6,4,5.25),(9,26,7.8),19),('shrine',(11,37,5.25),(28,40,6.25),19),('chamber',(4.8,99,5.25),(10,130,14.9),17)]
     preview='preview' in sys.argv
     for key,p,q,f in views:
@@ -470,8 +514,14 @@ def export():
         bpy.ops.export_scene.fbx(filepath=str(Path('fbx',k+'.fbx').absolute()),object_types={'MESH'},axis_forward='-Z',axis_up='Y',apply_unit_scale=False,add_leaf_bones=False,bake_anim=False,path_mode='RELATIVE',use_triangles=True)
         clear()
     for k,recipe in assemblies.items():manifest['recipes'][k]=[(child,matrix(q)) for child,q in recipe]
+    for k in assemblies:
+        instance(k)
+        bpy.ops.export_scene.fbx(filepath=str(Path('fbx',k+'.fbx').absolute()),object_types={'MESH'},axis_forward='-Z',axis_up='Y',apply_unit_scale=False,bake_anim=False,path_mode='RELATIVE',use_triangles=True)
+        clear()
     Path('kit.json').write_text(json.dumps(manifest,indent=2))
 def sheet():
+    S.view_settings.exposure=0
+    S.render.use_persistent_data=True
     S.render.film_transparent=True
     S.world.node_tree.nodes['Background'].inputs[0].default_value=(.48,.55,.68,1)
     for k in list(parts)+list(assemblies):
@@ -503,5 +553,8 @@ elif 'sheet' in sys.argv:sheet()
 elif 'export' in sys.argv:export()
 elif 'final' in sys.argv:shot()
 else:
-    export();sheet();shot()
+    export();shot();clear();sheet()
+    import subprocess
+    subprocess.run(['py','proofs.py','panel'],check=True)
+    subprocess.run(['py','proofs.py'],check=True)
 
