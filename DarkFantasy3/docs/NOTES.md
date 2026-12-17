@@ -1743,3 +1743,10 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
 - **Decision (Chandler, 2026-12-17):** blood stays ON (`CombatFxConfig.Blood = true`, the questionnaire answer is Mild). Agents may publish and run playtests without asking him.
 - **Run 885, round 2:** still no free Studio on Rook's PC (only another person's place, mid-playtest). The in-engine after shots and the
   EvenText check move to Atlas's DF3 integration (piece 1459).
+
+## Session 22t (2026-12-17): armour + characters torn down, R15 lock (Rook lead, run 887)
+
+- Chandler rejected the pass-3 sets AND the blocky characters ("look like shit"). Seen in `docs/shots/armor_pass3/01` and `run872/05`: the plates are crate-like boxes on the classic blocky body, the metal is lilac-washed, and the textures are blobby noise.
+- Plan items: 1 is reopened. Item 22 (Atlas, piece 1464) locks every player, respawn and shopkeeper to ONE real R15 model, parks ClassOutfits in `ServerStorage.DF3_ParkedPass3`, and exports the base to `art/armor/r15/reference/` (r15_model.json and the part meshes). Item 23 (Rook, piece 1465, starts after Atlas) rebuilds the armour on that model, Ironbound first as the demo, judged in Studio under DF3 lighting.
+- `art/armor/blocky/` and `r15_blocky_official.json` are retired as design references. Forge's gorget is moot.
+- Lesson: the body itself has to read well before any armour goes on it. Check the base character in game lighting first.
