@@ -16,5 +16,11 @@
     "Attention",
     "Hud"
   ],
-  "added": []
+  "added": [
+    {
+      "system": "VFXKit",
+      "kitCommit": "cc642ef4e26f3db7c102bf0293f12b337a38bf15",
+      "at": "2026-12-17T11:19:11.839Z"
+    }
+  ]
 }
