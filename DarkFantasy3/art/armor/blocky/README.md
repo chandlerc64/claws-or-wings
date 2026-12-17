@@ -72,3 +72,36 @@ blender -b --factory-startup --python-exit-code 1 -P hood_shadow.py -- preview  
   both sets (`renders/hood_shadow_check.json`).
 - **Studio.** Weld it to Head the same way as `<Set>_Head_1` (bbox centre c = (0, 0, -0.54), so the importer's half
   turn shows up as c.z = +0.54). Faces point outward, so single-sided rendering is fine.
+
+## Pass 3 (2026-12-17): Rook's critique fixes (`docs/ARMOR_CRITIQUE.md`)
+
+What changed:
+- **Ironbound** (`souls/souls.py`, `souls/souls_lib.py`, `fit_blocky.py`):
+  - Darker iron: tone 0.13, edge 0.42, scratch 0.25.
+  - The fit keeps the source curvature for the Head (keep 0.6) and the UpperTorso (keep 0.35), with rounder box
+    corners. The helm domes instead of reading as a cube.
+  - 8 deeper chest flutes and a new `IB_Plackart` (cusped lower plate, 4 rivets).
+  - Pauldrons stand 1.6x further off the arm.
+  - Cloth breakup (`mat_cloth(breakup=, hem_lo=)`).
+- **Wizard** (`classes/blocky/build_blocky.py`):
+  - The hood drape has its own crease-free wool. It rises, is dagged, has folds and drops lower over the arms.
+  - Cloth breakup and darker tints. Hood creases are at 0.30 (no corduroy).
+  - The bell sleeves are longer, wider and torn under the trim. Leather is darker, and the brass trim is duller.
+- **Rogue** (`classes/blocky/build_blocky.py`):
+  - The drape is asymmetric and dagged.
+  - The knee cops are a leather cup with an iron boss and rivets, replacing the bright discs.
+  - The jerkin has an oxblood band and seam welts. The bracers flare at the elbow. Iron is duller.
+- **Bake** (`bake_export.py`):
+  - The bake does an AO pass against the rest of the set plus the body.
+  - It multiplies the AO into BC in linear light (16 samples, 0.15 dist, mix 0.6).
+
+Run order (Ironbound, then the classes, then the hood shadow, which re-adds the Head_2 entries the bake drops from
+parts.json):
+```
+blender -b ArmorSets.blend -P souls/souls.py -- build ; blender -b -P fit_blocky.py -- fit
+blender -b ClassesBlocky.blend -P ../../classes/blocky/build_blocky.py -- build      # then `-- check` to ART CHECK PASS
+blender -b -P bake_export.py -- bake Ironbound Wizard Rogue
+blender -b -P hood_shadow.py -- build Wizard Rogue ; blender -b -P hood_shadow.py -- preview
+blender -b -P pass3_preview.py -- <Set> <tag> ; ... -- sheet     # renders/ArmorPass3_<Set>.png, ArmorPass3_all.jpg
+python glb_stat.py export/Ironbound export/Wizard export/Rogue --json renders/armor_pass3_stats_after.json
+```

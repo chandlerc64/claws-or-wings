@@ -18,9 +18,9 @@
   },
   "Rogue_UpperTorso_1": {
    "part": "UpperTorso",
-   "tris": 18322,
+   "tris": 19148,
    "pieces": [
-    "RG_Cape",
+    "RG_HoodDrape",
     "RG_Jerkin"
    ],
    "maps": {
@@ -32,9 +32,9 @@
   },
   "Rogue_UpperTorso_2": {
    "part": "UpperTorso",
-   "tris": 12180,
+   "tris": 13554,
    "pieces": [
-    "RG_HoodDrape",
+    "RG_Cape",
     "RG_Harness"
    ],
    "maps": {
@@ -223,7 +223,7 @@
   },
   "Rogue_Head_2": {
    "part": "Head",
-   "tris": 1032,
+   "tris": 1084,
    "pieces": [
     "RG_HoodShadow"
    ],

@@ -331,18 +331,21 @@ def plates_bvh(coll_name):
 # ------------------------------------------------------------------------------------------------ Ironbound
 def ironbound(rig, body):
     coll = bpy.data.collections["Ironbound"]
-    iron = SL.mat_plate("S_IB_Iron", (0.34, 0.34, 0.35), edge_col=(0.55, 0.55, 0.56), rough=(0.48, 0.74), rust=0.85,
-                        mud=0.9, mud_top=2.1, seed=0.5, steel="rusty_metal_02")
-    iron_b = SL.mat_plate("S_IB_IronOdd", (0.22, 0.20, 0.18), edge_col=(0.50, 0.48, 0.45), rough=(0.55, 0.80), rust=1.2,
-                          mud=0.9, mud_top=2.1, seed=1.7)  # the mismatched, older, blackened pieces
+    # armour pass 3 (ARMOR_CRITIQUE X3): dark munition iron. The old light tone (0.34) with bright edges reflected the
+    # violet night sky in Roblox and read as pink plaster with white zigzags; a dark albedo reflects a dark, tinted world
+    iron = SL.mat_plate("S_IB_Iron", (0.13, 0.13, 0.14), edge_col=(0.42, 0.42, 0.43), rough=(0.55, 0.85), rust=0.6,
+                        mud=0.9, mud_top=2.1, seed=0.5, steel="rusty_metal_02", scratch=0.25, cav_grime=0.95)
+    iron_b = SL.mat_plate("S_IB_IronOdd", (0.15, 0.13, 0.11), edge_col=(0.40, 0.38, 0.35), rough=(0.58, 0.86), rust=1.2,
+                          mud=0.9, mud_top=2.1, seed=1.7, scratch=0.25, cav_grime=0.95)  # mismatched, older, browner
     leather = SL.mat_leather("S_IB_Leather", (0.50, 0.40, 0.32), mud=0.8)
     dleather = SL.mat_leather("S_IB_DarkLeather", (0.28, 0.23, 0.20), mud=0.8, seed=0.7)
-    tabard = SL.mat_cloth("S_IB_Tabard", (0.32, 0.20, 0.10), grime=1.0, scorch=0.25, sat=1.0, seed=0.3, mud=0.9)
+    tabard = SL.mat_cloth("S_IB_Tabard", (0.32, 0.20, 0.10), scale=7.0, grime=1.0, scorch=0.25, sat=1.0, seed=0.3,
+                          mud=0.9, breakup=1.0, hem_lo=0.35)
     patch = SL.mat_cloth("S_IB_Patch", (0.34, 0.24, 0.14), scale=7.0, grime=0.6, scorch=0.0, sat=0.9, seed=2.1)
     gamb = SL.mat_cloth("S_IB_Gambeson", (0.24, 0.145, 0.065), grime=0.7, scorch=0.15, sat=1.0, seed=3.3, mud=0.8,
-                        quilt=0.9)
-    trousers = SL.mat_cloth("S_IB_Trousers", (0.12, 0.10, 0.08), scale=3.0, grime=0.7, scorch=0.0, sat=0.5, seed=4.1,
-                            mud=1.0)
+                        quilt=0.9, breakup=1.0, hem_lo=0.35)
+    trousers = SL.mat_cloth("S_IB_Trousers", (0.12, 0.10, 0.08), scale=7.0, grime=0.7, scorch=0.0, sat=0.5, seed=4.1,
+                            mud=1.0, breakup=1.0, hem_lo=0.35)
     ropem = SL.mat_cloth("S_IB_Rope", (0.62, 0.52, 0.38), tex="hessian_230", scale=9.0, grime=0.3, scorch=0.0,
                          sat=0.6, seed=0.9, mud=0.2)
     mail = mat_mail("S_IB_Mail", tone=0.15, rust=0.8)
@@ -353,7 +356,9 @@ def ironbound(rig, body):
     for n in ("IB_PauldronR", "IB_GreaveL"):  # mismatched: an older, browner, rustier pair from another harness
         remap_materials([O[n]], {"S_IB_Iron": iron_b})
     a, b = bone(rig, "UpperTorso")
-    SL.flute(O["IB_Chest"], a, b, 14, 0.014, front=(0, -1, 0), fan_pivot=(0, -0.3, 3.3), fade=0.12)
+    # pass 3: fewer, deeper flutes (8 x 0.03, was 14 x 0.014) that survive the refit onto the blocky torso, fading out
+    # before the plate edge (fade 0.25) so the ridge wear no longer draws bright zigzag "stitches" across the chest
+    SL.flute(O["IB_Chest"], a, b, 8, 0.03, front=(0, -1, 0), fan_pivot=(0, -0.3, 3.3), fade=0.25)
     # hard use: the helm and breastplate took real blows
     SL.dents(O["IB_Helm"], 7, (0.07, 0.14), (0.018, 0.034), seed=3)
     SL.dents(O["IB_Chest"], 6, (0.06, 0.13), (0.014, 0.028), seed=5)
@@ -362,6 +367,25 @@ def ironbound(rig, body):
     for o in [o for o in set_objs("Ironbound") if o.name != "IB_ArmingSuit"]:
         SL.finish_piece(o, rig, o.get("rides") or o.vertex_groups[0].name, shade=False)
     new = []
+    # pass 3: a plackart riveted over the lower breastplate (cusped, pointed top): the torso reads as two layers of
+    # plate instead of one slab
+    hp, hn = SL.hit_from(SL.bvh_from([O["IB_Chest"]]), V((0, 0, 3.76)), V((0, -1, 0)), far=1.5)
+    assert hp is not None, "plackart: no chest under the ray"
+    bm = bmesh.new()
+    SL.leaf_plate(bm, hp + V((0, -0.016, 0)), V((0, -1, 0.12)), V((0, 0, 1)), 0.46, 0.30, dome=0.05, cusps=3,
+                  cusp_depth=0.10, ribs=0, rib_h=0.0, bend=0.07, mat=0, n_phi=64, n_rho=6)
+    pk = SL.new_mesh_object("IB_Plackart", bm, coll, [iron])
+    SL.solidify(pk, 0.022)
+    SL.bevel_mod(pk, 0.006)
+    pbvh = SL.bvh_from([pk])
+    bm = bmesh.new()
+    for x, z in ((-0.30, 3.70), (0.30, 3.70), (-0.15, 3.92), (0.15, 3.92)):  # rivet heads seated on the plate
+        rp, rn = SL.hit_from(pbvh, V((x, hp.y, z)), V((0, -1, 0)), far=1.0)
+        if rp is not None:
+            AL.lathe(bm, rp - rn * 0.004, rn, [(0.024, 0.0), (0.022, 0.010), (0.012, 0.018), (0.0, 0.020)], seg=10,
+                     mat=0)
+    SL.join_into(pk, [SL.new_mesh_object("IB_PlackartRivets", bm, coll, [iron])])
+    new.append(SL.finish_piece(pk, rig, "UpperTorso"))
     suit = SL.bvh_from([body, O["IB_ArmingSuit"]])
     ms = mail_skirt("IB_MailSkirt", suit, coll, mail, 3.20, 2.32, seed=9)
     new.append(SL.finish_piece(ms, rig, weight_fn=skirt_weights(3.0, 2.6)))
@@ -442,7 +466,12 @@ def build():
     print("@@ over budget", over)
     with open(os.path.join(HERE, "parts_tris.json"), "w") as fh:
         json.dump(report, fh, indent=1)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "ArmorSouls.blend"))
+    # data blocks only: save_as_mainfile also writes the UI state inherited from ArmorSets.blend
+    # (it carried a foreign file-browser path); maps stay relative.
+    D = bpy.data
+    ids = set(D.scenes) | set(D.objects) | set(D.collections) | set(D.materials) | set(D.images) \
+        | set(D.node_groups) | set(D.worlds)
+    D.libraries.write(os.path.join(HERE, "ArmorSouls.blend"), ids, path_remap="RELATIVE", compress=True)
 
 
 def show_only(set_name):
