@@ -1,0 +1,90 @@
+{
+ "meshes": [
+  [
+   "NoticeBoard_DoorPlanks",
+   28
+  ],
+  [
+   "NoticeBoard_Iron",
+   234
+  ],
+  [
+   "NoticeBoard_LampGlass",
+   44
+  ],
+  [
+   "NoticeBoard_Planks",
+   24
+  ],
+  [
+   "NoticeBoard_Plaster",
+   84
+  ],
+  [
+   "NoticeBoard_SlateAtlas",
+   1100
+  ],
+  [
+   "NoticeBoard_Soot",
+   372
+  ],
+  [
+   "NoticeBoard_StoneAtlas",
+   56
+  ],
+  [
+   "NoticeBoard_Timber",
+   308
+  ]
+ ],
+ "tris": 2250,
+ "missing": [],
+ "min": [
+  -0.9749999642372131,
+  0.0,
+  -3.5660085678100586
+ ],
+ "max": [
+  7.975000381469727,
+  10.308435440063477,
+  0.7730189561843872
+ ],
+ "materials": [
+  "DoorPlanks",
+  "Iron",
+  "LampGlass",
+  "Planks",
+  "Plaster",
+  "SlateAtlas",
+  "Soot",
+  "StoneAtlas",
+  "Timber"
+ ],
+ "files": [
+  {
+   "file": "noticeboard_00.glb",
+   "meshes": [
+    "NoticeBoard_DoorPlanks",
+    "NoticeBoard_Iron",
+    "NoticeBoard_LampGlass",
+    "NoticeBoard_Planks",
+    "NoticeBoard_Plaster",
+    "NoticeBoard_SlateAtlas",
+    "NoticeBoard_Soot",
+    "NoticeBoard_StoneAtlas",
+    "NoticeBoard_Timber"
+   ],
+   "min": [
+    -0.9749999642372131,
+    0.0,
+    -3.5660085678100586
+   ],
+   "max": [
+    7.975000381469727,
+    10.308435440063477,
+    0.7730189561843872
+   ],
+   "mb": 2.97
+  }
+ ]
+}

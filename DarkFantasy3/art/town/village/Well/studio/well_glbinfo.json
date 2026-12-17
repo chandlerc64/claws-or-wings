@@ -1,0 +1,90 @@
+{
+ "meshes": [
+  [
+   "Well_Cloth",
+   16
+  ],
+  [
+   "Well_Iron",
+   210
+  ],
+  [
+   "Well_LampGlass",
+   44
+  ],
+  [
+   "Well_Planks",
+   24
+  ],
+  [
+   "Well_SlateAtlas",
+   1408
+  ],
+  [
+   "Well_StoneAtlas",
+   16800
+  ],
+  [
+   "Well_Timber",
+   224
+  ],
+  [
+   "Well_WindowDark",
+   18
+  ],
+  [
+   "Well_Wood",
+   152
+  ]
+ ],
+ "tris": 18896,
+ "missing": [],
+ "min": [
+  -0.3749999701976776,
+  -0.00803530216217041,
+  -8.273595809936523
+ ],
+ "max": [
+  9.579999923706055,
+  10.58984375,
+  -0.717815637588501
+ ],
+ "materials": [
+  "Cloth",
+  "Iron",
+  "LampGlass",
+  "Planks",
+  "SlateAtlas",
+  "StoneAtlas",
+  "Timber",
+  "WindowDark",
+  "Wood"
+ ],
+ "files": [
+  {
+   "file": "well_00.glb",
+   "meshes": [
+    "Well_Cloth",
+    "Well_Iron",
+    "Well_LampGlass",
+    "Well_Planks",
+    "Well_SlateAtlas",
+    "Well_StoneAtlas",
+    "Well_Timber",
+    "Well_WindowDark",
+    "Well_Wood"
+   ],
+   "min": [
+    -0.3749999701976776,
+    -0.00803530216217041,
+    -8.273595809936523
+   ],
+   "max": [
+    9.579999923706055,
+    10.58984375,
+    -0.717815637588501
+   ],
+   "mb": 3.14
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "asset": "Hollowmere village: NoticeBoard",
+ "frame": "Roblox-local: origin = SW outside corner at floor level, +X along the front, +Y up, +Z to the back; the front faces -Z. World = CFrame.new(origin) * CFrame.Angles(0, rad(yaw_deg), 0) * local. NOT raw Blender coordinates: Roblox (x,y,z) = Blender (x, z, -y).",
+ "placement": {
+  "origin": [
+   18.5,
+   6.26,
+   94.0
+  ],
+  "yaw_deg": 0,
+  "world_aabb_xz": {
+   "min": [
+    18.5,
+    91.0
+   ],
+   "max": [
+    25.5,
+    94.0
+   ]
+  },
+  "faces": "north, beside the tavern door",
+  "note": "World CFrame = CFrame.new(origin) * CFrame.Angles(0, math.rad(yaw_deg), 0). origin.y = local floor level (top of the terrain plus a step); the stone footing reaches footing_depth below it to meet the ground (ground y 5.78..6.01, footing 1.48)."
+ },
+ "fit": "Every GLB's min/max below is in the building's local frame. Fit each inserted GLB with fit_glb.luau so its bbox lands on min/max relative to the placement CFrame; colliders, lights, door hinges and doorways then line up.",
+ "glbs": [
+  {
+   "file": "noticeboard_00.glb",
+   "min": [
+    -0.975,
+    0.0,
+    -3.566
+   ],
+   "max": [
+    7.975,
+    10.308,
+    0.773
+   ],
+   "mb": 2.97,
+   "meshes": [
+    "NoticeBoard_DoorPlanks",
+    "NoticeBoard_Iron",
+    "NoticeBoard_LampGlass",
+    "NoticeBoard_Planks",
+    "NoticeBoard_Plaster",
+    "NoticeBoard_SlateAtlas",
+    "NoticeBoard_Soot",
+    "NoticeBoard_StoneAtlas",
+    "NoticeBoard_Timber"
+   ]
+  }
+ ],
+ "tris": 2250,
+ "footprint_studs": [
+  7.0,
+  3.0
+ ],
+ "info": {
+  "board": [
+   5.0,
+   3.6
+  ]
+ },
+ "doors": [],
+ "doors_note": "Each swing door is its own FBX, modelled CLOSED in this building's frame. Import as a Model tagged 'SwingDoor' with OpenYaw, StartOpen and HingeOffset on its DoorPlanks MeshPart (as the tavern).",
+ "colliders_note": "Invisible, anchored, CanCollide boxes (Transparency 1). pos = centre, yaw_deg about +Y, local frame. Visual MeshParts: CanCollide off.",
+ "colliders": [
+  {
+   "pos": [
+    0.6,
+    4.3,
+    -1.4
+   ],
+   "size": [
+    0.7,
+    8.6,
+    0.7
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    6.4,
+    4.3,
+    -1.4
+   ],
+   "size": [
+    0.7,
+    8.6,
+    0.7
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    3.5,
+    5.5,
+    -1.6
+   ],
+   "size": [
+    5.6,
+    4.2,
+    0.6
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights_note": "PointLights, local frame. brightness/range already scaled for Roblox; 'win'/'spill' = window glow and outside spill.",
+ "lights": [
+  {
+   "pos": [
+    6.9,
+    5.05,
+    -2.5
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 20,
+   "brightness": 0.42,
+   "kind": "int"
+  }
+ ],
+ "doorways": [
+  {
+   "name": "In front of the board",
+   "probe_min": [
+    1.5,
+    0.1,
+    -7.3
+   ],
+   "probe_max": [
+    5.5,
+    7.1,
+    -3.3
+   ]
+  }
+ ],
+ "materials_note": "Non-metal materials have the metalness (B) channel zeroed in the GLB (glb_zero_metal.py), Iron/Gold stay metal."
+}

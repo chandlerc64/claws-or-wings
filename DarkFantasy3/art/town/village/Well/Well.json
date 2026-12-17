@@ -1,0 +1,182 @@
+{
+ "building": "Well",
+ "tris_total": 18896,
+ "tris_by_material": {
+  "Cloth": 16,
+  "Iron": 210,
+  "LampGlass": 44,
+  "Planks": 24,
+  "SlateAtlas": 1408,
+  "StoneAtlas": 16800,
+  "Timber": 224,
+  "WindowDark": 18,
+  "Wood": 152
+ },
+ "meshparts": {
+  "Well_Cloth": 16,
+  "Well_Iron": 210,
+  "Well_LampGlass": 44,
+  "Well_Planks": 24,
+  "Well_SlateAtlas": 1408,
+  "Well_StoneAtlas": 16800,
+  "Well_Timber": 224,
+  "Well_WindowDark": 18,
+  "Well_Wood": 152
+ },
+ "footprint_studs": [
+  9.0,
+  9.0
+ ],
+ "colliders": [
+  {
+   "pos": [
+    1.2,
+    4.2,
+    -4.5
+   ],
+   "size": [
+    0.8,
+    8.4,
+    0.8
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    7.8,
+    4.2,
+    -4.5
+   ],
+   "size": [
+    0.8,
+    8.4,
+    0.8
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    4.5,
+    1.6,
+    -4.5
+   ],
+   "size": [
+    7.4,
+    3.2,
+    7.4
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    7.8,
+    4.55,
+    -6.1
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 20,
+   "brightness": 0.42,
+   "kind": "int"
+  }
+ ],
+ "doors": [],
+ "doorways": [
+  {
+   "name": "Walk round the well (north)",
+   "probe_min": [
+    2.5,
+    0.1,
+    -13.2
+   ],
+   "probe_max": [
+    6.5,
+    7.1,
+    -9.2
+   ]
+  },
+  {
+   "name": "Walk round the well (south)",
+   "probe_min": [
+    2.5,
+    0.1,
+    0.2
+   ],
+   "probe_max": [
+    6.5,
+    7.1,
+    4.2
+   ]
+  },
+  {
+   "name": "Walk round the well (east)",
+   "probe_min": [
+    9.2,
+    0.1,
+    -6.5
+   ],
+   "probe_max": [
+    13.2,
+    7.1,
+    -2.5
+   ]
+  },
+  {
+   "name": "Walk round the well (west)",
+   "probe_min": [
+    -4.2,
+    0.1,
+    -6.5
+   ],
+   "probe_max": [
+    -0.2,
+    7.1,
+    -2.5
+   ]
+  }
+ ],
+ "info": {
+  "drum_r": 3.1,
+  "height": 11.0
+ },
+ "doors_note": "Each swing door is its own FBX, modelled CLOSED in this building's frame. Import as a Model tagged 'SwingDoor' with OpenYaw, StartOpen and HingeOffset on its DoorPlanks MeshPart (as the tavern).",
+ "placement": {
+  "origin": [
+   -24.5,
+   6.38,
+   66.5
+  ],
+  "yaw_deg": 0,
+  "footprint_local": [
+   9.0,
+   9.0
+  ],
+  "world_aabb": {
+   "min": [
+    -24.5,
+    57.5
+   ],
+   "max": [
+    -15.5,
+    66.5
+   ]
+  },
+  "ground": {
+   "min": 5.6,
+   "max": 6.13
+  },
+  "footing_depth": 1.78,
+  "front_faces_world": [
+   0.0,
+   0,
+   -1.0
+  ],
+  "faces": "square, west half"
+ },
+ "frame": "Roblox-local: origin = SW outside corner at floor level, +X along the front, +Y up, +Z to the back; the front faces -Z. World = CFrame.new(origin) * CFrame.Angles(0, rad(yaw_deg), 0) * local."
+}
