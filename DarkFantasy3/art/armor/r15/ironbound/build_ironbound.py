@@ -20,12 +20,14 @@ PI = math.pi
 # charcoal violet-black (Atlas's shots, run 889), so the iron is a WARM brown-grey that the violet light pulls back to
 # neutral. Aged brass trim, oxblood cloth, dark leather straps (HORN is painted as leather). Worn edges chip to a warm,
 # soft pale (edge_s 0.5: at 0.75 every plate wore a lilac outline at full-body distance).
-palette({PLATE: [(0.045, 0.040, 0.036), (0.192, 0.178, 0.165), (0.455, 0.420, 0.385)],
+# v3 (Atlas's v2 shots, run 890): under a lantern v2 went pale silver-beige and blotchy and the cape tomato red, so the
+# iron is a step darker (median 0.08), the forge blotches are 0.45 as strong, the pale edges dimmer, the cloth deeper.
+palette({PLATE: [(0.036, 0.033, 0.030), (0.140, 0.131, 0.122), (0.300, 0.282, 0.262)],
          TRIM: [(0.070, 0.048, 0.026), (0.300, 0.215, 0.110), (0.640, 0.500, 0.280)],
          HORN: [(0.040, 0.026, 0.018), (0.150, 0.090, 0.058), (0.330, 0.215, 0.140)],
-         CLOTH: [(0.050, 0.012, 0.014), (0.230, 0.045, 0.040), (0.470, 0.120, 0.090)],        # oxblood
+         CLOTH: [(0.040, 0.014, 0.014), (0.150, 0.048, 0.042), (0.290, 0.105, 0.085)],        # deep oxblood (v2's read tomato)
          UNDER: [(0.028, 0.022, 0.018), (0.085, 0.072, 0.062), (0.170, 0.150, 0.128)]},       # black mail / padding
-        pale=(0.620, 0.580, 0.500))
+        pale=(0.430, 0.405, 0.365))
 LEATHER_R = HORN
 
 HEAD, TORSO, ARMS, LEGS = suits("IB")
@@ -205,4 +207,4 @@ def build_leg(S):
 build_helm(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
 # the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Ironbound; hands and feet are the gauntlets / boots)
 under_layer("IB", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS}, ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
-run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib", paint_kw=dict(edge_s=0.5))
+run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib", median=0.08, paint_kw=dict(edge_s=0.35, mottle=0.45))

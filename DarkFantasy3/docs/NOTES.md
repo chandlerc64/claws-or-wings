@@ -1869,6 +1869,12 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     Keep ring z monotonic.
   - L/R boots and cuffs meet at the midline (z-fight): `inner=0.8-0.85` on their rings.
 - Next: Atlas re-uploads Ironbound v2 + pushes HideBody + shoots it; Chandler's OK; then Wizard in engine; then Rogue.
+- Rogue first pass (`art/armor/r15/rogue/`, held, not shown): close hood with cloth mask + dark eye band, jerkin +
+  baldric (`garments.strap`: a strap lying on a band's own superellipse) + collar, belt with a dagger across the back,
+  hip skirt + coat tails, ONE left pauldron, bracers, thigh flaps, tall strapped boots. 13 GLBs (hands bare), 15,428
+  tris, QA pass 0 errors, coverage 0.55 %. `AvatarConfig.HideUnderArmour.Rogue` filled (all but the hands).
+  Tuned since: warmer leather + charcoal cloth, eye band ramps in (rounded recess), `hood(void_min=)` keeps a shallow
+  mask ring cloth (not void), coverage.py output path made absolute. Still to judge: the hood reads a little helm-like.
 
 ## Session 22y (2026-12-17): Ironbound v2 live in DF3 and reshot in-engine (Atlas, run 890), place v104
 - **Uploads** (Chandler, all 15 Approved, displayName `DF3 IronboundR15v2 <Part>`, Open Cloud `open_cloud_invoke`):
@@ -1904,3 +1910,15 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   - First person: forearm armour, gauntlet and sword only; the open elbow end now shows the dark under-layer cap,
     not bare skin (`v2_pc_14`).
 - Next: Chandler's OK on Ironbound v2 (or Rook's tweaks above), then Wizard in engine, then Rogue.
+
+## Session 22z (2026-12-17): Rook reviews Ironbound v2 in-engine (run 887), builds v3 colour pass
+- Reviewed Atlas's `v2_*` shots (22y): no holes, no box edges, swings clean. Held back from Chandler because of colour:
+  under a lantern the iron went pale silver-beige with camouflage blotches, the cape read tomato red, the gorget blotchy.
+- v3 (meshes unchanged, textures only): PLATE one step darker `(0.036,.033,.030)/(0.140,.131,.122)/(0.300,.282,.262)`,
+  `median=0.08` (was 0.13), new `paint(mottle=)` knob in `kit/qkit.py` (scales the broad forge blotches on metal; default
+  1.0 = unchanged for other sets, Ironbound 0.45), pale edges `(0.43,.405,.365)` at `edge_s 0.35`, cloth deep oxblood.
+  15 GLBs, 24,536 tris (same meshes), QA pass 0 errors, coverage 0.58 %.
+- Gotcha: `kit/coverage.py` now makes its out prefix absolute (Blender wrote a relative render path somewhere other than
+  where `os` looked for it).
+- Next: Atlas re-uploads the 4 Ironbound textures / 15 meshes as v3 and reshoots square + lantern; Wizard and Rogue
+  uploaded and built in ServerStorage alongside, shot walking / jumping, held for Chandler's OK on Ironbound.

@@ -85,7 +85,12 @@ return {
 				"LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
 				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
 			},
-			Rogue = {}, -- filled when the Rogue set is built
+			-- the hands stay: the under-suit's dark oiled leather reads as gloves
+			Rogue = {
+				"Head", "UpperTorso", "LowerTorso",
+				"LeftUpperArm", "LeftLowerArm", "RightUpperArm", "RightLowerArm",
+				"LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
+			},
 		},
 	},
 

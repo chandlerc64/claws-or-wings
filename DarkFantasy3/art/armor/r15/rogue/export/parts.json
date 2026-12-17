@@ -1,0 +1,257 @@
+{
+ "set": "Rogue",
+ "body": "locked R15 Man (art/armor/r15/reference)",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space",
+ "meshes": {
+  "Rogue_Head": {
+   "part": "Head",
+   "tris": 1660,
+   "c": [
+    0.0,
+    -0.0129,
+    0.0453
+   ],
+   "s": [
+    2.0299,
+    1.46,
+    1.6319
+   ],
+   "texture": "RG_Head.png",
+   "pieces": [
+    "RG_Hood"
+   ]
+  },
+  "Rogue_LeftFoot": {
+   "part": "LeftFoot",
+   "tris": 236,
+   "c": [
+    -0.0307,
+    -0.1536,
+    0.0045
+   ],
+   "s": [
+    0.7585,
+    0.64,
+    1.4019
+   ],
+   "texture": "RG_Legs.png",
+   "pieces": [
+    "RG_L_Boot"
+   ]
+  },
+  "Rogue_LeftLowerArm": {
+   "part": "LeftLowerArm",
+   "tris": 1220,
+   "c": [
+    -0.0081,
+    -0.0146,
+    0.0009
+   ],
+   "s": [
+    1.0133,
+    1.24,
+    1.1109
+   ],
+   "texture": "RG_Arms.png",
+   "pieces": [
+    "RG_L_Bracer",
+    "RG_L_UnderLowerArm"
+   ]
+  },
+  "Rogue_LeftLowerLeg": {
+   "part": "LeftLowerLeg",
+   "tris": 1180,
+   "c": [
+    -0.0323,
+    0.0852,
+    0.0
+   ],
+   "s": [
+    0.7965,
+    1.08,
+    0.9896
+   ],
+   "texture": "RG_Legs.png",
+   "pieces": [
+    "RG_L_BootShaft",
+    "RG_L_UnderLowerLeg"
+   ]
+  },
+  "Rogue_LeftUpperArm": {
+   "part": "LeftUpperArm",
+   "tris": 1836,
+   "c": [
+    -0.1095,
+    0.254,
+    -0.0303
+   ],
+   "s": [
+    1.2062,
+    1.5,
+    1.32
+   ],
+   "texture": "RG_Arms.png",
+   "pieces": [
+    "RG_L_Pauldron",
+    "RG_L_ArmStrap",
+    "RG_L_UnderUpperArm"
+   ]
+  },
+  "Rogue_LeftUpperLeg": {
+   "part": "LeftUpperLeg",
+   "tris": 852,
+   "c": [
+    -0.131,
+    0.0817,
+    -0.1352
+   ],
+   "s": [
+    1.0124,
+    2.02,
+    1.0905
+   ],
+   "texture": "RG_Legs.png",
+   "pieces": [
+    "RG_L_Flap1",
+    "RG_L_Flap2",
+    "RG_L_UnderUpperLeg"
+   ]
+  },
+  "Rogue_LowerTorso": {
+   "part": "LowerTorso",
+   "tris": 2016,
+   "c": [
+    0.0,
+    -0.5125,
+    0.1215
+   ],
+   "s": [
+    2.04,
+    1.7857,
+    1.8065
+   ],
+   "texture": "RG_Torso.png",
+   "pieces": [
+    "RG_Belt",
+    "RG_Skirt",
+    "RG_Tail1",
+    "RG_Tail2",
+    "RG_UnderLowerTorso"
+   ]
+  },
+  "Rogue_RightFoot": {
+   "part": "RightFoot",
+   "tris": 236,
+   "c": [
+    0.0307,
+    -0.1535,
+    0.0046
+   ],
+   "s": [
+    0.7585,
+    0.64,
+    1.4019
+   ],
+   "texture": "RG_Legs.png",
+   "pieces": [
+    "RG_R_Boot"
+   ]
+  },
+  "Rogue_RightLowerArm": {
+   "part": "RightLowerArm",
+   "tris": 1220,
+   "c": [
+    0.0081,
+    -0.0146,
+    0.0009
+   ],
+   "s": [
+    1.0133,
+    1.24,
+    1.1109
+   ],
+   "texture": "RG_Arms.png",
+   "pieces": [
+    "RG_R_Bracer",
+    "RG_R_UnderLowerArm"
+   ]
+  },
+  "Rogue_RightLowerLeg": {
+   "part": "RightLowerLeg",
+   "tris": 1180,
+   "c": [
+    0.0323,
+    0.0852,
+    0.0001
+   ],
+   "s": [
+    0.7965,
+    1.08,
+    0.9896
+   ],
+   "texture": "RG_Legs.png",
+   "pieces": [
+    "RG_R_BootShaft",
+    "RG_R_UnderLowerLeg"
+   ]
+  },
+  "Rogue_RightUpperArm": {
+   "part": "RightUpperArm",
+   "tris": 644,
+   "c": [
+    0.0034,
+    0.104,
+    0.0097
+   ],
+   "s": [
+    0.9942,
+    1.2,
+    0.8245
+   ],
+   "texture": "RG_Arms.png",
+   "pieces": [
+    "RG_R_ArmStrap",
+    "RG_R_UnderUpperArm"
+   ]
+  },
+  "Rogue_RightUpperLeg": {
+   "part": "RightUpperLeg",
+   "tris": 852,
+   "c": [
+    0.131,
+    0.0817,
+    -0.1352
+   ],
+   "s": [
+    1.0124,
+    2.02,
+    1.0905
+   ],
+   "texture": "RG_Legs.png",
+   "pieces": [
+    "RG_R_Flap1",
+    "RG_R_Flap2",
+    "RG_R_UnderUpperLeg"
+   ]
+  },
+  "Rogue_UpperTorso": {
+   "part": "UpperTorso",
+   "tris": 2296,
+   "c": [
+    0.0,
+    0.1622,
+    -0.0029
+   ],
+   "s": [
+    2.1648,
+    2.04,
+    1.5282
+   ],
+   "texture": "RG_Torso.png",
+   "pieces": [
+    "RG_Jerkin",
+    "RG_UnderUpperTorso"
+   ]
+  }
+ }
+}
