@@ -29,3 +29,32 @@ One stray valley rock/pine inside the footprint was removed.
 | gildedraven_01 (slate roof) | 116156404773879 |
 | gildedraven_02 (stone walls A) | 127323788613042 |
 | gildedraven_03 (stone walls B, timber, windows) | 91300873313750 |
+
+## v2 (2026-12-17): stairs, rooms and swing doors (Forge `forge/town-photoreal` @ c4ca6ce), place save v24
+Same route and origin (8, 7, 152). The old tavern is parked in `ServerStorage.GildedRaven_v1`.
+- GLBs from `Corex/df3_export/town_v2/` (that folder is approved for Open Cloud uploads; other folders are refused).
+  `fbx_to_glb.py` now matches a door mesh `GildedRaven_FrontDoor_DoorPlanks` to the material `DoorPlanks`
+  (last name segment) when the part after the first `_` isn't a material.
+- JSON frame unchanged: colliders, lights and door hinges are tavern-local Roblox (x, y, z), world = origin + pos,
+  collider yaw = `CFrame.Angles(0, rad(yaw), 0)`. 197 colliders, 76 lights (one 0-range light skipped), the 8
+  strongest interior lights cast shadows.
+- Doors: `Workspace.Town.GildedRaven.Doors/<FrontDoor|InnDoor1..4>`, Models tagged `SwingDoor`, PrimaryPart =
+  DoorPlanks, attributes OpenYaw / StartOpen / HingeOffset. InnDoor2-4 are clones of InnDoor1 shifted +14.25 x.
+  **HingeOffset is NOT the json `hinge_from_center` as-is:** the imported parts carry the GLB importer's 180 deg Y
+  turn, so the offset in the part's own frame flips x and z. Compute it as
+  `planks.CFrame:PointToObjectSpace(origin + hinge)` (front door: (-4, -6.35, 0.16), inn doors (2, -4, 0.16)).
+- Checked in a playtest (blocky R15, Humanoid:MoveTo): square -> front door -> hall; aisles between the table rows;
+  around the bard stage to the stair foot, up the stairs to the gallery (y 23) and along it to room 1; each inn door
+  blocks when closed, opens inward to lie 0.5-1 stud off the room's side wall, and the player walks into the room;
+  a re-closed door blocks again; the closed front door stops the player at z 101. Doors were driven through their
+  `SwingAlpha` value: Studio's window focus blocks simulated key presses, so the prompt itself wasn't pressed. All
+  5 prompts exist and are enabled on the client.
+
+| GLB | Asset id |
+|---|---|
+| gr_00 | 93566950533089 |
+| gr_01 | 74561986833951 |
+| gr_02 | 101628167829745 |
+| gr_03 | 85731518635036 |
+| FrontDoor | 75945712622023 |
+| InnDoor (x4) | 129447620715293 |

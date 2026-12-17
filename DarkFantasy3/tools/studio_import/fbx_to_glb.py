@@ -86,6 +86,9 @@ lo = [1e9] * 3; hi = [-1e9] * 3
 for o in objs:
     mname = re.sub(r"_\d+$", "", o.name.split("_", 1)[1]) if "_" in o.name else o.name
     mname = mname.split(".")[0]
+    if mname not in mats and "_" in mname:
+        # door / sub-asset meshes: GildedRaven_FrontDoor_DoorPlanks -> DoorPlanks (last segment)
+        mname = mname.rsplit("_", 1)[1]
     if mname not in mats:
         info["missing"].append(o.name)
     if mname not in cache:

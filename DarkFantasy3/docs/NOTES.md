@@ -256,3 +256,8 @@ Chandler: "lets start getting stuff into the studio so we can start play testing
   (UI lane). Harmless. Studio's 3D viewport on this PC renders blank in every capture (UI only), so no screenshots.
 - Out: Rook = outfits (Ironbound default, Wizard/Rogue swap) as layered accessories, he's in Team Create (SwickV2).
   Forge = Studio exports of the fixed tavern and the final crypt; Atlas imports them on the Studio PC.
+
+## Session 10 (2026-12-17): tavern v2 in Studio
+Forge's fix (stage off the stair foot, aisles, 4 bigger inn rooms, 5 swing doors) imported, DoorService pushed,
+place saved v24. Details, asset ids and the HingeOffset gotcha: `tools/studio_import/TAVERN_IMPORT.md` "v2".
+Not published yet: Chandler publishes.
