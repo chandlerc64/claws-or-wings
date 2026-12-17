@@ -1702,3 +1702,26 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   - Not changed (cosmetic): the grade starts tweening before the portal fade, and returns up to 1 s after arriving home.
 - **Listing check** (Gemini failed on its CLI setup; done here): pass/fail table in PUBLISH.md. **Icon** is now a waist-up visored Ironbound at the gate; the old icon is `icon_512_alt_party_gate.png`.
 - Pushed scripts this session (len:hash): CombatFxConfig 14786:947680748, CombatFxController 6913:1739854061, IconPicksConfig 7382:51090456, DungeonService 34858:2055323372, AvatarController 3939:1686564091.
+
+## Session 22r (2026-12-17): HUD colour pass, no more simulator neon (Rook, run 885)
+
+**What changed**
+- **Vitals bars** (`VitalsConfig` palettes): health uses `Rust` (deep oxblood to rust, was the kit's hot-pink `Red`), stamina uses
+  `Amber` (dull bone-amber, was lime `Green`) and mana uses `Steel` (cold steel-blue, was cyan `Blue`). White value text keeps its ink outline.
+- **SKILL reads as blackened iron.** It looked silver because of the pack's `Container.Effect` (white diagonal stripes at 0.5 over the
+  face) and the white `Inner` rim stroke. Palettes can now set `Rim` and `Sheen = { Color, Transparency }` (`UiPackConfig.Colors`),
+  and `Core.Paint` applies them. A palette without them gets the pack's own look back (`UiPackConfig.Sheen`/`Rim`; a plain rim stroke's
+  original colour is recorded as attribute `PackColor`), so kit buttons are unchanged and a repaint never keeps a dull sheen.
+  `Iron` is darker with a dull sheen; `Blood` (STRIKE) got a dull warm sheen too.
+- **Settings value buttons**: On = `Ember` (iron face, ember rim and lip, warm glow), Off = `Iron`, SKIP = `Blood` (was Green / Gray / Red).
+- **Settings descriptions at one size**: `UpgradesView:EvenText()` finds the size TextScaled would give the hardest-to-fit visible
+  description (TextService:GetTextBoundsAsync, in the layout box at UIScale 1), then caps every description with a UITextSizeConstraint at
+  that size. It re-fits on resize. SettingsMenu calls it after each refresh. The Sounds line is now "Effects and ambience": at 30
+  characters, "Combat, footsteps and ambience" dragged all three down to a size too small to read on a phone.
+
+**Checked**: `node tools/check.js` passes. There was no free Studio on this PC (only another person's place was open), so the shots in
+`docs/shots/hud_run885/` are PREVIEWS: the pack's layer recipe (from `assets/ui/GameUI.json`), drawn with the real palettes over the run-872
+captures (`make_previews.py`). `recipe_check_old_palettes.png` redraws the OLD palettes and matches the real capture (silver SKILL, the same
+stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 after the push.
+
+**Gotcha**: over a dark face, the pack's white `Effect` stripes and `Inner` rim read as polished metal. Dark palettes need their own dull Sheen/Rim.
