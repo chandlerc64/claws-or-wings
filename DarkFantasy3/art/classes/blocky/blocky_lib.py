@@ -127,6 +127,48 @@ def tear_profile(nu, seed, tears=4, depth=0.25, rag=0.04, threads=0.018):
     return np.clip(t, 0.3, 1.0)
 
 
+def dag_profile(nu, tabs, depth, seed=0, rag=0.02, sharp=0.45, jitter=0.25):
+    """0..1 survive profile for a DAGGED hem: rounded tabs hanging down with V notches between (gothic scallops), each
+    tab a little different, plus a ragged fray. tabs = tabs across the whole section."""
+    rnd = random.Random(seed)
+    per = [rnd.uniform(1 - jitter, 1.0) for _ in range(int(tabs) + 2)]
+    S = np.linspace(0, 1, nu)
+    out = []
+    for s in S:
+        k = int(s * tabs)
+        tab = abs(math.sin(math.pi * s * tabs)) ** sharp  # 1 at the tab centre, 0 in the notch
+        out.append(1.0 - depth * (1 - tab * per[min(k, len(per) - 1)]) - rnd.uniform(0, rag))
+    return np.clip(np.array(out), 0.3, 1.0)
+
+
+def catmull(pts, k=4, closed=False):
+    """Catmull-Rom resample of a polyline (smooth rolled edges, cords)"""
+    P = [V(p) for p in pts]
+    n = len(P)
+    out = []
+    rng = range(n) if closed else range(n - 1)
+    for i in rng:
+        p0 = P[(i - 1) % n] if closed else P[max(i - 1, 0)]
+        p1, p2 = P[i], P[(i + 1) % n]
+        p3 = P[(i + 2) % n] if closed else P[min(i + 2, n - 1)]
+        for q in range(k):
+            t = q / k
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    if not closed:
+        out.append(P[-1])
+    return out
+
+
+def share_at_x(A, B, r, x_edge):
+    """the rrect share s (0 = front centre, toward +X first) where the section first reaches x = x_edge"""
+    xy, _, S = rrect(A, B, r, 2400)
+    for k in range(len(S) // 2):
+        if xy[k, 0] >= x_edge:
+            return float(S[k])
+    return 0.25
+
+
 def fold_field(seed, folds=6.0, amp=0.03):
     """outward-only cloth folds: returns f(s, v) >= 0; grows toward the hem (v = 0)"""
     rnd = random.Random(seed)
@@ -161,12 +203,13 @@ def loft(name, rings, coll, mats, closed=True, fan_top=False, uvs=None):
 
 
 def finish(ob, part, t=0.05, lining=False, bevel=0.012, bevel_angle=38, sharp=42, hem=None, solid=True, rim=True,
-           seg=2):
+           seg=2, even=True):
     """thickness outward (inner wall = the built surface), hard bevelled rims, smooth-by-angle, souls attributes"""
     if solid and t > 0:
         m = ob.modifiers.new("Sol", "SOLIDIFY")
         m.thickness, m.offset, m.use_rim = t, 1.0, rim
-        m.use_even_offset = True
+        m.use_even_offset = even  # off for welded, folded-back shells (the hood peak): even offset throws verts out
+        m.use_quality_normals = not even
         if lining and len(ob.data.materials) > 1:
             m.material_offset = 1  # inner wall = lining (checked: outer faces keep slot 0)
             m.material_offset_rim = 1  # the cut edges show the lining: a thin trim line on every hem and opening
@@ -205,6 +248,26 @@ def tris(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
 
+def outward(bm):
+    """flip any closed island whose signed volume is negative (recalc can guess wrong on thin domed plates)"""
+    bm.faces.ensure_lookup_table()
+    seen = set()
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        isl, st = [], [f]
+        while st:
+            g = st.pop()
+            if g.index in seen:
+                continue
+            seen.add(g.index)
+            isl.append(g)
+            st.extend(h for e in g.edges for h in e.link_faces)
+        vol = sum(g.verts[0].co.dot(g.verts[i].co.cross(g.verts[i + 1].co)) for g in isl for i in range(1, len(g.verts) - 1))
+        if vol < 0:
+            bmesh.ops.reverse_faces(bm, faces=isl)
+
+
 def bm_piece(name, coll, mats, build, part, smooth_sharp=40, bevel=0.0):
     """small hard-surface bits (buckles, studs, pouches, blades) built straight into a bmesh"""
     bm = bmesh.new()
@@ -212,8 +275,12 @@ def bm_piece(name, coll, mats, build, part, smooth_sharp=40, bevel=0.0):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bnd = [e for e in bm.edges if e.is_boundary]
     if bnd:  # every hardware bit is a closed solid (open tube ends read inside-out and leak light)
-        bmesh.ops.holes_fill(bm, edges=bnd, sides=0)
+        res = bmesh.ops.holes_fill(bm, edges=bnd, sides=0)
+        big = [f for f in res.get("faces", []) if len(f.verts) > 4]
+        if big:  # concave fills (cusped plates) as triangles, so the normals solve cleanly
+            bmesh.ops.triangulate(bm, faces=big)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    outward(bm)
     ob = SL.new_mesh_object(name, bm, coll, mats)
     if bevel:
         b = ob.modifiers.new("Bev", "BEVEL")
@@ -236,7 +303,7 @@ def join(obs, name):
 # ------------------------------------------------------------------------------------------------ the shell
 def shell(name, part, coll, mats, z0, z1, nu=64, nv=24, t=0.05, sink=SINK, A=None, B=None, cx=None, cy=None, r=None,
           grow=None, s0=0.0, s1=1.0, closed=True, tear=None, cap=None, bottom_cap=None, lining=False, bevel=0.012,
-          hem_len=None, z_of=None, section=None, warp=None):
+          hem_len=None, z_of=None, section=None, warp=None, trims=None, edge_trims=None, trim_apart=False):
     """a garment wall around `part` from z0 (hem) to z1.
     grow(s, v) -> extra outward offset (flare, folds; v = 0 at the hem, 1 at z1).
     tear: per-column survive profile (tear_profile) -> torn hem.
@@ -299,7 +366,85 @@ def shell(name, part, coll, mats, z0, z1, nu=64, nv=24, t=0.05, sink=SINK, A=Non
         close_bottom(ob)
     zl = z0 - (0.3 if z_of else 0.0)
     hem = (lambda P: 1 - (P[:, 2] - zl) / (HEM if hem_len is None else hem_len))
-    return finish(ob, part.name, t=t, lining=lining, bevel=bevel, hem=hem)
+    ob = finish(ob, part.name, t=t, lining=lining, bevel=bevel, hem=hem)
+    if trims or edge_trims:
+        def surf(j, zr):
+            """the built (inner) surface point + its horizontal outward normal at column j, raw height zr"""
+            s = S[j] if section is not None else (j / nu if closed else j / (nu - 1))
+            surv = tear[j] if tear is not None else 1.0
+            zb = z1 - (z1 - z0) * surv
+            v = min(1.0, max(0.0, (zr - zb) / max(z1 - zb, 1e-6)))
+            z = z_of(s, v, zr) if z_of else zr
+            g = grow(s, v) if grow else 0.0
+            n = V((nn[j, 0], nn[j, 1], 0.0))
+            pt = V((xy[j, 0] + nn[j, 0] * g, xy[j, 1] + nn[j, 1] * g, z))
+            return (warp(s, v, pt) if warp else pt), n
+        def surf_n(j, zr):
+            """point + the cloth's TRUE outward normal (flared hems tilt it: a horizontal offset is not a wall depth)"""
+            p, n = surf(j, zr)
+            pu, _ = surf(j, zr + 0.01)
+            pd, _ = surf(j, zr - 0.01)
+            tv = (pu - pd).normalized()
+            th = V((0, 0, 1)).cross(n)
+            nt = th.cross(tv).normalized()
+            if nt.dot(n) < 0:
+                nt = -nt
+            return p, nt
+        bm = bmesh.new()
+        for tr in (trims or []):
+            # a raised braid band round the garment at a fixed height above the hem: its back sits mid-wall in the
+            # cloth, its face `raise` proud of the cloth (never on a cloth plane)
+            lo, hi = z0 + tr["d"][0], z0 + tr["d"][1]
+            inn, outr = t * 0.5, t + tr.get("lift", 0.03)
+            zs = [lo, (lo + hi) / 2, hi]
+            prof = []
+            for zr, off in [(zs[0], inn), (zs[0], outr), (zs[1], outr + 0.006), (zs[2], outr), (zs[2], inn),
+                            (zs[1], inn)]:
+                ring = []
+                for j in range(nu):
+                    p, n = surf_n(j, zr)
+                    ring.append(p + n * off)
+                prof.append(ring)
+            prof.append(prof[0])
+            if not closed:  # end one column short of each cut edge: its end cap never lies on the cloth's rim face
+                prof = [ring[2:-2] for ring in prof]
+            m = len(prof[0])
+            vs = [[bm.verts.new(p) for p in ring] for ring in prof]
+            jmax = m if closed else m - 1
+            for k in range(len(vs) - 1):
+                for j in range(jmax):
+                    j2 = (j + 1) % m
+                    f = bm.faces.new((vs[k][j], vs[k][j2], vs[k + 1][j2], vs[k + 1][j]))
+                    f.material_index = tr["mat"]
+        for et in (edge_trims or []):
+            # a flat braid down an opening edge (column j), from d above the hem to the top
+            j = et["j"] % nu
+            w, mat = et.get("w", 0.07), et["mat"]
+            zr0, zr1 = z0 + et["d"], z1 - et.get("stop", 0.04)
+            pts, nrm = [], []
+            for q in np.linspace(0, 1, 14):
+                p, n = surf(j, zr0 + (zr1 - zr0) * q)
+                side = V((0, 0, 1)).cross(n).normalized() * (1 if j == 0 else -1)
+                pts.append(p + n * (t * 0.5) + side * (w * 0.5 + 0.022))  # its side face clear of the cut edge
+                nrm.append(n)
+            for f in strap_path(bm, pts, nrm, w, t * 0.5 + et.get("lift", 0.03), mat):
+                pass
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        bnd = [e for e in bm.edges if e.is_boundary]
+        if bnd:
+            bmesh.ops.holes_fill(bm, edges=bnd, sides=0)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        tob = SL.new_mesh_object(name + "_Trim", bm, ob.users_collection[0], mats)
+        b = tob.modifiers.new("Bev", "BEVEL")
+        b.width, b.segments, b.limit_method = 0.006, 2, "ANGLE"
+        b.angle_limit = math.radians(35)
+        AL.apply_mods(tob)
+        tag(tob, part.name)
+        if trim_apart:  # its own mesh (tri budget): returns [cloth, braid]
+            tob.name = tob.data.name = name + "Trim"
+            return [ob, tob]
+        ob = join([ob, tob], name)
+    return ob
 
 
 def close_bottom(ob):
@@ -373,12 +518,145 @@ def hood(name, head, coll, mats, z_rim=4.36, half_rim=0.76, half_mid=0.70, front
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-3)  # weld the two edges where the face opening has closed
     # close the tip
     bnd = [e for e in bm.edges if e.is_boundary and all(v.co.z > top + 0.2 for v in e.verts)]
-    if bnd:
-        bmesh.ops.edgeloop_fill(bm, edges=bnd)
+    if bnd:  # close the peak with a fan round its centre (an n-gon fill here is non-planar: the even-offset
+        # solidify then throws its verts metres out - the 'spike' off the back of the hood)
+        ring_v = list({v for e in bnd for v in e.verts})
+        cen = bm.verts.new(sum((v.co for v in ring_v), V((0, 0, 0))) / len(ring_v))
+        for e in bnd:
+            a, b = e.verts
+            f = e.link_faces[0]
+            # keep the winding consistent with the neighbouring face (edge runs b->a in the new tri)
+            loop = next(l for l in f.loops if l.edge == e)
+            bm.faces.new((loop.link_loop_next.vert, loop.vert, cen))
     bm.to_mesh(ob.data)
     bm.free()
     hem = lambda P: 1 - (P[:, 2] - z_rim) / 0.45
     return finish(ob, head.name, t=t, lining=True, bevel=0.012, hem=hem)
+
+
+def hood2(name, head, coll, mats, rows, tip, nu=64, t=0.055, roll_r=0.05, seed=3, folds_amp=0.035, droop=0.0,
+          peak_rows=7, roll_seg=8):
+    """a soft cowl (souls pass 2): rounded sections that balloon round the box head, a soft crown running back into a
+    swept peak, the face opening drawn forward under the brow (deep shadow cavity) and a THICK rolled edge (a lumpy
+    tube) round the opening and the hem. The rolled edge rests on the face sides at the jaw: that is where the hood
+    meets the head (no bucket rim on the head's top edge).
+    rows: [(z, A, B, r, cy, x_edge or None)] bottom -> top (head-centred; x_edge = the opening's half width, None =
+    closed above the brow); tip = (x, y, z) offset of the peak from the head centre column (y back, z absolute)."""
+    R = list(rows)
+    z_l, A_l, B_l, r_l, cy_l, _ = R[-1]
+    for i in range(1, peak_rows + 1):
+        q = i / peak_rows
+        z = z_l + (tip[2] - z_l) * q ** 0.8
+        A = A_l * (1 - q) ** 0.75 + 0.03 * (1 - q) + 0.02 + 0.06 * q  # a soft, full peak with a blunt felted end
+        # (the end ring stays wider than the wall: a thinner tip makes the even-offset solidify shoot out)
+        B = B_l * (1 - q) ** 0.75 + 0.03 * (1 - q) + 0.02 + 0.06 * q
+        R.append((z, A, B, min(A, B) * 0.9, cy_l + (tip[1] - cy_l) * q ** 1.3, None, tip[0] * q ** 2))
+    R = [r if len(r) == 7 else tuple(r) + (0.0,) for r in R]
+    ff = fold_field(seed, folds=5.0, amp=folds_amp)
+    top = head.hi.z
+    rings, edge_l, edge_r, nrm_l, nrm_r = [], [], [], [], []
+    first_closed = None
+    for k, (z, A, B, r, cy, xe, dx) in enumerate(R):
+        op = share_at_x(A, B, r, xe) if xe is not None else 0.0
+        xy, nn, S = rrect(A, B, r, nu, head.c.x + dx, head.c.y + cy, op, 1.0 - op, closed=False)
+        v = k / (len(R) - 1)
+        ring = []
+        for j in range(nu):
+            s = S[j]
+            fade = min(1.0, min(j, nu - 1 - j) / 5.0) if xe is not None else min(1.0, 0.25 + min(j, nu - 1 - j) / 6.0)
+            g = ff(s, min(1.0, v * 1.5)) * fade if z < top + 0.2 else 0.0
+            p = V((xy[j, 0] + nn[j, 0] * g, xy[j, 1] + nn[j, 1] * g, z))
+            if droop and k < 3:  # the back of the cowl hangs lower than the face edge
+                p.z -= droop * (1 - k / 3) * max(0.0, math.cos(2 * math.pi * (s - 0.5))) ** 2
+            ring.append(p)
+        rings.append(ring)
+        if xe is not None:
+            edge_l.append(ring[0])
+            edge_r.append(ring[-1])
+            nrm_l.append(V((nn[0, 0], nn[0, 1], 0)))
+            nrm_r.append(V((nn[-1, 0], nn[-1, 1], 0)))
+        elif first_closed is None:
+            first_closed = k
+    ob = loft(name, rings, coll, mats, closed=False)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-3)  # weld the seam where the opening has closed
+    bnd = [e for e in bm.edges if e.is_boundary and all(v.co.z > top + 0.1 for v in e.verts)]
+    if bnd:  # close the peak with a fan round its centre (an n-gon fill here is non-planar: the even-offset
+        # solidify then throws its verts metres out - the 'spike' off the back of the hood)
+        ring_v = list({v for e in bnd for v in e.verts})
+        cen = bm.verts.new(sum((v.co for v in ring_v), V((0, 0, 0))) / len(ring_v))
+        for e in bnd:
+            a, b = e.verts
+            f = e.link_faces[0]
+            # keep the winding consistent with the neighbouring face (edge runs b->a in the new tri)
+            loop = next(l for l in f.loops if l.edge == e)
+            bm.faces.new((loop.link_loop_next.vert, loop.vert, cen))
+    bm.to_mesh(ob.data)
+    bm.free()
+    hem = lambda P: 1 - (P[:, 2] - R[0][0] + droop) / 0.5
+    ob = finish(ob, head.name, t=t, lining=True, bevel=0.012, hem=hem, even=False)
+    # the rolled edge: hem (round the back) -> up the +X side of the opening -> over the brow arch -> down the -X side
+    hem_pts = [rings[0][j] + V((rings[0][j].x - head.c.x, rings[0][j].y - head.c.y - R[0][4], 0)).normalized() * (t * 0.5)
+               for j in range(nu - 1, -1, -1)]
+    up_l = [p + n * (t * 0.5) for p, n in zip(edge_l, nrm_l)]
+    dn_r = [p + n * (t * 0.5) for p, n in zip(edge_r, nrm_r)]
+    arch = rings[first_closed][0] + V((0, -t * 0.5, 0.0))
+    path = hem_pts[:-1] + up_l + [arch] + list(reversed(dn_r))[:-1] + [hem_pts[0]]
+    path = catmull(path, k=2)
+    rnd = random.Random(seed + 7)
+    rad = [roll_r * (0.9 + 0.2 * (0.5 + 0.5 * math.sin(i * 0.9 + rnd.uniform(0, 0.4)))) for i in range(len(path))]
+    rb = bmesh.new()
+    SL.tube(rb, path, rad, seg=roll_seg, mat=0, cap=True)
+    rob = SL.new_mesh_object(name + "_Roll", rb, coll, mats)
+    tag(rob, head.name)
+    return join([ob, rob], name)
+
+
+def add_creases(m, strength=0.7, scale=2.6, seed=0.0, darken=0.35):
+    """fold creases into the material's own normal (the baker bakes it into the normal map) and a touch of
+    shadow in the crease valleys (baked into the colour): drapery lines falling from above, wavy, never a grid"""
+    nt = m.node_tree
+    p = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    rest = AL.attr(m, "rest", -2600, -1400).outputs["Vector"]
+    def band(rot, sc, dist):
+        mp = AL.N(m, "ShaderNodeMapping", -2300, -1400)
+        AL.L(m, rest, mp.inputs["Vector"])
+        mp.inputs["Rotation"].default_value = (0.25 * math.sin(seed + rot), 0.2 * math.cos(seed), rot)
+        mp.inputs["Location"].default_value = (seed * 0.37, seed * 0.11, 0)
+        w = AL.N(m, "ShaderNodeTexWave", -2100, -1400)
+        AL.L(m, mp.outputs[0], w.inputs["Vector"])
+        w.wave_type = "BANDS"
+        w.bands_direction = "X"
+        w.wave_profile = "SIN"
+        w.inputs["Scale"].default_value = sc
+        w.inputs["Distortion"].default_value = dist
+        w.inputs["Detail"].default_value = 2.0
+        w.inputs["Detail Scale"].default_value = 1.5
+        return w.outputs["Fac"]
+    a = band(0.12, scale, 1.4)  # low distortion: long falling folds (high distortion read as bark / scales)
+    b = band(-0.18, scale * 1.37, 1.1)
+    c = band(0.3, scale * 0.8, 1.6)
+    q = AL.mathn(m, "MINIMUM", AL.mathn(m, "MINIMUM", a, b, -1900, -1400), c, -1800, -1400)
+    groove = AL.maprange(m, q, 0.0, 0.12, 1, 0, -1700, -1400)  # 1 in a crease valley
+    h = AL.mathn(m, "SUBTRACT", 1.0, groove, -1600, -1450)
+    bp = AL.N(m, "ShaderNodeBump", -1450, -1400)
+    bp.inputs["Strength"].default_value = strength
+    bp.inputs["Distance"].default_value = 0.03
+    AL.L(m, h, bp.inputs["Height"])
+    nin = p.inputs["Normal"]
+    if nin.is_linked:
+        AL.L(m, nin.links[0].from_socket, bp.inputs["Normal"])
+    AL.L(m, bp.outputs[0], nin)
+    bc = p.inputs["Base Color"]
+    if bc.is_linked and darken:
+        src = bc.links[0].from_socket
+        shade = AL.mixc(m, AL.mathn(m, "MULTIPLY", groove, darken, -1500, -1300), src, (0.0, 0.0, 0.0), -1300, -1300)
+        AL.L(m, shade, bc)
+        sh = p.inputs.get("Sheen Tint")
+        if sh is not None and sh.is_linked:
+            AL.L(m, shade, sh)
+    return m
 
 
 def smooth(e0, e1, x):
@@ -473,7 +751,7 @@ def u_section(side, x_front, x_back, x_out, cy, B, r, n):
 
 def yoke_cape(name, part_name, coll, mats, A, B, z_top, rs, hem_z, neck, nu=64, nv=20, s0=0.0, s1=1.0, closed=True,
               cx=0.0, cy=0.0, r=0.12, grow=None, tear=None, collar=None, t=0.05, lining=True, wall_top=None,
-              flare=None, neck_r=0.06):
+              flare=None, neck_r=0.06, tuck=None, roll_steps=5, flat_steps=5, slope=None):
     """a cape/mantle that rests on the shoulder tops: walls hang from z_top - rs down to hem_z(s) (torn), roll over a
     shoulder edge of radius rs, run in flat across the top to the neck opening (hx, hy) and optionally rise into a
     stand collar (dict h=height, flare=out at the top). A/B = half sizes of the hanging wall's INNER side."""
@@ -492,15 +770,15 @@ def yoke_cape(name, part_name, coll, mats, A, B, z_top, rs, hem_z, neck, nu=64, 
             g = (grow(s, v) if grow else 0.0) + (flare(s) * (1 - v) ** 1.6 if flare else 0.0)
             ring.append(V((xy0[j, 0] + nn0[j, 0] * g, xy0[j, 1] + nn0[j, 1] * g, z)))
         rings.append(ring)
-    for k in range(1, 6):
-        th = (math.pi / 2) * k / 5
+    for k in range(1, roll_steps + 1):
+        th = (math.pi / 2) * k / roll_steps
         d = rs * (1 - math.cos(th))
         xy2, _, _ = rrect(A - d, B - d, max(r - d, 0.02), nu, cx, cy, s0, s1, closed)
         rings.append([V((xy2[j, 0], xy2[j, 1], ztw + rs * math.sin(th))) for j in range(nu)])
     A2, B2 = A - rs, B - rs
     hx, hy = neck
-    for k in range(1, 6):
-        q = k / 5
+    for k in range(1, flat_steps + 1):
+        q = k / flat_steps
         a_, b_ = A2 + (hx - A2) * q, B2 + (hy - B2) * q
         xy2, _, _ = rrect(a_, b_, max(r - rs, 0.02) * (1 - q) + neck_r * q, nu, cx, cy, s0, s1, closed)
         rings.append([V((xy2[j, 0], xy2[j, 1], z_top + 0.015 * q)) for j in range(nu)])
@@ -510,8 +788,16 @@ def yoke_cape(name, part_name, coll, mats, A, B, z_top, rs, hem_z, neck, nu=64, 
             fl = collar.get("flare", 0.0) * q ** 2
             xy2, _, _ = rrect(hx + fl, hy + fl, neck_r + fl, nu, cx, cy, s0, s1, closed)
             rings.append([V((xy2[j, 0], xy2[j, 1], z_top + 0.015 + collar["h"] * q)) for j in range(nu)])
+    if slope is not None:  # the shoulders fall away from the neck: everything drops by slope(|x|) (0 at the neck)
+        rings = [[V((p.x, p.y, p.z + slope(abs(p.x - cx)))) for p in ring] for ring in rings]
+    if tuck is not None:  # the neck edge turns down into the garment below and the body box (where it is seated)
+        xy2, _, _ = rrect(hx, hy, neck_r, nu, cx, cy, s0, s1, closed)
+        for k in range(1, 4):
+            z = z_top + 0.015 - (z_top + 0.015 - tuck) * k / 3
+            rings.append([V((xy2[j, 0], xy2[j, 1], z + (slope(abs(xy2[j, 0] - cx)) if slope else 0.0)))
+                          for j in range(nu)])
     ob = loft(name, rings, coll, mats, closed=closed)
-    zmin = min(hem_z(s) for s in np.linspace(0, 1, 33))
+    zmin = min(hem_z(s) for s in np.linspace(0, 1, 33)) - (abs(slope(A)) if slope else 0.0)
     hem = lambda P: 1 - (P[:, 2] - zmin) / HEM
     return finish(ob, part_name, t=t, lining=lining, bevel=0.012, hem=hem)
 
