@@ -202,3 +202,11 @@ Chandler: "I cant even enter the tavern".
 - Checked: playtest walk from the square (40, 90) through the front door to the hall (40, 124) and back out.
 - Source fix still needed in Forge's kit: drop the coarse `A.collider` when the builder supplies `wall_colliders`,
   or the next tavern/shop export brings the slabs back. Until then, re-run the containment check after each import.
+
+## Gotcha (2026-12-17): tavern window "z-fighting" = two taverns stacked
+- Preston saw z-fighting on the Gilded Raven windows. Cause: the re-import staged as `Workspace.GR_v2_Staging`
+  sits on top of the live `Workspace.Town.GildedRaven`, ~0.0003 studs off, same glass meshes and maps.
+  With both shown, the amber glass gets vertical streaks; with the staging copy hidden the windows are clean.
+- The window build itself (glass panel at `yg`, lead came 0.055 in front, stone frame through it) has no coplanar faces.
+- Rule: never leave a staged re-import overlapping the live model. Stage it offset (or Parent=nil / ServerStorage)
+  and swap in one step: delete the old, move the new into place.
