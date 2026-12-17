@@ -277,3 +277,21 @@ Chandler: "I cant even enter the tavern".
   - Cloth grime is a fixed 0.9-stud band up from the hem (`HEM`). As a share of piece height, short pieces went black.
 - **TODO:** Studio import, through the rigid-accessory path, per part; bake the materials to texture sets first.
   The hoods are boxy because the head is a box: a softer hood crown is the next visual step.
+
+## Rigid class outfits in the place (2026-12-17, Atlas, run 769)
+
+- **In the place (saved v47):** `ServerStorage.ClassOutfits/<Set>` (Ironbound 17, Voidcrystal 24, Wizard 16, Rogue 16
+  MeshParts; each has its GLB's SurfaceAppearance, Massless, no collide/query/touch, attributes `Part`, `Offset`,
+  `AssetId`). `Workspace.ClassOutfitMannequins` = 4 blocky-R15 mannequins at x 8 / 12.5 / 17 / 21.5, z 12 (off the
+  SpawnLocation), facing the spawn, each piece welded to its body part with C0 = `Offset`. The layered set and its
+  mannequins are parked as `ServerStorage.ClassOutfits_LayeredOld` / `ClassOutfitMannequins_LayeredOld` (delete when
+  Chandler says). Class selection is NOT wired to players yet.
+- **Ids:** `art/armor/blocky/export/roblox_ids.json` (73 Model assets, all Approved, creator = Chandler).
+  Route: `tools/studio_import/build_outfits.luau` + `outfit_data.luau` (generated from the json), `glb_bbox.py`.
+- **Gotcha - importer half turn:** every GLB came in turned 180 deg about Y and recentred. Offset =
+  `Ry(pi) * importedCFrame` (= `CFrame(c_file) * Ry(pi)`); the script detects it per piece from the file bbox centre.
+  Measured on all 73: position error <= 0.0001, size error 0.
+- **Gotcha - screenshots:** with the Studio window minimized the viewport is 1x1; both `screen_capture` and
+  robloxstudio `capture_screenshot` time out, and `ContentProvider:PreloadAsync` on the outfit maps hangs. The visual
+  check (z-fighting, gaps, rotation, textures) needs the Studio window restored. No TexturePack errors in the console
+  for the playtest that loaded the outfits.
