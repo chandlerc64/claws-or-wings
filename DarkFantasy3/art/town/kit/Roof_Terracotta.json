@@ -1,0 +1,52 @@
+{
+ "piece": "Roof_Terracotta",
+ "about": "steep crooked gable roof module 16 x 16 span, terracotta shingles, gable end with window",
+ "tris_total": 8060,
+ "meshparts": {
+  "Roof_Terracotta_Iron": 180,
+  "Roof_Terracotta_Planks": 24,
+  "Roof_Terracotta_Plaster": 80,
+  "Roof_Terracotta_TerracottaAtlas": 6844,
+  "Roof_Terracotta_Timber": 868,
+  "Roof_Terracotta_WindowGlow": 64
+ },
+ "size_studs": [
+  19.15,
+  19.63,
+  14.23
+ ],
+ "colliders": [],
+ "lights": [
+  {
+   "pos": [
+    1.95,
+    5.0,
+    -8.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 14,
+   "brightness": 0.9,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    -1.8,
+    4.5,
+    -8.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 9,
+   "brightness": 0.5,
+   "kind": "spill"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

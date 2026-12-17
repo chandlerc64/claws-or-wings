@@ -1,0 +1,52 @@
+{
+ "piece": "Dormer",
+ "about": "gabled dormer with window; sink its back into a roof slope",
+ "tris_total": 2892,
+ "meshparts": {
+  "Dormer_Iron": 144,
+  "Dormer_Planks": 24,
+  "Dormer_Plaster": 64,
+  "Dormer_TerracottaAtlas": 2340,
+  "Dormer_Timber": 308,
+  "Dormer_WindowGlow": 12
+ },
+ "size_studs": [
+  8.23,
+  8.2,
+  11.28
+ ],
+ "colliders": [],
+ "lights": [
+  {
+   "pos": [
+    3.0,
+    3.1,
+    -1.85
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 14,
+   "brightness": 0.9,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    3.0,
+    2.72,
+    1.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 9,
+   "brightness": 0.5,
+   "kind": "spill"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

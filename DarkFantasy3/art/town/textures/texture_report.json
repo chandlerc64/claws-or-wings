@@ -1,0 +1,166 @@
+{
+ "StoneAtlas": {
+  "src": "scan",
+  "lum_mean": 0.356,
+  "lum_min": 0.01,
+  "lum_max": 0.708,
+  "rough_mean": 0.797,
+  "rough_sd": 0.093,
+  "nan": false
+ },
+ "CobbleAtlas": {
+  "src": "scan",
+  "lum_mean": 0.342,
+  "lum_min": 0.04,
+  "lum_max": 0.704,
+  "rough_mean": 0.797,
+  "rough_sd": 0.095,
+  "nan": false
+ },
+ "TerracottaAtlas": {
+  "src": "scan",
+  "lum_mean": 0.303,
+  "lum_min": 0.066,
+  "lum_max": 0.474,
+  "rough_mean": 0.8,
+  "rough_sd": 0.03,
+  "nan": false
+ },
+ "SlateAtlas": {
+  "src": "scan",
+  "lum_mean": 0.219,
+  "lum_min": 0.05,
+  "lum_max": 0.418,
+  "rough_mean": 0.616,
+  "rough_sd": 0.098,
+  "nan": false
+ },
+ "Mortar": {
+  "src": "scan",
+  "lum_mean": 0.213,
+  "lum_min": 0.018,
+  "lum_max": 0.309,
+  "rough_mean": 0.916,
+  "rough_sd": 0.086,
+  "nan": false
+ },
+ "Timber": {
+  "src": "scan",
+  "lum_mean": 0.168,
+  "lum_min": 0.04,
+  "lum_max": 0.256,
+  "rough_mean": 0.72,
+  "rough_sd": 0.028,
+  "nan": false
+ },
+ "Wood": {
+  "src": "scan",
+  "lum_mean": 0.296,
+  "lum_min": 0.072,
+  "lum_max": 0.45,
+  "rough_mean": 0.66,
+  "rough_sd": 0.028,
+  "nan": false
+ },
+ "Planks": {
+  "src": "scan",
+  "lum_mean": 0.218,
+  "lum_min": 0.044,
+  "lum_max": 0.317,
+  "rough_mean": 0.74,
+  "rough_sd": 0.089,
+  "nan": false
+ },
+ "DoorPlanks": {
+  "src": "scan",
+  "lum_mean": 0.234,
+  "lum_min": 0.004,
+  "lum_max": 0.334,
+  "rough_mean": 0.779,
+  "rough_sd": 0.1,
+  "nan": false
+ },
+ "Plaster": {
+  "src": "scan",
+  "lum_mean": 0.52,
+  "lum_min": 0.377,
+  "lum_max": 0.62,
+  "rough_mean": 0.92,
+  "rough_sd": 0.017,
+  "nan": false
+ },
+ "Iron": {
+  "src": "scan",
+  "lum_mean": 0.168,
+  "lum_min": 0.005,
+  "lum_max": 0.218,
+  "rough_mean": 0.6,
+  "rough_sd": 0.05,
+  "nan": false
+ },
+ "MushroomSkin": {
+  "src": "scan",
+  "lum_mean": 0.237,
+  "lum_min": 0.04,
+  "lum_max": 0.314,
+  "rough_mean": 0.55,
+  "rough_sd": 0.07,
+  "nan": false
+ },
+ "MushroomGill": {
+  "src": "scan",
+  "lum_mean": 0.55,
+  "lum_min": 0.398,
+  "lum_max": 0.656,
+  "rough_mean": 0.85,
+  "rough_sd": 0.017,
+  "nan": false
+ },
+ "Dirt": {
+  "src": "scan",
+  "lum_mean": 0.219,
+  "lum_min": 0.019,
+  "lum_max": 0.296,
+  "rough_mean": 0.95,
+  "rough_sd": 0.013,
+  "nan": false
+ },
+ "Felt": {
+  "lum_mean": 0.249,
+  "lum_min": 0.217,
+  "lum_max": 0.276,
+  "rough_mean": 0.97,
+  "rough_sd": 0.004,
+  "nan": false
+ },
+ "Cloth": {
+  "lum_mean": 0.174,
+  "lum_min": 0.15,
+  "lum_max": 0.201,
+  "rough_mean": 0.9,
+  "rough_sd": 0.009,
+  "nan": false
+ },
+ "Soot": {
+  "lum_mean": 0.092,
+  "lum_min": 0.073,
+  "lum_max": 0.113,
+  "rough_mean": 0.95,
+  "rough_sd": 0.004,
+  "nan": false
+ },
+ "Wax": {
+  "lum_mean": 0.792,
+  "lum_min": 0.763,
+  "lum_max": 0.824,
+  "rough_mean": 0.551,
+  "rough_sd": 0.011,
+  "nan": false
+ },
+ "Sign": {
+  "size": [
+   1024,
+   512
+  ]
+ }
+}

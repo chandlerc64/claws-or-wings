@@ -1,0 +1,4 @@
+_test/
+_preview_*.png
+__pycache__/
+*.blend1

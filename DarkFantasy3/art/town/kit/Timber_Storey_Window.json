@@ -1,0 +1,65 @@
+{
+ "piece": "Timber_Storey_Window",
+ "about": "timber storey with a square mullioned window and plank shutters",
+ "tris_total": 1236,
+ "meshparts": {
+  "Timber_Storey_Window_DoorPlanks": 280,
+  "Timber_Storey_Window_Iron": 240,
+  "Timber_Storey_Window_Plaster": 32,
+  "Timber_Storey_Window_Timber": 672,
+  "Timber_Storey_Window_WindowGlow": 12
+ },
+ "size_studs": [
+  16.6,
+  2.29,
+  12.05
+ ],
+ "colliders": [
+  {
+   "pos": [
+    8.0,
+    6.0,
+    -0.6
+   ],
+   "size": [
+    16.0,
+    12.0,
+    1.2
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    8.0,
+    5.75,
+    -2.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 14,
+   "brightness": 0.9,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    8.0,
+    5.2,
+    1.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 9,
+   "brightness": 0.5,
+   "kind": "spill"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

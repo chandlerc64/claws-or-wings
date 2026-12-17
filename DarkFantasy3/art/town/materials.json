@@ -1,0 +1,203 @@
+{
+ "_about": "MeshPart names end in _<Material>[_<chunk>]. Give each MeshPart a SurfaceAppearance with the files below (ColorMap/NormalMap/RoughnessMap/MetalnessMap), or the plain setup. Tiling materials repeat every 'studs_per_tile' studs (UVs already scaled); atlas materials are 4x4 cells, one stone or shingle per cell.",
+ "materials": {
+  "Cloth": {
+   "kind": "tiling",
+   "ColorMap": "textures/Cloth_Color.png",
+   "studs_per_tile": 5.0,
+   "NormalMap": "textures/Cloth_Normal.png",
+   "RoughnessMap": "textures/Cloth_Roughness.png"
+  },
+  "CobbleAtlas": {
+   "kind": "atlas",
+   "ColorMap": "textures/CobbleAtlas_Color.png",
+   "NormalMap": "textures/CobbleAtlas_Normal.png",
+   "RoughnessMap": "textures/CobbleAtlas_Roughness.png"
+  },
+  "Dirt": {
+   "kind": "tiling",
+   "ColorMap": "textures/Dirt_Color.png",
+   "studs_per_tile": 10.0,
+   "NormalMap": "textures/Dirt_Normal.png",
+   "RoughnessMap": "textures/Dirt_Roughness.png"
+  },
+  "DoorPlanks": {
+   "kind": "tiling",
+   "ColorMap": "textures/DoorPlanks_Color.png",
+   "studs_per_tile": 4.0,
+   "NormalMap": "textures/DoorPlanks_Normal.png",
+   "RoughnessMap": "textures/DoorPlanks_Roughness.png"
+  },
+  "Felt": {
+   "kind": "tiling",
+   "ColorMap": "textures/Felt_Color.png",
+   "studs_per_tile": 4.0,
+   "NormalMap": "textures/Felt_Normal.png",
+   "RoughnessMap": "textures/Felt_Roughness.png"
+  },
+  "Iron": {
+   "kind": "tiling",
+   "ColorMap": "textures/Iron_Color.png",
+   "studs_per_tile": 3.0,
+   "MetalnessMap": "textures/Iron_Metalness.png",
+   "NormalMap": "textures/Iron_Normal.png",
+   "RoughnessMap": "textures/Iron_Roughness.png"
+  },
+  "Mortar": {
+   "kind": "tiling",
+   "ColorMap": "textures/Mortar_Color.png",
+   "studs_per_tile": 6.0,
+   "NormalMap": "textures/Mortar_Normal.png",
+   "RoughnessMap": "textures/Mortar_Roughness.png"
+  },
+  "MushroomGill": {
+   "kind": "tiling",
+   "ColorMap": "textures/MushroomGill_Color.png",
+   "studs_per_tile": 3.0,
+   "NormalMap": "textures/MushroomGill_Normal.png",
+   "RoughnessMap": "textures/MushroomGill_Roughness.png"
+  },
+  "MushroomSkin": {
+   "kind": "tiling",
+   "ColorMap": "textures/MushroomSkin_Color.png",
+   "studs_per_tile": 6.0,
+   "NormalMap": "textures/MushroomSkin_Normal.png",
+   "RoughnessMap": "textures/MushroomSkin_Roughness.png"
+  },
+  "Planks": {
+   "kind": "tiling",
+   "ColorMap": "textures/Planks_Color.png",
+   "studs_per_tile": 9.6,
+   "NormalMap": "textures/Planks_Normal.png",
+   "RoughnessMap": "textures/Planks_Roughness.png"
+  },
+  "Plaster": {
+   "kind": "tiling",
+   "ColorMap": "textures/Plaster_Color.png",
+   "studs_per_tile": 8.0,
+   "NormalMap": "textures/Plaster_Normal.png",
+   "RoughnessMap": "textures/Plaster_Roughness.png"
+  },
+  "Sign": {
+   "kind": "tiling",
+   "ColorMap": "textures/Sign_Color.png",
+   "studs_per_tile": 1.0
+  },
+  "SlateAtlas": {
+   "kind": "atlas",
+   "ColorMap": "textures/SlateAtlas_Color.png",
+   "NormalMap": "textures/SlateAtlas_Normal.png",
+   "RoughnessMap": "textures/SlateAtlas_Roughness.png"
+  },
+  "Soot": {
+   "kind": "tiling",
+   "ColorMap": "textures/Soot_Color.png",
+   "studs_per_tile": 6.0,
+   "NormalMap": "textures/Soot_Normal.png",
+   "RoughnessMap": "textures/Soot_Roughness.png"
+  },
+  "StoneAtlas": {
+   "kind": "atlas",
+   "ColorMap": "textures/StoneAtlas_Color.png",
+   "NormalMap": "textures/StoneAtlas_Normal.png",
+   "RoughnessMap": "textures/StoneAtlas_Roughness.png"
+  },
+  "TerracottaAtlas": {
+   "kind": "atlas",
+   "ColorMap": "textures/TerracottaAtlas_Color.png",
+   "NormalMap": "textures/TerracottaAtlas_Normal.png",
+   "RoughnessMap": "textures/TerracottaAtlas_Roughness.png"
+  },
+  "Timber": {
+   "kind": "tiling",
+   "ColorMap": "textures/Timber_Color.png",
+   "studs_per_tile": 5.0,
+   "NormalMap": "textures/Timber_Normal.png",
+   "RoughnessMap": "textures/Timber_Roughness.png"
+  },
+  "Wax": {
+   "kind": "tiling",
+   "ColorMap": "textures/Wax_Color.png",
+   "studs_per_tile": 2.0,
+   "NormalMap": "textures/Wax_Normal.png",
+   "RoughnessMap": "textures/Wax_Roughness.png"
+  },
+  "Wood": {
+   "kind": "tiling",
+   "ColorMap": "textures/Wood_Color.png",
+   "studs_per_tile": 4.0,
+   "NormalMap": "textures/Wood_Normal.png",
+   "RoughnessMap": "textures/Wood_Roughness.png"
+  },
+  "WindowGlow": {
+   "kind": "plain",
+   "roblox": "Neon, Color #FFB347",
+   "rgb": [
+    1.0,
+    0.52,
+    0.16
+   ],
+   "blender_emission": 1.25
+  },
+  "Flame": {
+   "kind": "plain",
+   "roblox": "Neon, Color #FF8C26 + PointLight",
+   "rgb": [
+    1.0,
+    0.42,
+    0.08
+   ],
+   "blender_emission": 2.4
+  },
+  "Ember": {
+   "kind": "plain",
+   "roblox": "Neon, Color #FF4D0D",
+   "rgb": [
+    1.0,
+    0.3,
+    0.05
+   ],
+   "blender_emission": 3.5
+  },
+  "MagicGlow": {
+   "kind": "plain",
+   "roblox": "Neon, Color #B04CFF",
+   "rgb": [
+    0.75,
+    0.3,
+    1.0
+   ],
+   "blender_emission": 8.0
+  },
+  "Gold": {
+   "kind": "plain",
+   "roblox": "Metal, Color #D49E40",
+   "rgb": [
+    0.83,
+    0.62,
+    0.25
+   ],
+   "blender_emission": 0.0
+  },
+  "BottleGlass": {
+   "kind": "plain",
+   "roblox": "Glass, Transparency 0.35",
+   "rgb": [
+    0.2,
+    0.45,
+    0.25
+   ],
+   "blender_emission": 0.0
+  },
+  "Ale": {
+   "kind": "plain",
+   "roblox": "SmoothPlastic, Color #8C5214",
+   "rgb": [
+    0.55,
+    0.32,
+    0.08
+   ],
+   "blender_emission": 0.0
+  }
+ }
+}

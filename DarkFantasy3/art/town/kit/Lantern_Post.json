@@ -1,0 +1,49 @@
+{
+ "piece": "Lantern_Post",
+ "about": "iron lantern post 11 high with scrolled bracket and caged amber lantern + light",
+ "tris_total": 806,
+ "meshparts": {
+  "Lantern_Post_Flame": 24,
+  "Lantern_Post_Iron": 710,
+  "Lantern_Post_StoneAtlas": 28,
+  "Lantern_Post_WindowGlow": 44
+ },
+ "size_studs": [
+  3.47,
+  1.6,
+  11.57
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    5.5,
+    -0.0
+   ],
+   "size": [
+    0.6,
+    11.0,
+    0.6
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    2.05,
+    8.7,
+    -0.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 22,
+   "brightness": 1.6,
+   "kind": "int"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

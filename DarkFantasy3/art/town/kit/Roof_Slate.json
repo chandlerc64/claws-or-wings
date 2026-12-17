@@ -1,0 +1,19 @@
+{
+ "piece": "Roof_Slate",
+ "about": "steep slate gable roof module 16 x 16",
+ "tris_total": 7700,
+ "meshparts": {
+  "Roof_Slate_Planks": 24,
+  "Roof_Slate_Plaster": 16,
+  "Roof_Slate_SlateAtlas": 7324,
+  "Roof_Slate_Timber": 336
+ },
+ "size_studs": [
+  19.15,
+  19.64,
+  15.87
+ ],
+ "colliders": [],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

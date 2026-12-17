@@ -1,0 +1,65 @@
+{
+ "piece": "Wall_Window",
+ "about": "wall module with an arched mullioned window (WindowGlow glass is its own MeshPart)",
+ "tris_total": 3696,
+ "meshparts": {
+  "Wall_Window_Iron": 240,
+  "Wall_Window_Mortar": 76,
+  "Wall_Window_StoneAtlas": 2784,
+  "Wall_Window_Timber": 532,
+  "Wall_Window_WindowGlow": 64
+ },
+ "size_studs": [
+  16.21,
+  3.42,
+  14.18
+ ],
+ "colliders": [
+  {
+   "pos": [
+    8.0,
+    7.0,
+    -1.0
+   ],
+   "size": [
+    16.0,
+    14.0,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    8.0,
+    6.7,
+    -2.4
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 14,
+   "brightness": 0.9,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    8.0,
+    6.0,
+    1.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 9,
+   "brightness": 0.5,
+   "kind": "spill"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

@@ -1,0 +1,31 @@
+{
+ "piece": "Wall_Plain",
+ "about": "fieldstone wall module 16 x 14 x 2, stone both faces, moss joints",
+ "tris_total": 3292,
+ "meshparts": {
+  "Wall_Plain_Mortar": 12,
+  "Wall_Plain_StoneAtlas": 3280
+ },
+ "size_studs": [
+  16.18,
+  2.79,
+  14.18
+ ],
+ "colliders": [
+  {
+   "pos": [
+    8.0,
+    7.0,
+    -1.0
+   ],
+   "size": [
+    16.0,
+    14.0,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

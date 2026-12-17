@@ -1,0 +1,66 @@
+{
+ "piece": "Tower_Round",
+ "about": "round fieldstone tower shell r6 x 18 with an arched window; caps sit on top",
+ "tris_total": 7284,
+ "meshparts": {
+  "Tower_Round_Iron": 144,
+  "Tower_Round_Mortar": 48,
+  "Tower_Round_Plaster": 48,
+  "Tower_Round_StoneAtlas": 6448,
+  "Tower_Round_Timber": 532,
+  "Tower_Round_WindowGlow": 64
+ },
+ "size_studs": [
+  13.02,
+  13.57,
+  18.01
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    9.0,
+    -0.0
+   ],
+   "size": [
+    10.2,
+    18.0,
+    10.2
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    0.091,
+    9.3,
+    4.155
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 14,
+   "brightness": 0.9,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    0.091,
+    8.84,
+    7.955
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 9,
+   "brightness": 0.5,
+   "kind": "spill"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

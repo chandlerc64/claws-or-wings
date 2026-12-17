@@ -1,0 +1,31 @@
+{
+ "piece": "Cobble_Tile",
+ "about": "cobblestone road tile 16 x 16, top at z=0, domed setts on a mossy dirt bed (tiles edge to edge)",
+ "tris_total": 4944,
+ "meshparts": {
+  "Cobble_Tile_CobbleAtlas": 4932,
+  "Cobble_Tile_Dirt": 12
+ },
+ "size_studs": [
+  16.0,
+  16.0,
+  1.15
+ ],
+ "colliders": [
+  {
+   "pos": [
+    8.0,
+    -0.4,
+    -8.0
+   ],
+   "size": [
+    16.0,
+    0.8,
+    16.0
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}

@@ -1,0 +1,48 @@
+{
+ "piece": "Cap_Mushroom",
+ "about": "mushroom-dome cap with gills and glowing MagicGlow spots (fits Tower_Round)",
+ "tris_total": 2904,
+ "meshparts": {
+  "Cap_Mushroom_MagicGlow": 1248,
+  "Cap_Mushroom_MushroomGill": 656,
+  "Cap_Mushroom_MushroomSkin": 1000
+ },
+ "size_studs": [
+  16.9,
+  16.9,
+  6.36
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    3.0,
+    -0.0
+   ],
+   "size": [
+    16.4,
+    6.0,
+    16.4
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    0.0,
+    -1.5,
+    -0.0
+   ],
+   "color": [
+    191,
+    76,
+    255
+   ],
+   "range": 18,
+   "brightness": 1.0,
+   "kind": "int"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+}
