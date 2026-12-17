@@ -10,18 +10,23 @@ BAR = os.path.join(HERE, "..", "..", "armor", "souls", "renders", "Voidcrystal_t
 BG = (10, 11, 16)
 VIEWS = [("front", "FRONT"), ("side", "SIDE"), ("back", "BACK"), ("3q", "3/4")]
 CLOSE = {
-    "Wizard": [("hood", "deep cowl, pointed arch opening, peak swept back"),
-               ("mantle_clasp", "dagged wool mantle, stand collar, iron clasp"),
+    "Wizard": [("hood", "deep cowl, pointed arch opening, rolled edge"),
+               ("hood_side", "tapered cowl, tall peak bending back"),
+               ("peak_staff", "the staff crook rises clear above the hood"),
+               ("mantle_clasp", "drape falling off the shoulders, dagged front, iron clasp"),
+               ("bell_sleeve", "dagged bell sleeve, bronze braid, buckled arm strap"),
                ("belt_kit", "belt, cord, grimoire on a chain, vials, pouches"),
-               ("bell_sleeve", "bell sleeve over a buckled arm strap, glove"),
                ("hem_boots", "torn robe hem over the under-robe, strapped boots"),
                ("back", "staff slung across the back on two straps")],
-    "Rogue": [("hood_mask", "close hood, face wrap"), ("harness", "jerkin placket and studs, bandolier, four knives"),
-              ("belt_gear", "belt, dagger in a frog, pouches, vial"), ("bracer", "laced bracer, studded glove"),
-              ("boots", "tall boots: flared top, cuff, buckled straps"), ("cape", "torn cape over the shoulders")],
+    "Rogue": [("hood_mask", "tapered hood, rolled edge, face wrap"), ("hood_tail", "liripipe tail falling back"),
+              ("pauldron", "raised layered leather pauldron over the drape"),
+              ("drape", "drape: slanted front, one deep fold"), ("harness", "brown leather jerkin, bandolier, knives"),
+              ("bracer", "split bracer laced over a tongue, cuff bands"),
+              ("knee_greave", "iron knee cop, shin plate, leg wraps"), ("boots", "tall boots: cuff, buckled straps"),
+              ("cape", "knee-length cape, torn hem")],
 }
-TITLES = {"Wizard": "WIZARD  -  blocky R15  -  layered wool robe, hood, mantle, belt kit, staff",
-          "Rogue": "ROGUE  -  blocky R15  -  leather jerkin, hood and wrap, cape, bandolier, tall boots"}
+TITLES = {"Wizard": "WIZARD  -  blocky R15  -  layered wool robe, peaked hood and falling drape, belt kit, staff",
+          "Rogue": "ROGUE  -  blocky R15  -  leather jerkin, liripipe hood, drape, layered pauldron, knee-length cape"}
 
 
 def font(size):
