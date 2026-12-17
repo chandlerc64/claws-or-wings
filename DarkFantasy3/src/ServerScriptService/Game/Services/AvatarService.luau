@@ -9,9 +9,9 @@
 	  AvatarService.Blocky(userId)  the blocky description for any user id (NPC look-alikes, previews).
 	  AvatarService.SetOutfit(player, name) switches the class outfit (AvatarConfig.Outfits) now and on every respawn.
 
-	Outfits: every character spawns wearing AvatarConfig.DefaultOutfit. Each item is a layered Accessory cloned from
-	ServerStorage[OutfitsFolder][<Outfit>] and added with Humanoid:AddAccessory after the description is applied, so
-	its WrapLayer re-fits it to the blocky body. The character's Outfit attribute names what it wears.
+	Outfits: every character spawns wearing AvatarConfig.DefaultOutfit. Each piece of ServerStorage[OutfitsFolder]
+	[<Outfit>] is a rigid MeshPart for one blocky body part (attributes Part and Offset); it is cloned and welded to
+	that part at Offset, so it moves exactly with the joint. The character's Outfit attribute names what it wears.
 
 	Body parts and scales are never taken from the player, so every armour or clothing piece fitted to the blocky
 	reference (art/avatar_fit/reference/r15_blocky_official.json) fits every character.
@@ -40,19 +40,27 @@ local AvatarService = {}
 local descriptions: { [Player]: HumanoidDescription } = {}
 local outfits: { [Player]: string } = {}
 
--- Take off the outfit the character wears (items tagged with ItemAttribute) and put the named one on.
+-- Take off the outfit the character wears (pieces tagged with ItemAttribute) and weld the named one on.
 local function wearOutfit(character: Model, outfitName: string)
-	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
-	for _, accessory in humanoid:GetAccessories() do
-		if accessory:GetAttribute(AvatarConfig.ItemAttribute) then
-			accessory:Destroy()
+	character:WaitForChild("Humanoid")
+	for _, child in character:GetChildren() do
+		if child:GetAttribute(AvatarConfig.ItemAttribute) then
+			child:Destroy()
 		end
 	end
-	local folder = ServerStorage[AvatarConfig.OutfitsFolder][outfitName]
-	for _, itemName in AvatarConfig.Outfits[outfitName].Items do
-		local accessory = folder[itemName]:Clone()
-		accessory:SetAttribute(AvatarConfig.ItemAttribute, itemName)
-		humanoid:AddAccessory(accessory)
+	for _, source in ServerStorage[AvatarConfig.OutfitsFolder][outfitName]:GetChildren() do
+		local part = character:WaitForChild(source:GetAttribute("Part")) :: BasePart
+		local offset: CFrame = source:GetAttribute("Offset")
+		local piece = source:Clone() :: BasePart
+		piece.Anchored = false
+		piece.Massless = true
+		piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
+		piece.CFrame = part.CFrame * offset
+		piece:SetAttribute(AvatarConfig.ItemAttribute, source.Name)
+		local weld = Instance.new("Weld")
+		weld.Part0, weld.Part1, weld.C0 = part, piece, offset
+		weld.Parent = piece
+		piece.Parent = character
 	end
 	character:SetAttribute(AvatarConfig.OutfitAttribute, outfitName)
 end

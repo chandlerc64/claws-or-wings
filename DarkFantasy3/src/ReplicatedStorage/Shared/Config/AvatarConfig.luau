@@ -43,33 +43,28 @@ return {
 	-- service loads characters itself (CharacterAutoLoads = false), so the delay lives here.
 	RespawnDelay = 3,
 
-	-- Class outfits: layered accessories (MeshPart + WrapLayer cages + SurfaceAppearance) that re-fit to the blocky
-	-- body. Built by art/avatar_fit (Blender -> FBX -> Open Cloud), shipped as art/avatar_fit/studio/<Class>.rbxm and
-	-- stored in ServerStorage[OutfitsFolder][<Class>][<Item>]. Items = which accessories the outfit wears.
-	-- FirstPerson = the items the player still sees on their own arms when zoomed into first person.
-	OutfitsFolder = "DF3_Outfits",
+	-- Class outfits: rigid pieces, one MeshPart per blocky R15 body part, baked in Blender (art/armor/blocky) and
+	-- built into ServerStorage[OutfitsFolder][<Class>] by tools/studio_import/build_outfits.luau. Each piece carries
+	-- attribute Part (the body part it rides on) and Offset (its CFrame in that part's space); AvatarService welds it
+	-- there. Rigid pieces follow the joints exactly, so nothing deforms walking or jumping. The keys here are the
+	-- classes a player can wear (Voidcrystal is in the folder too, but it is a showcase set, not a class).
+	-- The old layered accessories are parked in ServerStorage.DF3_Outfits (unused).
+	OutfitsFolder = "ClassOutfits",
 	Outfits = {
-		Ironbound = {
-			Items = { "IB_Gambeson", "IB_LegPlate", "IB_Cuirass", "IB_Arms", "IB_Sabatons", "IB_Helm" },
-			FirstPerson = { "IB_Arms" },
-		},
-		Wizard = {
-			Items = { "WZ_Robe", "WZ_BeltKit", "WZ_Mantle", "WZ_Gloves", "WZ_Boots", "WZ_Hood" },
-			FirstPerson = { "WZ_Gloves" },
-		},
-		Rogue = {
-			Items = { "RG_Underlayer", "RG_Jerkin", "RG_Gear", "RG_Arms", "RG_Boots", "RG_Hood" },
-			FirstPerson = { "RG_Arms" },
-		},
+		Ironbound = {},
+		Wizard = {},
+		Rogue = {},
 	},
 	DefaultOutfit = "Ironbound", -- every spawned character wears this until `outfit <class>` (Cmdr) changes it
 
 	-- Character attribute holding the outfit name (AvatarService writes it, AvatarController reads it).
 	OutfitAttribute = "Outfit",
-	-- Attribute put on each outfit Accessory with its item name (AvatarController finds the first-person items by it).
+	-- Attribute put on each worn outfit piece with its piece name (AvatarService takes the old outfit off by it,
+	-- AvatarController keeps the pieces on FirstPersonParts drawn in first person).
 	ItemAttribute = "OutfitItem",
 
-	-- First person: the arm parts that stay drawn (the default camera hides the whole character when zoomed in).
+	-- First person: the arm parts that stay drawn, with the outfit pieces riding on them (the default camera hides the
+	-- whole character when zoomed in).
 	FirstPersonParts = { "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand" },
 	FirstPersonDistance = 0.6, -- camera-to-head distance (studs) below which the view counts as first person
 }
