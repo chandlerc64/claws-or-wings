@@ -193,6 +193,10 @@ return {
 		Upgrades = { Source = "Upgrades", Color = "Green", Title = "Upgrades", Icon = ICONS.Upgrades },
 		Settings = { Source = "Upgrades", Color = "Gray", Title = "Settings", Icon = ICONS.Gear }, -- grey header (Preston, both SAHE and Log Rolling)
 		Gear = { Source = "Upgrades", Color = "Purple", Title = "Gear", Icon = ICONS.Backpack }, -- Dark Fantasy 3: bag + equip (GearController)
+		-- Dark Fantasy 3 village traders (ShopController, ShopConfig.Shops): mode tabs (Buy / Sell / Upgrade / Rest) on the right
+		Smith = { Source = "Upgrades", Color = "Red", Title = "Smith", Icon = ICONS.Upgrades, Tabs = true },
+		Apothecary = { Source = "Upgrades", Color = "Purple", Title = "Apothecary", Icon = ICONS.Shop, Tabs = true },
+		Inn = { Source = "Upgrades", Color = "Orange", Title = "Inn", Icon = ICONS.Clock, Tabs = true },
 	},
 
 	-- HUD guis a purchase / claim celebration flies into, by kind (paths under PlayerGui: the Hud system's
