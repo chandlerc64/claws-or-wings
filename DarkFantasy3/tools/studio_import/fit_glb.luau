@@ -53,12 +53,12 @@ return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: 
 	-- 4. move the bbox centre onto the manifest's
 	model:PivotTo(model:GetPivot() + ((tlo + thi) / 2 - (lo + hi) / 2))
 	for _, p in parts do
-		-- Metal: DON'T touch the SurfaceAppearance here. Editing any SA property makes Studio build a new
-		-- TexturePack, and in the DF3 place that upload fails ("Referenced Asset NN is NOT found"), so the
-		-- texture renders blank WHITE (2026-12-16). Fix the "everything is polished metal" bug in the file
-		-- instead: run glb_zero_metal.py on each GLB before upload (Blender's exporter writes metal = white
-		-- when a material has no metal map; Roblox ignores metallicFactor). opts.clearMetal is the old,
-		-- broken behaviour, kept only for places where TexturePack uploads work.
+		-- Metal: fix the "everything is polished metal" bug in the file: run glb_zero_metal.py on each GLB
+		-- before upload (Blender's exporter writes metal = white when a material has no metal map; Roblox
+		-- ignores metallicFactor). opts.clearMetal clears MetalnessMap here instead. (The 2026-12-16 "edited
+		-- SAs render white" TexturePack failure was NOT caused by editing: 20 crypt SAs had
+		-- EmissiveMaskContent = rbxassetid://27..67, glTF texture indices, which failed every TexturePack
+		-- upload in the place. Cleared 2026-12-17; village_import.luau guards new imports.)
 		local sa = p:FindFirstChildOfClass("SurfaceAppearance")
 		if sa and opts.clearMetal then
 			sa.MetalnessMap = ""
