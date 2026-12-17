@@ -1,67 +1,71 @@
 --[[
-	AvatarConfig - every player spawns on the default BLOCKY R15 body (AvatarService reads this).
+	AvatarConfig - every character in DF3 is ONE locked R15 model (AvatarService reads this).
 
-	Why: armour and clothing are fitted to ONE body, the official blocky R15 measured in
-	`art/avatar_fit/reference/r15_blocky_official.json` (head 1.159, torso 1.943 x 1.698 x 1.004, arms at x +-1.5,
-	legs at x +-0.5, hip height 2.192). Rthro, Slender, Woman and custom bundles, and any height/width/proportion
-	sliders, are replaced, so every piece built for that reference fits every player.
+	Why: Chandler rejected the blocky R15 body and the pass-3 rigid sets (run 887). Every player, respawn, shopkeeper
+	and NPC look-alike now loads the same proportionate R15 body below, at the same scales, and nothing of a player's
+	own avatar (body parts, scales, accessories, animation packs, colours, face, clothing) is read. Armour is rebuilt on
+	this exact body (plan item 23); its part sizes, CFrames and joints are exported to art/armor/r15/reference/.
 
-	What a player keeps from their own avatar is listed in Keep. The body and its scales are never kept.
+	The body is Roblox's free "Classic Male v2" R15 body (catalog bundle 605 "Dennis", creator Roblox) with the Dennis
+	dynamic head, at Rthro-normal proportions.
 ]]
 return {
 	-- Rig type every character must load as. The place's Game Settings > Avatar must say R15 as well
-	-- (AvatarService warns at start if StarterPlayer.GameSettingsAvatar says otherwise).
+	-- (AvatarService warns once if a character loads as anything else).
 	RigType = Enum.HumanoidRigType.R15,
 
-	-- Scales of the blocky reference body = a fresh HumanoidDescription's defaults. Measured in Studio 2026-12-16:
-	-- these give exactly the reference's part sizes (torso 1.943 x 1.698, hip 2.192); BodyTypeScale 0 /
-	-- ProportionScale 0 give a different body (torso 2.0 x 1.6, hip 2.0) that the armour is NOT fitted to.
+	-- The locked body: HumanoidDescription body-part asset ids. Change these (and re-export the reference) to change
+	-- every character at once.
+	Body = {
+		Torso = 4637244207, -- Classic Male v2 - Torso
+		LeftArm = 4637116155, -- Classic Male v2 - Left Arm
+		RightArm = 4637242874, -- Classic Male v2 - Right Arm
+		LeftLeg = 4637242166, -- Classic Male v2 - Left Leg
+		RightLeg = 4637243648, -- Classic Male v2 - Right Leg
+		Head = 11822635053, -- Dennis - Head (dynamic head: its own face, so Face stays 0)
+		Face = 0,
+	},
+	-- Accessories every character wears (HumanoidDescription accessory blobs). Hair goes under helms and hoods, so the
+	-- armour rebuild may empty this.
+	Accessories = {
+		{ AssetId = 4637254498, AccessoryType = Enum.AccessoryType.Hair }, -- Classic Male v2 - Hair
+	},
+
+	-- Scales of the locked body. BodyTypeScale 1 + ProportionScale 0 = Roblox's "Rthro normal" preset: the body parts
+	-- at their authored, realistic proportions (hip height 2.95, about 6.3 studs tall).
 	Scales = {
 		HeightScale = 1,
 		WidthScale = 1,
 		DepthScale = 1,
 		HeadScale = 1,
-		BodyTypeScale = 0.3,
-		ProportionScale = 1,
+		BodyTypeScale = 1,
+		ProportionScale = 0,
 	},
 
-	-- Parts of the player's own avatar carried onto the blocky body.
-	Keep = {
-		Colors = true, -- skin / body part colours
-		Face = true, -- face decal
-		Clothing = true, -- classic Shirt, Pants, T-shirt
-		-- hats, hair, face items, layered clothing. false: every character wears a class outfit (Outfits below), and
-		-- the player's own hair and hats poke through its helms and hoods and stack over its cages.
-		Accessories = false,
-		Animations = false, -- false = Roblox's default walk/run/idle, so animation packs (Rthro, Ninja...) never mix in
-	},
-
-	-- Skin colour for a player whose avatar could not be read from Roblox (web call failed): a plain blocky body.
-	FallbackSkin = Color3.fromRGB(234, 184, 146),
+	-- One skin tone for every character (the head and anything the under-suit does not paint).
+	Skin = Color3.fromRGB(198, 150, 118),
 
 	-- Seconds after death before the next character loads. Players.RespawnTime is the engine's own knob; this
 	-- service loads characters itself (CharacterAutoLoads = false), so the delay lives here.
 	RespawnDelay = 3,
 
-	-- Class outfits: rigid pieces, one MeshPart per blocky R15 body part, baked in Blender (art/armor/blocky) and
-	-- built into ServerStorage[OutfitsFolder][<Class>] by tools/studio_import/build_outfits.luau. Each piece carries
+	-- Class ARMOUR: rigid MeshParts welded onto the locked body. Each piece of ServerStorage[OutfitsFolder][<Class>] carries
 	-- attribute Part (the body part it rides on) and Offset (its CFrame in that part's space); AvatarService welds it
-	-- there. Rigid pieces follow the joints exactly, so nothing deforms walking or jumping. The keys here are the
-	-- classes a player can wear (Voidcrystal is in the folder too, but it is a showcase set, not a class).
-	-- The old layered accessories are parked in ServerStorage.DF3_Outfits (unused).
-	OutfitsFolder = "ClassOutfits",
+	-- there. A missing folder or set = no armour worn (the class still applies). The pass-3 blocky sets are parked in
+	-- ServerStorage.DF3_ParkedPass3 (unused); the rebuild on the locked body (plan item 23) goes in this folder.
+	OutfitsFolder = "ClassArmour",
+	-- The classes a player can be (CombatConfig.ClassAttribute = the character's Outfit attribute).
 	Outfits = {
 		Ironbound = {},
 		Wizard = {},
 		Rogue = {},
 	},
-	DefaultOutfit = "Ironbound", -- every spawned character wears this until `outfit <class>` (Cmdr) changes it
+	DefaultClass = "Ironbound", -- class until the player picks one (ClassService) or `outfit <class>` (Cmdr)
 
-	-- Under-suit: the rigid pieces leave gaps (waist, thighs, shins, neck) that would show the player's own skin and
-	-- classic Shirt/Pants. While a class outfit is worn, AvatarService paints the body parts listed in Parts to that
-	-- class's colour (through the character's BodyColors; the head is left alone, so the face and skin tone stay) and
-	-- strips the Shirt, Pants and ShirtGraphic. ShopService gives the shopkeepers the same suit. It is reapplied on
-	-- every outfit change and respawn, so nothing is restored. Grim, desaturated, never pure black.
+	-- Under-suit: the body below the head is painted in the class colour (through the character's BodyColors; the head
+	-- keeps Skin) and any classic Shirt, Pants or ShirtGraphic is stripped, so no bare body shows between armour pieces
+	-- (or, while the armour is being rebuilt, at all). ShopService gives the shopkeepers the same suit. Reapplied on every
+	-- class change and respawn. Grim, desaturated, never pure black.
 	UnderSuit = {
 		Enabled = true,
 		Colors = {
