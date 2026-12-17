@@ -364,3 +364,25 @@ Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (
   right after spawn can be rejected (server facing not settled yet).
 - **Not done:** no attack animations (the arms don't move; Rook owns animations), no weapon models, sounds are the
   kit's stock Swing/Hit. Health still uses Roblox's default regen and bar.
+
+## Session 12 (2026-12-17): crypt enemies, AI and spawning (plan item 4)
+
+- `EnemyConfig` + `EnemyService` + `EnemyController`. Three types: **CryptGhoul** (160 HP, slow, melee 24, 0.8 s windup),
+  **BoneArcher** (70 HP, arrow 16 at range 48, keeps 14 studs away), **CryptWraith** (55 HP, fast, lunge 12 with a 0.45 s windup).
+- AI: Idle -> notice (line of sight, raycast skips players/enemies) -> Chase (direct MoveTo when visible, PathfindingService
+  waypoints otherwise; only the crypt `Colliders` are solid) -> telegraphed attack (`CombatService.Broadcast` Windup = the crimson
+  outline, then `CombatService.DamagePlayer`, so block and dodge apply) -> Return after a lost target (6 s) or leaving the leash -> die.
+- Die: tag removed, EnemyEvent Death (dust + fade), `EnemyService.Died:Connect(function(model, type, killer, position))`
+  = **the loot hook for item 6**. The killer is credited from the `LastAttacker` attribute set by `DamageEnemy`.
+- Spawning: `EnemyConfig.Areas.SunkenCrypt` has 6 spawn slots (corridor, alcove, sanctum). It fills when a player is inside the crypt
+  box, respawns a dead slot after 45 s only when no player is within 40 studs, and clears 30 s after the crypt empties.
+  Nothing spawns in the village. `EnemyService.SetAreaActive(name, on)` turns this off for tests.
+- **Bodies are PLACEHOLDERS** (`PLACEHOLDER_*` parts, model attribute `Placeholder=true`). When Forge's creature models land
+  (piece 1292), put a Model named after the type in `ServerStorage.DF3_EnemyBodies`; `makeBody` clones it instead.
+- Combat fixes found while testing: melee boxes now rise from the feet and are taller (Ironbound 9, Rogue 8.5), so they reach a
+  wraith standing on something; the wraith's lunge stops 2.5 studs short (it was landing on the player's head); a Wizard bolt
+  checks its muzzle for an overlapping enemy first (a spherecast that starts inside a part never hits it, so point-blank bolts missed).
+- Playtest (v41): each type noticed, chased, telegraphed and hit; block cut 26->5, 16->3, 12->2; dodge i-frames took 0 from the
+  ghoul's strike, the archer's arrow and the wraith's lunge; each type took damage from Rogue, Wizard and Ironbound and died
+  with the killer credited. No script errors in the logs.
+- TODO: real bodies + animations (Forge 1292); arrow/lunge sounds use placeholders; tune counts once loot exists.

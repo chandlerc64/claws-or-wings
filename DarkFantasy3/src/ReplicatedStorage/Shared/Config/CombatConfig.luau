@@ -53,7 +53,7 @@ return {
 				Stamina = 12,
 				Range = 7.5, -- studs forward from the root
 				Width = 7,
-				Height = 6,
+				Height = 9, -- from the feet up: reaches floating enemies
 				Knockback = { 0, 0, 38 }, -- per swing, studs/s on unanchored enemies
 			},
 			Ability = {
@@ -104,7 +104,7 @@ return {
 				Stamina = 7,
 				Range = 5.5,
 				Width = 5,
-				Height = 5.5,
+				Height = 8.5,
 				Knockback = { 0, 0, 0, 22 },
 				BackstabMultiplier = 1.5, -- hits landing from behind the target
 			},

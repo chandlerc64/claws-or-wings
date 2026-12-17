@@ -16,6 +16,7 @@
 	  { Kind = "Windup", Target, Time }                             an enemy is about to strike (telegraph)
 
 	API for other systems (enemies, traps, the dungeon):
+	  CombatService.Broadcast(payload)                                      send a CombatEvent to every client
 	  CombatService.DamagePlayer(player, amount, fromPosition?) -> number   damage after block / dodge
 	  CombatService.DamageEnemy(model, amount, attacker?, position?)        hurt a tagged enemy
 	  CombatService.ClassOf(character) -> string
@@ -54,6 +55,11 @@ local boltId = 0
 
 local function broadcast(payload)
 	event:Fire(Net.All(), payload)
+end
+
+-- Other systems send combat feedback (e.g. an enemy's { Kind = "Windup", Target, Time } telegraph) through here.
+function CombatService.Broadcast(payload)
+	broadcast(payload)
 end
 
 function CombatService.ClassOf(character: Model): string
@@ -275,6 +281,9 @@ function CombatService.DamageEnemy(model: Model, amount: number, attacker: Playe
 		return
 	end
 	amount = math.floor(amount + 0.5)
+	if attacker then
+		model:SetAttribute("LastAttacker", attacker.UserId) -- EnemyService credits the kill / aggroes on it
+	end
 	if CollectionService:HasTag(model, Config.Dummy.Tag) then
 		hurtDummy(model, humanoid, amount)
 	else
@@ -359,7 +368,9 @@ local function melee(player: Player, state: State, attack, aim: Vector3)
 		local root = state.root
 		local flat = Vector3.new(aim.X, 0, aim.Z)
 		local look = if flat.Magnitude > 0.1 then flat.Unit else root.CFrame.LookVector
-		local frame = CFrame.lookAt(root.Position, root.Position + look) * CFrame.new(0, 0, -attack.Range / 2)
+		-- the box rises from the feet: it reaches floating enemies (wraiths hover a few studs up)
+		local base = root.Position + Vector3.new(0, attack.Height / 2 - 3, 0)
+		local frame = CFrame.lookAt(base, base + look) * CFrame.new(0, 0, -attack.Range / 2)
 		local parts = workspace:GetPartBoundsInBox(frame, Vector3.new(attack.Width, attack.Height, attack.Range), overlapParams())
 		for _, model in enemiesIn(parts) do
 			local damage = chain[combo]
@@ -387,7 +398,21 @@ local function bolt(player: Player, state: State, attack, aim: Vector3)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = playerCharacters()
-	local travelled, position = 0, origin
+	-- point blank: a spherecast that starts inside an enemy never reports it, so check the muzzle first
+	local overlap = OverlapParams.new()
+	overlap.FilterType = Enum.RaycastFilterType.Exclude
+	overlap.FilterDescendantsInstances = playerCharacters()
+	local muzzle = origin - aim * 1.5
+	for _, part in workspace:GetPartBoundsInRadius(muzzle, attack.Radius + 1.5, overlap) do
+		local model = enemyOf(part)
+		if model then
+			CombatService.DamageEnemy(model, attack.Damage, player, muzzle, false)
+			knock(model, aim, attack.Knockback)
+			broadcast({ Kind = "BoltEnd", Id = id, Position = muzzle })
+			return
+		end
+	end
+	local travelled, position = 0, origin - aim * 2
 	local connection
 	connection = RunService.Heartbeat:Connect(function(dt)
 		local step = math.min(attack.Speed * dt, attack.Range - travelled)
