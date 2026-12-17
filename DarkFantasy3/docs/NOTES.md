@@ -251,3 +251,29 @@ Chandler: "I cant even enter the tavern".
 - **Gotcha:** Blender stamps the local `.blend` path into every PNG's text chunk by default. `souls_stage.render()`
   turns it off; run `art/armor/souls/strip_png_meta.py <folder>` on any render folder before a push.
 - **TODO:** bake the armour materials to texture sets before the Studio import; Ironbound helm reads too clean up close.
+
+## Wizard + Rogue rebuilt on the blocky R15 (2026-12-16, Atlas)
+
+- **Decision (Rook's brief for Preston, "vortex armour quality"):** hard outfits are no longer layered clothing. Each
+  mesh is rigid to ONE blocky R15 part (custom property `part`) and split at every joint, at most 10k tris, no
+  decimation. Files: `art/classes/blocky/` (`ClassesBlocky.blend`, re-runnable `build_blocky.py`, README).
+  Collections `Wizard` (WZ_*) and `Rogue` (RG_*). Not imported into Studio yet.
+- **Check:** `build_blocky.py -- check` runs the RobloxKit art check once per body region (each region's boxes joined
+  into one `Main@Body` host, pieces named `<Piece>@Body`), then a garment-vs-garment z-fight pass. Both classes PASS.
+- **Gotchas (art check on clothing):**
+  - The kit counts two faces of different meshes as z-fighting when they face the same way within 0.02 (neighbouring
+    buckets too). Every overlapping layer keeps both of its faces 0.02 or more off the other layer's faces. With a
+    fold `grow`, add the fold amplitude to that margin.
+  - A limb's body-side (or between-the-legs) wall goes wholly inside the box (`inset`), or is left open
+    (`u_section`, as for the trousers and boot shafts). A wall on the box face z-fights the torso garments, the other
+    leg and the box.
+  - A strap or belt round a leg runs its inner side inside the box (`leg_strap`), or it crosses x=0 and meets the
+    other leg's strap. Keep strap tops and bottoms off box tops: the LowerLeg box top is at z 1.6425, inside the
+    UpperLeg box.
+  - `strap_path` builds outward from its points: the points are the strap's back face. Put them mid-wall.
+  - Boots: the upper flares into a lip, and the shaft starts inside it. A shaft that overlaps a straight boot top
+    always shares its walls.
+  - Group-less `Part` names fail "group off its parent" in the kit. Use `X@Body`.
+  - Cloth grime is a fixed 0.9-stud band up from the hem (`HEM`). As a share of piece height, short pieces went black.
+- **TODO:** Studio import, through the rigid-accessory path, per part; bake the materials to texture sets first.
+  The hoods are boxy because the head is a box: a softer hood crown is the next visual step.
