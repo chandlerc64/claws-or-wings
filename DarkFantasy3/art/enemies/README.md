@@ -85,7 +85,9 @@ blender -b --factory-startup --python-exit-code 1 -P build_enemies.py -- <Name> 
   the forearms land flat and the palms plant.
 - **CryptWraith:** +0.023. It was -1.76 (tatters and claws). The robe settles on the floor (root drop -1.98 instead
   of -3.05), each tatter swings out or under to lie flat, and the claws plant.
-- **BoneArcher:** unchanged. Its death dips a foot 0.26 under at t=0.43, mid-fall.
+- **BoneArcher:** -0.054, the soles at t=0.3, level with idle (-0.049) and walk (-0.052). It was -0.26 (a foot
+  at t=0.43, mid-fall). A new key at 0.45 bends the knees before the body drops, and the root drop is eased
+  (-1.04 at 0.7, -1.98 at the end, was -1.3 / -2.15).
 
 How the models are built:
 
