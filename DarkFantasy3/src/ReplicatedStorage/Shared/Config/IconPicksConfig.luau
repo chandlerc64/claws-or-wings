@@ -72,5 +72,5 @@ return {
 	-- uploaded eye / music note) until the pack icon is uploaded as the game owner and its Id filled in.
 	SettingsCamera = { Path = "General/Eye/Eye Brown Outline 256.png", Id = 0, Fallback = "Eye" },
 	SettingsMusic = { Path = "Music/Piano/Piano Outline 256.png", Id = 0, Fallback = "Music" },
-	SettingsSound = { Path = "UI/Sound/Sound Outline 256.png", Id = 0, Fallback = "Music" },
+	SettingsSound = { Path = "DF3 art/ui/settings_icons/SettingsSound.png", Id = 95465356800464, Fallback = "Music" }, -- speaker; Camera + Music use the Eye / Music fallbacks (the kit icon pack is not on this PC)
 }

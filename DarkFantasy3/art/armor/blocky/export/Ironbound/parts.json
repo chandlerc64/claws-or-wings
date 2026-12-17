@@ -31,8 +31,9 @@
   },
   "Ironbound_UpperTorso_2": {
    "part": "UpperTorso",
-   "tris": 869,
+   "tris": 3181,
    "pieces": [
+    "IB_Plackart",
     "IB_ArmingSuit_UpperTorso"
    ],
    "maps": {

@@ -30,7 +30,7 @@ return {
 			Icon = IconPick.Image("SettingsCamera"),
 		},
 		{
-			Key = MusicConfig.SettingKey, Kind = "Steps", Steps = VOLUME, Default = 1, Title = "Music", Desc = "Music volume",
+			Key = MusicConfig.SettingKey, Kind = "Steps", Steps = VOLUME, Default = 1, Title = "Music", Desc = "Village and dungeon music",
 			Icon = IconPick.Image("SettingsMusic"),
 		},
 		{

@@ -12,6 +12,7 @@
 # -Z = the way the avatar faces). In Studio: weld the MeshPart to that body part with an identity offset.
 import os, sys, json, math
 import bpy, bmesh
+import numpy as np
 from mathutils import Matrix, Vector as V
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +22,10 @@ SETS = ("Ironbound", "Voidcrystal")
 MESH_TRIS = 19500   # Roblox MeshPart cap is 20,000
 TEX = 1024
 SAMPLES = 8
+# armour pass 3 (ARMOR_CRITIQUE X1): an ambient-occlusion pass multiplied into the base colour, so overlaps (a mantle on
+# a torso, a belt on a robe, a strap on a bracer) get a dark contact line instead of reading as one painted surface
+AO_SAMPLES, AO_DIST, AO_MIX = 16, 0.15, 0.6
+BODY_COLLS = ("Body", "BlockyBody")
 PART_ORDER = ["Head", "UpperTorso", "LowerTorso", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
               "LeftHand", "RightHand", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "LeftFoot",
               "RightFoot"]
@@ -114,7 +119,53 @@ def _output(mat):
     return next(n for n in mat.node_tree.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
 
 
-def bake_maps(ob, out_dir, name):
+def _lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _srgb(c):
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 0), 1 / 2.4) - 0.055)
+
+
+def bake_ao(ob, name, set_name, srcs):
+    """AO of this game mesh against the rest of its set and the body (its own source pieces, other sets and the game
+    meshes already made are hidden: they sit exactly where it does). Returns a TEX x TEX float array, 1 = open."""
+    sc = bpy.context.scene
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("AOWorld")
+    sc.world.light_settings.distance = AO_DIST
+    keep = {o.name for o in bpy.data.collections[set_name].objects} - {o.name for o in srcs}
+    for c in BODY_COLLS:
+        if c in bpy.data.collections:
+            keep |= {o.name for o in bpy.data.collections[c].all_objects}
+    hidden = []
+    for o in sc.objects:
+        if o is not ob and o.type == "MESH" and o.name not in keep and not o.hide_render:
+            o.hide_render = True
+            hidden.append(o)
+    img = bpy.data.images.new(f"T_{name}_AO", TEX, TEX, alpha=False, is_data=True)
+    img.colorspace_settings.name = "Non-Color"
+    tgt = []
+    for m in [s.material for s in ob.material_slots if s.material]:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        m.node_tree.nodes.active = t
+        tgt.append((m.node_tree, t))
+    sc.cycles.samples = AO_SAMPLES
+    select([ob], ob)
+    r = bpy.ops.object.bake(type="AO")
+    assert r == {"FINISHED"}, (name, "AO")
+    sc.cycles.samples = SAMPLES
+    for nt, t in tgt:
+        nt.nodes.remove(t)
+    for o in hidden:
+        o.hide_render = False
+    ao = np.array(img.pixels[:], dtype=np.float32).reshape(TEX, TEX, 4)[:, :, 0]
+    bpy.data.images.remove(img)
+    return ao
+
+
+def bake_maps(ob, out_dir, name, ao=None):
     sc = bpy.context.scene
     sc.cycles.samples = SAMPLES
     sc.cycles.use_denoising = False
@@ -163,6 +214,11 @@ def bake_maps(ob, out_dir, name):
                 nt.links.new(prev, out.inputs["Surface"])
         for nt, t in tgt:
             nt.nodes.remove(t)
+        if key == "BC" and ao is not None:  # multiply the AO in (in linear light), at AO_MIX strength
+            px = np.array(img.pixels[:], dtype=np.float32).reshape(TEX, TEX, 4)
+            f = 1.0 - AO_MIX * (1.0 - np.clip(ao, 0, 1))
+            px[:, :, :3] = np.clip(_srgb(_lin(px[:, :, :3]) * f[:, :, None]), 0, 1)
+            img.pixels.foreach_set(px.ravel())
         path = os.path.join(out_dir, f"T_{name}_{key}.png")
         img.filepath_raw, img.file_format = path, "PNG"
         img.save()
@@ -219,7 +275,7 @@ def bake_set(set_name):
             c.objects.unlink(ob)
         coll.objects.link(ob)
         uv_atlas(ob)
-        paths = bake_maps(ob, tex_dir, name)
+        paths = bake_maps(ob, tex_dir, name, ao=bake_ao(ob, name, set_name, obs))
         game_material(ob, name, paths)
         # into the part's own space, Roblox axes: translate to the part centre, then turn 180 deg about Z so that the
         # glTF exporter's Y-up conversion (x, y, z) -> (x, z, -y) lands exactly on Roblox (-x, z, y)

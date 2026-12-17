@@ -7,7 +7,7 @@
  "sets": {
   "Ironbound": {
    "Ironbound_Head_1": {
-    "assetId": 94388638310146,
+    "assetId": 97663069946505,
     "part": "Head",
     "tris": 18629,
     "pieces": [
@@ -15,18 +15,18 @@
      "IB_ArmingSuit_Head"
     ],
     "c": [
-     -0.0052,
-     -0.0305,
-     -0.0217
+     -0.002,
+     -0.4732,
+     -0.0939
     ],
     "s": [
-     1.5236,
-     1.6759,
-     1.5583
+     1.9765,
+     2.7787,
+     1.8443
     ]
    },
    "Ironbound_UpperTorso_1": {
-    "assetId": 84895874446273,
+    "assetId": 115703876707591,
     "part": "UpperTorso",
     "tris": 19152,
     "pieces": [
@@ -34,17 +34,17 @@
     ],
     "c": [
      0.0005,
-     0.3241,
-     0.0058
+     0.3667,
+     0.0331
     ],
     "s": [
-     3.2514,
-     2.0221,
-     1.4139
+     3.2936,
+     2.1191,
+     1.5549
     ]
    },
    "Ironbound_UpperTorso_2": {
-    "assetId": 73532959114366,
+    "assetId": 109087999149525,
     "part": "UpperTorso",
     "tris": 869,
     "pieces": [
@@ -52,17 +52,17 @@
     ],
     "c": [
      -0.0054,
-     -0.0132,
-     0.0225
+     0.01,
+     -0.0339
     ],
     "s": [
-     2.1652,
-     1.9222,
-     1.1959
+     2.2074,
+     2.0109,
+     1.5875
     ]
    },
    "Ironbound_LowerTorso_1": {
-    "assetId": 115378891193775,
+    "assetId": 93543363531805,
     "part": "LowerTorso",
     "tris": 19483,
     "pieces": [
@@ -84,7 +84,7 @@
     ]
    },
    "Ironbound_LowerTorso_2": {
-    "assetId": 76627663338306,
+    "assetId": 131359001411598,
     "part": "LowerTorso",
     "tris": 2188,
     "pieces": [
@@ -103,7 +103,7 @@
     ]
    },
    "Ironbound_LeftUpperArm_1": {
-    "assetId": 129734017047626,
+    "assetId": 113820588221261,
     "part": "LeftUpperArm",
     "tris": 6010,
     "pieces": [
@@ -112,18 +112,18 @@
      "IB_Patch0"
     ],
     "c": [
-     -0.0022,
-     0.0165,
-     0.0122
+     -0.0035,
+     0.0629,
+     0.0195
     ],
     "s": [
-     1.3766,
-     1.6329,
-     1.3823
+     1.5333,
+     1.7257,
+     1.5418
     ]
    },
    "Ironbound_RightUpperArm_1": {
-    "assetId": 114555493423558,
+    "assetId": 108803681316133,
     "part": "RightUpperArm",
     "tris": 5977,
     "pieces": [
@@ -132,18 +132,18 @@
      "IB_Patch1"
     ],
     "c": [
-     0.0026,
-     0.0213,
-     0.0127
+     0.0042,
+     0.0681,
+     0.0203
     ],
     "s": [
-     1.3746,
-     1.6263,
-     1.3783
+     1.53,
+     1.72,
+     1.5354
     ]
    },
    "Ironbound_LeftLowerArm_1": {
-    "assetId": 108900563466082,
+    "assetId": 94673988324804,
     "part": "LeftLowerArm",
     "tris": 10414,
     "pieces": [
@@ -164,7 +164,7 @@
     ]
    },
    "Ironbound_RightLowerArm_1": {
-    "assetId": 94192867851185,
+    "assetId": 100381202382141,
     "part": "RightLowerArm",
     "tris": 7757,
     "pieces": [
@@ -184,7 +184,7 @@
     ]
    },
    "Ironbound_LeftHand_1": {
-    "assetId": 104579699835784,
+    "assetId": 117664361345240,
     "part": "LeftHand",
     "tris": 8478,
     "pieces": [
@@ -203,7 +203,7 @@
     ]
    },
    "Ironbound_RightHand_1": {
-    "assetId": 95215018688777,
+    "assetId": 118401279197270,
     "part": "RightHand",
     "tris": 8475,
     "pieces": [
@@ -222,7 +222,7 @@
     ]
    },
    "Ironbound_LeftUpperLeg_1": {
-    "assetId": 82406768118944,
+    "assetId": 115305968002564,
     "part": "LeftUpperLeg",
     "tris": 9926,
     "pieces": [
@@ -245,7 +245,7 @@
     ]
    },
    "Ironbound_RightUpperLeg_1": {
-    "assetId": 130749028018668,
+    "assetId": 97848579075746,
     "part": "RightUpperLeg",
     "tris": 10354,
     "pieces": [
@@ -268,7 +268,7 @@
     ]
    },
    "Ironbound_LeftLowerLeg_1": {
-    "assetId": 101526708692344,
+    "assetId": 138533407584933,
     "part": "LeftLowerLeg",
     "tris": 13044,
     "pieces": [
@@ -288,7 +288,7 @@
     ]
    },
    "Ironbound_RightLowerLeg_1": {
-    "assetId": 121347776750283,
+    "assetId": 71256848476653,
     "part": "RightLowerLeg",
     "tris": 13678,
     "pieces": [
@@ -309,7 +309,7 @@
     ]
    },
    "Ironbound_LeftFoot_1": {
-    "assetId": 139763424093344,
+    "assetId": 96411875580745,
     "part": "LeftFoot",
     "tris": 12443,
     "pieces": [
@@ -328,7 +328,7 @@
     ]
    },
    "Ironbound_RightFoot_1": {
-    "assetId": 112405956897685,
+    "assetId": 106684024119109,
     "part": "RightFoot",
     "tris": 12444,
     "pieces": [
@@ -816,7 +816,7 @@
   },
   "Wizard": {
    "Wizard_Head_1": {
-    "assetId": 105387189643477,
+    "assetId": 95748717426030,
     "part": "Head",
     "tris": 8352,
     "pieces": [
@@ -834,7 +834,7 @@
     ]
    },
    "Wizard_UpperTorso_1": {
-    "assetId": 139251575094559,
+    "assetId": 94011353510880,
     "part": "UpperTorso",
     "tris": 18846,
     "pieces": [
@@ -843,18 +843,18 @@
      "WZ_Clasp"
     ],
     "c": [
-     0.001,
-     0.2661,
-     -0.007
+     0.0014,
+     0.3409,
+     -0.0032
     ],
     "s": [
-     4.3071,
-     2.474,
-     2.3123
+     4.2976,
+     2.6236,
+     2.3891
     ]
    },
    "Wizard_UpperTorso_2": {
-    "assetId": 80937103690219,
+    "assetId": 77276809054216,
     "part": "UpperTorso",
     "tris": 2088,
     "pieces": [
@@ -863,16 +863,16 @@
     "c": [
      -0.3526,
      0.6996,
-     1.0768
+     0.1539
     ],
     "s": [
      1.9652,
      4.8048,
-     0.383
+     2.2289
     ]
    },
    "Wizard_LowerTorso_1": {
-    "assetId": 78244656422403,
+    "assetId": 132525839519354,
     "part": "LowerTorso",
     "tris": 12640,
     "pieces": [
@@ -891,7 +891,7 @@
     ]
    },
    "Wizard_LeftUpperArm_1": {
-    "assetId": 108758257425511,
+    "assetId": 138185579688686,
     "part": "LeftUpperArm",
     "tris": 5728,
     "pieces": [
@@ -909,7 +909,7 @@
     ]
    },
    "Wizard_RightUpperArm_1": {
-    "assetId": 109115163242739,
+    "assetId": 126841949604411,
     "part": "RightUpperArm",
     "tris": 5728,
     "pieces": [
@@ -927,7 +927,7 @@
     ]
    },
    "Wizard_LeftLowerArm_1": {
-    "assetId": 73968812500731,
+    "assetId": 71405472587717,
     "part": "LeftLowerArm",
     "tris": 10248,
     "pieces": [
@@ -935,18 +935,18 @@
      "WZ_BellSleeve_LTrim"
     ],
     "c": [
-     -0.1426,
-     -0.222,
-     0.0103
+     -0.18,
+     -0.3291,
+     -0.0116
     ],
     "s": [
-     1.4062,
-     1.1142,
-     1.6803
+     1.5287,
+     1.3322,
+     1.9233
     ]
    },
    "Wizard_RightLowerArm_1": {
-    "assetId": 92028305068034,
+    "assetId": 86538379926202,
     "part": "RightLowerArm",
     "tris": 10294,
     "pieces": [
@@ -954,18 +954,18 @@
      "WZ_BellSleeve_RTrim"
     ],
     "c": [
-     0.1449,
-     -0.2128,
-     0.0148
+     0.1756,
+     -0.3171,
+     -0.0011
     ],
     "s": [
-     1.4109,
-     1.0955,
-     1.68
+     1.5489,
+     1.308,
+     1.9122
     ]
    },
    "Wizard_LeftHand_1": {
-    "assetId": 130370108710526,
+    "assetId": 107583472504438,
     "part": "LeftHand",
     "tris": 2296,
     "pieces": [
@@ -983,7 +983,7 @@
     ]
    },
    "Wizard_RightHand_1": {
-    "assetId": 82608508838645,
+    "assetId": 135246119228456,
     "part": "RightHand",
     "tris": 2296,
     "pieces": [
@@ -1001,7 +1001,7 @@
     ]
    },
    "Wizard_LeftUpperLeg_1": {
-    "assetId": 117202541362819,
+    "assetId": 107357638867797,
     "part": "LeftUpperLeg",
     "tris": 14832,
     "pieces": [
@@ -1021,7 +1021,7 @@
     ]
    },
    "Wizard_RightUpperLeg_1": {
-    "assetId": 92563841936809,
+    "assetId": 78551125391438,
     "part": "RightUpperLeg",
     "tris": 14814,
     "pieces": [
@@ -1041,7 +1041,7 @@
     ]
    },
    "Wizard_LeftLowerLeg_1": {
-    "assetId": 103240989016135,
+    "assetId": 85477609309657,
     "part": "LeftLowerLeg",
     "tris": 7812,
     "pieces": [
@@ -1060,7 +1060,7 @@
     ]
    },
    "Wizard_RightLowerLeg_1": {
-    "assetId": 132993170867187,
+    "assetId": 91328743521708,
     "part": "RightLowerLeg",
     "tris": 7780,
     "pieces": [
@@ -1079,7 +1079,7 @@
     ]
    },
    "Wizard_LeftFoot_1": {
-    "assetId": 82542119368968,
+    "assetId": 75597794207353,
     "part": "LeftFoot",
     "tris": 3194,
     "pieces": [
@@ -1097,7 +1097,7 @@
     ]
    },
    "Wizard_RightFoot_1": {
-    "assetId": 77351154364332,
+    "assetId": 111084212089155,
     "part": "RightFoot",
     "tris": 3194,
     "pieces": [
@@ -1115,27 +1115,27 @@
     ]
    },
    "Wizard_Head_2": {
-    "assetId": 126199306294527,
+    "assetId": 91273489922406,
     "part": "Head",
     "tris": 1050,
     "pieces": [
      "WI_HoodShadow"
     ],
     "c": [
-     0,
-     0,
-     -0.54
+     0.0,
+     0.0,
+     -0.5401
     ],
     "s": [
      1.183,
      1.206,
-     0.105
+     0.1049
     ]
    }
   },
   "Rogue": {
    "Rogue_Head_1": {
-    "assetId": 139702173190929,
+    "assetId": 119470428781592,
     "part": "Head",
     "tris": 9940,
     "pieces": [
@@ -1154,7 +1154,7 @@
     ]
    },
    "Rogue_UpperTorso_1": {
-    "assetId": 133928357335960,
+    "assetId": 130623849162835,
     "part": "UpperTorso",
     "tris": 18322,
     "pieces": [
@@ -1162,18 +1162,18 @@
      "RG_Jerkin"
     ],
     "c": [
-     -0.0013,
-     -0.5659,
-     0.1639
+     0.0004,
+     0.3239,
+     0.0038
     ],
     "s": [
-     2.4876,
-     2.9668,
-     1.4835
+     4.2657,
+     2.6498,
+     2.3656
     ]
    },
    "Rogue_UpperTorso_2": {
-    "assetId": 114349930131939,
+    "assetId": 103338588345676,
     "part": "UpperTorso",
     "tris": 12180,
     "pieces": [
@@ -1181,18 +1181,18 @@
      "RG_Harness"
     ],
     "c": [
-     0.0004,
-     0.3626,
-     -0.0113
+     -0.0013,
+     -0.5636,
+     0.1468
     ],
     "s": [
-     4.2562,
-     2.2711,
-     2.2971
+     2.4876,
+     2.9713,
+     1.5177
     ]
    },
    "Rogue_LowerTorso_1": {
-    "assetId": 78700821420134,
+    "assetId": 118875390402006,
     "part": "LowerTorso",
     "tris": 6052,
     "pieces": [
@@ -1211,7 +1211,7 @@
     ]
    },
    "Rogue_LeftUpperArm_1": {
-    "assetId": 108256154979740,
+    "assetId": 115960753581811,
     "part": "LeftUpperArm",
     "tris": 10810,
     "pieces": [
@@ -1230,7 +1230,7 @@
     ]
    },
    "Rogue_RightUpperArm_1": {
-    "assetId": 85437408892844,
+    "assetId": 135182496683232,
     "part": "RightUpperArm",
     "tris": 4880,
     "pieces": [
@@ -1248,43 +1248,43 @@
     ]
    },
    "Rogue_LeftLowerArm_1": {
-    "assetId": 112770013573411,
+    "assetId": 101387867297419,
     "part": "LeftLowerArm",
     "tris": 6308,
     "pieces": [
      "RG_Bracer_L"
     ],
     "c": [
-     -0.0525,
+     -0.0453,
      -0.2648,
      -0.0
     ],
     "s": [
-     1.0743,
-     0.4922,
-     1.1922
+     1.1725,
+     0.4936,
+     1.2798
     ]
    },
    "Rogue_RightLowerArm_1": {
-    "assetId": 80050701940914,
+    "assetId": 131796447173736,
     "part": "RightLowerArm",
     "tris": 6308,
     "pieces": [
      "RG_Bracer_R"
     ],
     "c": [
-     0.0525,
+     0.0453,
      -0.2648,
      0.0
     ],
     "s": [
-     1.0743,
-     0.4922,
-     1.1922
+     1.1724,
+     0.4936,
+     1.2798
     ]
    },
    "Rogue_LeftHand_1": {
-    "assetId": 72882562826504,
+    "assetId": 129196486268339,
     "part": "LeftHand",
     "tris": 3440,
     "pieces": [
@@ -1302,7 +1302,7 @@
     ]
    },
    "Rogue_RightHand_1": {
-    "assetId": 94530878599964,
+    "assetId": 95272152382602,
     "part": "RightHand",
     "tris": 3440,
     "pieces": [
@@ -1320,7 +1320,7 @@
     ]
    },
    "Rogue_LeftUpperLeg_1": {
-    "assetId": 107717315471174,
+    "assetId": 111368288509845,
     "part": "LeftUpperLeg",
     "tris": 8572,
     "pieces": [
@@ -1339,7 +1339,7 @@
     ]
    },
    "Rogue_RightUpperLeg_1": {
-    "assetId": 82714679277503,
+    "assetId": 75873501266535,
     "part": "RightUpperLeg",
     "tris": 9340,
     "pieces": [
@@ -1358,7 +1358,7 @@
     ]
    },
    "Rogue_LeftLowerLeg_1": {
-    "assetId": 121369710543351,
+    "assetId": 100014987391173,
     "part": "LeftLowerLeg",
     "tris": 17202,
     "pieces": [
@@ -1368,17 +1368,17 @@
     ],
     "c": [
      -0.0533,
-     0.1318,
-     -0.0426
+     0.1093,
+     -0.0311
     ],
     "s": [
      1.1278,
-     1.1822,
-     1.2978
+     1.1372,
+     1.2748
     ]
    },
    "Rogue_RightLowerLeg_1": {
-    "assetId": 123721534173660,
+    "assetId": 133561636294390,
     "part": "RightLowerLeg",
     "tris": 17168,
     "pieces": [
@@ -1388,17 +1388,17 @@
     ],
     "c": [
      0.0536,
-     0.1318,
-     -0.0425
+     0.1093,
+     -0.031
     ],
     "s": [
      1.1271,
-     1.1822,
-     1.2979
+     1.1372,
+     1.2749
     ]
    },
    "Rogue_LeftFoot_1": {
-    "assetId": 137793829927774,
+    "assetId": 70880757593428,
     "part": "LeftFoot",
     "tris": 4554,
     "pieces": [
@@ -1416,7 +1416,7 @@
     ]
    },
    "Rogue_RightFoot_1": {
-    "assetId": 103997472580278,
+    "assetId": 85196000582998,
     "part": "RightFoot",
     "tris": 4554,
     "pieces": [
@@ -1434,21 +1434,21 @@
     ]
    },
    "Rogue_Head_2": {
-    "assetId": 114652187591795,
+    "assetId": 129118333442334,
     "part": "Head",
     "tris": 1032,
     "pieces": [
      "RO_HoodShadow"
     ],
     "c": [
-     0,
-     0,
-     -0.54
+     0.0,
+     0.0,
+     -0.5401
     ],
     "s": [
      1.183,
      1.206,
-     0.105
+     0.1049
     ]
    }
   }
