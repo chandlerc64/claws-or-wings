@@ -1966,3 +1966,24 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     mesh). First person: you look straight down the open end of the right bracer, a big dark hollow tube (`rog_pc_10`).
     Hands = default blocky R15 hands (visible by design) read as brown mittens.
 - Next: Chandler's OK on Ironbound v3 (demo); Rook reviews Wizard + Rogue from these shots.
+
+## Session 23c (2026-12-17): HUD colour pass live; gorget dropped (Atlas, run 884 integration), place v107
+- **Rook's HUD pass (relay/885, b9101e0) pushed into DF3.** Studio now matches the branch for all 6 files: UiPackConfig 18538:1093215618, VitalsConfig 2090:1643248579, SettingsConfig 3085:1780222984, UiPack/Core 9288:785874879, PackViews/UpgradesView 10052:850065437, SettingsMenu 3660:1702604987.
+- In-game shots are in `docs/shots/hud_run885/ingame_*`. The old files there are Rook's painted previews.
+  - `ingame_pc_01_vitals`: health is rust, stamina amber, mana steel blue.
+  - `ingame_pc_02_settings`: the value buttons are iron with an ember rim.
+  - `ingame_phone_01_hud_strike_skill`: SKILL now reads as dark iron next to the oxblood STRIKE.
+  - `ingame_phone_02_settings`
+- **Settings descriptions are one size:** measured from TextBounds, all three render at 17 px on PC and 11 px on iPhone 13 landscape. No errors in the playtest.
+- **Leftovers for a later UI pass:**
+  - The mana numbers are still pink-magenta on the steel bar.
+  - The Settings window header is still the kit's silver gear-pattern strip, and its close X is pink.
+- **Forge's gorget (forge/ironbound-gorget, a62e77f) is not integrated.** It changes the blocky `Ironbound_UpperTorso_1/2` GLBs. That whole blocky set was rejected and parked in run 887 (`ServerStorage.DF3_ParkedPass3`), and players now wear the R15 `ClassArmour` sets. The art stays on Forge's branch.
+- **icon_512 is not retaken:** it shows the parked blocky Ironbound. Retake the icon and thumbnails once Chandler OKs the R15 Ironbound (plan item 23).
+- **Earlier this round (run 884, 2-player HANDCHECK done by Atlas):**
+  - Party gather, landing together and enemy scaling (1.25x regular, 1.6x boss) passed.
+  - On a boss kill, both players got the banner, then Results, gold, and the return home. The Ossuary run passed too.
+  - Per-player Music/Sounds/Camera settings applied and persisted after a restart.
+  - The tavern ambience crossfade measured about 2.5 s each way, and the crypt bed plays in the Ossuary.
+  - Results was up only 2.3 s. It now closes `Results.CloseBeforeReturn` = 0.4 s before the return portal, with `ReturnDelay` set to 10, which gives about 6.9 s.
+- **Publishing is not done.** The Open Cloud scopes for the listing text, thumbnails and going public (`universe.place:write`, `universe.thumbnail:write`, `legacy-universe:manage`, `universe-places:write`) aren't granted. The Studio permission request went unanswered, and the universe is still PRIVATE.
