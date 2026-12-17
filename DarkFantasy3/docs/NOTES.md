@@ -1104,6 +1104,45 @@ Atlas uploads the 21 clips as the place owner (handoff below). With Id 0 a move 
   refused). Roblox_Studio's execute_luau can't reach localhost at all (Assistant HTTP allowlist). Separate ports
   (KIT_SERVE_PORT/KIT_SYNC_PORT 35805/35806) keep two runs on one PC from serving each other's src.
 
+### Session 21b, Studio half (Atlas, run 808): item 15 attack anims in DF3
+- Merged relay/803 (7fd9fd0) onto main acf082a (only NOTES conflicted: kept 20b and 21).
+- Built `ServerStorage.DF3_AttackAnims` in DF3 Edit from `art/animations` (21 KeyframeSequences, kept there as the source).
+- Uploaded all 21 as Chandler (User 10093357044), names `DF3_<Clip>`; all 21 preload `Success` in a DF3 client:
+
+| Clip | Id | Upper |
+|---|---|---|
+| IronboundSwing1 | 107662033124819 | 126758761376708 |
+| IronboundSwing2 | 88135627870163 | 86752570594834 |
+| IronboundSwing3 | 105735540472199 | 114231777008201 |
+| IronboundBlock | 109185264226388 | 103258450514019 |
+| WizardBolt | 77945582103702 | 98185474851039 |
+| WizardNova | 122274047316383 | 116278731107857 |
+| RogueStab1 | 72277678106552 | 91506530347011 |
+| RogueStab2 | 108515515355282 | 102251722973917 |
+| RogueStab3 | 126755458018469 | 86522230274002 |
+| RogueStab4 | 97797085500019 | 136681353101620 |
+| RogueDash | 123520200888670 | - |
+
+- Pushed CombatAnimConfig, CombatAnimController (new), CombatController, WeaponConfig. Before: Studio's CombatController
+  and WeaponConfig were identical to main (pulled, `git diff` empty, restored). After: diff `SAME 4`.
+- Playtest (real input path: the CombatContext InputActions fired from the client, menu closed):
+  - Ironbound: Swing1 (speed 1.12) -> Swing2 (0.50) -> Swing3 (1.36); hold SKILL: Blocking true, IronboundBlock frozen
+    (speed 0) at 0.25/0.30, released -> stopped.
+  - Wizard: WizardBolt 1.08, WizardNova 1.14; walking at 16 studs/s played WizardBolt_Upper.
+  - Rogue: Stab1 1.42 -> Stab2 1.04 -> Stab3 2.35 -> Stab4 2.50, RogueDash 2.20 (moved 24.9 studs); walking -> RogueStab1_Upper.
+  - Live weld RightHand -> IronboundLongsword uses the rolled HandC0 (-90, 90, 0).
+  - No CombatAnimController warnings, no new errors.
+- **NOT SEEN ON SCREEN:** Studio still minimized (no frame for 4.7 h): the look in first/third person, the toolnone hold
+  with the rolled grip, and blade clipping with the real meshes are unchecked. Item 13's playtest list has them.
+- Place: Studio reported no unsaved changes at the end (Team Create; the scripts are in the place, checked by diff).
+- **Gotchas:**
+  - `mcp__robloxstudio__execute_luau` can reach `http://localhost:<port>` (127.0.0.1 is refused as private; gsub the
+    snippets' 127.0.0.1 to localhost) but can't set HttpEnabled or call CreateAssetAsync ("Allow Local Plugins To Create
+    Assets" is off). `mcp__Roblox_Studio__execute_luau` is the reverse: CreateAssetAsync works (uploads as the signed-in
+    user), localhost is not on its HTTP allowlist. Build with the first, upload with the second.
+  - Run serve/sync on your own ports (`KIT_SERVE_PORT` / `KIT_SYNC_PORT`) when another run shares the PC.
+  - With Studio minimized, tracks play but TimePosition crawls (0.02 s per 0.15 s wall): judge timing by eye only in a visible playtest.
+
 ## Session 20 (2026-12-17): Drowned Ossuary, the second dungeon (plan item 9, Atlas, run 787), place **v69**
 
 - **Import.** Forge's kit is forge/town-photoreal 2f2b366, `art/dungeon/drowned/`. It is in `Workspace.DrownedOssuary` {Geometry, Colliders, Lights}, source Origin (400, -300, 800), which is 100 studs under the crypt.
