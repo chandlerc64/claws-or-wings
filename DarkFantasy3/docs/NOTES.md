@@ -1470,3 +1470,27 @@ Worth a look: a returning player probably shouldn't get it.
   `outfit_data.luau` agree on every name, assetId, part, c and s, Head_2 included. The place's
   `ServerStorage.ClassOutfits` has exactly the json's 17 pieces per set (Ironbound too), with matching AssetId
   attributes.
+## Session 22i (2026-12-17): inventory wait gone, menus clickable in first person (Atlas, run 828), place v86
+- **CustomInventory warning.** @claude-code's patch (caadf4b, parent bda2d73) was applied as f6c7312.
+  - The cause: `InventoryController` waited forever on `PlayerGui.CustomInventory`, the kit's Tool hotbar, which DF3
+    never built. DF3 has no Tools; the Gear window is its inventory.
+  - The fix: `InventoryConfig.Enabled = false`, and Start returns early.
+  - Atlas change: the Roblox core backpack is still hidden before that early return. InventoryController is the
+    only script that hides it, and the empty panel would have opened on the ` key.
+  - Checked in a fresh playtest: no CustomInventory line in the log, and CoreGui Backpack stays off.
+- **Bug found while checking the Gear window: no window could be clicked in first person.**
+  - LockFirstPerson pins the mouse to the screen centre. A real Equip click landed at (563, 212), the screen centre,
+    and did nothing. Earlier tests drove the windows from the server, so they never caught it.
+  - The fix (commit 2aed280): `CameraConfig.FreeMouseInMenus`. CameraController shows a zero-size `Modal` button
+    (ScreenGui MenuMouse) while any ClientState menu is open. That covers Gear, Class, Smith, Inn, Apothecary and
+    Results.
+  - Checked in a playtest: G opens the window, the click lands where aimed, and Equip on the Fine Mail Hauberk
+    equipped it (MaxHealth 99 -> 135). G again closes it, the Modal button hides and the camera locks again. The
+    test save was put back as it was.
+- **Testing tip.** robloxstudio `simulate_mouse_input` takes viewport coordinates, not screenshot pixels: divide
+  screenshot pixels by 2.25 on this PC (viewport 1127x540, screenshot 2536x1215). A click on a window under the
+  first-person lock without Modal lands at the screen centre.
+- **Hash checks.** Studio matched main before each push. After the pushes it matches the branch:
+  InventoryConfig 6141:1309900270, InventoryController 8067:1138948837, TopbarConfig 1405:1524339671,
+  CameraConfig 828:1712429207, CameraController 2749:1240628715. check.js passes.
+- `docs/research/GO_PUBLIC.md` is @hydra's go-public research, with links.
