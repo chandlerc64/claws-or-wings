@@ -373,9 +373,11 @@ local function buildInput(screen: ScreenGui)
 	end)
 
 	local function updateTouch()
-		touch.Visible = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		local menu = Config.Input.HideTouchInMenus and ClientState.MenuOpen() ~= nil
+		touch.Visible = UserInputService.PreferredInput == Enum.PreferredInput.Touch and not menu
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateTouch)
+	ClientState.On("Menu", updateTouch)
 	updateTouch()
 end
 

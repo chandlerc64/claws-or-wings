@@ -2,7 +2,7 @@
 	MusicConfig — background music by mood (MusicController). The mood is picked every Check seconds:
 	MusicController.SetOverride(mood) wins; else the first Rule whose player attribute is truthy; else
 	Default. Moods crossfade over Fade seconds; a mood with several tracks rotates its playlist (starting
-	at a random track), a single track loops. The SettingKey setting (true = off) silences the Music
+	at a random track), a single track loops. The SettingKey setting (0..1) scales the Music
 	SoundGroup. APM Music and DistroKid tracks are licensed for every experience.
 	Studio-edited playlists (Steal A Halloween Egg): Sounds in SoundService.<Folder>.<Mood> REPLACE that mood's
 	Tracks, so the designer previews them in Studio and deletes the ones they don't like. Tracks is the fallback.
@@ -11,7 +11,7 @@ return {
 	Volume = 0.35, -- the Music SoundGroup volume
 	Fade = 1.6, -- crossfade seconds
 	Check = 0.5, -- seconds between mood checks
-	SettingKey = "MusicOff", -- ClientState.Settings key that mutes music (Settings system)
+	SettingKey = "MusicVolume", -- ClientState.Settings key: 0..1, multiplies Volume (Settings window, SettingsConfig)
 	Default = "Main",
 	Folder = "MusicTracks", -- SoundService.MusicTracks.<Mood>: optional Studio-edited playlists
 	-- In priority order: while the player attribute is truthy (or equals Equals when set), that mood plays.
