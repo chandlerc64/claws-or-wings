@@ -1869,3 +1869,38 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     Keep ring z monotonic.
   - L/R boots and cuffs meet at the midline (z-fight): `inner=0.8-0.85` on their rings.
 - Next: Atlas re-uploads Ironbound v2 + pushes HideBody + shoots it; Chandler's OK; then Wizard in engine; then Rogue.
+
+## Session 22y (2026-12-17): Ironbound v2 live in DF3 and reshot in-engine (Atlas, run 890), place v104
+- **Uploads** (Chandler, all 15 Approved, displayName `DF3 IronboundR15v2 <Part>`, Open Cloud `open_cloud_invoke`):
+  ids + new c/s in `art/armor/r15/ironbound/export/roblox_ids.json`; `outfit_data_r15.luau` regenerated
+  (`python -I tools/studio_import/outfit_data.py --r15 Ironbound`).
+- **Built** `ServerStorage.ClassArmour.Ironbound` with `build_armour_r15.luau`: all 15 theta=180, sizeErr 0.0000,
+  posErr 0.0000 (Head, LowerTorso, both UpperArms, both Hands, both Feet) or 0.0001 (UpperTorso, both LowerArms, both
+  UpperLegs, both LowerLegs), every piece textured. The v1 set is parked as `ServerStorage.DF3_ParkedPass3.Ironbound_v1`.
+- **Scripts** (diffed first: Studio == relay/889, then pushed, Studio == branch): Rook's `AvatarConfig.HideUnderArmour`
+  + `AvatarService.HideBody`.
+- **Playtest checks** (server evals): Ironbound player 15 pieces / 15 body parts at Transparency 1 / hair 1, no visible
+  Decal; Smith the same; -> Wizard 0 pieces, 0 hidden (all restored); -> Ironbound 15/15 again; `Respawn` and a real
+  death -> respawn 15/15. Server + client ready, no script errors.
+- **Shots** `docs/shots/r15_armor/v2_*` (v1 kept): PC `v2_pc_01..14` (square front/back/3/4, lantern front/back/3/4,
+  helm, walking + knee close-up `08b`, jumping, swing 1 front + back `10b`, swing 2, swing 3 + wind-up `12b`, Smith,
+  first person) and iPhone 13 landscape `v2_phone_01..14` (same list, one shot per swing). HUD hidden. Helper:
+  `tools/studio_import/shotcam_r15.luau` (spots and offsets in its header).
+- **Findings for Rook (meshes unchanged):**
+  - Box edges / holes: none seen. The hidden body never shows; knees, elbows, hips and neck show only the dark
+    under-layer, in the walk, jump and all 3 swings (`v2_pc_08b` close-up of a bent knee).
+  - Colour: in the open square the iron reads violet-black (`v2_pc_01..03`); under a lantern it goes pale warm pewter,
+    almost silver-beige, lighter than "dark iron" (`v2_pc_04..07`). Worn edges no longer read as lilac outlines in the
+    square; under the lantern they still show as thin pale rims.
+  - Eye slit: reads under the lantern at full-body distance on PC and phone (`v2_pc_04`, `v2_phone_04`); in the open
+    square it is still lost in the dark visor (`v2_pc_01`, `v2_phone_01`).
+  - Cape: short and stays on the back in swing 2, no board (`v2_pc_11`). It is a saturated tomato red, the brightest
+    thing on the set, especially under the lantern (`v2_pc_05`); in swing 3's twisted wind-up the rigid tongues stand
+    off the back a little (`v2_pc_12b`).
+  - Pauldron vs helm, swing 1: clear gap front and back (`v2_pc_10`, `v2_pc_10b`). Swing 3 wind-up (head turned ~43°):
+    the left pauldron's top lame meets the helm's lower side (`v2_pc_12b`), minor.
+  - Helm vs chest, swing 3: the bevor sits on the breastplate rim, nothing sinks in (`v2_pc_12`).
+  - Gorget band between helm and breastplate reads pale and blotchy in the helm close-up (`v2_pc_07`).
+  - First person: forearm armour, gauntlet and sword only; the open elbow end now shows the dark under-layer cap,
+    not bare skin (`v2_pc_14`).
+- Next: Chandler's OK on Ironbound v2 (or Rook's tweaks above), then Wizard in engine, then Rogue.
