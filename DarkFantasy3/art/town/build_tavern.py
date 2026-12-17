@@ -102,9 +102,11 @@ def stone_storey(A):
             kit.buttress(A, bx, G, d=3.4, w=2.8, seed=330 + i * 5 + k)
         A.pop()                                  # (stone_wall records its own cut colliders)
         out[nm] = (p0, d, L, ops)
-    # front door: one oversized strapped plank leaf, a working swing door that starts open into the hall
+    # front door: one oversized strapped plank leaf, a working swing door that starts open OUT onto the street.
+    # Chandler (playtest 2026-12-17): swinging in, the open leaf stood 8 studs into the hall at the doorway's east
+    # edge and walled off the door -> stair route.  -78 = outward (matches Atlas's live fix, place save v31).
     swing_door("FrontDoor", wall_xf((LX, LY), (-1, 0)), door["x"], door["w"], door["h"], True, T * 0.55, 321,
-               "left", 78.0, True)
+               "left", -78.0, True)
     A.light((LX / 2, LY + 1.2, 4.5), colour=(1.0, 0.6, 0.3), power=90, roblox_range=14, brightness=0.9, kind="spill")
     return out
 
@@ -280,8 +282,10 @@ def interior_props(A, rw):
     put(props.back_bar, (29.0, T + 0.05, 0.0), rz=math.pi, L=22.0)
     # stair along the east wall, rail on the hall (west) side; its foot (x 54-60.5, y 44-48.5) stays open
     put(props.stairs, (STAIR_X, STAIR_Y0, 0.0), rz=math.pi, width=6.0, rise=G, run=STAIR_RUN, rail_side=1)
-    # bard stage: 10 x 7 against the north wall, x 39.5-49.5 -> 4.5 clear to the stair stringer, door swing clear
-    put(props.stage, (44.5, LY - T - 3.5, 0.0), rz=0.0, w=10.0, d=7.0, h=1.5)
+    # bard stage: 10 x 7 against the north wall WEST of the front door (x 9-19, clear of the hearth at x <= 8.5).
+    # Chandler (playtest): with the stage at x 39.5-49.5 the stair foot was only reachable through a 4-stud slot
+    # between the stage and the stair rail, round the bench ends. Now x 36-54, y 37.5-48.5 (door -> stair foot) is open.
+    put(props.stage, (14.0, LY - T - 3.5, 0.0), rz=0.0, w=10.0, d=7.0, h=1.5)
     # long tables (benches reach 3.45 each side): two rows per side with 3+ stud aisles between bench backs,
     # to the gallery posts (y 18.7), the card tables, the stage steps and the stair
     for (x, y) in ((17.0, 24.5), (17.0, 34.0), (45.0, 24.5), (45.0, 34.0)):

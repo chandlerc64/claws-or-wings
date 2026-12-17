@@ -12,6 +12,14 @@ stone gabled dormers, flush tower masonry, matte dormer glass. Regenerated from 
   the middle front dormer is lit, dimly (2 lights at x 32): removed `win`/`spill` at x 14, 50 (north) and x 20, 44
   (south) and the old x 32 pair; added the new x 32 pair. Every other light is unchanged.
 - New material `WindowDarkMatte` (unlit dormer glass, roughness ~0.65): maps embedded, listed in `materials.json`.
+
+**Stage and front door (2026-12-17, matches Atlas's live fix, place save v31 / `tavern_stage_move.patch`):**
+- Bard stage moved from x 39.5-49.5 (next to the stair foot) to x 9-19, west of the front door. Its card table moved
+  to the hall centre (31, 29). The door -> stair-foot strip (x 36-53.8, y 37.5-48.5) touches no collider.
+- Front door `open_yaw_deg` 78 -> **-78**: it swings out onto the street, not into the stair route.
+- The 197 colliders are the same, except the 6 stage boxes, which moved 30.5 studs west with the stage. Lights are unchanged (69).
+  The 5 door GLBs are unchanged, and only the front door's hinge yaw in the JSON changed.
+
 Ready to upload. No Blender step is left.
 
 ## Files
