@@ -1586,3 +1586,19 @@ use device coordinates directly. Effects shorter than the ~1.8 s capture gap: re
   - Re-upload every changed GLB in `art/armor/blocky/export/{Ironbound,Wizard,Rogue}`, including the re-derived
     Head_2, plus the new parts.json offsets.
   - Update `roblox_ids.json` and `outfit_data.luau`, then rebuild `ServerStorage.ClassOutfits`.
+
+## Session 22k (2026-12-17): armour pass 3 live in the place (Atlas, run 865), place v88
+- The TODO above is done. I merged `forge/armor-pass3` (27ad149) into relay/865 in daceb2e. In the NOTES conflict I
+  kept both 22j and 22g.
+- **Uploads:** I uploaded all 51 GLBs (17 for each of Ironbound, Wizard and Rogue) as Chandler with
+  `open_cloud_invoke` (displayName `DF3 <Set> <Part> v4`). All 51 came back Approved. Every GLB's bytes had changed,
+  and 15 bboxes had moved.
+- **Data:** `roblox_ids.json` has the new assetIds and the c/s from `glb_bbox.py`. I regenerated
+  `outfit_data.luau` with `python -I tools/studio_import/outfit_data.py`. Voidcrystal is unchanged.
+- **Swap:** `swap_outfits.luau` ran in Edit with DATA set to the three sets. The previous sets are parked in
+  `ServerStorage.ClassOutfits_Prev`. All 51 pieces fit: theta=180, posErr ≤ 0.0001, sizeErr 0.
+- **Playtest:**
+  - Mannequins: all four classes are textured.
+  - Live player through `AvatarService.SetOutfit`: Rogue and Ironbound each had 17 pieces, with 0 untextured.
+  - Shots are in `docs/shots/armor_pass3/`.
+- Gotcha: `outfit_data.luau` starts with `return {`. When you prepend it as `local DATA =`, drop the `return`.
