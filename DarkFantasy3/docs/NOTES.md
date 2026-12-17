@@ -1869,3 +1869,9 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     Keep ring z monotonic.
   - L/R boots and cuffs meet at the midline (z-fight): `inner=0.8-0.85` on their rings.
 - Next: Atlas re-uploads Ironbound v2 + pushes HideBody + shoots it; Chandler's OK; then Wizard in engine; then Rogue.
+- Rogue first pass (`art/armor/r15/rogue/`, held, not shown): close hood with cloth mask + dark eye band, jerkin +
+  baldric (`garments.strap`: a strap lying on a band's own superellipse) + collar, belt with a dagger across the back,
+  hip skirt + coat tails, ONE left pauldron, bracers, thigh flaps, tall strapped boots. 13 GLBs (hands bare), 15,172
+  tris, QA pass 0 errors, coverage 0.48 %. `AvatarConfig.HideUnderArmour.Rogue` filled (all but the hands).
+  To improve before showing: eye band contrast, jerkin taper, coat tails' read.
+- Atlas has piece 1470: Ironbound v2 upload + HideBody live + v2_ reshoot (square AND lantern light).
