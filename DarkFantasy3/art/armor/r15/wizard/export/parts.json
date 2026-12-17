@@ -141,22 +141,21 @@
   },
   "Wizard_LowerTorso": {
    "part": "LowerTorso",
-   "tris": 1732,
+   "tris": 1484,
    "c": [
     0.0,
     -0.2871,
-    0.0082
+    0.0653
    ],
    "s": [
     1.96,
     1.3347,
-    1.7684
+    1.6542
    ],
    "texture": "WZ_Torso.png",
    "pieces": [
     "WZ_Sash",
     "WZ_Skirt",
-    "WZ_Tabard1",
     "WZ_Tabard2",
     "WZ_UnderLowerTorso"
    ]

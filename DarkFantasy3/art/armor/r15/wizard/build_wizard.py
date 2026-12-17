@@ -18,11 +18,11 @@ PI = math.pi
 
 # ---------------------------------------------------------------- Wizard palette (sRGB file values: shadow / mid / light)
 palette({CLOTH: [(0.020, 0.016, 0.028), (0.070, 0.056, 0.090), (0.190, 0.150, 0.235)],       # near-black violet wool
-         TRIM: [(0.110, 0.095, 0.075), (0.440, 0.400, 0.320), (0.800, 0.750, 0.620)],         # bone
+         TRIM: [(0.070, 0.060, 0.048), (0.250, 0.225, 0.180), (0.460, 0.420, 0.340)],         # old bone (cream was the brightest thing in game)
          PLATE: [(0.070, 0.048, 0.026), (0.300, 0.215, 0.110), (0.640, 0.500, 0.280)],        # aged brass (amulet, clasps)
          HORN: [(0.035, 0.024, 0.018), (0.130, 0.082, 0.055), (0.300, 0.200, 0.135)],         # dark leather
          UNDER: [(0.012, 0.010, 0.016), (0.040, 0.034, 0.050), (0.090, 0.080, 0.110)]},       # the hood's void, linings
-        pale=(0.420, 0.360, 0.470))
+        pale=(0.330, 0.310, 0.330))
 LEATHER_R = HORN
 
 HEAD, TORSO, ARMS, LEGS = suits("WZ")
@@ -62,7 +62,7 @@ def build_torso(S):
     S.band((0, 0.02), [(3.18, .88, .64), (3.00, .93, .69), (2.82, .98, .74)], N=32, sq=2.1, hem=hems(vhem(0.04, 0, 0.6), vhem(0.04, PI, 0.6)), hemw=[0, 0, 1],
            reg=CLOTH, inner_reg=UNDER, th=0.05, label="hip skirt")
     # tabards: a pointed bone-edged panel front and back, flared so the thighs swing under them
-    for k, a in enumerate((0.0, PI)):
+    for k, a in ((1, PI),):                                     # back only: a short front tabard read as a loincloth in game
         S.piece("WZ_Tabard%d" % (k + 1), "LowerTorso")
         out = V((math.sin(a), -math.cos(a), 0)); root = V((0, 0.02, 2.96)) + out * (0.75 if k == 0 else 0.77)
         prof = lambda f: 1.0 if f < 0.72 else max(0.12, 1 - (f - 0.72) / 0.28)
@@ -110,4 +110,4 @@ def build_leg(S):
 build_hood(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
 # the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Wizard; the feet are the boots, the hands stay bare)
 under_layer("WZ", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS}, ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
-run("Wizard", WZ_DIR, [HEAD, TORSO, ARMS, LEGS], "wz", median=0.085, paint_kw=dict(edge_s=0.45))
+run("Wizard", WZ_DIR, [HEAD, TORSO, ARMS, LEGS], "wz", median=0.05, paint_kw=dict(edge_s=0.45))
