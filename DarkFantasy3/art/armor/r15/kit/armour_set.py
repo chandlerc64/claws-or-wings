@@ -5,7 +5,7 @@
 #   blender -b --factory-startup --python-exit-code 1 -P build_<set>.py -- [fast] [export] [shots]
 # Frame: Blender x = -Roblox X (the character's LEFT is +x), y = Roblox Z (FRONT = -y), z = up, 1 unit = 1 stud, floor z = 0.
 # Joint pivots (r15_model.json): neck 5.24, shoulder 4.81, elbow 4.07, wrist 3.12, waist 3.25, hip 2.75, knee 1.38, ankle 0.57.
-import bpy, os, sys, json, math, time
+import bpy, os, sys, json, math, time, re
 import numpy as np
 from mathutils import Matrix, Vector as V
 import qkit
@@ -22,6 +22,56 @@ def fr(part, z, pad, gx=0.0, gy=None, hold=None, dz=0.0):
     cx, cy, rx, ry = slice_of(part, z)
     if hold is not None: cx, cy = hold
     return (z + dz, rx + pad + gx, ry + pad + (gx if gy is None else gy), cx, cy)
+
+
+def cover(part, z, pad, sq=2.15, gx=0.0, gy=None, hold=None, dz=0.0):
+    """a band ring that really CONTAINS the part's cross-section at z with clearance pad: the slice's extents are grown until
+    every section point sits inside the sq superellipse (the Man body is boxier than a 2.15 ring, so fr() lets its corners
+    poke through cloth). Returns (z + dz, rx, ry, cx, cy)"""
+    b = qkit.section(part, z); cx, cy, rx, ry = slice_of(part, z)
+    if hold is not None: cx, cy = hold
+    rx0 = max(float(np.abs(b[:, 0] - cx).max()), 0.02); ry0 = max(float(np.abs(b[:, 1] - cy).max()), 0.02)
+    s = float(((np.abs(b[:, 0] - cx) / rx0) ** sq + (np.abs(b[:, 1] - cy) / ry0) ** sq).max() ** (1.0 / sq))
+    return (z + dz, rx0 * s + pad + gx, ry0 * s + pad + (gx if gy is None else gy), cx, cy)
+
+
+def reach(part, z, a, cx=None, cy=None):
+    """how far the part's cross-section at z reaches from its centre in the direction of angle a (0 front, pi/2 the +x side)"""
+    b = qkit.section(part, z); x, y, _, _ = slice_of(part, z)
+    cx = x if cx is None else cx; cy = y if cy is None else cy
+    return float(((b[:, 0] - cx) * math.sin(a) - (b[:, 1] - cy) * math.cos(a)).max())
+
+
+# The under-layer: the Man body's limbs and torso are chamfered boxes, and a rounded plate fitted to them leaves the box
+# corners standing out along every edge. So a set ships one slim, rounded dark tube (padding / mail / trousers) per body
+# part it covers, and AvatarService hides that body part while the set is worn (AvatarConfig.HideUnderArmour - keep its
+# lists in step with the parts each set passes here). The tubes follow the real slices' extents with a rounded section
+# (the plates, fitted off the same slices plus their pad, sit outside them), and run past each joint pivot with a rounded
+# end so neighbouring tubes overlap and stay closed when the joint bends.
+UNDER_SPAN = {   # body part: ring heights, top -> bottom (inside the part's mesh; the rounded ends are added past them)
+    "UpperTorso": (5.14, 4.95, 4.60, 4.20, 3.80, 3.45, 3.30),
+    "LowerTorso": (3.44, 3.25, 3.00, 2.84),
+    "LeftUpperArm": (4.98, 4.80, 4.50, 4.20, 3.98),
+    "LeftLowerArm": (4.20, 4.04, 3.70, 3.40, 3.16),
+    "LeftUpperLeg": (3.12, 2.80, 2.20, 1.60, 1.30),
+    "LeftLowerLeg": (1.50, 1.30, 0.90, 0.62),
+}
+UNDER_END = 0.10  # how far each tube runs past its last ring, closing to a rounded end
+
+
+def under_layer(prefix, suit_of, parts, pad=0.0, N=20):
+    """one rounded tube per body part in `parts` (left limbs are mirrored to the right), into suit_of[part]"""
+    for part in parts:
+        side_ = "L_" if part.startswith("Left") else ""
+        S = suit_of[part]
+        S.piece("%s_%sUnder%s" % (prefix, side_, part.replace("Left", "")), part, mirror=part.startswith("Left"))
+        rings = []
+        for z in UNDER_SPAN[part]:
+            cx, cy, rx, ry = slice_of(part, z); rings.append((z, rx + pad, ry + pad, cx, cy))
+        z0, rx0, ry0, cx0, cy0 = rings[0]; z1, rx1, ry1, cx1, cy1 = rings[-1]
+        top = [(z0 + UNDER_END * 0.6, rx0 * 0.86, ry0 * 0.86, cx0, cy0), (z0 + UNDER_END, rx0 * 0.55, ry0 * 0.55, cx0, cy0)]
+        bot = [(z1 - UNDER_END * 0.6, rx1 * 0.86, ry1 * 0.86, cx1, cy1), (z1 - UNDER_END, rx1 * 0.55, ry1 * 0.55, cx1, cy1)]
+        S.pod(list(reversed(bot)) + list(reversed(rings)) + top, reg=UNDER, cap0=UNDER, cap1=UNDER, label="under " + part, N=N, sq=2.15, soft=60)
 
 
 def side(d, w=0.55):
@@ -43,11 +93,22 @@ def suits(prefix):
     return Suit(prefix + "_Head"), Suit(prefix + "_Torso"), Suit(prefix + "_Arms"), Suit(prefix + "_Legs")
 
 
-def _body():
+AVATAR_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "src", "ReplicatedStorage", "Shared", "Config", "AvatarConfig.luau")
+
+
+def hidden_parts(set_name):
+    """the body parts the game hides while this set is worn: AvatarConfig.HideUnderArmour.Parts[set_name], read from the Luau"""
+    src = open(AVATAR_CONFIG, encoding="utf-8").read()
+    block = src[src.index("HideUnderArmour"):]
+    m = re.search(r"\b%s\s*=\s*\{(.*?)\}" % set_name, block, re.S)
+    return re.findall(r'"(\w+)"', m.group(1))
+
+
+def _body(hidden):
     mat = bpy.data.materials.new("Body"); mat.use_nodes = True; b = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     b.inputs["Base Color"].default_value = (0.045, 0.040, 0.040, 1); b.inputs["Roughness"].default_value = 0.9
     for name in R15:
-        if name in ("HumanoidRootPart", "Head"): continue          # the head is hidden under helms / hoods in game (AvatarConfig.HideUnderHelm)
+        if name == "HumanoidRootPart" or name in hidden: continue  # hidden in game while the set is worn (AvatarConfig.HideUnderArmour)
         v, fs = body_mesh(name); me = bpy.data.meshes.new("body_" + name)
         me.from_pydata([tuple(p) for p in v], [], [list(reversed(f)) for f in fs]); me.update()
         for p in me.polygons: p.use_smooth = True
@@ -94,7 +155,7 @@ def run(set_name, set_dir, all_suits, tag, median=0.13, paint_kw=None):
         s.ob.hide_render = True
     names = [r["name"] for o, r in objs]; assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]
     print("PIECES", len(objs), "tris", sum(r["triangles"] for o, r in objs))
-    _body()
+    hidden = hidden_parts(set_name); print("HIDDEN", hidden); _body(hidden)
 
     if EXPORT:
         meta = {"set": set_name, "body": "locked R15 Man (art/armor/r15/reference)", "frame": "each GLB is in its body part's space, Roblox axes "

@@ -12,7 +12,7 @@ IB_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(IB_DIR, "..", "kit"))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from qkit import *
-from armour_set import fr, side, smooth1, palette, suits, run
+from armour_set import fr, side, smooth1, palette, suits, run, under_layer, cover
 PI = math.pi
 
 # ---------------------------------------------------------------- Ironbound palette (sRGB file values: shadow / mid / light)
@@ -199,4 +199,6 @@ def build_leg(S):
                 label="toe lame%d" % (k + 1), away=(cx, -0.2, 0.1), crease=(3,))
 
 build_helm(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
+# the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Ironbound; hands and feet are the gauntlets / boots)
+under_layer("IB", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS}, ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
 run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib")
