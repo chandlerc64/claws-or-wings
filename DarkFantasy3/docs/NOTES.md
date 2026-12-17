@@ -1967,7 +1967,7 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     Hands = default blocky R15 hands (visible by design) read as brown mittens.
 - Next: Chandler's OK on Ironbound v3 (demo); Rook reviews Wizard + Rogue from these shots.
 
-## Session 23c (2026-12-17): HUD colour pass live; gorget dropped (Atlas, run 884 integration), place v107
+## Session 23d (2026-12-17): HUD colour pass live; gorget dropped (Atlas, run 884 integration), place v107
 - **Rook's HUD pass (relay/885, b9101e0) pushed into DF3.** Studio now matches the branch for all 6 files: UiPackConfig 18538:1093215618, VitalsConfig 2090:1643248579, SettingsConfig 3085:1780222984, UiPack/Core 9288:785874879, PackViews/UpgradesView 10052:850065437, SettingsMenu 3660:1702604987.
 - In-game shots are in `docs/shots/hud_run885/ingame_*`. The old files there are Rook's painted previews.
   - `ingame_pc_01_vitals`: health is rust, stamina amber, mana steel blue.
