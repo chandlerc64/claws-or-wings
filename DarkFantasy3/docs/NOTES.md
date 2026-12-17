@@ -306,3 +306,10 @@ Atlas, run 751. Forge's hand-offs: tavern `forge/town-photoreal` @ 7eddab3, cryp
 - Open: the tavern interior renders near-white in the playtest (same stacking-lights problem as the crypt; the lighting
   thread owns it). Lantern template has no textures (flat orange). The "Failed to upload TexturePack ... Referenced
   Asset NN" errors on play are not from the crypt (all 236 of its SurfaceAppearances are rbxassetid).
+- White ground band, what was found: the hero chunk ColorMaps (uploaded 2026-12-17 05:29 UTC with the v2 terrain) are
+  Approved and their pixels read fine, a neighbour's SurfaceAppearance renders on the same mesh, but a fresh
+  SurfaceAppearance with the original id still renders blank. A NEW upload of the same image rendered at once. So
+  Studio's session cache most likely kept a "still in review" result from import time. Expected to clear when the
+  place is reopened (players fetch fresh). If it doesn't: re-upload those `TH_*_C` maps as JPG (a raw PNG upload of
+  `df3_export/v2/export/tex/TH_4_4_C.png` rendered bright BLUE; test id 97989400387751, unused).
+- The tavern's new import (other run) brought ~45 more white MetalnessMaps: clear them the same way.
