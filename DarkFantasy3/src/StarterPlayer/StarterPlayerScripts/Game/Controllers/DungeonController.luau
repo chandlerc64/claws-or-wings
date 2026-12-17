@@ -117,7 +117,10 @@ local function cleared(payload)
 	local n = 2 + #(payload.Items or {})
 	card(n, C.Kills.Label, IconPick.Image(C.Kills.Icon), string.format(C.Kills.Value, payload.Kills))
 	card(n + 1, C.Time.Label, IconPick.Image(C.Time.Icon), string.format(C.Time.Value, payload.Seconds // 60, payload.Seconds % 60))
-	task.delay(Config.BannerMotion.In + Config.BannerMotion.Hold, function()
+	-- after the banner has fully faded (In + Hold + Out): opening at In + Hold drew the fading title over the window
+	-- for ~1 s (release playtest run 828, stop 11)
+	local M = Config.BannerMotion
+	task.delay(M.In + M.Hold + M.Out, function()
 		ClientState.OpenMenu(R.Menu)
 	end)
 	closeToken += 1

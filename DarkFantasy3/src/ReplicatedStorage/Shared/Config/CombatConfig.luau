@@ -150,5 +150,8 @@ return {
 		Attack = { Keyboard = Enum.KeyCode.MouseLeftButton, Gamepad = Enum.KeyCode.ButtonR2 },
 		Ability = { Keyboard = Enum.KeyCode.MouseRightButton, Gamepad = Enum.KeyCode.ButtonL2 },
 		AbilityKey = Enum.KeyCode.Q, -- a second keyboard key for the ability (laptops without a right click)
+		-- the touch STRIKE / SKILL buttons hide while a ClientState menu window is open (a swing is refused then anyway,
+		-- and on a phone they sat beside the Gear / shop windows: release playtest run 828, stop 16)
+		HideTouchInMenus = true,
 	},
 }

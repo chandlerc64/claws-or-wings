@@ -1509,6 +1509,13 @@ Worth a look: a returning player probably shouldn't get it.
   - A light-albedo metal in Roblox reflects the sky tint.
   - Tiling scans need about 6-9 repeats per stud on the blocky body.
 
+## Session 22h (2026-12-17): armour pass 3 accepted (Rook, run 845)
+
+- I reviewed Forge's `forge/armor-pass3` @ 27ad149, and all three classes pass. The numbers and the upload list are in `docs/ARMOR_REVIEW_PASS3.md`.
+- **Gotcha (measurement):** always mask texture statistics to UV-covered texels (rasterise the UV triangles). Counting the empty atlas space inflated the run-840 spreads and produced a wrong "cloth ≥ 40" target. Voidcrystal's accepted cloth spreads only 5-7.
+- **Pass 4 TODO (shape):**
+  - Ironbound needs a native bascinet; the helm is still a rounded cube.
+  - Wizard/Rogue mantles are still a wide slab: lower `z_shoulder` and pull the sleeve caps in.
 ## Session 22j (2026-12-17): release playtest, publish captures, mouse-free audit (Atlas, run 828, place v87)
 
 Played `docs/PLAYTEST.md` in a Studio solo playtest with real input (keys + viewport clicks). Shots are in
@@ -1587,7 +1594,7 @@ use device coordinates directly. Effects shorter than the ~1.8 s capture gap: re
     Head_2, plus the new parts.json offsets.
   - Update `roblox_ids.json` and `outfit_data.luau`, then rebuild `ServerStorage.ClassOutfits`.
 
-## Session 22k (2026-12-17): armour pass 3 live in the place (Atlas, run 865), place v88
+## Session 22l (2026-12-17): armour pass 3 live in the place (Atlas, run 865), place v88
 - The TODO above is done. I merged `forge/armor-pass3` (27ad149) into relay/865 in daceb2e. In the NOTES conflict I
   kept both 22j and 22g.
 - **Uploads:** I uploaded all 51 GLBs (17 for each of Ironbound, Wizard and Rogue) as Chandler with
@@ -1609,3 +1616,36 @@ use device coordinates directly. Effects shorter than the ~1.8 s capture gap: re
   - Pushed to Studio; the Studio hashes match the branch (Studio needed CRLF→LF).
   - Ironbound in first person: lower arms and hands drawn (0), everything else hidden (1). The view is clear (shot 04).
   - Back to third person: 0 pieces hidden. Other players are unaffected, because the hide is client-only.
+## Session 22k (2026-12-17): Settings window + UI minors (Rook, run 868, branch relay/868-df3-ui-piece off 371be36)
+
+**What changed**
+- **Settings window** (`SettingsConfig` + `SettingsService` + `Controllers/SettingsMenu`, built on `PackViews/UpgradesView`
+  like the kit Settings system, registered with `ClientState.RegisterMenu("Settings")`). Rows: Camera FIRST/THIRD
+  (`CameraController.SetView`; V also saves it), Music volume and Sounds volume (OFF/25/50/75/100%), and Tutorial SKIP.
+  Row kinds are Choice / Steps / Toggle / SkipTutorial. Choices are saved with `ClientState.SetSetting` and the "SaveSettings" bridge. The server
+  only accepts listed values (forged `MusicVolume=0.33` / `CameraView="Top"` / unknown keys are ignored) and fills in defaults on load.
+  Saved values are applied on join (camera, music `SoundGroup`, the `Sfx.Master` fader through `Sfx.SetVolume`, and classic UI Sounds).
+- The `TopbarConfig` Settings icon is back.
+- `CombatConfig.Input.HideTouchInMenus`: STRIKE/SKILL hide while any menu is open (`CombatController` listens to the Menu event).
+- `UiPackConfig.Windows.CompactBottom = 0.1`: on short screens (under CompactHeight) `Window:Fit/Center` keep the bottom 10%
+  free, so windows clear the vitals and potions on a phone.
+- `DungeonController`: Results opens after the banner's In + Hold + Out (2.85 s), so the CRYPT CLEARED text no longer overlaps it.
+
+**Checked** (scratch Baseplate, PlaceId 0): on PC, real clicks opened Settings from the topbar in first person (Left Alt) and pressed
+every row. The server profile then read `{CameraView="Third", MusicVolume=0.25, SoundVolume=0.5}`. After a rejoin with a seeded
+mock save, the client came up in third person with music at 0.0875 and sfx at 0.5. On an iPhone 13 landscape (Device Simulator),
+Class, Settings and Gear windows end at y ~315, above the potions (~320) and vitals (~355). Touch buttons hide with a window open and come back when it closes.
+`node tools/check.js` passes. Shots: `docs/shots/ui_run868/`. The banner timing was checked from the code only, not in a live crypt run.
+
+**TODO**
+- Upload icons for `IconPicksConfig.SettingsCamera / SettingsMusic / SettingsSound` (Id 0 = the kit fallback for now).
+  Music and Sounds both show the grey note until then.
+- The description text sizes differ (TextScaled: "Music volume" renders big). Optional fix: make the description lengths similar.
+- Harvest: the kit Settings could take the Choice/Steps row kinds, and the kit Window could take CompactBottom.
+
+**Gotchas**
+- A node/sed regex on a CRLF file fails silently (`.` won't match `\r`). Use Edit, or normalise line endings first.
+- `Roblox_Studio user_mouse_input` y is in GUI space: subtract the 58 px top-bar inset from the screenshot y.
+- If the kit ports are busy, run serve/sync with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set to spare ports. Inside Studio use `localhost`, not `127.0.0.1`.
+- To read `DataService` state in a playtest, create a runtime Script in ServerScriptService (it shares the game's require cache;
+  execute_luau doesn't).
