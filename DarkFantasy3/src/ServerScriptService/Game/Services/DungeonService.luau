@@ -660,6 +660,7 @@ function Run:join(player: Player)
 	self.members[player] = os.clock()
 	runOf[player] = self
 	player:SetAttribute("DungeonRun", self.id)
+	player:SetAttribute("DungeonKit", self.kitName) -- LightingController grades the dungeon by kit
 	local padId = self:padId(count + 1)
 	local pad = self.pads:FindFirstChild("Arrival_" .. (count + 1))
 	if pad then
@@ -682,6 +683,7 @@ function Run:leave(player: Player, why: string?)
 	end
 	if player.Parent then
 		player:SetAttribute("DungeonRun", nil)
+		player:SetAttribute("DungeonKit", nil)
 		if not self.cleared then
 			event:Fire(player, { Kind = "Left", Why = why })
 		end

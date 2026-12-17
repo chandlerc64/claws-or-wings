@@ -52,4 +52,35 @@ return {
 		CelestialBodiesShown = false, -- the moon is baked into the faces; no sun disc
 		StarCount = 0,
 	},
+	-- Dungeon grades (client-side, LightingController). While the local player is in a run (player attribute
+	-- DungeonKit, set by DungeonService), the keys below are tweened in over the village values above; everything
+	-- not listed keeps the village value, and leaving the run (clear, climb out, death, quit) tweens back.
+	-- Why: the village grade (plum haze, rose ColorShift, violet tint) was server-wide and turned the dungeons
+	-- magenta-pink. Underground the brief is cold stone with violet-black shadows and only the ember practicals warm
+	-- (ART_DIRECTION 7b, PUBLISH.md thumbnail briefs). So: blue-grey ambient and haze, a near-neutral cool tint,
+	-- a touch less saturation (which mutes the pink without greying the torch light), and a darker, violet Decay
+	-- for the recesses. PointLights are not graded by Lighting, so braziers and candles keep their warmth.
+	DungeonTween = 1.2, -- seconds
+	Dungeons = {
+		SunkenCrypt = { -- "cold stone, deep violet-grey shadows, a few ember practicals"
+			Lighting = {
+				Ambient = { 30, 32, 42 },
+				OutdoorAmbient = { 44, 46, 62 },
+				ColorShift_Top = { 96, 104, 128 },
+				ExposureCompensation = 0.15,
+			},
+			Atmosphere = { Color = { 44, 48, 60 }, Decay = { 34, 28, 54 }, Density = 0.32, Haze = 0.8, Glare = 0 },
+			ColorCorrection = { TintColor = { 230, 236, 255 }, Saturation = -0.06, Contrast = 0.08 },
+		},
+		DrownedOssuary = { -- "wet blue-grey stone, violet-black recesses"
+			Lighting = {
+				Ambient = { 26, 34, 46 },
+				OutdoorAmbient = { 38, 50, 66 },
+				ColorShift_Top = { 84, 108, 132 },
+				ExposureCompensation = 0.1,
+			},
+			Atmosphere = { Color = { 36, 50, 62 }, Decay = { 30, 26, 50 }, Density = 0.36, Haze = 1.0, Glare = 0 },
+			ColorCorrection = { TintColor = { 224, 238, 255 }, Saturation = -0.04, Contrast = 0.1 },
+		},
+	},
 }
