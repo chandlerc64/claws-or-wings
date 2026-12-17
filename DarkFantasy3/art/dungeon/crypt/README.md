@@ -1,7 +1,7 @@
 # The Sunken Crypt
 Ravencrest underground, Dark Fantasy 3, place 81079930569057
 
-[Before and after](renders/Comparison.jpg) / [Kit comparison](renders/KitComparison.jpg) / [Moonwell](renders/breach.png) / [Kit sheet](renders/Kit.jpg) / [Long gallery](renders/corridor.png) / [The intercessor](renders/shrine.png) / [Sanctum](renders/chamber.png)
+[Pass 2 vs pass 3](renders/Comparison.jpg) / [Kit comparison](renders/KitComparison.jpg) / [Kit sheet](renders/Kit.jpg) / [The intercessor](renders/shrine.png) / [Saint close-up](renders/saint.png) / [Sanctum](renders/chamber.png) / [Long gallery](renders/corridor.png) / [Moonwell](renders/breach.png)
 
 Start at the high end of the flight. The first breach admits cold light. The warm side chapel is a short detour at the junction. A second shaft marks the last gallery before the tall room. The suspended iron ring and raised tomb identify the far end of the fight space.
 
@@ -34,7 +34,7 @@ For the generator, cache the 24 part sets and instance the child transforms in r
 
 ## Materials and lighting
 
-Use the four 2048-square maps in maps/ on the Ravencrest material. Color is sRGB. Normal is OpenGL tangent space. Roughness and Metalness are linear. The atlas combines scanned diffuse and cavity AO, mineral tints, dark deposits, damp areas and streaks. AO is baked into Color at material scale. Contact shadows between separate pieces come from Cycles in these images and need runtime lighting. Flame, Taper and Smoke use 1024-square transparent textures named after the material. Use the alpha channel as transparency, enable double-sided rendering, and keep cards out of collision. Coal is the ember material. The Blender emission and smoke shaders need matching effects when integrating into Studio. Use the light positions in kit.json as anchors, with brightness retuned for Studio. Do not copy Cycles watts directly. The moon shafts, world lighting and mist live in the Blender scene.
+Use the four 2048-square maps in maps/ on the Ravencrest material. Color is sRGB. Normal is OpenGL tangent space. Roughness and Metalness are linear. The atlas combines scanned diffuse and cavity AO, mineral tints, dark deposits, damp areas and streaks. AO is baked into Color at material scale. Contact shadows between separate pieces come from Cycles in these images and need runtime lighting. Flame, Taper, Smoke and Grime use 1024-square transparent textures named after the material (Grime is not emissive: dark streak cards on the walls). Use the alpha channel as transparency, enable double-sided rendering, and keep cards out of collision. Coal is the ember material (atlas code 19; atlas cell 11 is now the Saint limestone). The Blender emission and smoke shaders need matching effects when integrating into Studio. Use the light positions in kit.json as anchors, with brightness retuned for Studio. Do not copy Cycles watts directly. The moon shafts, world lighting and mist live in the Blender scene.
 
 CC0 scan sources from Poly Haven: [Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates), [Stone Floor](https://polyhaven.com/a/stone_floor) and [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry). Geometry is generated locally. See [Gothic field studies](../../../docs/references/gothic/README.md) and [density samples](../../../docs/references/gothic/DENSITY.md).
 
@@ -74,3 +74,29 @@ The four camera pairs use the same transforms in each pass. The first three orig
 | Value separation | Chamber ring candles warm the underside of the high vault. The floor remains cooler. proofs.py reports the share of pixels below 96/255 luma and checks for zero black pixels. |
 
 FBX validation covers geometry, UV presence and budgets. Lighting, card blending and character collisions still need a Studio pass. The art bible was unavailable in the local checkout, so these are checks against the eight review notes.
+
+## Pass 3 review
+
+Taken over from Codex (usage limit) on `forge/crypt-pass3`. Plates: [pass 2 vs pass 3](renders/Comparison.jpg), same cameras both sides (the Saint close-up camera is new, so its pass-2 plate was rendered from the pass-2 code with that camera). Pass-2 renders are kept in pass2/.
+
+| Fix | What changed | Where |
+|---|---|---|
+| Saint | Rebuilt in [saint.py](saint.py) as smooth quad grids: a robe whose folds hang from the waist and pool over the plinth, a cord belt, a scalloped mantle with a closed underside, bell sleeves, praying hands, a deep pointed cowl with a turned rim and a face set back in it. Noise chips bite the hem, cuffs, mantle edge and hood rim. Halo removed. Weathered limestone in atlas cell 11: each vertex carries a cavity value (fold valleys, recesses, under the mantle, the cowl interior, rain-like runs) written into V, so the grime and AO follow the carving. 20,912 tris in 3 FBX. | shrine, saint |
+| Puddles | Basins replaced by two larger pools per floor tile. Stones inside the pool sink under a 0.02 water sheet, the ring around them tips its near edge under, so the outline follows the joints. Cell 9 is mapped radially per pool: glossy water film at the centre, a damp darkened margin that fades out. The Sanctum pools sit in front of the south-west cresset and under the moon shaft. | chamber, corridor, shrine, tiles 01-03, 28 |
+| Moss | Bright green removed. Dark desaturated teal-green only in the scan's cavities, weighted to the lower courses; cell 3 is now damp stone with moss in its pits; wall tufts moved to the lowest courses. | kit sheet |
+| Chamber colour | Practicals less red, censer ring 1180 -> 430 W and centre 5900 -> 1300 W, banners umber not mauve. The vault reads cold blue-grey; warm light only at the censer, cressets and dais. | chamber |
+| Density | Grime-streak cards under string courses, course joints and niche sills; extra rubble, bones and a skull tucked at every wall base; bones on the loculus sill; three more root clusters per vault, four round the breach, four in the high vault; two corner webs in the high vault. The central lane stays clear. | corridor, breach, chamber |
+
+Section 8 numbers ([check_frame.py](check_frame.py), copied from art/town):
+
+| Shot | Shadow | Black | Violet | Warm | Cool shadows |
+|---|---|---|---|---|---|
+| shrine | 91.8% | 0.12% | 0.07% | 1.42% | yes |
+| saint | 91.2% | 0.57% | 0% | 0.17% | yes |
+| chamber | 68.9% (pass 2: 54.3%) | 0% | 0.03% | 0.69% | yes (pass 2: no) |
+| corridor | 87.3% | 0.33% | 0% | 0.46% | yes |
+| breach | 89.5% | 0.11% | 0% | 0.14% | yes |
+
+Rebuild as above (bake.py and weather.py are deterministic; run them before build_crypt.py). `-- preview only=shrine,saint` renders chosen views quickly; `-- saintdbg` renders a four-view Saint turnaround to proof/. SunkenCrypt.blend is saved uncompressed, scrubbed of local paths, then zstd-compressed.
+
+Still open: Studio import of the new Saint, Grime and water (Atlas's route), and a faint seam at the hood peak in the close-up.

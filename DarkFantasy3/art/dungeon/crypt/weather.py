@@ -9,17 +9,23 @@ def save(a,p):
     Image.fromarray(np.uint8(np.clip(a*255,0,255))).save('maps/'+p+'.png')
 y,x=np.mgrid[0:512,0:512]/511
 def clip(a):return np.clip(a,0,1)
-distance=np.hypot((x-.48)*.92,(y-.54)*1.32)+.19*(noise(6,8,512)-.5)+.07*(noise(35,27,512)-.5)+.035*(noise(146,132,512)-.5)
-water=clip((.327-distance)*31)
-edge=clip((.5-distance)*5.8)
+# Pass 3: cell 9 is mapped radially around each puddle (build_crypt.floor). The core (d<.31) is the water film
+# that the water plane and submerged stones sample; the damp margin darkens and glosses the stone and fades out by .47.
+distance=np.hypot(x-.5,y-.5)+.05*(noise(6,8,512)-.5)+.03*(noise(35,27,512)-.5)+.012*(noise(140,130,512)-.5)
+core=clip((.31-distance)*26)
+damp=clip((.47-distance)*6.2)**1.3
 for kind in ('Color','Normal','Roughness','Metalness'):
     a=np.array(Image.open('maps/'+kind+'.png'))/255.
     floor=a[:512,512:1024].copy()
-    w=water[:,:,None]
+    c=core[:,:,None];d=damp[:,:,None]
     if kind=='Color':
-        wet=floor*(1-.29*edge[:,:,None])*(1-w*.29)+w*[.04,.067,.08]
-    if kind=='Normal':wet=floor*(1-w*.96)+[.5,.5,1]*np.ones_like(floor)*w*.96
-    if kind=='Roughness':wet=(floor*(1-edge*.49))*(1-water)+water*(.058+.055*noise(12,8,512))
+        stone=floor*(1-.42*d)
+        wet=stone*(1-.3*c)+c*[.004,.008,.012]
+    if kind=='Normal':
+        wet=floor*(1-(.5*d+.5*c))+np.array([.5,.5,1])*(.5*d+.5*c)
+        ripple=np.stack([noise(46,40,512)-.5,noise(38,52,512)-.5,np.zeros((512,512))],2)*.07
+        wet=wet+ripple*c
+    if kind=='Roughness':wet=(floor*(1-.6*damp)+.14*damp)*(1-core)+core*(.05+.05*noise(12,8,512))
     if kind=='Metalness':wet=floor
     a[1024:1536,512:1024]=wet
     save(a,kind)
@@ -40,3 +46,13 @@ for candle in [False,True]:
 f=noise(8,14,1024)*.6+noise(25,49,1024)*.3+noise(72,140,1024)*.1
 alpha=clip(.49-np.abs(x-.5-.12*np.sin(h*10))-.12)*np.sin(h*np.pi)*f*.58
 save(np.stack([f*.54,f*.55,f*.59,alpha],2),'Smoke')
+# Grime: dark mineral streaks that run down from joints, sills and string courses (alpha card, no emission).
+cols=np.zeros((1024,1024));rr=np.random.default_rng(31)
+for i in range(9):
+    c=rr.uniform(.08,.92);w=rr.uniform(.012,.05);L=rr.uniform(.35,1.0);s0=rr.uniform(.35,.9)
+    wob=c+.012*np.sin(y*rr.uniform(8,20)+i)
+    cols=np.maximum(cols,s0*np.exp(-((x-wob)/w)**2)*clip((L-y)/L*1.3)**1.4)
+band=clip((.06-y)*30)*.55
+f=noise(30,60,1024)*.6+noise(90,200,1024)*.4
+alpha=clip((cols+band)*(.55+.7*f))*clip(x*25)*clip((1-x)*25)
+save(np.stack([.05+.03*f,.056+.03*f,.05+.025*f,alpha*.85],2),'Grime')

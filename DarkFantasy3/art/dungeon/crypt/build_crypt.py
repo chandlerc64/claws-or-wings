@@ -1,9 +1,9 @@
 """The Sunken Crypt. Run from this directory in Blender 5.3."""
 import bpy,bmesh,sys,os,random,json
 from mathutils import Matrix,Vector
-from math import sin,cos,pi,tau,sqrt,atan2
+from math import sin,cos,pi,tau,sqrt,atan2,hypot
 from pathlib import Path
-os.chdir(Path(__file__).resolve().parent)
+os.chdir(Path(__file__).resolve().parent);sys.path.insert(0,os.getcwd())
 from random import uniform as U,choice as pick
 random.seed(709)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -38,16 +38,24 @@ effects={16:sprite('Flame',1.88),17:sprite('Taper',3.35),18:sprite('Smoke',.16)}
 ember,b=material('Coal')
 b.inputs['Emission Color'].default_value=(1,.11,.012,1)
 b.inputs['Emission Strength'].default_value=3.7
-effects[11]=ember
+effects[19]=ember
+def decal(label):
+    mat,b=material(label);nt=mat.node_tree
+    tex=nt.nodes.new('ShaderNodeTexImage')
+    tex.image=bpy.data.images.load(str(Path('maps',label+'.png').absolute()))
+    nt.links.new(tex.outputs['Alpha'],b.inputs['Alpha']);nt.links.new(tex.outputs[0],b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value=.86
+    return mat
+effects[20]=decal('Grime')
 scale,b=material('Surveyor');b.inputs[0].default_value=(.84,.43,.12,1)
 parts={};assemblies={};lights={};I=Matrix.Identity(4)
 def T(x=0,y=0,z=0,a=0):
     return Matrix.Translation((x,y,z))@Matrix.Rotation(a,4,'Z')
 def begin(name):
-    global V,F,K,M,origin
-    V=[];F=[];K=[];M=I;origin=name;parts[name]=[];lights[name]=[]
+    global V,F,K,M,origin,VC,wetCenters
+    V=[];F=[];K=[];VC=[];M=I;origin=name;parts[name]=[];lights[name]=[];wetCenters=[]
 def flush():
-    global V,F,K
+    global V,F,K,VC
     if not V:return
     mesh=bpy.data.meshes.new(origin+str(len(parts[origin])))
     mesh.from_pydata(V,[],F);mesh.update()
@@ -69,11 +77,17 @@ def flush():
         x,y=map(min,zip(*coords));w,h=map(max,zip(*coords))
         a=min(.96/max(w-x,.01),.32);b=min(.96/max(h-y,.01),.46)
         ox=U(.02,.98-a*(w-x));oy=U(.02,.98-b*(h-y))
-        if k==9 and p.normal.z>.86:
-            # Keep the entire wetting profile continuous across the shallow bowl.
-            cx,cy=wetCenters[min(range(len(wetCenters)),key=lambda i: (p.center.x-wetCenters[i][0])**2+(p.center.y-wetCenters[i][1])**2)]
+        if k==9 and p.normal.z>.86 and wetCenters:
+            # Pass 3: one continuous radial map per puddle. Cell 9 holds the water film at its centre and a damp margin that fades out.
+            cx,cy,L=min(wetCenters,key=lambda c:hypot(p.center.x-c[0],p.center.y-c[1])/c[2])
             for j,(s,t) in zip(p.loop_indices,coords):
-                uv.data[j].uv=((1.5+(s-cx)/3.34)/4,(1.5+(t-cy)/3.34)/4)
+                uv.data[j].uv=((1+min(.98,max(.02,.5+(s-cx)/L)))/4,(1+min(.98,max(.02,.5+(t-cy)/L)))/4)
+            continue
+        if k==11:
+            # Saint limestone: U is a skewed planar projection, V is the per-vertex cavity (clean stone -> grime-filled recess).
+            for j,vi in zip(p.loop_indices,p.vertices):
+                x,y,z=V[vi];c=VC[vi] if VC[vi] is not None else .4
+                uv.data[j].uv=((3+.03+.94*min(1,max(0,.5+((x-8)+.55*(y-12)+.02*z)/6.2)))/4,(1+.03+.94*c)/4)
             continue
         if origin in ('Wall','Loculus','Ossuary') and p.normal.y>.95 and k in (0,15):
             oy=.02;b=.96/max(.01,h-y)
@@ -86,10 +100,10 @@ def flush():
     mesh.calc_loop_triangles()
     assert len(mesh.loop_triangles)<10000
     parts[origin].append(mesh)
-    V=[];F=[];K=[]
-def add(v,f,k):
+    V=[];F=[];K=[];VC=[]
+def add(v,f,k,cav=None):
     if len(F)+len(f)>2380: flush()
-    n=len(V);V.extend([tuple(M@Vector(q)) for q in v])
+    n=len(V);V.extend([tuple(M@Vector(q)) for q in v]);VC.extend(cav if cav is not None else [None]*len(v))
     F.extend([tuple(n+j for j in face) for face in f]);K.extend([k]*len(f))
 def rings(rows,k,closed=False):
     n=len(rows[0]);z=len(rows)
@@ -192,27 +206,44 @@ def pier(x,y,h,r):
     for z in [.22,.68,h-1,h-.51]:
         lathe(x,y,z,[(0,r*1.19),(.12,r*1.315),(.21,r*1.28)],0,20)
 wetCenters=[]
-def basin(x,y):
-    wetCenters.append((x,y))
-    # Ring radii taper into a 0.048 stud depression on a single continuous stone.
-    rows=[]
-    for r,z in [(1.57,-.41),(1.57,-.073),(1.51,-.008),(1.26,-.011),(.94,-.041),(.6,-.052)]:
-        rows.append([(x+r*u,y+r*v,z) for u,v in [(-.95,-1),(.95,-1),(1,-.95),(1,.95),(.95,1),(-.95,1),(-1,.95),(-1,-.95)]])
-    rings(rows,9)
+# Pass 3 puddles (tile coordinates, radius). Stones inside ~0.62 R sink below the water line, the ring of stones
+# around them tips its near edge under, so the water outline runs along the joints. The Broken tiles place one
+# pool in front of the south-west cresset and one under the moon shaft in the Sanctum proof.
+PUDDLES={'Flagstone':[(4.8,11.0,2.9),(11.6,4.6,2.0)],'Broken':[(2.6,8.0,2.7),(7.6,2.8,2.3)],'Drain':[(11.4,11.6,2.6),(4.4,4.4,1.8)]}
 def floor(name):
+    global M
     begin(name)
     box(8,8,-.63,16,16,.76,4)
+    pools=PUDDLES[name]
+    for cx,cy,R in pools:wetCenters.append((cx,cy,4.04*R))
+    def stone(x,y,w,d,k,bev,top):
+        q,cx,cy,R=min((hypot(x-cx,y-cy)/R,cx,cy,R) for cx,cy,R in pools)
+        damp=any(all(hypot(x+sx*w/2-px,y+sy*d/2-py)<1.84*pr for sx in (-1,1) for sy in (-1,1)) for px,py,pr in pools)
+        kk=9 if damp else k
+        if q<.62:
+            box(x,y,-.22+top-.07-U(0,.025),w,d,.44,kk,bev)
+        elif q<1.05:
+            ang=atan2(cy-y,cx-x);axis=Vector((-sin(ang),cos(ang),0))
+            M=Matrix.Translation((x,y,0))@Matrix.Rotation(U(.02,.032),4,axis)@Matrix.Translation((-x,-y,-.012))
+            box(x,y,-.22+top,w,d,.44,kk,bev);M=I
+        else:box(x,y,-.22+top,w,d,.44,kk,bev)
     for j in range(5):
         for i in range(5):
             x=1.6+3.2*i;y=1.6+3.2*j
-            if (i,j) in [(1,1),(3,3),(2,0),(1,4),(4,1)]:basin(x,y)
-            elif i==j==2 and name=='Drain':
+            if i==j==2 and name=='Drain':
                 box(x,y,-.22,3.19,3.19,.14,14)
                 for l in range(-4,5):box(x+l*.34,y,-.10,.16,3.16,.18,5,.027)
                 for l in [-1,1]:box(x,y+l*1.26,-.115,3.15,.18,.21,5)
             elif name=='Broken' and (i+j)%3==0:
-                for s in [-1,1]:box(x+s*.8,y,-.22+U(-.07,0),1.54,3.13,.42,15,.085)
-            else:box(x,y,-.22+U(-.026,0),3.16,3.16,.44,pick([1,1,1,15]),U(.04,.095))
+                for sd in [-1,1]:stone(x+sd*.8,y,1.54,3.13,15,.085,U(-.07,0))
+            else:stone(x,y,3.16,3.16,pick([1,1,1,15]),U(.04,.095),U(-.026,0))
+    # Water surface: one irregular sheet per pool. Where stones stand proud it is hidden; it shows over the sunk stones and in the joints.
+    for cx,cy,R in pools:
+        pts=[]
+        for i in range(32):
+            a=i*tau/32;r=R*(1.02+.14*sin(3*a+cx)+.07*sin(7*a+cy))
+            pts.append((min(15.97,max(.03,cx+r*cos(a))),min(15.97,max(.03,cy+r*sin(a))),-.02))
+        add(pts,[tuple(range(32))],9)
     flush()
 def wall(name):
     global M
@@ -279,13 +310,29 @@ def wall(name):
                 box(x,1.24,6,.39,.38,9,15,.05)
                 box(x,1.3,8,2.5,.42,.45,13,.06)
     if not door:
-        for j in range(12):
-            X=U(2.4,13.5);Z=pick([1.5,10.5,12,13.5])
+        for j in range(8):
+            X=U(2.4,13.5);Z=pick([.75,1.5,1.5,3.0])
             for l in range(4):
                 r=U(.057,.19)
                 lathe(X+l*.216,1.097,Z-r*.51,[(0,r*.77),(r,r*1.4),(r*1.74,r*.56)],3,6,.72)
                 if l%2==1:rod((X+l*.216,1.113,Z),(X+l*.216-.06,1.115,Z-U(.29,1.07)),r*.48,3,5,.009)
         for x in [5.7,9.35]:scatter(x,1.62,19)
+        scatter(U(7.2,8.6),1.6,12)
+        # Pass 3 grime: streaks hang from the string course and from a few course joints (alpha cards, facing the room).
+        for x in [U(2.6,4.2),U(5.2,7),U(8.8,10.6),U(11.6,13.4)]:
+            h=U(2.6,5.4);card(x,1.16,14.6-h,U(1.3,2.4),h,20,pi)
+        for i in range(5):
+            h=U(1.2,2.8);zt=pick([4.5,6,7.5,10.5,12,13.5]);card(U(2.8,13.2),1.16,zt-h,U(.9,1.8),h,20,pi)
+        # One skull and loose bones tucked against the base, outside the lane.
+        X=pick([U(2.3,3.4),U(12.6,13.7)])
+        M=T(X,1.72,0,pi+U(-.8,.8))@Matrix.Scale(.78,4);skull(0,0,0);M=I
+        for i in range(2):
+            X2=X+U(-1,1);rod((X2,1.6+U(0,.4),.08),(X2+U(-.9,.9),1.5+U(0,.6),.08),.06,7,6)
+        if niche:
+            for x in [U(3.8,5),U(8.4,9.6),U(11,12.2)]:card(x,1.16,.12,U(1.2,1.8),1.28,20,pi)
+            if name=='Loculus':
+                M=T(4.9,.78,1.715,pi+.5)@Matrix.Scale(.72,4);skull(0,0,0);M=I
+                for i in range(3):rod((5.5+i*.3,.5,1.78),(6.4+i*.35,.95,1.78),.05,7,6)
     for x in ([1,15] if door else [3,12.7]):
         scatter(x,1.54,17)
         if x<5 and name=='Loculus':
@@ -293,6 +340,7 @@ def wall(name):
             candles(x,1.26,1.12,3)
     flush()
 def vault(name,size,rise,base,broken=False):
+    global M
     begin(name)
     c=size/2
     # A quadripartite vault with curved webs and diagonal ribs
@@ -313,6 +361,15 @@ def vault(name,size,rise,base,broken=False):
             rod(point(j,i),point(j,i+1),size*.018,15)
     if size==16:
         roots(1.3,7,23.99);roots(14.54,9.6,23.82)
+        for X,Y in [(4.6,11.8),(11.2,3.6),(9.4,13.6)]:
+            if broken and hypot(X-8,Y-8)<4.2:continue
+            xn=X/c-1;yn=Y/c-1;roots(X,Y,base+rise*sqrt(max(0,1-min(xn*xn,yn*yn)))+.25)
+    if size==48:
+        for X,Y in [(13,24),(34,27),(24,37),(10,36)]:
+            xn=X/c-1;yn=Y/c-1;roots(X,Y,base+rise*sqrt(max(0,1-min(xn*xn,yn*yn)))+.3)
+        for m in [Matrix.Translation((0,48,0))@Matrix.Rotation(-pi/2,4,'Z'),Matrix.Translation((48,48,0))@Matrix.Rotation(pi,4,'Z')]:
+            M=m;web(1.5,1.7,26.6)
+        M=I
         for X,Y in [(1.78,1.43),(1.78,14.56)]:
             web(X,Y,16.3)
             for j in range(5):
@@ -326,6 +383,7 @@ def vault(name,size,rise,base,broken=False):
             X=8+3.61*cos(a);Y=8+3.61*sin(a);r=U(.54,1.01)
             lathe(X,Y,22.62+U(-.55,.35),[(0,.37*r),(.43,r),(.99,.93*r),(1.63,.66*r)],pick([15,4,0]),6)
         roots(4.1,8,base+rise);roots(11.95,8,base+rise)
+        for a in (.7,2.3,3.9,5.3):roots(8+4.3*cos(a),8+4.3*sin(a),base+rise-.4)
         for x in [1.2,14.8]:
             for y in [5.7,8.2,10.6]:scatter(x,y,23)
             for j in range(20):
@@ -395,54 +453,9 @@ def assets():
     flush()
     begin('Saint')
     for j,r in enumerate([3,2.73,2.41,2.1]):lathe(8,12,j*.53,[(0,r),(.42,r),(.53,r-.12)],15,12)
-    # Flowing folds tighten at the waist and broaden where the cloth rests.
-    cloak=[]
-    for j in range(29):
-        t=j/28;row=[]
-        for i in range(68):
-            a=i*tau/68
-            fold=sin(11*a+1.6*t+.57*sin(4*a+5*t))+.39*sin(18*a-2*t)
-            r=1.1+.76*(1-t)**2+.34*t**6+.145*fold*(1-.38*t)
-            row.append((8+r*cos(a),12+.83*r*sin(a),2.08+7.12*t+.133*sin(5*a)*sin(pi*t)))
-        cloak.append(row)
-    rings(cloak,0)
-    for s in [-1,1]:
-        rod((8+s*1.47,12,8.72),(8+s*1.84,11.36,6.51),.64,15,12,.87)
-        rod((8+s*1.84,11.36,6.51),(8+s*.32,10.55,7.3),.78,15,18,.41)
-        rod((8+s*.32,10.55,7.3),(8+s*.12,10.52,8.11),.26,13,8,.165)
-        rod((8+s*1.21,11.4,8.87),(8+s*.27,10.95,6.53),.21,13)
-    lathe(8,10.73,8.99,[(0,.35),(.57,.75),(1.37,.57),(1.83,.12)],14,20,.61)
-    # Heavy carved cowl, recessed face, scalloped stone mantle and folded sleeves
-    for side in [-1,1]:
-        hood=[(8+side*x,y,z) for x,y,z in [(1.54,11.54,8.37),(1.21,11.11,8.89),(.95,10.62,9.4),(.82,10.38,10.07),(.58,10.22,10.65),(.24,10.12,10.97),(0,10.08,11.14)]]
-        for a,c in zip(hood,hood[1:]):
-            rod(a,c,.16,0,8)
-            for j in range(6):
-                def fold(p):
-                    x,y,z=p
-                    return (x+side*.057*sin(j),y+.18+j*.22,z-.035*j)
-                rod(fold(a),fold(c),.211,15,7)
-    lathe(8,11.72,8.54,[(0,1.48),(.62,1.08),(1.35,.93),(2,.79),(2.48,.29)],15,28,.77,.035)
-    for s in [-1,1]:
-        for j in range(3):
-            a=(8+s*(.83+j*.115),10.82-j*.05,9.58-j*.12)
-            b=(8+s*(1.21+j*.14),10.83-j*.066,8.53-j*.15)
-            rod(a,b,.099,13,8,.141)
-            rod(b,(8+s*.48,10.64,6.33-j*.23),.132,15,9,.052)
-        for j in range(4):
-            p=(8+s*(1.72-j*.26),10.77-j*.102,6.54+j*.18)
-            for l in range(6):
-                t=(l+1)/6
-                q=(8+s*(1.72-j*.26-.59*t),10.77-j*.102+.31*t+.21*sin(t*pi),6.54+j*.18-2.07*t+.13*j*t)
-                rod(p,q,.184-.024*l,15,8,.16-.024*l);p=q
-        for j in range(4):
-            rod((8+s*(.08+.048*j),10.25,7.46),(8+s*(.05+.061*j),10.33,8.22-.052*j),.057,13,7)
-    for i in range(24):
-        a=i*tau/24;b=(i+1)*tau/24
-        def halo(a,r):return (8+r*cos(a),12.8,9.73+r*sin(a))
-        rod(halo(a,2.15),halo(b,2.15),.089,6)
-        rod(halo(a,2.15),halo(a,2.97 if i%3==0 else 2.51),.092,6,5,.01)
-    for x,y,z in [(4.6,11,0),(10,9.3,0),(8,10.35,2.11)]:
+    import importlib,saint;importlib.reload(saint)
+    saint.build(add,rod)
+    for x,y,z in [(4.6,11,0),(10.4,9.0,0),(7.0,8.55,0)]:
         candles(x,y,z,4)
     flush()
     begin('Cresset')
@@ -450,13 +463,13 @@ def assets():
     for i in range(12):
         a=i*tau/12
         rod((8+.63*cos(a),8+.63*sin(a),3),(8+1.28*cos(a),8+1.28*sin(a),4.53),.077,6)
-        lathe(8+.58*cos(a),8+.58*sin(a),3.96,[(0,.33),(.24,.22),(.28,.12)],pick([4,11]),6)
+        lathe(8+.58*cos(a),8+.58*sin(a),3.96,[(0,.33),(.24,.22),(.28,.12)],pick([4,19]),6)
     for j in range(4):
         a=j*2.4
         card(8+.31*cos(a),8+.31*sin(a),4.07,1.43,U(1.19,2.15),16,a)
     for j in range(18):
         x=8+U(-.85,.85);y=8+U(-.7,.7);z=U(4.45,6.56)
-        rod((x,y,z),(x+.019,y,z+U(.03,.11)),.018,11,4,.006)
+        rod((x,y,z),(x+.019,y,z+U(.03,.11)),.018,19,4,.006)
     card(8,8,5.12,2.54,4.21,18,.3)
     card(8,8,5.35,2.08,3.61,18,1.67)
     glow(8,8,5.44,985);flush()
@@ -507,7 +520,7 @@ def instance(name,m=I,lit=False,cut=False):
     for me in parts[name]:
         ob=bpy.data.objects.new(name,me);S.collection.objects.link(ob);ob.matrix_world=m
     if lit:
-        for xyz,w in lights[name]:light(m@Vector(xyz),w,(1,.42,.17),.56)
+        for xyz,w in lights[name]:light(m@Vector(xyz),w,(1,.52,.25),.56)
 def clear():
     for o in list(S.objects):bpy.data.objects.remove(o,do_unlink=True)
 def light(pos,power,col,radius=2,target=None,angle=.62):
@@ -518,6 +531,20 @@ def light(pos,power,col,radius=2,target=None,angle=.62):
         l.spot_size=angle;l.spot_blend=.72
         ob.rotation_euler=(Vector(target)-Vector(pos)).to_track_quat('-Z','Y').to_euler()
     return ob
+def save_clean(path):
+    # Public repo: packed-file records and prefs keep absolute local paths. Blank them, then zstd-compress.
+    bpy.ops.wm.save_as_mainfile(filepath=path,compress=False)
+    data=bytearray(open(path,'rb').read());home=os.path.expanduser('~')
+    for pre in {home,home.replace('\\','/')}:
+        b=pre.encode();i=data.find(b)
+        while i>=0:
+            j=i
+            while j<len(data) and data[j]!=0:j+=1
+            data[i:j]=b'\0'*(j-i);i=data.find(b,i+1)
+    try:
+        import zstandard;data=zstandard.ZstdCompressor(level=12).compress(bytes(data))
+    except ImportError:pass
+    open(path,'wb').write(data)
 def camera(pos,aim,lens=22,ortho=0):
     cam=bpy.data.cameras.new('Lens');cam.lens=lens;cam.clip_end=600
     if ortho:cam.type='ORTHO';cam.ortho_scale=ortho
@@ -571,9 +598,9 @@ def finery():
         x=8+5*cos(a);y=8+5*sin(a)
         rod((x,y,16.63),(x,y,18.29),.17,5,6,.05)
         candles(x,y,17.75,1)
-        if i%4==0:glow(x,y,19.3,1180)
+        if i%4==0:glow(x,y,19.3,430)
         if i%4==0:rod((x,y,17.5),(8,8,25),.072,5)
-    glow(8,8,21,5900)
+    glow(8,8,21,1300)
     chain(8,8,39,34)
     lathe(8,8,23.7,[(0,.2),(.62,.86),(1.6,.57),(2,.15)],6,12)
     flush()
@@ -604,9 +631,9 @@ def shot():
         light((8,y,17),2000,(.25,.45,1))
     for y in range(6,96,16):
         light((7,y,10),700,(.29,.42,.72),4)
-    light((25,40,12),2200,(.36,.62,1),1,(28,40,6),1.45)
+    light((25,40,12),620,(.36,.62,1),1,(28,40,6),1.45)
     light((29,39,8),550,(.32,.45,.67))
-    light((8,119,30),15000,(.32,.52,1),5)
+    light((8,119,30),16000,(.3,.47,1),5)
     light((10,135,19),38000,(.36,.65,1),1,(7,132,0),1.1)
     light((8,140,8),2700,(.32,.39,.63))
     mist=bpy.data.materials.new('Dust');mist.use_nodes=True
@@ -621,19 +648,24 @@ def shot():
     nv.inputs['Emission Strength'].default_value=.00028
     nv.inputs['Emission Color'].default_value=(.24,.32,.52,1)
     nt.links.new(nv.outputs[0],nt.nodes['Material Output'].inputs['Volume'])
-    views=[('corridor',(6,4,5.25),(9,26,7.8),19),('shrine',(11,37,5.25),(28,40,6.25),19),('chamber',(4.8,99,5.25),(10,130,14.9),17),('breach',(7.1,10,5.25),(8.1,24,9.74),11.5)]
+    views=[('corridor',(6,4,5.25),(9,26,7.8),19),('shrine',(11,37,5.25),(28,40,6.25),19),('chamber',(4.8,99,5.25),(10,130,14.9),17),('breach',(7.1,10,5.25),(8.1,24,9.74),11.5),('saint',(20.4,37.0,9.3),(28,40.2,8.3),25)]
     preview='preview' in sys.argv
     for key,p,q,f in views:
         if 'breachOnly' in sys.argv and key!='breach':continue
+        only=[a[5:] for a in sys.argv if a.startswith('only=')]
+        if only and key not in only[0].split(','):continue
         camera(p,q,f)
         if key=='corridor' and not preview:
-            bpy.ops.file.pack_all()
-            bpy.ops.wm.save_as_mainfile(filepath=str(Path('SunkenCrypt.blend').absolute()),compress=True)
+            bpy.ops.file.pack_all();save_clean(str(Path('SunkenCrypt.blend').absolute()))
         render(('proof/' if preview else 'renders/')+key,720 if preview else 1280,405 if preview else 720,5 if preview else 18)
 def matrix(m):
     return [round(m[0][3],4),round(m[1][3],4),round(m[2][3],4),round(atan2(m[1][0],m[0][0])*2/pi)%4]
 def export():
     manifest={'parts':{},'recipes':{},'sample':[(k,matrix(q)) for k,q in layout()]}
+    # Public repo: the FBX writer stores each image's absolute path. Point images at plain relative paths first.
+    # Public repo: the FBX writer stores each texture's absolute path. Write maps/<name> for both fields instead.
+    from io_scene_fbx import export_fbx_bin as fbxbin
+    fbxbin._gen_vid_path=lambda img,sd:('maps/'+Path(bpy.path.abspath(img.filepath)).name,)*2
     # Keep each file below the importer budget, even for multi-object assemblies.
     manifest['files']={}
     for k in list(parts)+list(assemblies):
@@ -700,7 +732,16 @@ def sheet():
         render('proof/'+k,456,352,24 if k in ['Cresset','Censer'] else 6)
     clear();S.render.film_transparent=False
     S.world.node_tree.nodes['Background'].inputs[0].default_value=(.034,.047,.09,1)
-if 'preview' in sys.argv:shot()
+def saintdbg():
+    # Turnaround of the Saint alone under a warm key and a cool rim, for review.
+    instance('Saint')
+    for nm,(px,py,pz) in [('front',(8,-1.5,7.8)),('three',(-1.5,2.5,7.8)),('side',(-3,12,7.8)),('back',(8,25,7.8))]:
+        for o in [o for o in S.objects if o.type in ('CAMERA','LIGHT')]:bpy.data.objects.remove(o,do_unlink=True)
+        camera((px,py,pz),(8,12,6.6),35)
+        light((3,4,11),4000,(1,.72,.5),3);light((14,18,12),3000,(.5,.65,1),3);light((8,6,3),900,(1,.55,.3),1)
+        render('proof/saint_'+nm,640,720,12)
+if 'saintdbg' in sys.argv:saintdbg()
+elif 'preview' in sys.argv:shot()
 elif 'sheet' in sys.argv:sheet()
 elif 'publish' in sys.argv:export();shot();clear();sheet()
 elif 'export' in sys.argv:export()

@@ -2,19 +2,19 @@
   "parts": {
     "Flagstone": {
       "triangles": [
-        1672
+        1572
       ],
       "lights": []
     },
     "Broken": {
       "triangles": [
-        2092
+        2052
       ],
       "lights": []
     },
     "Drain": {
       "triangles": [
-        2188
+        2088
       ],
       "lights": []
     },
@@ -22,8 +22,8 @@
       "triangles": [
         4976,
         5620,
-        5210,
-        2030
+        5212,
+        2660
       ],
       "lights": []
     },
@@ -33,8 +33,8 @@
         5512,
         5342,
         5560,
-        5442,
-        1718
+        5444,
+        2354
       ],
       "lights": []
     },
@@ -42,8 +42,8 @@
       "triangles": [
         5084,
         5512,
-        5248,
-        3084
+        5250,
+        4430
       ],
       "lights": [
         [
@@ -58,7 +58,7 @@
     },
     "Ruin": {
       "triangles": [
-        4480
+        4420
       ],
       "lights": []
     },
@@ -151,22 +151,24 @@
     "Vault": {
       "triangles": [
         5460,
-        1008
+        3912
       ],
       "lights": []
     },
     "Breach": {
       "triangles": [
-        5272,
-        5272,
-        5300,
-        2330
+        5436,
+        5440,
+        5508,
+        5290,
+        4044
       ],
       "lights": []
     },
     "HighVault": {
       "triangles": [
-        3572
+        5460,
+        3824
       ],
       "lights": []
     },
@@ -195,9 +197,13 @@
     },
     "Saint": {
       "triangles": [
-        5232,
-        5924,
-        456
+        272,
+        4576,
+        4400,
+        3712,
+        2720,
+        4896,
+        336
       ],
       "lights": [
         [
@@ -210,17 +216,17 @@
         ],
         [
           [
-            10.0,
-            9.300000190734863,
+            10.399999618530273,
+            9.0,
             1.1399999856948853
           ],
           256
         ],
         [
           [
-            8.0,
-            10.350000381469727,
-            3.25
+            7.0,
+            8.550000190734863,
+            1.1399999856948853
           ],
           256
         ]
@@ -267,7 +273,7 @@
             8.0,
             19.299999237060547
           ],
-          1180
+          430
         ],
         [
           [
@@ -307,7 +313,7 @@
             13.0,
             19.299999237060547
           ],
-          1180
+          430
         ],
         [
           [
@@ -347,7 +353,7 @@
             8.0,
             19.299999237060547
           ],
-          1180
+          430
         ],
         [
           [
@@ -387,7 +393,7 @@
             3.0,
             19.299999237060547
           ],
-          1180
+          430
         ],
         [
           [
@@ -419,7 +425,7 @@
             8.0,
             21.0
           ],
-          5900
+          1300
         ]
       ]
     },
@@ -1322,33 +1328,33 @@
   ],
   "files": {
     "Flagstone": {
-      "Flagstone.fbx": 1672
+      "Flagstone.fbx": 1572
     },
     "Broken": {
-      "Broken.fbx": 2092
+      "Broken.fbx": 2052
     },
     "Drain": {
-      "Drain.fbx": 2188
+      "Drain.fbx": 2088
     },
     "Wall": {
-      "Wall.fbx": 7006,
+      "Wall.fbx": 7636,
       "Wall_02.fbx": 5620,
-      "Wall_03.fbx": 5210
+      "Wall_03.fbx": 5212
     },
     "Ossuary": {
-      "Ossuary.fbx": 6802,
+      "Ossuary.fbx": 7438,
       "Ossuary_02.fbx": 5512,
       "Ossuary_03.fbx": 5342,
       "Ossuary_04.fbx": 5560,
-      "Ossuary_05.fbx": 5442
+      "Ossuary_05.fbx": 5444
     },
     "Loculus": {
-      "Loculus.fbx": 8168,
+      "Loculus.fbx": 9514,
       "Loculus_02.fbx": 5512,
-      "Loculus_03.fbx": 5248
+      "Loculus_03.fbx": 5250
     },
     "Ruin": {
-      "Ruin.fbx": 4480
+      "Ruin.fbx": 4420
     },
     "Lancet": {
       "Lancet.fbx": 5990,
@@ -1376,22 +1382,24 @@
       "Flight.fbx": 5464
     },
     "Vault": {
-      "Vault.fbx": 6468
+      "Vault.fbx": 9372
     },
     "Breach": {
-      "Breach.fbx": 7602,
-      "Breach_02.fbx": 5272,
-      "Breach_03.fbx": 5300
+      "Breach.fbx": 9480,
+      "Breach_02.fbx": 5440,
+      "Breach_03.fbx": 5508,
+      "Breach_04.fbx": 5290
     },
     "HighVault": {
-      "HighVault.fbx": 3572
+      "HighVault.fbx": 9284
     },
     "Dais": {
       "Dais.fbx": 2784
     },
     "Saint": {
-      "Saint.fbx": 5688,
-      "Saint_02.fbx": 5924
+      "Saint.fbx": 9584,
+      "Saint_02.fbx": 6432,
+      "Saint_03.fbx": 4896
     },
     "Cresset": {
       "Cresset.fbx": 1040
@@ -1406,112 +1414,111 @@
       "Crown.fbx": 2320
     },
     "Straight": {
-      "Straight.fbx": 9858,
-      "Straight_02.fbx": 8168,
-      "Straight_03.fbx": 5512,
+      "Straight.fbx": 9386,
+      "Straight_02.fbx": 8996,
+      "Straight_03.fbx": 9942,
       "Straight_04.fbx": 5342,
       "Straight_05.fbx": 5560,
-      "Straight_06.fbx": 5442,
+      "Straight_06.fbx": 5444,
       "Straight_07.fbx": 5084,
       "Straight_08.fbx": 5512,
-      "Straight_09.fbx": 5248
+      "Straight_09.fbx": 5250
     },
     "Turn": {
-      "Turn.fbx": 9858,
-      "Turn_02.fbx": 8168,
-      "Turn_03.fbx": 5512,
+      "Turn.fbx": 9386,
+      "Turn_02.fbx": 8996,
+      "Turn_03.fbx": 9942,
       "Turn_04.fbx": 5342,
       "Turn_05.fbx": 5560,
-      "Turn_06.fbx": 5442,
+      "Turn_06.fbx": 5444,
       "Turn_07.fbx": 5084,
       "Turn_08.fbx": 5512,
-      "Turn_09.fbx": 5248
+      "Turn_09.fbx": 5250
     },
     "Tee": {
-      "Tee.fbx": 8140,
-      "Tee_02.fbx": 7006,
+      "Tee.fbx": 9692,
+      "Tee_02.fbx": 8888,
       "Tee_03.fbx": 5620,
-      "Tee_04.fbx": 5210
+      "Tee_04.fbx": 5212
     },
     "Cross": {
-      "Cross.fbx": 8656
+      "Cross.fbx": 7548,
+      "Cross_02.fbx": 3912
     },
     "Shrine": {
-      "Shrine.fbx": 9858,
-      "Shrine_02.fbx": 7570,
-      "Shrine_03.fbx": 8596,
-      "Shrine_04.fbx": 5342,
-      "Shrine_05.fbx": 5560,
-      "Shrine_06.fbx": 5442,
-      "Shrine_07.fbx": 4976,
-      "Shrine_08.fbx": 5620,
-      "Shrine_09.fbx": 5210,
-      "Shrine_10.fbx": 5084,
+      "Shrine.fbx": 9994,
+      "Shrine_02.fbx": 8996,
+      "Shrine_03.fbx": 8172,
+      "Shrine_04.fbx": 9772,
+      "Shrine_05.fbx": 9960,
+      "Shrine_06.fbx": 9156,
+      "Shrine_07.fbx": 9552,
+      "Shrine_08.fbx": 8340,
+      "Shrine_09.fbx": 5212,
+      "Shrine_10.fbx": 9980,
       "Shrine_11.fbx": 5512,
-      "Shrine_12.fbx": 5248,
-      "Shrine_13.fbx": 5232,
-      "Shrine_14.fbx": 5924
+      "Shrine_12.fbx": 5250
     },
     "Tomb": {
-      "Tomb.fbx": 9858,
-      "Tomb_02.fbx": 9898,
-      "Tomb_03.fbx": 8596,
-      "Tomb_04.fbx": 5342,
-      "Tomb_05.fbx": 5560,
-      "Tomb_06.fbx": 5442,
+      "Tomb.fbx": 9386,
+      "Tomb_02.fbx": 8996,
+      "Tomb_03.fbx": 8172,
+      "Tomb_04.fbx": 9772,
+      "Tomb_05.fbx": 8344,
+      "Tomb_06.fbx": 5444,
       "Tomb_07.fbx": 4976,
       "Tomb_08.fbx": 5620,
-      "Tomb_09.fbx": 5210,
+      "Tomb_09.fbx": 5212,
       "Tomb_10.fbx": 5084,
       "Tomb_11.fbx": 5512,
-      "Tomb_12.fbx": 5248
+      "Tomb_12.fbx": 5250
     },
     "Sanctum": {
-      "Sanctum.fbx": 9662,
-      "Sanctum_02.fbx": 9620,
-      "Sanctum_03.fbx": 9712,
-      "Sanctum_04.fbx": 9574,
-      "Sanctum_05.fbx": 9326,
+      "Sanctum.fbx": 9284,
+      "Sanctum_02.fbx": 9714,
+      "Sanctum_03.fbx": 9816,
+      "Sanctum_04.fbx": 9328,
+      "Sanctum_05.fbx": 9924,
       "Sanctum_06.fbx": 9188,
-      "Sanctum_07.fbx": 9560,
-      "Sanctum_08.fbx": 9134,
-      "Sanctum_09.fbx": 9952,
+      "Sanctum_07.fbx": 9852,
+      "Sanctum_08.fbx": 9004,
+      "Sanctum_09.fbx": 9510,
       "Sanctum_10.fbx": 9952,
-      "Sanctum_11.fbx": 9938,
-      "Sanctum_12.fbx": 9248,
-      "Sanctum_13.fbx": 9574,
-      "Sanctum_14.fbx": 9188,
-      "Sanctum_15.fbx": 9560,
-      "Sanctum_16.fbx": 9122,
-      "Sanctum_17.fbx": 9862,
-      "Sanctum_18.fbx": 9914,
-      "Sanctum_19.fbx": 9092,
-      "Sanctum_20.fbx": 8974,
+      "Sanctum_11.fbx": 8980,
+      "Sanctum_12.fbx": 9886,
+      "Sanctum_13.fbx": 9964,
+      "Sanctum_14.fbx": 7940,
+      "Sanctum_15.fbx": 7872,
+      "Sanctum_16.fbx": 9758,
+      "Sanctum_17.fbx": 7832,
+      "Sanctum_18.fbx": 8002,
+      "Sanctum_19.fbx": 7880,
+      "Sanctum_20.fbx": 8104,
       "Sanctum_21.fbx": 9952,
-      "Sanctum_22.fbx": 9152,
-      "Sanctum_23.fbx": 7290,
-      "Sanctum_24.fbx": 8008,
-      "Sanctum_25.fbx": 5620,
-      "Sanctum_26.fbx": 5210,
-      "Sanctum_27.fbx": 5084,
-      "Sanctum_28.fbx": 5512,
-      "Sanctum_29.fbx": 5342,
-      "Sanctum_30.fbx": 5560,
-      "Sanctum_31.fbx": 5442,
+      "Sanctum_22.fbx": 7940,
+      "Sanctum_23.fbx": 9886,
+      "Sanctum_24.fbx": 7884,
+      "Sanctum_25.fbx": 7940,
+      "Sanctum_26.fbx": 8744,
+      "Sanctum_27.fbx": 8616,
+      "Sanctum_28.fbx": 9044,
+      "Sanctum_29.fbx": 8874,
+      "Sanctum_30.fbx": 8344,
+      "Sanctum_31.fbx": 5444,
       "Sanctum_32.fbx": 9952,
       "Sanctum_33.fbx": 5620,
-      "Sanctum_34.fbx": 5210,
+      "Sanctum_34.fbx": 5212,
       "Sanctum_35.fbx": 5224,
       "Sanctum_36.fbx": 5620,
-      "Sanctum_37.fbx": 5210,
+      "Sanctum_37.fbx": 5212,
       "Sanctum_38.fbx": 5084,
       "Sanctum_39.fbx": 5512,
       "Sanctum_40.fbx": 5342,
       "Sanctum_41.fbx": 5560,
-      "Sanctum_42.fbx": 5442,
+      "Sanctum_42.fbx": 5444,
       "Sanctum_43.fbx": 4976,
       "Sanctum_44.fbx": 5620,
-      "Sanctum_45.fbx": 5210
+      "Sanctum_45.fbx": 5212
     },
     "Gate": {
       "Gate.fbx": 9854,
@@ -1522,30 +1529,31 @@
       "Portcullis_02.fbx": 5602
     },
     "Moonwell": {
-      "Moonwell.fbx": 9694,
-      "Moonwell_02.fbx": 8356,
-      "Moonwell_03.fbx": 7018,
-      "Moonwell_04.fbx": 5084,
-      "Moonwell_05.fbx": 5512,
-      "Moonwell_06.fbx": 5248,
-      "Moonwell_07.fbx": 5084,
-      "Moonwell_08.fbx": 5512,
-      "Moonwell_09.fbx": 5342,
-      "Moonwell_10.fbx": 5560,
-      "Moonwell_11.fbx": 5442
+      "Moonwell.fbx": 9480,
+      "Moonwell_02.fbx": 9846,
+      "Moonwell_03.fbx": 9938,
+      "Moonwell_04.fbx": 5290,
+      "Moonwell_05.fbx": 5084,
+      "Moonwell_06.fbx": 5512,
+      "Moonwell_07.fbx": 5250,
+      "Moonwell_08.fbx": 5084,
+      "Moonwell_09.fbx": 5512,
+      "Moonwell_10.fbx": 5342,
+      "Moonwell_11.fbx": 5560,
+      "Moonwell_12.fbx": 5444
     },
     "Descent": {
-      "Descent.fbx": 9524,
+      "Descent.fbx": 8124,
       "Descent_02.fbx": 9952,
-      "Descent_03.fbx": 9680,
-      "Descent_04.fbx": 6218,
-      "Descent_05.fbx": 5620,
-      "Descent_06.fbx": 5210,
+      "Descent_03.fbx": 8280,
+      "Descent_04.fbx": 7872,
+      "Descent_05.fbx": 8280,
+      "Descent_06.fbx": 9124,
       "Descent_07.fbx": 9952,
       "Descent_08.fbx": 5620,
-      "Descent_09.fbx": 5210,
+      "Descent_09.fbx": 5212,
       "Descent_10.fbx": 5620,
-      "Descent_11.fbx": 5210,
+      "Descent_11.fbx": 5212,
       "Descent_12.fbx": 5460
     }
   }
