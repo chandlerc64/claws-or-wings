@@ -1,0 +1,251 @@
+{
+ "WZ_Robe": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Shirt",
+  "order": 3,
+  "parts": [
+   "WZ_Robe",
+   "WZ_SleeveLeft",
+   "WZ_SleeveRight"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 1.251,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_WZ_Robe_BC.png",
+   "roughness": "T_WZ_Robe_R.png",
+   "metallic": "T_WZ_Robe_M.png",
+   "normal": "T_WZ_Robe_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0221
+ },
+ "WZ_BeltKit": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Pants",
+  "order": 6,
+  "parts": [
+   "WZ_Belt",
+   "WZ_Buckle",
+   "WZ_Pouch0",
+   "WZ_PouchStud1",
+   "WZ_Pouch2",
+   "WZ_PouchStud3",
+   "WZ_Pouch4",
+   "WZ_PouchStud5",
+   "WZ_Vial0",
+   "WZ_Cork0",
+   "WZ_Vial1",
+   "WZ_Cork1",
+   "WZ_Vial2",
+   "WZ_Cork2",
+   "WZ_ScrollCase",
+   "WZ_Grimoire",
+   "WZ_GrimoireIron",
+   "WZ_Chain"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.428,
+  "attachment": "WaistCenter_Att",
+  "maps": {
+   "basecolor": "T_WZ_BeltKit_BC.png",
+   "roughness": "T_WZ_BeltKit_R.png",
+   "metallic": "T_WZ_BeltKit_M.png",
+   "normal": "T_WZ_BeltKit_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0274
+ },
+ "WZ_Mantle": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Jacket",
+  "order": 8,
+  "parts": [
+   "WZ_Mantle",
+   "WZ_Stole"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.59,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_WZ_Mantle_BC.png",
+   "roughness": "T_WZ_Mantle_R.png",
+   "metallic": "T_WZ_Mantle_M.png",
+   "normal": "T_WZ_Mantle_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0252
+ },
+ "WZ_Gloves": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Sweater",
+  "order": 9,
+  "parts": [
+   "WZ_GloveLeftPalm",
+   "WZ_GloveLeftFingers",
+   "WZ_GloveRightPalm",
+   "WZ_GloveRightFingers"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.165,
+  "attachment": "BodyFront_Att",
+  "maps": {
+   "basecolor": "T_WZ_Gloves_BC.png",
+   "roughness": "T_WZ_Gloves_R.png",
+   "metallic": "T_WZ_Gloves_M.png",
+   "normal": "T_WZ_Gloves_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0054
+ },
+ "WZ_Boots": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Shoes",
+  "order": 10,
+  "parts": [
+   "WZ_BootShaftLeft",
+   "WZ_BootFootLeft",
+   "WZ_BootShaftRight",
+   "WZ_BootFootRight"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.355,
+  "attachment": "WaistCenter_Att",
+  "maps": {
+   "basecolor": "T_WZ_Boots_BC.png",
+   "roughness": "T_WZ_Boots_R.png",
+   "metallic": "T_WZ_Boots_M.png",
+   "normal": "T_WZ_Boots_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.0075
+ },
+ "WZ_Hood": {
+  "pass": true,
+  "checks": {
+   "mesh, cages, armature, attachment present": true,
+   "tris <= 4000": true,
+   "one UV set, inside 0-1": true,
+   "<= 4 bones a vertex": true,
+   "every vertex skinned": true,
+   "bones are R15 names": true,
+   "inside 8x8x8 studs": true,
+   "inner cage: template vertex count": true,
+   "inner cage: template UVs": true,
+   "outer cage: template vertex count": true,
+   "outer cage: template UVs": true,
+   "inner cage untouched": true,
+   "outer cage never inside inner": true,
+   "no vertex inside the body (inner cage)": true,
+   "vertices inside the outer cage >= 97%": true
+  },
+  "type": "Hat",
+  "order": 12,
+  "parts": [
+   "WZ_Hood"
+  ],
+  "tris": 3870,
+  "outer_cage_max_offset": 0.548,
+  "attachment": "Hat_Att",
+  "maps": {
+   "basecolor": "T_WZ_Hood_BC.png",
+   "roughness": "T_WZ_Hood_R.png",
+   "metallic": "T_WZ_Hood_M.png",
+   "normal": "T_WZ_Hood_N.png"
+  },
+  "non_manifold_edges": 0,
+  "inside_outer_pct": 100.0,
+  "min_body_gap": 0.008
+ },
+ "_all_pass": true
+}
