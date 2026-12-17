@@ -1,6 +1,6 @@
 return {
 	Ironbound = {
-		{ name = "Ironbound_Head_1", id = 97663069946505, part = "Head", c = Vector3.new(-0.002, -0.4732, -0.0939), s = Vector3.new(1.9765, 2.7787, 1.8443) },
+		{ name = "Ironbound_Head_1", id = 133288743454692, part = "Head", c = Vector3.new(-0.002, -0.4732, -0.0939), s = Vector3.new(1.9765, 2.7787, 1.8443) },
 		{ name = "Ironbound_UpperTorso_1", id = 115703876707591, part = "UpperTorso", c = Vector3.new(0.0005, 0.3667, 0.0331), s = Vector3.new(3.2936, 2.1191, 1.5549) },
 		{ name = "Ironbound_UpperTorso_2", id = 109087999149525, part = "UpperTorso", c = Vector3.new(-0.0054, 0.01, -0.0339), s = Vector3.new(2.2074, 2.0109, 1.5875) },
 		{ name = "Ironbound_LowerTorso_1", id = 93543363531805, part = "LowerTorso", c = Vector3.new(0.0003, -0.3478, -0.0119), s = Vector3.new(2.6775, 1.4183, 1.4213) },

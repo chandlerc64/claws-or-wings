@@ -336,8 +336,8 @@ local function buildInput(screen: ScreenGui)
 	touch.Position = UDim2.new(1, -24, 1, -150)
 	touch.Size = UDim2.fromOffset(150, 132)
 	touch.Parent = screen
-	local attackButton = UiPack.Button("Red", "STRIKE", nil, { Name = "Attack", Size = UDim2.fromOffset(150, 60), Position = UDim2.fromOffset(0, 0), Parent = touch })
-	local abilityButton = UiPack.Button("Dark", "SKILL", nil, { Name = "Ability", Size = UDim2.fromOffset(150, 60), Position = UDim2.fromOffset(0, 70), Parent = touch })
+	local attackButton = UiPack.Button("Blood", "STRIKE", nil, { Name = "Attack", Size = UDim2.fromOffset(150, 60), Position = UDim2.fromOffset(0, 0), Parent = touch })
+	local abilityButton = UiPack.Button("Iron", "SKILL", nil, { Name = "Ability", Size = UDim2.fromOffset(150, 60), Position = UDim2.fromOffset(0, 70), Parent = touch })
 
 	local function makeAction(name: string, keys: { KeyCode }, gamepad: Enum.KeyCode, button: GuiButton): InputAction
 		local inputAction = Instance.new("InputAction")

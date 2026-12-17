@@ -70,7 +70,7 @@ return {
 	TrophyOutline = { Path = "General/Trophy/Trophy Outline 256.png", Id = 92719124304779, Fallback = "Trophy" }, -- leaderboard headers
 	-- Dark Fantasy 3 Settings window rows (SettingsConfig). Id 0 = not uploaded yet: the row shows the Fallback (the kit's
 	-- uploaded eye / music note) until the pack icon is uploaded as the game owner and its Id filled in.
-	SettingsCamera = { Path = "General/Eye/Eye Brown Outline 256.png", Id = 0, Fallback = "Eye" },
-	SettingsMusic = { Path = "Music/Piano/Piano Outline 256.png", Id = 0, Fallback = "Music" },
-	SettingsSound = { Path = "DF3 art/ui/settings_icons/SettingsSound.png", Id = 95465356800464, Fallback = "Music" }, -- speaker; Camera + Music use the Eye / Music fallbacks (the kit icon pack is not on this PC)
+	SettingsCamera = { Path = "DF3 art/ui/settings_icons/SettingsCamera.png", Id = 122018628888739, Fallback = "Eye" }, -- helm-brow eye (Rook, run 875)
+	SettingsMusic = { Path = "DF3 art/ui/settings_icons/SettingsMusic.png", Id = 123341186314263, Fallback = "Music" }, -- bell + note (Rook, run 875)
+	SettingsSound = { Path = "DF3 art/ui/settings_icons/SettingsSound.png", Id = 95465356800464, Fallback = "Music" }, -- bone speaker
 }
