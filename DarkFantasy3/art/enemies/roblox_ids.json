@@ -1,9 +1,12 @@
 {
-  "note": "Open Cloud uploads on Chandler's account, 2026-12-17 (Atlas, piece 1304), from forge/town-photoreal 1176cc3. Models = <Name>.glb; animations = B.MakeSequences(<Name>Data) exported as .rbxm. All Approved. Death v2 (Forge 162e412, above the floor) for CryptGhoul + CryptWraith: re-published 2026-12-17 (Atlas, piece 798), Approved; *_death_v2.rbxm beside the data. BoneArcher death v2 (Forge 4462d0c) re-published 2026-12-17 (Atlas, piece 1325), Approved.",
+  "note": "Open Cloud uploads on Chandler's account, 2026-12-17 (Atlas, piece 1304), from forge/town-photoreal 1176cc3. Models = <Name>.glb; animations = B.MakeSequences(<Name>Data) exported as .rbxm. All Approved. Death v2 (Forge 162e412, above the floor) for CryptGhoul + CryptWraith: re-published 2026-12-17 (Atlas, piece 798), Approved; *_death_v2.rbxm beside the data. BoneArcher death v2 (Forge 4462d0c) re-published 2026-12-17 (Atlas, piece 1325), Approved. Drowned Ossuary bodies (DrownedThrall, Bellwarden from Forge c0da918; OssuaryCrawler from 76f7354) uploaded 2026-12-17 (Atlas, piece 1352), all Approved.",
   "models": {
     "CryptGhoul": 106349076508833,
     "BoneArcher": 138093016341413,
-    "CryptWraith": 92699001133746
+    "CryptWraith": 92699001133746,
+    "DrownedThrall": 95220529998303,
+    "OssuaryCrawler": 87654013032809,
+    "Bellwarden": 136971271267822
   },
   "animations": {
     "CryptGhoul": {
@@ -29,6 +32,30 @@
       "attack": 132265618686468,
       "hit": 99447177774623,
       "death": 70495295221575
+    },
+    "DrownedThrall": {
+      "idle": 72387755504345,
+      "walk": 125301789438796,
+      "windup": 96192229418792,
+      "attack": 109231574830407,
+      "hit": 79166701506249,
+      "death": 105801920027979
+    },
+    "OssuaryCrawler": {
+      "idle": 86214272390275,
+      "walk": 136710961080117,
+      "windup": 103189900593127,
+      "attack": 86663842355201,
+      "hit": 109370650914984,
+      "death": 100917323837487
+    },
+    "Bellwarden": {
+      "idle": 97137148418878,
+      "walk": 85567265085858,
+      "windup": 123849987386338,
+      "attack": 92613118476137,
+      "hit": 137388808558905,
+      "death": 70467435777039
     }
   }
 }

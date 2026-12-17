@@ -29,6 +29,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
+local TutorialService = require(script.Parent.TutorialService)
 
 local CombatService = {}
 
@@ -303,6 +304,9 @@ function CombatService.DamageEnemy(model: Model, amount: number, attacker: Playe
 	amount = math.floor(amount + 0.5)
 	if CollectionService:HasTag(model, Config.Dummy.Tag) then
 		hurtDummy(model, humanoid, amount)
+		if attacker then
+			TutorialService.Tally(attacker, "Dummy")
+		end
 	else
 		humanoid:TakeDamage(amount)
 	end

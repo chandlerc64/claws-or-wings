@@ -1,13 +1,16 @@
 --[[
-	DungeonService - dungeon runs through the village DungeonGate (plan item 5). Rules, numbers and the room
-	catalogue: DungeonConfig.
+	DungeonService - dungeon runs through the village DungeonGate (plan items 5 and 9). Rules, numbers and the room
+	catalogues: DungeonConfig (one entry per kit in DungeonConfig.Kits: the Sunken Crypt, the Drowned Ossuary).
 
-	Kit: at start the placed Sunken Crypt (geometry MeshParts, invisible colliders, practical lights) is cut into
-	16-stud cells; every DungeonConfig.Rooms entry (and variant) remembers its pieces relative to its anchor cell.
-	Nothing is uploaded: a run is clones of the crypt's own pieces, rotated in quarter turns.
+	Kits: at start each kit's placed source (geometry MeshParts, invisible colliders, practical lights) is cut into
+	16-stud cells; every room entry (and variant) remembers its pieces relative to its anchor cell. A run is clones
+	of the kit's own pieces, rotated in quarter turns.
 
-	Layout: a seeded random walk on a grid (Layout.Generate): Descent -> MainRooms of Straight / Moonwell / Tee (a
-	Tee's spare port gets a Shrine) -> Sanctum. Port meets port; no cell is used twice.
+	Layout: a seeded random walk on a grid (Layout.Generate): Descent -> MainRooms of the kit's weighted rooms (every
+	spare port gets a Side room: shrine / tomb) -> Sanctum. Port meets port; no cell is used twice.
+
+	Entry: each kit's Entry.Portal is routed here. A kit with Entry.Unlock opens once the player (or anyone in their
+	party) has cleared that kit; clears are saved in data[DungeonConfig.Progress.Field].
 
 	Runs: Run objects in Workspace.DungeonRuns/Run_<id>, each in its own area slot (DungeonConfig.Area). Players are
 	moved with PortalService (fade) to per-player arrival pads; the stair top has a "Climb out" pad back to the gate.
@@ -16,22 +19,24 @@
 
 	Bridge DungeonEvent (server -> client, DungeonController):
 	  { Kind = "Gather", Seconds, Count }                      waiting at the gate for the party
-	  { Kind = "Start", Rooms, Players, Seed }                 landed in a fresh layout
+	  { Kind = "Start", Kit, Name, Lost, Rooms, Players, Seed }   landed in a fresh layout
 	  { Kind = "Boss", Name }                                  walked into the Sanctum
-	  { Kind = "Cleared", Gold, Items, Pending, Kills, Seconds, ReturnIn }   the boss died
+	  { Kind = "Cleared", Title, Gold, Items, Pending, Kills, Seconds, ReturnIn }   the boss died
 	  { Kind = "Left" }                                        out of a run that is still going (died / climbed out)
 
 	API (server):
-	  DungeonService.Enter(player)                 what the gate does (gather -> start or join)
+	  DungeonService.Enter(player, kit?)           what a gate entry does (unlock check -> gather -> start or join)
 	  DungeonService.RunOf(player) -> Run?
 	  DungeonService.Runs() -> { Run }
-	  DungeonService.StartRun(players, seed?) -> Run?   admin / tests: build a run now
-	  DungeonService.Layout.Generate(seed) -> placements?   pure, for tests
+	  DungeonService.StartRun(players, seed?, kit?) -> Run?   admin / tests: build a run now
+	  DungeonService.Layout.Generate(seed, kit?) -> placements?   pure, for tests
+	  DungeonService.Unlocked(player, kit) -> boolean
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.DungeonConfig)
+local TutorialConfig = require(ReplicatedStorage.Shared.Config.TutorialConfig)
 local EnemyConfig = require(ReplicatedStorage.Shared.Config.EnemyConfig)
 local PortalConfig = require(ReplicatedStorage.Shared.Config.PortalConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -43,11 +48,34 @@ local InventoryService = require(script.Parent.InventoryService)
 local CombatService = require(script.Parent.CombatService)
 local NotifyService = require(script.Parent.NotifyService)
 local PortalService = require(script.Parent.PortalService)
+local TutorialService = require(script.Parent.TutorialService)
+local DataService = require(script.Parent.DataService)
 
 local DungeonService = {}
 
-local CELL = Config.Source.Cell
 local event -- DungeonEvent bridge
+
+-- A kit's settings: its own table, falling back to the shared top level of DungeonConfig.
+local cfgCache = {}
+local function kitCfg(name: string?)
+	local kitName = name or Config.DefaultKit
+	local cached = cfgCache[kitName]
+	if not cached then
+		local own = Config.Kits[kitName]
+		assert(own, `[DungeonService] no DungeonConfig.Kits.{kitName}`)
+		cached = setmetatable({ Kit = kitName }, {
+			__index = function(_, k)
+				local v = own[k]
+				if v == nil then
+					return Config[k]
+				end
+				return v
+			end,
+		})
+		cfgCache[kitName] = cached
+	end
+	return cached
+end
 
 -- Grid directions -----------------------------------------------------------------------------------------------
 
@@ -75,26 +103,27 @@ local function key(i: number, j: number): string
 end
 
 -- Cell (i, j) centre in a frame whose (0, 0) cell starts at `origin` (floor level): x 16i..16i+16, z -16(j+1)..-16j.
-local function cellCentre(origin: Vector3, i: number, j: number): Vector3
-	return origin + Vector3.new(CELL * i + CELL / 2, 0, -CELL * j - CELL / 2)
+local function cellCentre(origin: Vector3, i: number, j: number, cell: number): Vector3
+	return origin + Vector3.new(cell * i + cell / 2, 0, -cell * j - cell / 2)
 end
 
--- Kit: the crypt cut into rooms ------------------------------------------------------------------------------
+-- Kits: each placed source cut into rooms ---------------------------------------------------------------------
 
-local kit = {} -- [roomName] = { variants = { { items = { { source, cf } } } }, cells, ports }
-local kitReady = false
+-- kits[kitName][roomName] = { variants = { { items = { { source, cf } } } }, cells, ports }
+local kits: { [string]: any } = {}
 
-local function cellOf(localPos: Vector3): (number, number)
-	return math.floor(localPos.X / CELL), math.floor(-localPos.Z / CELL)
-end
-
-local function buildKit(): boolean
-	local source = workspace:FindFirstChild(Config.Source.Folder)
+local function buildKit(cfg): boolean
+	local source = workspace:FindFirstChild(cfg.Source.Folder)
 	if not source then
-		warn(`[DungeonService] no Workspace.{Config.Source.Folder}: dungeon runs are off`)
+		warn(`[DungeonService] no Workspace.{cfg.Source.Folder}: {cfg.Kit} runs are off`)
 		return false
 	end
-	local origin = Config.Source.Origin
+	local CELL = cfg.Source.Cell
+	local function cellOf(localPos: Vector3): (number, number)
+		return math.floor(localPos.X / CELL), math.floor(-localPos.Z / CELL)
+	end
+	local kit = {}
+	local origin = cfg.Source.Origin
 	-- bucket every piece by the cell its centre is in
 	local byCell: { [string]: { { part: BasePart, collider: boolean } } } = {}
 	local function add(part: BasePart, collider: boolean)
@@ -114,7 +143,7 @@ local function buildKit(): boolean
 		end
 	end
 	local total = 0
-	for name, room in Config.Rooms do
+	for name, room in cfg.Rooms do
 		local entry = { cells = {}, ports = {}, variants = {} }
 		local anchor = room.Cells[1]
 		for _, c in room.Cells do
@@ -131,7 +160,7 @@ local function buildKit(): boolean
 		for _, cells in cellSets do
 			-- a variant lists only its anchor cell(s); the shape is the main entry's (offsets from the anchor)
 			local a = cells[1]
-			local anchorCF = CFrame.new(cellCentre(origin, a[1], a[2]))
+			local anchorCF = CFrame.new(cellCentre(origin, a[1], a[2], CELL))
 			local items = {}
 			for _, offset in entry.cells do
 				for _, piece in byCell[key(a[1] + offset[1], a[2] + offset[2])] or {} do
@@ -141,9 +170,15 @@ local function buildKit(): boolean
 			total += #items
 			table.insert(entry.variants, { items = items })
 		end
+		for v, variant in entry.variants do
+			if #variant.items == 0 then
+				warn(`[DungeonService] {cfg.Kit}.{name} variant {v}: no pieces in its source cells`)
+			end
+		end
 		kit[name] = entry
 	end
-	print(`[DungeonService] kit: {total} crypt pieces cut into rooms`)
+	kits[cfg.Kit] = kit
+	print(`[DungeonService] kit {cfg.Kit}: {total} pieces cut into rooms`)
 	return true
 end
 
@@ -152,9 +187,8 @@ end
 local Layout = {}
 DungeonService.Layout = Layout
 
--- Cells and ports of `room` turned q quarter turns with its anchor at (I, J).
-local function shape(room: string, q: number, I: number, J: number)
-	local entry = Config.Rooms[room]
+-- Cells and ports of `room` (a kit's Rooms entry) turned q quarter turns with its anchor at (I, J).
+local function shape(entry, q: number, I: number, J: number)
 	local anchor = entry.Cells[1]
 	local cells, ports = {}, {}
 	for _, c in entry.Cells do
@@ -193,17 +227,25 @@ local function shuffled(rng: Random, list)
 	return out
 end
 
--- Weighted order of the main room types for one pick.
-local function mainOrder(rng: Random): { string }
-	local pool = {}
-	for name, room in Config.Rooms do
-		if room.Weight then
-			table.insert(pool, { name = name, w = room.Weight })
+local function sortedNames(rooms, keep): { string }
+	local names = {}
+	for name, room in rooms do
+		if keep(room) then
+			table.insert(names, name)
 		end
 	end
-	table.sort(pool, function(a, b)
-		return a.name < b.name
-	end)
+	table.sort(names)
+	return names
+end
+
+-- Weighted order of the main room types for one pick.
+local function mainOrder(rng: Random, rooms): { string }
+	local pool = {}
+	for _, name in sortedNames(rooms, function(room)
+		return room.Weight ~= nil
+	end) do
+		table.insert(pool, { name = name, w = rooms[name].Weight })
+	end
 	local order = {}
 	while #pool > 0 do
 		local total = 0
@@ -224,13 +266,17 @@ local function mainOrder(rng: Random): { string }
 end
 
 -- One attempt: placements { room, q, at = {I, J}, cells, entry = dir the room was entered from (world) } or nil.
-local function attempt(rng: Random)
+local function attempt(rng: Random, cfg)
+	local rooms = cfg.Rooms
+	local sides = sortedNames(rooms, function(room)
+		return room.Role == "Side"
+	end)
 	local used = {}
 	local placements = {}
 	local function place(room: string, q: number, I: number, J: number, entryDir: string?)
-		local cells, ports = shape(room, q, I, J)
+		local cells, ports = shape(rooms[room], q, I, J)
 		mark(used, cells)
-		local variants = Config.Rooms[room].Variants
+		local variants = rooms[room].Variants
 		local p = { room = room, q = q, at = { I, J }, cells = cells, ports = ports, entry = entryDir,
 			variant = rng:NextInteger(1, 1 + (if variants then #variants else 0)) }
 		table.insert(placements, p)
@@ -238,14 +284,14 @@ local function attempt(rng: Random)
 	end
 	local descent = place("Descent", 0, 0, 0, nil)
 	local open = descent.ports[1] -- { i, j, dir }
-	local count = rng:NextInteger(Config.MainRooms.Min, Config.MainRooms.Max)
+	local count = rng:NextInteger(cfg.MainRooms.Min, cfg.MainRooms.Max)
 	for _ = 1, count do
 		local ti, tj = open[1] + STEP[open[3]][1], open[2] + STEP[open[3]][2]
 		local need = opposite(open[3]) -- the new room's port that faces back
 		local placed = false
-		for _, room in mainOrder(rng) do
+		for _, room in mainOrder(rng, rooms) do
 			for _, q in shuffled(rng, { 0, 1, 2, 3 }) do
-				local cells, ports = shape(room, q, ti, tj)
+				local cells, ports = shape(rooms[room], q, ti, tj)
 				local back
 				for _, p in ports do
 					if p[3] == need and p[1] == ti and p[2] == tj then
@@ -253,7 +299,7 @@ local function attempt(rng: Random)
 					end
 				end
 				if back and free(used, cells) then
-					-- the other ports: one is the way on, any spare must take a Shrine
+					-- the other ports: one is the way on, every spare must take a Side room (shrine / tomb)
 					local others = {}
 					for _, p in ports do
 						if p ~= back then
@@ -263,24 +309,48 @@ local function attempt(rng: Random)
 					for _, exit in shuffled(rng, others) do
 						local ni, nj = exit[1] + STEP[exit[3]][1], exit[2] + STEP[exit[3]][2]
 						local ok = not used[key(ni, nj)] and not (ni == ti and nj == tj)
-						local shrines = {}
+						local taken = {} -- cells claimed by side rooms chosen in this try
+						local function clear(list)
+							for _, c in list do
+								local k = key(c[1], c[2])
+								if used[k] or taken[k] or (c[1] == ni and c[2] == nj) then
+									return false
+								end
+							end
+							for _, c in cells do
+								for _, d in list do
+									if c[1] == d[1] and c[2] == d[2] then
+										return false
+									end
+								end
+							end
+							return true
+						end
+						local chosen = {}
 						for _, spare in others do
 							if spare ~= exit and ok then
 								local si, sj = spare[1] + STEP[spare[3]][1], spare[2] + STEP[spare[3]][2]
-								-- the Shrine's single port (W) must face back at the spare port
-								local sq = (INDEX[opposite(spare[3])] - INDEX.W) % 4
-								local sCells = shape("Shrine", sq, si, sj)
-								if free(used, sCells) and not (si == ni and sj == nj) then
-									table.insert(shrines, { sq, si, sj, spare[3] })
-								else
-									ok = false
+								local found = false
+								for _, side in shuffled(rng, sides) do
+									-- the side room's single port must face back at the spare port
+									local sq = (INDEX[opposite(spare[3])] - INDEX[rooms[side].Ports[1][2]]) % 4
+									local sCells = shape(rooms[side], sq, si, sj)
+									if clear(sCells) then
+										for _, c in sCells do
+											taken[key(c[1], c[2])] = true
+										end
+										table.insert(chosen, { side, sq, si, sj, spare[3] })
+										found = true
+										break
+									end
 								end
+								ok = found
 							end
 						end
 						if ok then
 							place(room, q, ti, tj, need)
-							for _, s in shrines do
-								place("Shrine", s[1], s[2], s[3], opposite(s[4]))
+							for _, s in chosen do
+								place(s[1], s[2], s[3], s[4], opposite(s[5]))
 							end
 							open = exit
 							placed = true
@@ -304,7 +374,7 @@ local function attempt(rng: Random)
 	local ti, tj = open[1] + STEP[open[3]][1], open[2] + STEP[open[3]][2]
 	local need = opposite(open[3])
 	local q = (INDEX[need] - INDEX.S) % 4
-	local cells = shape("Sanctum", q, ti, tj)
+	local cells = shape(rooms.Sanctum, q, ti, tj)
 	if not free(used, cells) then
 		return nil
 	end
@@ -312,12 +382,13 @@ local function attempt(rng: Random)
 	return placements
 end
 
--- A layout for `seed`, retrying with derived seeds when a walk dead-ends. Returns placements, the seed used.
-function Layout.Generate(seed: number)
-	for n = 0, Config.Attempts - 1 do
+-- A layout of `kit` for `seed`, retrying with derived seeds when a walk dead-ends. Returns placements, the seed used.
+function Layout.Generate(seed: number, kitName: string?)
+	local cfg = kitCfg(kitName)
+	for n = 0, cfg.Attempts - 1 do
 		local s = seed + n * 7919
-		local placements = attempt(Random.new(s))
-		if placements and #placements <= Config.MaxRooms then
+		local placements = attempt(Random.new(s), cfg)
+		if placements and #placements <= cfg.MaxRooms then
 			return placements, s
 		end
 	end
@@ -354,19 +425,25 @@ local function living(player: Player)
 	return nil
 end
 
-function Run.new(players: { Player }, seed: number?)
+function Run.new(players: { Player }, seed: number?, kitName: string?)
+	local cfg = kitCfg(kitName)
+	assert(kits[cfg.Kit], `[DungeonService] kit {cfg.Kit} is not built`)
 	local slot = freeSlot()
 	if not slot then
 		return nil
 	end
-	local placements, used = Layout.Generate(seed or Random.new():NextInteger(1, 2 ^ 30))
+	local placements, used = Layout.Generate(seed or Random.new():NextInteger(1, 2 ^ 30), cfg.Kit)
 	if not placements then
-		warn("[DungeonService] no layout found")
+		warn(`[DungeonService] no {cfg.Kit} layout found`)
 		return nil
 	end
 	nextId += 1
 	local self = setmetatable({}, Run)
 	self.id = nextId
+	self.cfg = cfg
+	self.kitName = cfg.Kit
+	self.kit = kits[cfg.Kit]
+	self.cell = cfg.Source.Cell
 	self.slot = slot
 	slotsUsed[slot] = true
 	self.seed = used
@@ -381,6 +458,7 @@ function Run.new(players: { Player }, seed: number?)
 	self.expectedPlayers = #players -- enemy count and health scale with the group it was built for
 	self.folder = Instance.new("Model")
 	self.folder.Name = "Run_" .. self.id
+	self.folder:SetAttribute("Kit", cfg.Kit)
 	self.folder:SetAttribute("Seed", used)
 	self.folder:SetAttribute("Rooms", #placements)
 	local built, err = pcall(self.build, self)
@@ -398,10 +476,11 @@ end
 
 -- World CFrame of a placement (anchor cell centre, turned).
 function Run:roomCF(p): CFrame
-	return CFrame.new(cellCentre(self.base, p.at[1], p.at[2])) * CFrame.Angles(0, p.q * math.pi / 2, 0)
+	return CFrame.new(cellCentre(self.base, p.at[1], p.at[2], self.cell)) * CFrame.Angles(0, p.q * math.pi / 2, 0)
 end
 
 function Run:build()
+	local cfg = self.cfg
 	local geometry = Instance.new("Folder")
 	geometry.Name = "Geometry"
 	geometry.Parent = self.folder
@@ -416,7 +495,7 @@ function Run:build()
 	self.pads.Parent = self.folder
 	self.folder.Parent = root
 	for index, p in self.placements do
-		local room = kit[p.room]
+		local room = self.kit[p.room]
 		local variant = room.variants[math.min(p.variant, #room.variants)] or room.variants[1]
 		local cf = self:roomCF(p)
 		local model = Instance.new("Model")
@@ -438,12 +517,13 @@ function Run:build()
 	-- arrival pads (one per possible member, spread sideways) and the climb-out pad, in the Descent's frame
 	local descent = self.placements[1]
 	local dcf = self:roomCF(descent)
-	local anchor = Config.Rooms.Descent.Cells[1]
-	local srcAnchor = cellCentre(Config.Source.Origin, anchor[1], anchor[2])
+	local origin = cfg.Source.Origin
+	local anchor = cfg.Rooms.Descent.Cells[1]
+	local srcAnchor = cellCentre(origin, anchor[1], anchor[2], self.cell)
 	local function descentPoint(localPos: Vector3): CFrame
-		return dcf * CFrame.new(Config.Source.Origin + localPos - srcAnchor)
+		return dcf * CFrame.new(origin + localPos - srcAnchor)
 	end
-	local A = Config.Arrival
+	local A = cfg.Arrival
 	for k = 1, Config.MaxPlayers do
 		local side = ((k - 1) % 3 - 1) * A.Spread
 		local ahead = math.floor((k - 1) / 3) * A.Spread
@@ -459,7 +539,7 @@ function Run:build()
 		pad.Parent = self.pads
 		pad:AddTag(PortalConfig.Tag)
 	end
-	local C = Config.ClimbOut
+	local C = cfg.ClimbOut
 	local out = Instance.new("Part") -- taste-ok: blender-not-parts invisible prompt host on the stair top
 	out.Name = "ClimbOut"
 	out.Size = C.Size
@@ -494,13 +574,14 @@ end
 -- A placement's box from its cells (world-aligned: the run's grid never turns), floor to RoomHeight up: the room an
 -- enemy spawned in is leashed to (EnemyConfig.Leash).
 function Run:roomBox(p): { CFrame: CFrame, Size: Vector3 }
+	local cell = self.cell
 	local lo, hi = Vector3.new(math.huge, 0, math.huge), Vector3.new(-math.huge, 0, -math.huge)
 	for _, c in p.cells do
-		local centre = cellCentre(self.base, c[1], c[2])
-		lo = Vector3.new(math.min(lo.X, centre.X - CELL / 2), 0, math.min(lo.Z, centre.Z - CELL / 2))
-		hi = Vector3.new(math.max(hi.X, centre.X + CELL / 2), 0, math.max(hi.Z, centre.Z + CELL / 2))
+		local centre = cellCentre(self.base, c[1], c[2], cell)
+		lo = Vector3.new(math.min(lo.X, centre.X - cell / 2), 0, math.min(lo.Z, centre.Z - cell / 2))
+		hi = Vector3.new(math.max(hi.X, centre.X + cell / 2), 0, math.max(hi.Z, centre.Z + cell / 2))
 	end
-	local height = Config.RoomHeight
+	local height = self.cfg.RoomHeight
 	local mid = (lo + hi) / 2
 	return { CFrame = CFrame.new(mid.X, self.base.Y + height / 2, mid.Z), Size = Vector3.new(hi.X - lo.X, height, hi.Z - lo.Z) }
 end
@@ -521,15 +602,16 @@ function Run:spawnAt(typeName: string, position: Vector3, look: Vector3, healthS
 end
 
 function Run:spawnEnemies()
+	local cfg = self.cfg
 	local rng = Random.new(self.seed + 101)
 	local extra = math.max(0, self:expected() - 1)
-	local healthScale = 1 + extra * Config.EnemyHealthPerExtraPlayer
+	local healthScale = 1 + extra * cfg.EnemyHealthPerExtraPlayer
 	local mainSeen = 0
 	for _, p in self.placements do
-		local spec = Config.Spawns[p.room]
-		if Config.Rooms[p.room].Weight then
+		local spec = cfg.Spawns[p.room]
+		if cfg.Rooms[p.room].Weight then
 			mainSeen += 1
-			if mainSeen <= Config.SafeRooms then
+			if mainSeen <= cfg.SafeRooms then
 				spec = nil -- a quiet first room
 			end
 		end
@@ -550,7 +632,7 @@ function Run:spawnEnemies()
 			end
 		end
 		if p.room == "Sanctum" then
-			local B = Config.Boss
+			local B = cfg.Boss
 			local at = self:roomPoint(p, B.At)
 			local look = Vector3.new(STEP[p.entry][1], 0, -STEP[p.entry][2])
 			self.boss = self:spawnAt(B.Type, at, look, 1 + extra * B.HealthPerExtraPlayer, self:roomBox(p))
@@ -586,7 +668,8 @@ function Run:join(player: Player)
 		end)
 	end
 	PortalService.Send(player, padId)
-	event:Fire(player, { Kind = "Start", Rooms = #self.placements, Players = count + 1, Seed = self.seed })
+	event:Fire(player, { Kind = "Start", Kit = self.kitName, Name = self.cfg.Name, Lost = self.cfg.Lost,
+		Rooms = #self.placements, Players = count + 1, Seed = self.seed })
 end
 
 function Run:leave(player: Player, why: string?)
@@ -629,7 +712,7 @@ function Run:check()
 					local rel = self:roomCF(self.sanctum):PointToObjectSpace(hrp.Position)
 					if rel.Z < -8 then -- past the Sanctum's doorway
 						self.bossSeen[player] = true
-						event:Fire(player, { Kind = "Boss", Name = Config.Boss.Title })
+						event:Fire(player, { Kind = "Boss", Name = self.cfg.Boss.Title })
 					end
 				end
 			elseif not grace then
@@ -665,10 +748,34 @@ local function rewardPiece(player: Player, tier: string): string
 	return GearItems.Id(bases[math.random(1, #bases)], tier)
 end
 
+-- Saved clears per kit: data[Progress.Field] = { [kit] = count }.
+local function progressOf(player: Player)
+	local data = DataService.Get(player)
+	if not data then
+		return nil
+	end
+	local field = Config.Progress.Field
+	data[field] = data[field] or {}
+	return data[field]
+end
+
+-- Records a clear; true when it was the player's first clear of this kit.
+local function recordClear(player: Player, kitName: string): boolean
+	local progress = progressOf(player)
+	if not progress then
+		return false
+	end
+	local before = progress[kitName] or 0
+	progress[kitName] = before + 1
+	DataService.Changed(player)
+	return before == 0
+end
+
 function Run:clear()
 	self.cleared = true
+	local cfg = self.cfg
 	local seconds = math.floor(os.clock() - self.started)
-	local R = Config.Rewards
+	local R = cfg.Rewards
 	local gold = R.Gold + R.GoldPerRoom * #self.placements
 	for player in self.members do
 		InventoryService.AddGold(player, gold)
@@ -683,8 +790,16 @@ function Run:clear()
 				table.insert(pending, id)
 			end
 		end
-		event:Fire(player, { Kind = "Cleared", Gold = gold, Items = items, Pending = pending, Kills = self.kills,
-			Seconds = seconds, ReturnIn = Config.ReturnDelay })
+		local first = recordClear(player, self.kitName)
+		event:Fire(player, { Kind = "Cleared", Title = cfg.ClearedTitle, Gold = gold, Items = items, Pending = pending,
+			Kills = self.kills, Seconds = seconds, ReturnIn = Config.ReturnDelay })
+		if first and cfg.UnlockToast then
+			task.delay(Config.ReturnDelay + 2, function()
+				if player.Parent then
+					NotifyService.Send(player, cfg.UnlockToast, "Success")
+				end
+			end)
+		end
 	end
 	-- the rest of the room's enemies go quiet
 	for _, model in self.enemyFolder:GetChildren() do
@@ -696,6 +811,9 @@ function Run:clear()
 		for player in self.members do
 			if player.Parent then
 				PortalService.Send(player, Config.ReturnPortal)
+				if self.kitName == TutorialConfig.Kit then
+					TutorialService.Advance(player, "Crypt") -- back in the village: the tutorial's reward lands there
+				end
 			end
 		end
 	end)
@@ -721,7 +839,8 @@ end
 
 -- Gathering at the gate -------------------------------------------------------------------------------------
 
-local gathering: { [string]: { players: { Player }, ends: number } } = {}
+-- One gathering group per (party or public) and kit: [groupKey .. "|" .. kit].
+local gathering: { [string]: { players: { Player }, ends: number, kit: string, party: string } } = {}
 local gatheringOf: { [Player]: string } = {}
 
 local function groupKey(player: Player): string
@@ -745,33 +864,68 @@ local function startGroup(groupId: string)
 	if #players == 0 then
 		return
 	end
-	local run = DungeonService.StartRun(players)
+	local run = DungeonService.StartRun(players, nil, group.kit)
 	if run then
-		run.party = if string.sub(groupId, 1, 6) == "party:" then groupId else nil
+		run.party = if string.sub(group.party, 1, 6) == "party:" then group.party else nil
 	else
 		for _, p in players do
-			NotifyService.Send(p, "Crypt sealed. Try again.", "Warning")
+			NotifyService.Send(p, "Sealed. Try again.", "Warning")
 		end
 	end
 end
 
-function DungeonService.Enter(player: Player)
-	if not kitReady or runOf[player] or gatheringOf[player] or not living(player) then
+-- True when `player` has cleared the kit's Unlock kit (or it has none).
+function DungeonService.Unlocked(player: Player, kitName: string): boolean
+	local need = kitCfg(kitName).Entry.Unlock
+	if not need then
+		return true
+	end
+	local progress = progressOf(player)
+	return progress ~= nil and (progress[need] or 0) > 0
+end
+
+-- A locked kit opens for a party when anyone in it (in the server) has the unlock.
+local function partyUnlocked(player: Player, kitName: string): boolean
+	if DungeonService.Unlocked(player, kitName) then
+		return true
+	end
+	local party = groupKey(player)
+	if party == "public" then
+		return false
+	end
+	for _, other in Players:GetPlayers() do
+		if other ~= player and groupKey(other) == party and DungeonService.Unlocked(other, kitName) then
+			return true
+		end
+	end
+	return false
+end
+
+function DungeonService.Enter(player: Player, kitName: string?)
+	local kit = kitName or Config.DefaultKit
+	if not kits[kit] or runOf[player] or gatheringOf[player] or not living(player) then
 		return
 	end
-	local groupId = groupKey(player)
-	-- a party member joins their party's run while it is still going
-	if groupId ~= "public" then
+	local cfg = kitCfg(kit)
+	if not partyUnlocked(player, kit) then
+		NotifyService.Send(player, cfg.Entry.Locked or "Locked", "Warning")
+		return
+	end
+	TutorialService.Advance(player, "Gate")
+	local party = groupKey(player)
+	-- a party member joins their party's run of this kit while it is still going
+	if party ~= "public" then
 		for _, run in runs do
-			if run.party == groupId and not run.cleared and not run.destroyed then
+			if run.party == party and run.kitName == kit and not run.cleared and not run.destroyed then
 				run:join(player)
 				return
 			end
 		end
 	end
+	local groupId = party .. "|" .. kit
 	local group = gathering[groupId]
 	if not group then
-		group = { players = {}, ends = os.clock() + Config.GatherTime }
+		group = { players = {}, ends = os.clock() + Config.GatherTime, kit = kit, party = party }
 		gathering[groupId] = group
 		task.delay(Config.GatherTime, startGroup, groupId)
 	end
@@ -786,13 +940,14 @@ function DungeonService.Enter(player: Player)
 	end
 end
 
-function DungeonService.StartRun(players: { Player }, seed: number?)
-	if not kitReady then
+function DungeonService.StartRun(players: { Player }, seed: number?, kitName: string?)
+	local kit = kitName or Config.DefaultKit
+	if not kits[kit] then
 		return nil
 	end
-	local ok, run = pcall(Run.new, players, seed)
+	local ok, run = pcall(Run.new, players, seed, kit)
 	if not ok then
-		warn(`[DungeonService] run failed to build: {run}`)
+		warn(`[DungeonService] {kit} run failed to build: {run}`)
 		return nil
 	end
 	return run
@@ -810,17 +965,57 @@ function DungeonService.Runs()
 	return list
 end
 
+-- The prompt pad of a kit whose Entry has a Pad (gate-local), so PortalService gives it a ProximityPrompt.
+local function entryPad(cfg)
+	local E = cfg.Entry
+	local gate = workspace
+	for _, name in Config.Gate do
+		gate = gate and gate:FindFirstChild(name)
+	end
+	if not gate or not gate:IsA("PVInstance") then
+		warn(`[DungeonService] no gate {table.concat(Config.Gate, ".")}: {cfg.Kit} has no entry`)
+		return
+	end
+	local pad = Instance.new("Part") -- taste-ok: blender-not-parts invisible prompt host on the gate arch
+	pad.Name = cfg.Kit .. "Entry"
+	pad.Size = E.Pad.Size
+	pad.CFrame = (gate :: PVInstance):GetPivot() * CFrame.new(E.Pad.At)
+	pad.Anchored, pad.CanCollide, pad.CanQuery, pad.CanTouch = true, false, false, false
+	pad.Transparency = 1
+	pad:SetAttribute("PortalId", E.Portal)
+	pad:SetAttribute("Target", Config.ReturnPortal) -- never used: SetRoute takes the prompt over
+	pad:SetAttribute("Prompt", E.Prompt)
+	pad:SetAttribute("Place", E.Object)
+	pad.Parent = gate
+	pad:AddTag(PortalConfig.Tag)
+end
+
 function DungeonService.Start()
 	event = Net.Get("DungeonEvent")
 	root = Instance.new("Folder")
 	root.Name = "DungeonRuns"
 	root.Parent = workspace
-	assert(EnemyConfig.Types[Config.Boss.Type], `[DungeonService] boss type {Config.Boss.Type} missing from EnemyConfig`)
-	kitReady = Config.Enabled and buildKit()
-	if kitReady then
-		PortalService.SetRoute(Config.GatePortal, function(player)
-			DungeonService.Enter(player)
-		end)
+	DataService.OnPrepare(function(_, data)
+		data[Config.Progress.Field] = data[Config.Progress.Field] or {}
+	end)
+	if Config.Enabled then
+		for _, kitName in Config.Order do
+			local cfg = kitCfg(kitName)
+			assert(EnemyConfig.Types[cfg.Boss.Type], `[DungeonService] boss type {cfg.Boss.Type} missing from EnemyConfig`)
+			for room, spec in cfg.Spawns do
+				for _, typeName in spec.Pool do
+					assert(EnemyConfig.Types[typeName], `[DungeonService] {kitName}.{room} spawns unknown {typeName}`)
+				end
+			end
+			if buildKit(cfg) then
+				if cfg.Entry.Pad then
+					entryPad(cfg)
+				end
+				PortalService.SetRoute(cfg.Entry.Portal, function(player)
+					DungeonService.Enter(player, kitName)
+				end)
+			end
+		end
 	end
 	EnemyService.Died:Connect(function(model)
 		local id = model:GetAttribute("DungeonRun")

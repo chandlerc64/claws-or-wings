@@ -160,6 +160,14 @@ function CombatFxController.OnEnemy(payload)
 		if target and target.Lunge then
 			play(target.Lunge, payload.Target.PrimaryPart)
 		end
+	elseif kind == "Slam" then
+		local target = targetKind(payload.Target)
+		if target and target.Slam then
+			play(target.Slam, payload.Position)
+		end
+		if target and target.SlamFx then
+			burst(target.SlamFx, payload.Position, Vector3.yAxis)
+		end
 	elseif kind == "Death" then
 		local target = targetKind(payload.Target)
 		if target then

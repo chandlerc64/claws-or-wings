@@ -1067,3 +1067,244 @@ Atlas uploads the 21 clips as the place owner (handoff below). With Id 0 a move 
 - `ClientState.MenuOpen()` swallows attack clicks, and the class picker opens on spawn. Call `CloseMenu()` before
   click-testing.
 - For motion review, use `capture_video` start/stop plus a storyboard span; a screenshot grid is too coarse at about 0.7 s per frame.
+
+### Session 20b, Studio half (Atlas, run 805): item 12 audio + VFX live in DF3, **v71**
+- Pushed the 15 item-12 scripts (6 new configs, Sfx, VFXKit, 4 new controllers, CombatConfig, CombatController,
+  EnemyController). Before the push, Studio's CombatConfig / CombatController / EnemyController were byte-identical to main
+  0b0f01e (pulled to disk, `git diff` empty, restored): no foreign edits. After: diff `SAME 15`.
+- Floors (footsteps read `Humanoid.FloorMaterial`):
+  - **Tavern:** all 197 `Town.GildedRaven.Colliders` parts -> WoodPlanks (they were Plastic). The ground floor collider
+    (64x1x52) was **raised 0.25** (top 7.00 -> 7.25): the village ground mesh `Map.Terrain.terrain_04.TH_5_4` pokes up to
+    7.20 through 43% of the tavern floor, so half the steps landed on it and played stone. Now 56/56 floor samples read
+    WoodPlanks walking across the hall both ways. The visible plank floor is at 7.00, so feet sit 0.25 above it (not visible).
+    Art follow-up for Forge: that ground mesh may be showing through the tavern planks (item 11 / 13 look check).
+  - **Houses 1-4: nothing to set.** Their doors are shut (build_village.py: "the shut door (in the main mesh) + its
+    collider"), the interior is a Dirt mesh with no floor collider, and nobody can walk in.
+  - **Apothecary:** its floor collider (32x26) -> WoodPlanks too, since its floor is `plank_floor` and players walk in.
+    Smithy and chapel stay stone (flag floors). Streets are the Plastic ground meshes -> StepStone (as briefed).
+- Playtest (Studio still minimized: no render frames, so `PerfStats = "Drive"` + a scripted camera; Sfx.Play / VFXKit.Fire
+  wrapped in the client's require cache to log every call):
+  - Ambience: village spawn -> VillageCrickets + VillageWind loops, owl / raven / gust one-shots; inside GildedRaven ->
+    TavernWalla + TavernFire; SunkenCrypt and a dungeon run -> CryptRumble + CryptChoir, Drip / Chains one-shots.
+    Fader volumes stayed 0 in this test because tweens freeze while minimized (same as the HUD gold count-up): the
+    loops play, but the fade-in has to be heard with the window up.
+  - Footsteps: tavern StepWood, street StepStone, Roblox's `Running` sound volume 0.
+  - Lanterns: 170 of 190 village lights and 40 of 57 crypt lights changed brightness within 0.8 s (the rest are cold or
+    enemy lights, which LanternConfig skips).
+  - Training dummy: Ironbound SwordSwing/SwordHit/DummyHit x3 + Block (shield up during the dummy's counter) + sparks;
+    Wizard BoltCast x3, MagicZap/DummyHit x4, BoltHit, Nova + NovaBoom, 14 bursts; Rogue DaggerSwing/DaggerHit/DummyHit x3,
+    Dodge. Dummy counter: EnemySwipe + PlayerHurt.
+  - Dungeon run (1 player): killed a ghoul (GhoulGrowl, EnemySwipe, FleshThud, BodyFall), an archer (ArrowLoose,
+    ArrowImpact, BoneHit, BoneClatter + BoneBurst), wraiths (WraithShriek, WraithLunge, GhostHit, WraithFade); the brute's
+    BruteGrowl also fired. 40+ bursts.
+  - Output: no errors from this playtest (only the old TopbarPlus notice and the CustomInventory WaitForChild warning).
+- Not heard by a person: nothing was listened to (minimized window, and an agent can't hear). Preston should listen for
+  levels and the footstep takes (Rook: the weakest).
+- Gotcha: the MCP `execute_luau` (robloxstudio) runs the PUSH.md loop with `http://localhost:<port>` (127.0.0.1 is
+  refused). Roblox_Studio's execute_luau can't reach localhost at all (Assistant HTTP allowlist). Separate ports
+  (KIT_SERVE_PORT/KIT_SYNC_PORT 35805/35806) keep two runs on one PC from serving each other's src.
+
+### Session 21b, Studio half (Atlas, run 808): item 15 attack anims in DF3
+- Merged relay/803 (7fd9fd0) onto main acf082a (only NOTES conflicted: kept 20b and 21).
+- Built `ServerStorage.DF3_AttackAnims` in DF3 Edit from `art/animations` (21 KeyframeSequences, kept there as the source).
+- Uploaded all 21 as Chandler (User 10093357044), names `DF3_<Clip>`; all 21 preload `Success` in a DF3 client:
+
+| Clip | Id | Upper |
+|---|---|---|
+| IronboundSwing1 | 107662033124819 | 126758761376708 |
+| IronboundSwing2 | 88135627870163 | 86752570594834 |
+| IronboundSwing3 | 105735540472199 | 114231777008201 |
+| IronboundBlock | 109185264226388 | 103258450514019 |
+| WizardBolt | 77945582103702 | 98185474851039 |
+| WizardNova | 122274047316383 | 116278731107857 |
+| RogueStab1 | 72277678106552 | 91506530347011 |
+| RogueStab2 | 108515515355282 | 102251722973917 |
+| RogueStab3 | 126755458018469 | 86522230274002 |
+| RogueStab4 | 97797085500019 | 136681353101620 |
+| RogueDash | 123520200888670 | - |
+
+- Pushed CombatAnimConfig, CombatAnimController (new), CombatController, WeaponConfig. Before: Studio's CombatController
+  and WeaponConfig were identical to main (pulled, `git diff` empty, restored). After: diff `SAME 4`.
+- Playtest (real input path: the CombatContext InputActions fired from the client, menu closed):
+  - Ironbound: Swing1 (speed 1.12) -> Swing2 (0.50) -> Swing3 (1.36); hold SKILL: Blocking true, IronboundBlock frozen
+    (speed 0) at 0.25/0.30, released -> stopped.
+  - Wizard: WizardBolt 1.08, WizardNova 1.14; walking at 16 studs/s played WizardBolt_Upper.
+  - Rogue: Stab1 1.42 -> Stab2 1.04 -> Stab3 2.35 -> Stab4 2.50, RogueDash 2.20 (moved 24.9 studs); walking -> RogueStab1_Upper.
+  - Live weld RightHand -> IronboundLongsword uses the rolled HandC0 (-90, 90, 0).
+  - No CombatAnimController warnings, no new errors.
+- **NOT SEEN ON SCREEN:** Studio still minimized (no frame for 4.7 h): the look in first/third person, the toolnone hold
+  with the rolled grip, and blade clipping with the real meshes are unchecked. Item 13's playtest list has them.
+- Place: Studio reported no unsaved changes at the end (Team Create; the scripts are in the place, checked by diff).
+- **Gotchas:**
+  - `mcp__robloxstudio__execute_luau` can reach `http://localhost:<port>` (127.0.0.1 is refused as private; gsub the
+    snippets' 127.0.0.1 to localhost) but can't set HttpEnabled or call CreateAssetAsync ("Allow Local Plugins To Create
+    Assets" is off). `mcp__Roblox_Studio__execute_luau` is the reverse: CreateAssetAsync works (uploads as the signed-in
+    user), localhost is not on its HTTP allowlist. Build with the first, upload with the second.
+  - Run serve/sync on your own ports (`KIT_SERVE_PORT` / `KIT_SYNC_PORT`) when another run shares the PC.
+  - With Studio minimized, tracks play but TimePosition crawls (0.02 s per 0.15 s wall): judge timing by eye only in a visible playtest.
+
+## Session 20 (2026-12-17): Drowned Ossuary, the second dungeon (plan item 9, Atlas, run 787), place **v69**
+
+- **Import.** Forge's kit is forge/town-photoreal 2f2b366, `art/dungeon/drowned/`. It is in `Workspace.DrownedOssuary` {Geometry, Colliders, Lights}, source Origin (400, -300, 800), which is 100 studs under the crypt.
+  - 14 GLBs went through `glb_zero_metal.py` and were uploaded as Models. The ids are in `tools/studio_import/drowned_assets.json`.
+  - They were fitted with `fit_glb` (err <= 0.0001, scale 1.0). There was no half-turn: the P04Shrine mesh centres match the GLB node bboxes exactly.
+  - 187 colliders and 28 lights, plus 6 cold fills in cells without a light.
+  - Rebuild: `tools/studio_import/drowned_data.py` -> `DrownedImportData`, then `drowned_import.luau` `M.build()` (push_rbxm route).
+- **Kits.** `DungeonConfig.Kits` = SunkenCrypt + DrownedOssuary. A kit reads the top-level settings through a fallback. DungeonService has no new generator.
+  - Every spare port now takes any `Role = "Side"` room (Shrine or Tomb).
+  - The Ossuary adds Turn (5,2), Cross (4,2) and Tomb (4,3) to the crypt set. MainRooms 5-7, MaxRooms 12. Tomb (5,1) faces N, so it is not a variant.
+- **Entry.**
+  - The crypt keeps the walk-in `CryptGate`.
+  - The Ossuary is a "Descend deeper" prompt pad (`DrownedOssuaryEntry`, PortalId `OssuaryGate`) on the south jamb of the gate arch at the top landing. It sits at gate-local (15.6, 2.14, -22.5) = world (-147.5, 9.5, 115.6).
+  - It is locked until `data.Dungeons.SunkenCrypt > 0`; anyone in the player's party unlocking it is enough. `data.Dungeons = {[kit] = clears}`, set up in OnPrepare. The first crypt clear toasts "Drowned Ossuary unlocked".
+- **Ossuary enemies (EnemyConfig).** These are crypt bodies scaled up until Forge's piece 1344 lands:
+
+| Type | Base | HP |
+|---|---|---|
+| DrownedGhoul | ghoul x1.1 | 240 |
+| DrownedArcher | archer | 110 |
+| DrownedWraith | wraith | 85 |
+| **Bellwarden** (boss) | ghoul x1.75 | 1500 |
+
+  - Rewards: 240 gold + 15 per room, and one Cursed piece.
+- **The client** shows the kit's banner, its "Cleared" title (results window + banner) and its death toast from the payload.
+- **4462d0c (archer death fix)** was already uploaded in v64 (death 102471528444819 in EnemyConfig). No re-upload.
+- **Tests (v69 code, Studio minimized):**
+  - 300 layouts per kit: 0 fails, 0 overlaps. The crypt has 6-10 rooms, the Ossuary 7-12. All 300 Ossuary layouts have every port meeting a facing port.
+  - Locked entry: no run starts.
+  - Solo: landed at the descent, untouched for 20 s (nearest enemy 35 studs). A wraith fight took the player 106 -> 30 HP. The Bellwarden hit for 96. After the boss kill: Results "OSSUARY CLEARED", 345 gold, Robe_Cursed, back at GateArrival, run destroyed.
+  - Lane walk with `Humanoid:MoveTo` through all 7 main rooms (Cross, Tee, Turn) into the Sanctum: no stalls. Ray probes found all 20 doorways open; the only hits are the Descent's own stair flights.
+  - 2 players (public group): same run, 2.5 studs apart, boss scaled to 2400 HP, both got 360 gold and both came back.
+  - A crypt run still builds. No script errors on the server or either client.
+- **Gotcha:** `execute_luau` (the Roblox_Studio MCP) on the Server datamodel runs in plugin context, so `require` there returns a fresh, unstarted copy of a module. `DataService.Get` is nil and a test that waits on it hangs for 300 s. Drive live services with `mcp__robloxstudio__eval_server_runtime` (the real require cache), and run long tests in `task.spawn` with results in `_G`.
+- **Not done:** no screenshots (Studio minimized: capture times out). The Ossuary enemies are placeholders until 1344. The TexturePack "Asset 27..67 NOT found" errors in the Edit log are old; the place now holds no short ids (scanned).
+
+## Session 21 (2026-12-17): Forge's Ossuary enemies live (plan item 18, Atlas, run 787, piece 1352), place **v75**
+- **Bodies:** `ServerStorage.DF3_EnemyBodies/{DrownedThrall, OssuaryCrawler, Bellwarden}` from forge/town-photoreal
+  (thrall + Bellwarden c0da918 pass 2, crawler 76f7354; packages in `art/enemies/<Name>/`, README section appended).
+  GLBs uploaded as Models on Chandler's account (Approved), `InsertService:LoadAsset` in Edit, built with our
+  `art/enemies/studio/EnemyRigBuilder.luau` (NOT Forge's branch copy: it lacks the half-turn fix). Half turn detected
+  on all 3; Motor6D chain error <= 0.00014; sizes match the README (6.52 / 2.86 x 6.82 / 10.34 tall). The importer's
+  empty `<Part>_Node` models were deleted. No SA/MeshPart id < 100000. Zero-metal was already applied by Forge.
+- **18 animations** (idle/walk/windup/attack/hit/death x3) published headless (MakeSequences -> export_rbxm ->
+  Open Cloud Animation), all Approved, round-trip checked (keyframes, poses, markers, loop, priority).
+  Ids in `art/enemies/roblox_ids.json` and EnemyConfig.
+- **EnemyConfig:** DrownedGhoul / DrownedWraith (scaled crypt bodies) removed. New **DrownedThrall** (280 HP, WalkSpeed 7,
+  Melee 36, windup 1.0, strike 0.167) and **OssuaryCrawler** (95 HP, WalkSpeed 18, HipHeight 0.55, Lunge 18, windup 0.5,
+  strike 0.133). **DrownedArcher** kept (archer body), the one ranged type. **Bellwarden** now its own body: 1600 HP,
+  HipHeight 3.7, Attack Kind **"Slam"** (Range 8.5, Damage 48, windup 1.2, Radius 6, Part "Clapper", Offset
+  (1.2, -3.5, -5.7)), DeathTime 1.8. DungeonConfig Ossuary pools use Thrall/Crawler/Archer. LootConfig gained drops
+  for the three Ossuary regulars (a step up from the crypt). CombatFxConfig: sounds/bursts per new type + `SlamDust`.
+- **Slam (EnemyService):** on the `strike` marker, area damage (Radius, flat, |dy| < 7) at the floor under the Clapper
+  part; EnemyEvent `{ Kind = "Slam", Target, Position, Radius }` -> CombatFx plays GuardBreak + NovaBoom and SlamDust.
+- **Gotcha - server reads an animated part a frame late on a track's first play:** at the first slam's marker the
+  Clapper still read 10 studs up and 1.3 studs off. `slamPoint` uses the part only when it is within 3 studs of the
+  floor, else the root-relative Offset (the clapper's spot at the marker, from Forge's FK: (1.18, 1.19, -5.67) from
+  the ground point). Verified: first slam lands at root-local (1.20, -5.70); a later one at the part (0 from clapper).
+- **Playtest (solo, eval_server_runtime, DamagePlayer wrapped to log the source):** Ossuary run spawns 5 thralls, 6
+  crawlers, 2 archers + the Bellwarden, all real bodies, 6 tracks each, root above floor = HipHeight + 1 exactly.
+  Thrall: chase (walk) -> windup 1.0 -> attack, 36 lands 0.18 s in; hit react; death 1.6 s, Died credits the killer,
+  frozen above the floor (lowest part centre +0.29). Crawler: windup 0.5 -> lunge bite 18 during the lunge; hit react;
+  death (+0.20). Bellwarden: walk -> windup -> slam 48 on the clapper point; with the player moved to root-local
+  (-7, -2) (in front, inside the old 170 deg melee arc, away from the clapper) the slam missed, as it should. Boss kill
+  -> Died -> OSSUARY CLEARED results -> back at GateArrival 6.5 s later. Crypt run still fine (real bodies, ghoul hit 24).
+  No script errors from game code (one error came from my own test code).
+- **Test gotchas:** destroying a run sends its members home a moment later, which can empty the NEXT run you start and
+  destroy it (its boss vanishes with no Died). Wait for the player to be `run:inside` before testing. An isolation
+  sweep (`ES.Remove` near the test enemy) must skip `run.boss`.
+- **Not seen:** Studio is minimized, so screenshot capture failed (no frame); every check above is numeric.
+
+## Session 22 (2026-12-17): first-session onboarding, the Tutorial (Rook, run 814 branch)
+
+New players got the Class window and nothing else. Now a 5-step tutorial runs off real game events, saved in
+ProfileStore (`data.Tutorial = { Step, Done, Skipped, Version }`). Built from the kit `systems/Tutorial`
+(config, service, controller), with the kit GuidePointer restyled for DF3.
+
+- **Branch base:** merged relay/787 (Ossuary, multi-kit DungeonService, `data.Dungeons`) and relay/808 (item 15 anim
+  ids) in first. Both are live in the place but were not on main, so the tutorial hooks the code the place runs.
+- **Steps** (`TutorialConfig.Steps`). The services that own each action report it, and only the current step moves:
+  1. Class: ClassService, after a successful pick.
+  2. Dummy x3: CombatService.DamageEnemy, dummy branch, `TutorialService.Tally`. The count shows live as "2/3".
+  3. Shop: ShopService keeper prompt, for the Smith or the Apothecary (not the Inn).
+  4. Gate: `DungeonService.Enter`.
+  5. Crypt: `Run:clear`, after the ReturnDelay sends you home, so the reward lands in the village.
+  Finishing pays `Reward = 50` gold through `InventoryService.AddGold` and sends ONE toast, "Tutorial complete:
+  **+50 gold**". There's no toast between steps (taste).
+- **Saves:** a finished or skipped tutorial never shows again. One left part-way resumes at its step (a Goal tally
+  restarts at 0). On load, a player who already has a class skips step 1, and a Crypt clear finishes step 5.
+  `SkipIf`: an old save with any dungeon clear is a veteran and never sees it. `Version` bump = everyone part-way
+  restarts at step 1.
+- **Screen** (taste: one instruction at a time, no GOAL card, no top band): one top-centre line in HUD group
+  `Tutorial`:
+  - a pack StatText "STEP n / N" with the Gold gradient
+  - the step in the notification look, with `**marked**` words in ember (`Emphasis.Marked`, new)
+  - a UiPack "SKIP" pill on its LEFT that asks once more as a red "SKIP?" (3 s window); skipping pays nothing
+  The group sits a fixed 64 px down, under Roblox's top bar. The first Scale position sat inside the bar on a phone
+  and the Class/Gear/Settings icons covered SKIP. SKIP on the right touched the phone's STRIKE button. HudConfig.Touch
+  scales the group 1.3 on touch, so SKIP is a ~33 px tap target.
+- **Pointer:** kit GuidePointer ("KEEP our beam pointer"). DF3 look: bone chevrons, an ember glow, an ember floor
+  ring + embers, no cartoon colours. Fixed a kit bug: the glow used the chevron colours (`G.Colors`).
+  Targets resolve live, so they need NO new anchors:
+  - the nearest `TrainingDummy` tag
+  - the nearest of `ShopKeepers.Smith` / `.Apothecary`
+  - the Portal-tagged part with `PortalId = "CryptGate"`
+  The pointer hides while `DungeonRun` is set.
+- **Restart:** Cmdr `tutorial <players> [step]` (TutorialService.Restart). It is refused inside a dungeon run:
+  "You can't restart the tutorial inside a dungeon".
+- **Require cycle:** CombatService -> TutorialService -> InventoryService -> GearService -> CombatService.
+  TutorialService requires InventoryService inside `Start()`.
+
+### Scratch test (Place1, PlaceId 0), all passed
+
+Place1 has no world, so I built test-only stand-ins there, NOT in src:
+- `Town.DungeonGate` with a walk-in Portal `CryptGate` at (-150, 3.5, 120) and a `GateArrival` pad at (-134.5, 0.2, 120)
+- an R15 `Training.TrainingDummy` at (8, 3, 34)
+- `Workspace.SunkenCrypt.Geometry`: 17 floor slabs, one per source cell of every room and variant
+
+PC, real input:
+- The Class click advanced. Three real attack clicks on the dummy showed 0/3 -> 2/3, then advanced.
+- The beam went to the Smith, the nearest, and not the Inn. A real E on the Smith prompt opened the shop and
+  advanced.
+- The beam went to the gate. Walking in started a run and advanced to the Crypt step, and the pointer hid in the run.
+- Cmdr restart in the run was refused. Killing the boss sent me home after 8 s: Done, +50 gold, one toast.
+
+Rejoin: unpublished places only have ProfileStore's mock (lost on Stop). A scratch-only Script `__RejoinHarness` seeds
+`ProfileStore.Test().MockStore` before the join:
+- a finished save shows nothing
+- a save at step 3 resumes at "STEP 3 / 5"
+
+Phone (iPhone 13 landscape, touch):
+- the line and SKIP are clear of the top bar and STRIKE
+- SKIP -> SKIP? -> skipped: Done + Skipped, gold unchanged, the line and beam gone
+
+check.js passes.
+
+### For the DF3 push (Atlas)
+
+- **Scripts:**
+  - configs: TutorialConfig, GuidePointerConfig, HudConfig
+  - modules: Emphasis, GuidePointer
+  - services: TutorialService, ClassService, CombatService, ShopService, DungeonService
+  - controller: TutorialController
+  - Cmdr: tutorial, tutorialServer
+- **Diff first:** the branch carries 787 + 808, so the only differences should be the tutorial ones.
+- **Nothing to place:** no anchors. The live dummy tag, ShopKeepers and the CryptGate portal are the targets.
+- **Look at it with the window visible:**
+  - the chevron, glow and marker images load in this game; if they're blank, re-upload `GuidePointerConfig` ids
+  - the line sits under the top bar with nothing covering it
+
+### Seen, not changed
+
+The Class window opens on every join, even for a player who already has a class. That's ClassController behaviour.
+Worth a look: a returning player probably shouldn't get it.
+
+### Generic lessons (for the kit; kit edits were blocked earlier, so they live here)
+
+- **HUD top-centre groups:** use a pixel Y offset (64 px) to clear Roblox's top bar. It's a fixed ~58 px band, so a
+  Scale position that clears it on PC (0.07 x 764 px) sits inside it on a phone (389 px tall).
+- **Tutorial in an unpublished place:** ProfileStore runs on its mock, which is lost on Stop. To test a rejoin, seed
+  `ProfileStore.Test().MockStore[StoreName][key]` from a scratch-only ServerScriptService Script before the join.
+  The record is `{ Data = profileData, MetaData = {...}, GlobalUpdates = { 0, {} } }`.
+- **Hooking a progress service into CombatService** makes a require cycle through InventoryService/GearService. Require
+  the far end inside `Start()`.
+- **Kit GuidePointer bug:** `Glow.Color` read `A.Colors` (the chevrons). It should read `G.Colors`.
