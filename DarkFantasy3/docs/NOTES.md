@@ -117,3 +117,15 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
 - Gotcha: long rigid cloth (mantle, loin strips) goes through the floor when a body kneels. Shorten it or clamp its
   hem above the kneel height. A settle lift would leave the body floating instead.
 - `build_drowned.py -- scene` saves `build/drowned_scene.blend` (gitignored), which `render_ossuary.py` renders in.
+
+## 2026-12-17 (Forge): Ossuary enemies, pass 2 (DrownedThrall look, Bellwarden iron clapper)
+- The thrall was remodelled as a drowned corpse, with empty sockets, a slack gape, flat burial wraps, weed, barnacles and mussels.
+  The rig, the six animations, the timings and HipHeight 2.3 are unchanged. It is 19,870 tris.
+- The Bellwarden's flail now ends in a heavy iron clapper with bronze shards. Its low point is 0.05 at `strike`. It is 28,408 tris.
+- Gotcha: a 4-segment `K.tube` has a rhombus cross-section that smooth-shades round, so a "bandage" made from one reads as a rope.
+  Build cloth bands as `K.grid_surface` sheets.
+- Gotcha: `pbr`/`drowned_skin` colours are LINEAR. 0.1 is already a mid grey, close to the 0.16 R15, and in the
+  Ossuary it reads pale lilac. The dungeon walls bake to about 0.03 linear, so keep creature skin in the 0.02-0.06 range.
+- Gotcha: build_drowned's upward bounce fill sits at z 4. For creature renders it sat inside the bodies and lit the heads
+  from a stud away. render_ossuary now puts it at z 0.08. OssuaryCrawler's pass-1 renders still used the old z 4.
+- `strip()` in build_ossuary is shared by the crawler (rweed) and the Bellwarden (mweed). Change it only if you mean to change all three.

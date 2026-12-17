@@ -98,10 +98,16 @@ emissive, a faint cold violet.
 
 | Body | Tris | Parts | Height x length | HipHeight | Root centre | Windup / strike | Walk |
 |---|---|---|---|---|---|---|---|
-| DrownedThrall | 19,898 | 15 (R15) | 6.54 tall | 2.3 | y 3.3 | windup 1.0 s, `strike` at 0.17 s (two-hand grab) | 1.1 s loop (slow, WalkSpeed ~6) |
+| DrownedThrall | 19,870 | 15 (R15) | 6.52 tall | 2.3 | y 3.3 | windup 1.0 s, `strike` at 0.17 s (two-hand grab) | 1.1 s loop (slow, WalkSpeed ~6) |
 | OssuaryCrawler | 19,178 | 20 (R15 + Jaw, Tail1..4) | 2.87 tall, 6.82 long (z -2.93..3.89) | 0.55 | y 1.55 | windup 0.5 s, `strike` at 0.13 s (lunge bite) | 0.43 s loop (fast skitter) |
-| Bellwarden (boss) | 27,916 | 20 (R15 + Haft, Chain1, Chain2, Clapper, Eyes) | 10.34 tall | 3.7 | y 4.7 | windup 1.2 s, `strike` at 0.13 s (overhead flail slam) | 1.2 s loop |
+| Bellwarden (boss) | 28,408 | 20 (R15 + Haft, Chain1, Chain2, Clapper, Eyes) | 10.34 tall | 3.7 | y 4.7 | windup 1.2 s, `strike` at 0.13 s (overhead flail slam) | 1.2 s loop |
 
+- **DrownedThrall, pass 2**: a drowned corpse, a century under water.
+  - Body: bloated but sagging, with sodden grey-green mottled skin, split seams and fine wrinkles. The hands and feet are paler and macerated.
+  - Face: sunken and slack. The jaw has dropped, the eye sockets are empty and the hair hangs lank.
+  - Covering: flat, torn burial wraps hang off the torso and limbs, river weed is draped over the shoulders, and
+    barnacle and mussel clusters sit on the shoulders, back and forearms.
+  - No glow anywhere. `ossuary_close.png` is the face and shoulder close-up.
 - **Pivot**: the ground point, with the HumanoidRootPart centred above the feet. The crawler's limbs are named
   R15 (arms are the front legs, legs the hind legs). Its Jaw hangs off Head, and Tail1..4 chain off LowerTorso.
 - **Bellwarden flail**:
@@ -110,12 +116,16 @@ emissive, a faint cold violet.
   - At the `strike` marker the clapper is on the floor in front of the boss (its low point is 0.05 stud). Spawn the slam
     shockwave there, at the Clapper part's position.
   - In idle and walk the chain hangs and swings with a lag.
+  - Pass 2: the clapper is a heavy dark iron bell clapper, about 2.5 studs from the crown to the tip. It has a thick shank
+    and a big pitted pear-shaped ball with a short flight under it. A torn fragment of the bell wall is still riveted to the crown
+    on one side, with a small shard on the other. The chain links are thicker (0.11 radius, 0.072 bar).
 - **Bellwarden Eyes**: `rig.glow = {"Eyes"}`, so `B.Build` makes it Neon (150, 105, 230), the same as the wraith.
   It is a thin slit inside the helm. If it reads too strong in the Ossuary, set `Eyes.Transparency = 0.3`.
 - **Metal**:
   - glb_zero_metal ran on the thrall and crawler: their metal is 0.
   - The Bellwarden keeps its metal map (material `Bellwarden_Metal`). It is non-zero only on the iron plate,
-    the bronze clapper and the chain. The Eyes material is plain.
+    the bronze shards and the chain. The iron clapper (`b_clapper`) is 0.3 metal, rough 0.6-0.9, so it reads
+    as pitted rust-black iron rather than polished metal. The Eyes material is plain.
 - **Checks** (`<Name>_checks.json`):
   - Motor maths: largest error 0.0002 stud, across every keyframe of every animation.
   - Floor replay (Roblox Cubic InOut, 30 fps): the lowest point in every animation is at y ≥ 0.0005. This
@@ -123,7 +133,7 @@ emissive, a faint cold violet.
     Bellwarden drops to its knees and slumps forward onto its hands.
   - verify_glbs: 0 bbox mismatches, every map is 1024.
 - **Death**: as above, play `death` (1.6 s, 1.4 s, 1.8 s) before the joints break.
-- **Renders**: `ossuary_rest|windup|attack.png`, at eye level in the Drowned Ossuary's own lighting, with the
+- **Renders**: `ossuary_rest|windup|attack.png` (and the thrall's `ossuary_close.png`), at eye level in the Drowned Ossuary's own lighting, with the
   official blocky R15 beside the creature.
   - The thrall and crawler stand in the first Straight, looking north up the corridor.
   - The Bellwarden stands on the Sanctum floor, with the fallen bell behind it.

@@ -50,7 +50,9 @@ def fill(loc, size, energy, colour=(0.6, 0.27, 1.0), rot=(0, 0, 0)):
 
 for c, s, e in ROOM["fills"]:
     fill(c, s, e)
-    fill((c[0], c[1], 4.0), s, e * 0.6, rot=(math.pi, 0, 0))
+    # the upward bounce sits just above the floor: at z 4 (build_drowned's value) it hung inside the creatures and
+    # lit their heads and chests from a few studs away while their legs stayed dark below it
+    fill((c[0], c[1], 0.08), s, e * 0.6, rot=(math.pi, 0, 0))
 sc.view_settings.exposure = float(os.environ.get("OS_EXP", ROOM["exp"]))
 for ld in bpy.data.lights:
     if "fire_w" in ld.keys():
@@ -92,7 +94,7 @@ cd.lens = 30
 cd.clip_start = 0.1
 
 
-def shot(tag, anim=None, t=0.0, cam_off=(-2.0, 10.5, 4.4), look=(-1.2, 0, 2.9)):
+def shot(tag, anim=None, t=0.0, cam_off=(-2.0, 10.5, 4.4), look=(-1.2, 0, 2.9), lift=None, lens=30):
     for o in parts:
         o.animation_data_clear()
         o.rotation_euler = (0, 0, 0)
@@ -103,10 +105,14 @@ def shot(tag, anim=None, t=0.0, cam_off=(-2.0, 10.5, 4.4), look=(-1.2, 0, 2.9)):
                 if getattr(act, "slots", None) and len(act.slots):
                     o.animation_data.action_slot = act.slots[0]
     sc.frame_set(round(t * 30))
-    lift = SPOT["lift"]
+    lift = SPOT["lift"] if lift is None else lift
+    cd.lens = lens
     cam.location = world(Vector(cam_off) + Vector((0, 0, lift * 0.5)))
     tgt = world(Vector(look) + Vector((0, 0, lift)))
     cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+    if "Clapper" in col.objects:
+        o = col.objects["Clapper"]; dg = bpy.context.evaluated_depsgraph_get(); oe = o.evaluated_get(dg)
+        print(f"[ossuary] {tag}: Clapper lowest z {min((oe.matrix_world @ v.co).z for v in oe.data.vertices):.3f} at t {t:.3f}")
     sc.render.filepath = os.path.join(OUT, f"ossuary_{tag}.png")
     bpy.ops.render.render(write_still=True)
     print("[ossuary] wrote", sc.render.filepath)
@@ -126,3 +132,5 @@ for s in os.environ.get("OS_SHOTS", "rest,windup,attack").split(","):
     elif s == "attack":
         mk = POSES["attack"]["markers"]
         shot("attack", "attack", mk[0]["t"] if mk else 0.15, cam_off=(-6.0, bk * 0.8, 4.4), look=(-0.6, 1.4, 2.4))
+    elif s == "close":                                   # the face and shoulder, close, from the front-left
+        shot("close", None, 0, cam_off=(-1.9, 4.8, 6.2), look=(-0.35, 0.55, 5.45), lift=0.0, lens=40)

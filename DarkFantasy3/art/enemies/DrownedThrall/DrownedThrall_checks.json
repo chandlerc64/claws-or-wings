@@ -1,11 +1,11 @@
 {
  "motor_max_err": {
   "idle": 9.5e-05,
-  "walk": 0.000108,
-  "windup": 7.4e-05,
-  "attack": 8.3e-05,
-  "hit": 7.4e-05,
-  "death": 8.8e-05
+  "walk": 0.000113,
+  "windup": 7.7e-05,
+  "attack": 8.2e-05,
+  "hit": 7.7e-05,
+  "death": 8.2e-05
  },
  "floor": {
   "idle": {
@@ -39,24 +39,24 @@
    "t": 0.067
   }
  },
- "tris": 19898,
+ "tris": 19870,
  "parts": {
-  "LowerTorso": 2884,
-  "UpperTorso": 3920,
-  "Head": 2854,
-  "LeftUpperArm": 834,
-  "LeftLowerArm": 840,
-  "LeftHand": 1188,
-  "LeftUpperLeg": 834,
-  "LeftLowerLeg": 784,
-  "LeftFoot": 480,
-  "RightUpperArm": 834,
-  "RightLowerArm": 1160,
-  "RightHand": 1188,
-  "RightUpperLeg": 834,
-  "RightLowerLeg": 784,
-  "RightFoot": 480
+  "LowerTorso": 2544,
+  "UpperTorso": 4482,
+  "Head": 2968,
+  "LeftUpperArm": 760,
+  "LeftLowerArm": 1200,
+  "LeftHand": 1058,
+  "LeftUpperLeg": 760,
+  "LeftLowerLeg": 720,
+  "LeftFoot": 440,
+  "RightUpperArm": 760,
+  "RightLowerArm": 1200,
+  "RightHand": 1058,
+  "RightUpperLeg": 760,
+  "RightLowerLeg": 720,
+  "RightFoot": 440
  },
  "rest_lowest": 0.002,
- "top": 6.5412
+ "top": 6.5191
 }

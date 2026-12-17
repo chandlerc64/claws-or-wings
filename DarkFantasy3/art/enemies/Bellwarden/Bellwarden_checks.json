@@ -1,11 +1,11 @@
 {
  "motor_max_err": {
-  "idle": 0.000149,
-  "walk": 0.000204,
-  "windup": 0.000175,
-  "attack": 0.000211,
-  "hit": 0.00014,
-  "death": 0.000159
+  "idle": 0.000192,
+  "walk": 0.000246,
+  "windup": 0.000189,
+  "attack": 0.000242,
+  "hit": 0.000191,
+  "death": 0.000263
  },
  "floor": {
   "idle": {
@@ -39,7 +39,7 @@
    "t": 0.0
   }
  },
- "tris": 27916,
+ "tris": 28408,
  "parts": {
   "LowerTorso": 2820,
   "UpperTorso": 5092,
@@ -57,9 +57,9 @@
   "RightLowerLeg": 904,
   "RightFoot": 876,
   "Haft": 540,
-  "Chain1": 300,
-  "Chain2": 300,
-  "Clapper": 1872,
+  "Chain1": 240,
+  "Chain2": 240,
+  "Clapper": 2484,
   "Eyes": 128
  },
  "rest_lowest": 0.002,

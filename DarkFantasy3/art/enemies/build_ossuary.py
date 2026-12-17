@@ -58,21 +58,30 @@ def humanoid_rig(R, piv):
 
 
 def wrap_band(name, c0, c1, r0, r1, turns, width, seed, mat, n=22, lift=0.012, sag=0.0):
-    """a strip of burial cloth wound in a spiral round a limb from c0 to c1 (radii r0 -> r1)."""
+    """a strip of burial cloth wound in a spiral round a limb or the trunk from c0 to c1 (radii r0 -> r1): a flat sheet
+    of cloth (half-width `width`) with a frayed, uneven edge, lying on the body."""
     c0 = V(c0); c1 = V(c1)
     d = (c1 - c0).normalized()
     a_ = d.cross(V((0, 0, 1)) if abs(d.z) < 0.9 else V((0, 1, 0))).normalized()
     b_ = d.cross(a_).normalized()
     rr = random.Random(seed)
     ph = rr.uniform(0, TAU)
-    pts, rad = [], []
-    for i in range(n + 1):
-        t = i / n
+    def centre(t):
         ang = ph + t * turns * TAU
+        rad_ = a_ * math.cos(ang) + b_ * math.sin(ang)
         r = lerp(r0, r1, t) + lift + 0.012 * noise.noise(V((t * 9, seed, 0)))
-        p = c0.lerp(c1, t) + (a_ * math.cos(ang) + b_ * math.sin(ang)) * r - V((0, 0, sag * math.sin(t * math.pi)))
-        pts.append(p); rad.append((0.012, width))
-    o = K.tube(name, pts, rad, segs=4, cap_start=True, cap_end=True)
+        return c0.lerp(c1, t) + rad_ * r - V((0, 0, sag * math.sin(t * math.pi))), rad_
+    def f(u, v):
+        p, rad_ = centre(v)
+        p2, _ = centre(min(1.0, v + 0.01)); p1, _ = centre(max(0.0, v - 0.01))
+        tan = (p2 - p1).normalized()
+        across = tan.cross(rad_).normalized()
+        fray = 1 + 0.22 * noise.noise(V((v * 23, u * 3, seed))) + 0.12 * math.sin(v * 61 + seed)
+        w = width * fray
+        bulge = 0.025 * math.sin(u * math.pi)                         # the cloth stands off the skin a little mid-band
+        return p + across * ((u - 0.5) * 2 * w) + rad_ * bulge
+    o = K.grid_surface(name, f, 2, max(8, int(n * 0.75)), thick=0.018)
+    K.displace_noise(o, 0.008, 9.0, seed)
     K.assign(o, mat)
     return o
 
@@ -156,118 +165,246 @@ def kneel_feet(sx, ank_back, ank_z):
 
 
 # =====================================================================================================  DROWNED THRALL
+def drowned_skin(name, c1, c2, c3, seam=(0.055, 0.03, 0.035), rough=(0.48, 0.72), wrinkle=0.35, seams=0.6, mottle=3.2):
+    """waterlogged skin: grey-green with livid mottling (pbr), plus split seams (noise-warped cell edges, shown only in
+    patches) that darken the colour and cut into the bump, and macerated wrinkles (distorted wave bands) in the bump.
+    Wet: low roughness.  All in the material, so the high-to-low normal bake carries it."""
+    m = pbr(name, c1, c2, rough=rough, scale=4.5, bump=0.4, bump_scale=60, c3=c3, mottle=mottle)
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    b = next(n for n in N if n.type == "BSDF_PRINCIPLED")
+    tc = next(n for n in N if n.type == "TEX_COORD")
+    bump = next(n for n in N if n.type == "BUMP")
+    fine = bump.inputs["Height"].links[0].from_socket
+    # split seams: voronoi edges on warped coords, masked to patches
+    warp = N.new("ShaderNodeTexNoise"); warp.inputs["Scale"].default_value = 3.0; warp.inputs["Detail"].default_value = 2
+    L.new(tc.outputs["Object"], warp.inputs["Vector"])
+    vadd = N.new("ShaderNodeVectorMath"); vadd.operation = "MULTIPLY_ADD"; vadd.inputs[1].default_value = (0.35, 0.35, 0.35)
+    L.new(warp.outputs["Color"], vadd.inputs[0]); L.new(tc.outputs["Object"], vadd.inputs[2])
+    vor = N.new("ShaderNodeTexVoronoi"); vor.feature = "DISTANCE_TO_EDGE"; vor.inputs["Scale"].default_value = 3.2
+    L.new(vadd.outputs[0], vor.inputs["Vector"])
+    edge = N.new("ShaderNodeMapRange"); edge.inputs["From Min"].default_value = 0.0; edge.inputs["From Max"].default_value = 0.035
+    edge.inputs["To Min"].default_value = 1.0; edge.inputs["To Max"].default_value = 0.0
+    L.new(vor.outputs["Distance"], edge.inputs["Value"])
+    patch = N.new("ShaderNodeTexNoise"); patch.inputs["Scale"].default_value = 1.6; patch.inputs["Detail"].default_value = 1
+    L.new(tc.outputs["Object"], patch.inputs["Vector"])
+    pm = N.new("ShaderNodeMapRange"); pm.inputs["From Min"].default_value = 0.57; pm.inputs["From Max"].default_value = 0.63
+    L.new(patch.outputs["Fac"], pm.inputs["Value"])
+    sm = N.new("ShaderNodeMath"); sm.operation = "MULTIPLY"
+    L.new(edge.outputs["Result"], sm.inputs[0]); L.new(pm.outputs["Result"], sm.inputs[1])
+    sm2 = N.new("ShaderNodeMath"); sm2.operation = "MULTIPLY"; sm2.inputs[1].default_value = seams
+    L.new(sm.outputs[0], sm2.inputs[0])
+    base = b.inputs["Base Color"].links[0].from_socket
+    mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    L.new(sm2.outputs[0], mix.inputs[0]); L.new(base, mix.inputs[6]); mix.inputs[7].default_value = (*seam, 1)
+    L.new(mix.outputs[2], b.inputs["Base Color"])
+    # macerated wrinkles
+    wave = N.new("ShaderNodeTexWave"); wave.inputs["Scale"].default_value = 16.0; wave.inputs["Distortion"].default_value = 14.0
+    wave.inputs["Detail"].default_value = 3
+    L.new(tc.outputs["Object"], wave.inputs["Vector"])
+    h1 = N.new("ShaderNodeMath"); h1.operation = "MULTIPLY_ADD"; h1.inputs[1].default_value = wrinkle
+    L.new(wave.outputs["Fac"], h1.inputs[0]); L.new(fine, h1.inputs[2])
+    h2 = N.new("ShaderNodeMath"); h2.operation = "MULTIPLY_ADD"; h2.inputs[1].default_value = -1.2
+    L.new(sm2.outputs[0], h2.inputs[0]); L.new(h1.outputs[0], h2.inputs[2])
+    L.new(h2.outputs[0], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.55
+    return m
+
+
 def thrall_mats():
     return dict(
-        skin=pbr("t_skin", (0.25, 0.27, 0.25), (0.36, 0.38, 0.35), rough=(0.25, 0.45), scale=4, bump=0.35, bump_scale=48,
-                 c3=(0.12, 0.14, 0.16), mottle=3.0),
-        wrap=pbr("t_wrap", (0.16, 0.15, 0.12), (0.26, 0.24, 0.19), rough=(0.6, 0.85), scale=10, bump=0.5, bump_scale=110,
-                 c3=(0.07, 0.075, 0.06), mottle=5),
-        weed=pbr("t_weed", (0.05, 0.075, 0.045), (0.1, 0.13, 0.07), rough=(0.25, 0.45), scale=14, bump=0.2, bump_scale=60),
-        barn=pbr("t_barn", (0.34, 0.33, 0.31), (0.2, 0.2, 0.2), rough=(0.6, 0.8), scale=30, bump=0.5, bump_scale=90,
+        skin=drowned_skin("t_skin", (0.026, 0.036, 0.024), (0.048, 0.06, 0.04), (0.02, 0.018, 0.024), wrinkle=0.06),
+        mac=drowned_skin("t_mac", (0.05, 0.056, 0.044), (0.08, 0.084, 0.066), (0.03, 0.028, 0.03), wrinkle=0.45, seams=0.3,
+                         rough=(0.5, 0.74)),                        # macerated hands and feet: paler, washerwoman wrinkles
+        wrap=pbr("t_wrap", (0.026, 0.021, 0.014), (0.05, 0.042, 0.028), rough=(0.45, 0.75), scale=10, bump=0.55, bump_scale=110,
+                 c3=(0.014, 0.014, 0.011), mottle=5),
+        weed=pbr("t_weed", (0.025, 0.045, 0.025), (0.07, 0.1, 0.045), rough=(0.28, 0.45), scale=14, bump=0.2, bump_scale=60),
+        hair=pbr("t_hair", (0.022, 0.022, 0.02), (0.05, 0.05, 0.042), rough=(0.25, 0.4), scale=30, bump=0.3, bump_scale=150),
+        barn=pbr("t_barn", (0.2, 0.195, 0.18), (0.11, 0.11, 0.105), rough=(0.6, 0.8), scale=30, bump=0.5, bump_scale=90,
                  c3=(0.12, 0.12, 0.13), mottle=8),
-        nail=pbr("t_nail", (0.06, 0.06, 0.06), (0.13, 0.12, 0.1), rough=(0.3, 0.5), scale=20, bump=0.0),
-        eye=pbr("t_eye", (0.5, 0.52, 0.5), (0.38, 0.4, 0.4), rough=(0.15, 0.25), scale=20, bump=0.0),
-        mouth=pbr("t_mouth", (0.03, 0.025, 0.03), (0.06, 0.04, 0.045), rough=(0.2, 0.3), scale=20, bump=0.0),
+        mussel=pbr("t_mussel", (0.018, 0.022, 0.035), (0.06, 0.07, 0.1), rough=(0.18, 0.35), scale=25, bump=0.25, bump_scale=80),
+        nail=pbr("t_nail", (0.05, 0.05, 0.045), (0.11, 0.1, 0.085), rough=(0.3, 0.5), scale=20, bump=0.0),
+        eye=pbr("t_eye", (0.14, 0.15, 0.145), (0.1, 0.11, 0.11), rough=(0.35, 0.5), scale=20, bump=0.0),     # milky film, dim
+        mouth=pbr("t_mouth", (0.012, 0.01, 0.012), (0.025, 0.018, 0.02), rough=(0.6, 0.8), scale=20, bump=0.0),
     )
 
 
+def drape(name, pts, w, mat, seed=0, thick=0.012, around=None):
+    """a flat ribbon (weed strand, hair lock) laid along a polyline: over a shoulder, down a back.  It lies flat on the
+    surface whose outward normal is (point - around), or (when around is None) faces front/back."""
+    rr = random.Random(seed)
+    P = [V(p) + V((rr.uniform(-0.02, 0.02), rr.uniform(-0.02, 0.02), 0)) for p in pts]
+    n = len(P)
+    def at(v):
+        x = v * (n - 1); i = min(int(x), n - 2); t = x - i
+        return P[i].lerp(P[i + 1], t), (P[i + 1] - P[i]).normalized()
+    def f(u, v):
+        p, tan = at(v)
+        nrm = (p - V(around)).normalized() if around is not None else (V((0, 1, 0)) if abs(tan.y) < 0.7 else V((0, 0, 1)))
+        side = tan.cross(nrm)
+        side = side.normalized() if side.length > 1e-4 else V((1, 0, 0))
+        ww = w * (1 - 0.6 * v ** 1.5) * (1 + 0.2 * math.sin(v * 17 + seed))
+        return p + side * ((u - 0.5) * 2 * ww)
+    o = K.grid_surface(name, f, 1, n - 1, thick=thick)
+    K.assign(o, mat)
+    return o
+
+
+def mussels(name, centre, normal, count, spread, seed, mat, size=0.08):
+    """a clump of blue-black mussels: long narrow shells, roughly radiating from the clump's root."""
+    rr = random.Random(seed)
+    n = V(normal).normalized()
+    t1 = n.cross(V((0, 0, 1)) if abs(n.z) < 0.9 else V((1, 0, 0))).normalized()
+    t2 = n.cross(t1)
+    out = []
+    for k in range(count):
+        a = rr.uniform(0, TAU); r = spread * math.sqrt(rr.random())
+        d = (t1 * math.cos(a) + t2 * math.sin(a))
+        c = V(centre) + d * r + n * size * 0.35
+        s = size * rr.uniform(0.75, 1.25)
+        o = K.ellipsoid("mus", V((0, 0, 0)), (s * 0.42, s, s * 0.3), segs=6, rings=4)
+        ax = (d * 0.8 + n * 0.5).normalized()
+        q = K.look_quat(ax, n)
+        o.data.transform(Matrix.Translation(c) @ q.to_matrix().to_4x4())
+        out.append(o)
+    o = K.join(out, name)
+    K.assign(o, mat)
+    return o
+
+
 def thrall(R):
-    """a drowned corpse, swollen with water: a distended belly and slack chest under rotted burial wraps that wind
-    round the torso and limbs and hang in torn strips, weed trailing from the shoulders, barnacle crusts on the
-    shoulders, back and forearm, a bald swollen head lolling forward with the jaw hanging open and milky eyes, long
-    heavy arms ending in big grasping hands.  ~6.5 studs."""
+    """a drowned corpse a century under black water: bloated but sagging, sodden grey-green skin with livid mottling,
+    split seams and macerated wrinkled hands and feet; a slack, sunken face with the jaw dropped open, filmed eyes deep
+    in their sockets and lank black hair; rotted burial wraps wound round torso and limbs, torn and hanging; river weed
+    draped over the shoulders; barnacle and mussel crusts on the shoulders, back and forearms.  ~6.5 studs."""
     M = thrall_mats()
     piv = dict(root=(0, 0.05, 3.15), waist=(0, 0.1, 3.6), neck=(0, 0.42, 5.6),
                shL=(-1.02, 0.12, 5.22), elL=(-1.3, 0.3, 3.95), wrL=(-1.3, 0.55, 2.72),
                hipL=(-0.52, 0.02, 3.0), knL=(-0.6, 0.2, 1.62), anL=(-0.6, -0.04, 0.38))
-    # ------------------------------------------------ UpperTorso: slack chest, sloping shoulders, hunched back
+    # ------------------------------------------------ UpperTorso: slack sagging chest, sloping shoulders, hunched back
     m = K.Meta("chest", res=0.03)
-    m.ellip((0, 0.12, 4.55), (0.95, 0.72, 0.85))                  # barrel chest
-    m.ellip((0, -0.25, 4.95), (0.8, 0.55, 0.6))                    # hunched upper back
-    m.ellip((0, 0.42, 4.2), (0.8, 0.5, 0.55))                      # upper belly
+    m.ellip((0, 0.1, 4.55), (0.95, 0.7, 0.85))                     # barrel chest
+    m.ellip((0, -0.27, 4.95), (0.8, 0.55, 0.6))                    # hunched upper back
+    m.ellip((0, 0.4, 4.15), (0.82, 0.52, 0.55))                    # upper belly
     for sx in (-1, 1):
-        m.ellip((sx * 0.42, 0.55, 4.45), (0.38, 0.3, 0.33), rot=(0.4, 0, 0))   # sagging pectorals
-        m.ellip((sx * 0.62, 0.02, 5.18), (0.55, 0.38, 0.28), rot=(0, sx * 0.35, 0))  # trapezius / sloping shoulders
+        m.ellip((sx * 0.42, 0.52, 4.3), (0.36, 0.3, 0.38), rot=(0.55, 0, 0))   # sagging, drooping pectorals
+        m.ellip((sx * 0.62, 0.0, 5.18), (0.55, 0.38, 0.28), rot=(0, sx * 0.35, 0))  # trapezius / sloping shoulders
         m.ball((sx * 0.95, 0.1, 5.15), 0.36)                       # shoulder heads
-        m.ball((sx * 0.62, 0.68, 4.2), 0.1, neg=True)              # fold under the breast
+        m.capsule((sx * 0.25, 0.7, 4.0), (sx * 0.7, 0.55, 4.02), 0.07, neg=True)   # fold under the hanging breast
+        m.capsule((sx * 0.86, 0.05, 4.0), (sx * 0.8, 0.35, 3.9), 0.06, neg=True)   # flank skin fold
     m.capsule((0, 0.2, 5.25), (0, 0.38, 5.65), 0.33)               # thick neck root
     m.ellip((0, 0.58, 3.85), (0.6, 0.25, 0.25))
-    R.add("UpperTorso", m.mesh(2400, mat=M["skin"], seed=1, detail=((0.008, 18.0), (0.016, 5.0))))
-    R.add("UpperTorso", barnacles("barnU", (0.52, -0.55, 5.1), (0.4, -0.8, 0.45), 8, 0.28, 3, M["barn"], 0.055))
-    R.add("UpperTorso", barnacles("barnU2", (-0.9, 0.0, 5.45), (-0.5, 0, 0.85), 4, 0.18, 4, M["barn"], 0.045))
-    for k in range(3):                                             # wraps round the chest
-        R.add("UpperTorso", wrap_band("cwrap", (0, 0.15, 3.85 + k * 0.38), (0, 0.15, 4.2 + k * 0.38), 0.96, 0.97, 1.0, 0.09,
-                                      10 + k, M["wrap"], n=26))
-    # hanging cloth and weed from the shoulders and back
-    hang = [((-1.05, -0.2, 5.3), (-0.15, -0.3, -1), 1.6, 0.22, "wrap"), ((0.4, -0.7, 5.2), (0.05, -0.25, -1), 2.1, 0.28, "wrap"),
-            ((-0.5, -0.72, 5.0), (0, -0.2, -1), 1.4, 0.2, "wrap"), ((1.1, 0.25, 5.25), (0.2, 0.1, -1), 1.3, 0.16, "weed"),
-            ((0.95, -0.35, 5.3), (0.1, -0.2, -1), 1.9, 0.12, "weed"), ((-0.85, 0.45, 5.2), (-0.1, 0.25, -1), 1.1, 0.1, "weed"),
-            ((-0.2, -0.78, 4.6), (0, -0.15, -1), 1.5, 0.11, "weed")]
+    R.add("UpperTorso", m.mesh(1850, mat=M["skin"], seed=1, detail=((0.01, 16.0), (0.02, 5.0))))
+    # crusts: barnacles and mussels on both shoulders and the upper back
+    R.add("UpperTorso", barnacles("barnU", (0.55, -0.55, 5.1), (0.4, -0.8, 0.45), 9, 0.3, 3, M["barn"], 0.1))
+    R.add("UpperTorso", barnacles("barnU2", (-0.95, 0.0, 5.45), (-0.5, 0, 0.85), 7, 0.24, 4, M["barn"], 0.095))
+    R.add("UpperTorso", barnacles("barnU3", (0.9, 0.15, 5.48), (0.45, 0.1, 0.9), 6, 0.22, 6, M["barn"], 0.09))
+    R.add("UpperTorso", mussels("musU", (-0.45, -0.68, 5.1), (-0.3, -0.9, 0.3), 7, 0.22, 7, M["mussel"], 0.15))
+    R.add("UpperTorso", mussels("musU2", (0.82, -0.2, 5.4), (0.6, -0.4, 0.7), 5, 0.14, 8, M["mussel"], 0.14))
+    # burial wraps: broad rotted bands wound round the chest, crossing
+    for k, (z0, z1, tw) in enumerate(((3.85, 4.35, 1.0), (4.3, 4.75, 1.0), (4.0, 4.95, 0.9))):
+        R.add("UpperTorso", wrap_band("cwrap", (0, 0.13, z0), (0, 0.1, z1), 0.97, 0.96, tw, 0.17, 10 + k, M["wrap"], n=28,
+                                      lift=0.02))
+    # torn wrap ends and weed: weed strands draped over each shoulder (front and back), wrap tatters down the back
+    WEED = {-1: ((0.48, 4.3, 0.62, 0.075, 1.2), (0.78, 4.75, 0.7, 0.045, 0.7), (0.95, 5.0, 1.05, 0.035, 1.5)),
+            1: ((0.62, 4.5, 0.4, 0.06, 1.6), (0.88, 4.2, 0.95, 0.05, 0.9))}
+    for sx in (-1, 1):
+        for j, (fx, fz, bx, w, L) in enumerate(WEED[sx]):
+            rj = random.Random(90 + j + 7 * (sx > 0))
+            mid = fx + rj.uniform(-0.12, 0.12)
+            pts = [V((sx * fx, 0.9, fz)), V((sx * (fx + mid) / 2, 0.8, (fz + 5.4) / 2)), V((sx * mid, 0.45, 5.55)),
+                   V((sx * (mid + 0.03), 0.0, 5.63)), V((sx * (mid + bx) / 2, -0.5, 5.4)), V((sx * bx, -0.86, 4.85)),
+                   V((sx * bx * 1.08, -0.9, 4.8 - L))]
+            R.add("UpperTorso", drape("weed", pts, w, M["weed"], seed=30 + j + (sx > 0) * 5, around=(sx * 0.5, 0.0, 4.6)))
+    hang = [((-1.05, -0.2, 5.3), (-0.15, -0.3, -1), 1.6, 0.26, "wrap"), ((0.4, -0.72, 5.0), (0.05, -0.25, -1), 2.0, 0.3, "wrap"),
+            ((-0.5, -0.74, 4.8), (0, -0.2, -1), 1.4, 0.24, "wrap"), ((0.9, 0.5, 4.2), (0.25, 0.2, -1), 1.2, 0.18, "wrap"),
+            ((-0.7, 0.62, 3.95), (-0.15, 0.25, -1), 0.9, 0.16, "wrap")]
     for k, (top, dn, L, w, mt) in enumerate(hang):
-        R.add("UpperTorso", strip("hang", top, dn, L, w, 20 + k, M[mt], curl=-0.12 if mt == "wrap" else 0.08,
-                                  twist=0.0 if mt == "wrap" else 1.4))
-    # ------------------------------------------------ LowerTorso: the distended belly, hips, loin wraps
+        R.add("UpperTorso", strip("hang", top, dn, L, w, 20 + k, M[mt], curl=-0.12))
+    # ------------------------------------------------ LowerTorso: the distended, hanging belly, hips, loin wraps
     m = K.Meta("belly", res=0.03)
-    m.ellip((0, 0.42, 3.45), (0.95, 0.85, 0.8))                    # distended belly
+    m.ellip((0, 0.45, 3.35), (0.95, 0.85, 0.85))                   # distended belly, sagging low
     m.ellip((0, -0.05, 3.15), (0.85, 0.55, 0.55))                  # hips
     m.ellip((0, -0.35, 3.0), (0.55, 0.35, 0.45))                   # buttocks
     for sx in (-1, 1):
         m.ball((sx * 0.55, 0.05, 2.95), 0.36)
-    m.ball((0, 1.18, 3.5), 0.05, neg=True)                         # navel
-    R.add("LowerTorso", m.mesh(1700, mat=M["skin"], seed=2, detail=((0.008, 18.0), (0.016, 5.0))))
+    m.capsule((-0.6, 0.9, 2.72), (0.6, 0.9, 2.72), 0.08, neg=True)  # the belly's overhang crease
+    m.ball((0, 1.22, 3.4), 0.06, neg=True)                         # navel
+    R.add("LowerTorso", m.mesh(1300, mat=M["skin"], seed=2, detail=((0.01, 16.0), (0.02, 5.0))))
     for k in range(3):
-        R.add("LowerTorso", wrap_band("lwrap", (0, 0.2, 2.75 + k * 0.28), (0, 0.15, 3.0 + k * 0.28), 0.98 - k * 0.0, 1.0, 1.0,
-                                      0.1, 30 + k, M["wrap"], n=26))
+        R.add("LowerTorso", wrap_band("lwrap", (0, 0.2, 2.7 + k * 0.3), (0, 0.15, 2.98 + k * 0.3), 0.99, 1.0, 1.0,
+                                      0.16, 30 + k, M["wrap"], n=26, lift=0.02))
     for k, a in enumerate((-0.5, 0.15, 0.7, 2.6, 3.3, 3.9)):
-        top = V((math.sin(a) * 0.92, 0.2 + math.cos(a) * 0.72, 2.85))
-        R.add("LowerTorso", strip("loin", top, (math.sin(a) * 0.25, math.cos(a) * 0.25, -1), 0.7 + 0.15 * (k % 3), 0.32, 40 + k,
+        top = V((math.sin(a) * 0.95, 0.2 + math.cos(a) * 0.75, 2.85))
+        R.add("LowerTorso", strip("loin", top, (math.sin(a) * 0.25, math.cos(a) * 0.25, -1), 0.7 + 0.15 * (k % 3), 0.34, 40 + k,
                                   M["wrap"], curl=0.1))
-    R.add("LowerTorso", barnacles("barnL", (0.7, -0.35, 3.25), (0.7, -0.6, 0.1), 5, 0.15, 5, M["barn"], 0.045))
-    # ------------------------------------------------ Head: swollen, bald, lolling; jaw slack and open, milky eyes
+    R.add("LowerTorso", barnacles("barnL", (0.7, -0.35, 3.25), (0.7, -0.6, 0.1), 5, 0.15, 5, M["barn"], 0.06))
+    # ------------------------------------------------ Head: swollen, sagging, slack; jaw dropped, eyes filmed and sunk
     hc = V((0, 0.78, 6.0))
     m = K.Meta("head", res=0.016)
-    m.ellip(hc + V((0, -0.05, 0.08)), (0.43, 0.46, 0.46))           # swollen cranium
-    m.ellip(hc + V((0, 0.2, -0.2)), (0.4, 0.32, 0.3))               # puffy face
+    m.ellip(hc + V((0, -0.08, 0.08)), (0.39, 0.48, 0.44))           # swollen cranium, long
+    m.ellip(hc + V((0, 0.18, -0.2)), (0.38, 0.3, 0.3))             # puffy face
     for sx in (-1, 1):
-        m.ball(hc + V((sx * 0.26, 0.28, -0.28)), 0.2)               # bloated cheeks / jowls
-        m.ball(hc + V((sx * 0.16, 0.42, 0.0)), 0.11)                # brow swelling over the eyes
-        m.ball(hc + V((sx * 0.15, 0.47, -0.08)), 0.085, neg=True)   # sockets
-        m.ball(hc + V((sx * 0.42, -0.02, -0.05)), 0.09)             # ears, swollen
-    m.capsule(hc + V((0, 0.45, -0.02)), hc + V((0, 0.56, -0.18)), 0.07)   # nose
-    m.ellip(hc + V((0, 0.4, -0.38)), (0.16, 0.1, 0.08), neg=True)   # open mouth
+        m.ellip(hc + V((sx * 0.27, 0.2, -0.42)), (0.15, 0.16, 0.24), rot=(0.2, 0, 0))   # jowls hanging below the jaw line
+        m.ball(hc + V((sx * 0.17, 0.4, 0.02)), 0.1)                # heavy brow
+        m.ellip(hc + V((sx * 0.16, 0.45, -0.1)), (0.115, 0.11, 0.1), neg=True)   # deep, hollow sockets
+        m.ball(hc + V((sx * 0.3, 0.33, 0.06)), 0.07, neg=True)     # sunken temples
+        m.ball(hc + V((sx * 0.42, -0.02, -0.06)), 0.09)            # ears, swollen
+        m.ellip(hc + V((sx * 0.17, 0.42, -0.21)), (0.08, 0.05, 0.035))   # sagging lower lids / eye bags
+    m.ellip(hc + V((0, 0.47, -0.13)), (0.055, 0.06, 0.09))         # collapsed, flattened nose
+    m.ball(hc + V((0, 0.52, -0.2)), 0.04, neg=True)                # nostril pit
+    m.ellip(hc + V((0.01, 0.43, -0.44)), (0.1, 0.12, 0.09), neg=True)            # the slack gape: a dark centre ...
+    for sx in (-1, 1):                                                             # ... dragged down at the corners
+        m.capsule(hc + V((0.01, 0.45, -0.43)), hc + V((sx * 0.19, 0.36, -0.54 - 0.03 * (sx > 0))), 0.06, neg=True)
     m.capsule(V(piv["neck"]) + V((0, -0.05, -0.1)), hc + V((0, -0.1, -0.25)), 0.3)  # neck
-    R.add("Head", m.mesh(1450, mat=M["skin"], seed=3, detail=((0.006, 22.0), (0.012, 6.0))))
-    m = K.Meta("jaw", res=0.014)                                     # the slack lower jaw, hanging open
-    m.ellip(hc + V((0, 0.3, -0.56)), (0.26, 0.2, 0.12), rot=(0.35, 0, 0))
+    R.add("Head", m.mesh(1350, mat=M["skin"], seed=3, detail=((0.007, 20.0), (0.014, 6.0))))
+    m = K.Meta("jaw", res=0.014)                                     # the lower jaw, dropped and hanging
+    m.ellip(hc + V((0.04, 0.29, -0.68)), (0.24, 0.18, 0.1), rot=(0.5, 0.12, 0))
     for sx in (-1, 1):
-        m.capsule(hc + V((sx * 0.3, 0.05, -0.3)), hc + V((sx * 0.2, 0.3, -0.55)), 0.09)
-    m.ellip(hc + V((0, 0.12, -0.6)), (0.3, 0.2, 0.15))              # double chin
-    R.add("Head", m.mesh(500, mat=M["skin"], seed=4, detail=((0.006, 22.0),)))
-    mo = K.ellipsoid("mouth", hc + V((0, 0.35, -0.42)), (0.14, 0.07, 0.1), segs=10, rings=6); K.assign(mo, M["mouth"])
+        m.capsule(hc + V((sx * 0.3, 0.05, -0.3)), hc + V((sx * 0.19, 0.27, -0.62)), 0.08)
+    m.ellip(hc + V((0, 0.12, -0.7)), (0.28, 0.2, 0.15))             # slack double chin
+    R.add("Head", m.mesh(450, mat=M["skin"], seed=4, detail=((0.007, 20.0),)))
+    mo = K.ellipsoid("mouth", hc + V((0, 0.27, -0.47)), (0.19, 0.07, 0.12), segs=8, rings=5); K.assign(mo, M["mouth"])
     R.add("Head", mo)
-    for sx in (-1, 1):
-        e = K.ellipsoid("eye", hc + V((sx * 0.15, 0.475, -0.08)), 0.055, segs=10, rings=6); K.assign(e, M["eye"]); R.add("Head", e)
+    for sx in (-1, 1):                                               # the sockets: empty, a dark hollow deep inside
+        e = K.ellipsoid("socket", hc + V((sx * 0.16, 0.37, -0.1)), (0.075, 0.03, 0.06), segs=8, rings=4)
+        K.assign(e, M["mouth"]); R.add("Head", e)
     rr = random.Random(7)
     teeth = []
-    for k in range(7):
-        a = -0.8 + 1.6 * k / 6
-        if k in (1, 4):
+    for k in range(7):                                               # a few loose, uneven teeth left
+        if k in (1, 3, 4):
             continue
-        tx, ty = 0.12 * math.sin(a), 0.36 + 0.1 * math.cos(a)
-        teeth.append(K.cone("t", hc + V((tx, ty, -0.32)), hc + V((tx, ty, -0.32 - rr.uniform(0.04, 0.08))), 0.022, 0.012, segs=5, rings=1))
-    o = K.join(teeth, "teeth"); K.assign(o, M["barn"]); R.add("Head", o)
-    # a rotted shroud strip over the crown and down the back of the head, and weed caught on it
+        a = -0.8 + 1.6 * k / 6
+        tx, ty = 0.11 * math.sin(a), 0.34 + 0.1 * math.cos(a)
+        tz = -0.3 if k % 2 else -0.56
+        dz = -rr.uniform(0.04, 0.07) if k % 2 else rr.uniform(0.03, 0.06)
+        teeth.append(K.cone("t", hc + V((tx, ty, tz)), hc + V((tx + rr.uniform(-0.01, 0.01), ty, tz + dz)), 0.022, 0.012, segs=5, rings=1))
+    o = K.join(teeth, "teeth"); K.assign(o, M["nail"]); R.add("Head", o)
+    # a rotted shroud strip over the back of the head
     def shroud(u, v):
-        a = lerp(-1.25, 1.25, u)
-        ph = lerp(-0.3, 1.6, v)
+        a = lerp(-1.1, 1.1, u)
+        ph = lerp(0.2, 1.6, v)
         r = 0.49 + 0.02 * math.sin(u * 13)
         return hc + V((math.sin(a) * r * math.cos(ph * 0.6), -math.sin(ph) * r * 0.95 - 0.05 + 0.15 * max(0, ph - 1.2),
                        math.cos(a) * r * math.cos(ph) * 0.95 + 0.04 - 0.3 * max(0, ph - 1.0)))
-    o = K.grid_surface("shroud", shroud, 10, 8, thick=0.02); K.displace_noise(o, 0.02, 6, 8); K.assign(o, M["wrap"])
+    o = K.grid_surface("shroud", shroud, 8, 6, thick=0.02); K.displace_noise(o, 0.02, 6, 8); K.assign(o, M["wrap"])
     R.add("Head", o)
+    # lank, wet hair: thin locks from the crown, plastered over the scalp and hanging past the cheeks and nape
+    rr = random.Random(11)
+    for k in range(18):
+        a = lerp(-2.6, 2.6, k / 17) + rr.uniform(-0.1, 0.1)          # around the crown, front to back
+        root = hc + V((math.sin(a) * 0.2, math.cos(a) * 0.2 + 0.02, 0.5))
+        pts = [root]
+        for j in range(1, 7):
+            t = j / 6
+            r_ = 0.2 + 0.3 * min(1, t * 2.2)
+            z = 0.5 - 1.25 * t
+            pts.append(hc + V((math.sin(a) * (r_ + 0.03 * t) + rr.uniform(-0.02, 0.02),
+                               math.cos(a) * r_ * (0.9 if math.cos(a) > 0 else 1.0) + 0.02, z)))
+        if math.cos(a) > 0.55:                                           # keep the face clear: front locks part aside
+            continue
+        R.add("Head", drape("hair", pts, 0.04, M["hair"], seed=60 + k, thick=0.008, around=hc))
     R.add("Head", strip("hweed", hc + V((0.3, -0.25, 0.3)), (0.3, -0.3, -1), 0.9, 0.09, 50, M["weed"], curl=0.05, twist=1.6))
-    R.add("Head", strip("hweed2", hc + V((-0.25, -0.3, 0.32)), (-0.2, -0.4, -1), 1.1, 0.08, 51, M["weed"], curl=0.05, twist=-1.3))
-    # ------------------------------------------------ arms: heavy swollen arms, big grasping hands with black nails
+    # ------------------------------------------------ arms: heavy swollen arms, macerated grasping hands, black nails
     for side, sx in (("Left", -1), ("Right", 1)):
         P = sided(piv, sx)
         sh, el, wr = P("shL"), P("elL"), P("wrL")
@@ -275,19 +412,23 @@ def thrall(R):
         m = K.Meta("uarm", res=0.022)
         m.ball(sh, 0.34)
         limb(m, sh, el, 0.3, 0.24, bulge=(0.45, (0.3, 0.5, 0.28), V((sx * 0.04, 0.02, 0))))
-        m.ellip(sh.lerp(el, 0.6) + V((0, -0.05, 0)), (0.26, 0.4, 0.24), rot=K.look_quat(d1, V((0, -1, 0))))   # hanging flab
-        R.add(side + "UpperArm", m.mesh(650, mat=M["skin"], seed=5 + sx, detail=((0.008, 18.0),)))
-        R.add(side + "UpperArm", wrap_band("awrap", sh.lerp(el, 0.25), sh.lerp(el, 0.85), 0.32, 0.27, 2.2, 0.08, 60 + sx, M["wrap"]))
+        m.ellip(sh.lerp(el, 0.62) + V((0, -0.07, -0.02)), (0.26, 0.42, 0.24), rot=K.look_quat(d1, V((0, -1, 0))))   # hanging flab
+        R.add(side + "UpperArm", m.mesh(560, mat=M["skin"], seed=5 + sx, detail=((0.01, 16.0),)))
+        R.add(side + "UpperArm", wrap_band("awrap", sh.lerp(el, 0.3), sh.lerp(el, 0.9), 0.33, 0.28, 1.8, 0.12, 60 + sx, M["wrap"],
+                                           lift=0.02))
         m = K.Meta("farm", res=0.02)
         m.ball(el, 0.24)
         limb(m, el, wr, 0.23, 0.17, bulge=(0.3, (0.25, 0.42, 0.22), V((0, 0.03, 0))))
-        R.add(side + "LowerArm", m.mesh(600, mat=M["skin"], seed=7 + sx, detail=((0.008, 18.0),)))
-        R.add(side + "LowerArm", wrap_band("fwrap", el.lerp(wr, 0.35), el.lerp(wr, 0.95), 0.22, 0.17, 2.0, 0.07, 64 + sx, M["wrap"]))
-        if sx > 0:
-            R.add(side + "LowerArm", barnacles("barnA", el.lerp(wr, 0.25) + V((0.2, -0.08, 0)), (1, -0.3, 0), 8, 0.12, 9, M["barn"], 0.04))
-        R.add(side + "LowerArm", strip("fstrip", el.lerp(wr, 0.6) + V((sx * 0.18, -0.1, 0)), (sx * 0.2, -0.3, -1), 0.9, 0.12,
+        R.add(side + "LowerArm", m.mesh(520, mat=M["skin"], seed=7 + sx, detail=((0.01, 16.0),)))
+        R.add(side + "LowerArm", wrap_band("fwrap", el.lerp(wr, 0.45), el.lerp(wr, 0.95), 0.22, 0.18, 1.5, 0.11, 64 + sx, M["wrap"],
+                                           lift=0.02))
+        R.add(side + "LowerArm", barnacles("barnA", el.lerp(wr, 0.22) + V((sx * 0.2, -0.08, 0)), (sx, -0.4, 0.1), 7, 0.14,
+                                           9 + sx, M["barn"], 0.08))
+        R.add(side + "LowerArm", mussels("musA", el.lerp(wr, 0.18) + V((sx * 0.05, -0.22, 0)), (sx * 0.3, -1, 0), 4, 0.1,
+                                         12 + sx, M["mussel"], 0.13))
+        R.add(side + "LowerArm", strip("fstrip", el.lerp(wr, 0.6) + V((sx * 0.18, -0.1, 0)), (sx * 0.2, -0.3, -1), 0.9, 0.16,
                                        70 + sx, M["wrap"], curl=0.05))
-        # hand: palm faces the body, long fingers curled to grab, black nails
+        # hand: palm faces the body, long fingers curled to grab, black nails; pale, wrinkled, macerated
         curl = X * -sx
         fwd = V((0, 1, 0))
         m = K.Meta("hand", res=0.014)
@@ -304,23 +445,25 @@ def thrall(R):
         tb = pc + fwd * 0.2 + curl * 0.09 - d2 * 0.15
         tip, td = finger(m, tb, d2 * 0.5 + fwd * 0.7 + curl * 0.3, curl, [0.2, 0.15, 0.12], [0.08, 0.07, 0.06, 0.05], bend=(10, 18, 22))
         nails.append(claw(tip - td * 0.03, td, curl, 0.07, 0.035))
-        R.add(side + "Hand", m.mesh(950, mat=M["skin"], seed=9 + sx, detail=((0.006, 22.0),)))
+        R.add(side + "Hand", m.mesh(820, mat=M["mac"], seed=9 + sx, detail=((0.006, 22.0),)))
         o = K.join(nails, "nails"); K.assign(o, M["nail"]); R.add(side + "Hand", o)
-        # legs: heavy, swollen thighs, thick calves, broad bare feet, wraps
+        # legs: heavy, swollen thighs, thick calves, broad bare macerated feet, wraps
         hp, kn, an = P("hipL"), P("knL"), P("anL")
         m = K.Meta("thigh", res=0.024)
         m.ball(hp, 0.42)
         limb(m, hp, kn, 0.4, 0.27, bulge=(0.4, (0.38, 0.55, 0.36), V((0, 0.04, 0))))
         m.ball(kn + V((0, 0.12, 0)), 0.22)
-        R.add(side + "UpperLeg", m.mesh(650, mat=M["skin"], seed=11 + sx, detail=((0.008, 18.0),)))
-        R.add(side + "UpperLeg", wrap_band("twrap", hp.lerp(kn, 0.3), hp.lerp(kn, 0.9), 0.42, 0.3, 1.8, 0.09, 80 + sx, M["wrap"]))
+        R.add(side + "UpperLeg", m.mesh(560, mat=M["skin"], seed=11 + sx, detail=((0.01, 16.0),)))
+        R.add(side + "UpperLeg", wrap_band("twrap", hp.lerp(kn, 0.3), hp.lerp(kn, 0.9), 0.43, 0.31, 1.6, 0.13, 80 + sx, M["wrap"],
+                                           lift=0.02))
         m = K.Meta("shin", res=0.02)
         m.ball(kn, 0.26)
         limb(m, kn, an, 0.25, 0.16)
         m.ellip(kn.lerp(an, 0.32) + V((0, -0.1, 0)), (0.25, 0.4, 0.25), rot=K.look_quat((an - kn).normalized(), V((0, -1, 0))))
         m.ball(an, 0.17)
-        R.add(side + "LowerLeg", m.mesh(600, mat=M["skin"], seed=13 + sx, detail=((0.008, 18.0),)))
-        R.add(side + "LowerLeg", wrap_band("swrap", kn.lerp(an, 0.2), kn.lerp(an, 0.95), 0.27, 0.18, 2.4, 0.08, 84 + sx, M["wrap"]))
+        R.add(side + "LowerLeg", m.mesh(520, mat=M["skin"], seed=13 + sx, detail=((0.01, 16.0),)))
+        R.add(side + "LowerLeg", wrap_band("swrap", kn.lerp(an, 0.2), kn.lerp(an, 0.9), 0.28, 0.19, 2.0, 0.12, 84 + sx, M["wrap"],
+                                           lift=0.02))
         m = K.Meta("foot", res=0.016)
         heel = V((an.x, an.y - 0.12, 0.17))
         m.capsule(an, heel, 0.17); m.ball(heel, 0.18)
@@ -330,7 +473,7 @@ def thrall(R):
         for t_ in range(4):
             ox = (t_ - 1.5) * 0.09 * -sx
             m.capsule(toe + V((ox, 0, -0.03)), toe + V((ox * 1.2, 0.15, -0.06)), 0.055)
-        R.add(side + "Foot", m.mesh(480, mat=M["skin"], seed=15 + sx, detail=((0.006, 22.0),)))
+        R.add(side + "Foot", m.mesh(440, mat=M["mac"], seed=15 + sx, detail=((0.006, 22.0),)))
     humanoid_rig(R, piv)
 
 
@@ -671,13 +814,15 @@ def crawler_anims(R):
 
 # =====================================================================================================  BELLWARDEN
 BELL_EYE = (0.36, 0.26, 0.8)
-BELL_METAL = {"b_iron": 0.75, "b_bronze": 0.8, "b_chain": 0.8}
+BELL_METAL = {"b_iron": 0.75, "b_bronze": 0.8, "b_chain": 0.8, "b_clapper": 0.3}
 
 
 def bell_mats():
     return dict(
         iron=pbr("b_iron", (0.1, 0.1, 0.1), (0.17, 0.165, 0.16), rough=(0.4, 0.65), scale=7, bump=0.35, bump_scale=40,
                  c3=(0.14, 0.07, 0.035), mottle=4),
+        clapper=pbr("b_clapper", (0.04, 0.038, 0.037), (0.075, 0.068, 0.062), rough=(0.6, 0.9), scale=9, bump=0.6,
+                    bump_scale=45, c3=(0.1, 0.05, 0.028), mottle=5),          # the clapper: dark forged iron, rust bloom
         bronze=pbr("b_bronze", (0.12, 0.16, 0.13), (0.2, 0.15, 0.08), rough=(0.35, 0.6), scale=6, bump=0.3, bump_scale=35,
                    c3=(0.08, 0.17, 0.15), mottle=3),                     # the clapper: old bell bronze, verdigris
         chain=pbr("b_chain", (0.09, 0.085, 0.08), (0.15, 0.12, 0.1), rough=(0.45, 0.7), scale=20, bump=0.3, bump_scale=60,
@@ -955,51 +1100,72 @@ def bellwarden(R):
     # ------------------------------------------------ the flail: haft (RightHand), two chain sections, the clapper
     g = R.grip
     R.flail = {}
-    hd = V((0, 0.55, -0.835)).normalized()                      # rest: the haft points forward and down from the fist
-    haft_top = g - hd * 0.4; haft_bot = g + hd * 1.3
-    hw = K.tube("haft", [haft_top.lerp(haft_bot, i / 8) for i in range(9)], [0.1] * 9, segs=10); K.assign(hw, M["wood"])
-    bands = [K.tube("hband", [haft_top.lerp(haft_bot, t - 0.03), haft_top.lerp(haft_bot, t + 0.03)], [0.125, 0.125], segs=10)
-             for t in (0.02, 0.4, 0.75, 0.97)]
-    cap = K.ellipsoid("pommel", haft_top - hd * 0.05, 0.16, segs=10, rings=6)
-    eye = ring_link(haft_bot + hd * 0.1, hd, 0.07, 0.035)
+    hd = V((0, 0.9, -0.42)).normalized()                        # rest: the haft points forward, 25 deg below level
+    haft_top = g - hd * 0.4; haft_bot = g + hd * 1.1
+    hw = K.tube("haft", [haft_top.lerp(haft_bot, i / 8) for i in range(9)], [0.11] * 9, segs=10); K.assign(hw, M["wood"])
+    bands = [K.tube("hband", [haft_top.lerp(haft_bot, t - 0.035), haft_top.lerp(haft_bot, t + 0.035)], [0.14, 0.14], segs=10)
+             for t in (0.02, 0.4, 0.75, 0.96)]
+    cap = K.ellipsoid("pommel", haft_top - hd * 0.05, 0.17, segs=10, rings=6)
+    eye = ring_link(haft_bot + hd * 0.12, hd, 0.09, 0.05)
     o = K.join(bands + [cap, eye], "haftiron"); K.assign(o, M["iron"])
     R.add("Haft", K.join([hw, o], "haft"))
     R.define("Haft", "RightHand", "HaftGrip", g)
-    # chain sections hang straight down at rest from the haft eye
-    c0 = haft_bot + hd * 0.2
-    links_per = 3; lk = 0.22
+    # two chain sections of heavy forged links hang straight down at rest from the haft eye
+    c0 = haft_bot + hd * 0.24
+    links_per = 2; lk = 0.26
     for sec in range(2):
         top = c0 + V((0, 0, -sec * links_per * lk))
         ls = []
         for i in range(links_per):
             c = top + V((0, 0, -(i + 0.5) * lk))
-            l = ring_link(c, V((0, 0, 1)), 0.075, 0.03)
-            if i % 2:
+            l = ring_link(c, V((0, 0, 1)), 0.11, 0.072, segs=12)
+            if (sec * links_per + i) % 2:
                 l.data.transform(Matrix.Translation(c) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Translation(-c))
             ls.append(l)
         o = K.join(ls, f"Chain{sec + 1}"); K.assign(o, M["chain"])
         R.add(f"Chain{sec + 1}", o)
         R.define(f"Chain{sec + 1}", "Haft" if sec == 0 else "Chain1", f"Chain{sec + 1}", top)
     ctop = c0 + V((0, 0, -2 * links_per * lk))
-    # the clapper: a shank with a ring at the top, swelling into a heavy pear-shaped ball; a jagged shard of the bell
-    # crown still bolted on the ring
-    m = K.Meta("clapper", res=0.022)
-    shank = [ctop + V((0, 0, -0.14 - i * 0.18)) for i in range(4)]
-    m.chain(shank, [0.09, 0.1, 0.12, 0.16])
-    bc = ctop + V((0, 0, -0.95))
-    m.ellip(bc, (0.36, 0.36, 0.44))
-    m.ball(bc + V((0, 0, -0.3)), 0.28)
-    m.ball(bc + V((0.22, 0.1, 0.1)), 0.05, neg=True)
-    R.add("Clapper", m.mesh(1600, mat=M["bronze"], seed=140, detail=((0.006, 14.0), (0.014, 4.0))))
-    o = ring_link(ctop + V((0, 0, -0.05)), (0, 0, 1), 0.1, 0.045); K.assign(o, M["bronze"]); R.add("Clapper", o)
-    def shard(u, v):
-        a = lerp(-0.9, 0.9, u)
-        jag = 0.12 * abs(math.sin(u * 17)) + 0.08 * abs(math.sin(u * 5.3))
-        r = lerp(0.16, 0.55 - jag, v)
-        return ctop + V((math.sin(a) * r, math.cos(a) * r * 0.5 - 0.05, -0.08 - v * 0.12 - 0.1 * v * v))
-    R.add("Clapper", plate("shard", shard, 10, 3, 0.06, M["bronze"], 141, 0.01))
+    # the clapper: the bell's broken iron clapper, ~2.6 studs with its crown.  A forged eye, a thick square-ish
+    # shank swelling into a big pear-shaped ball, rusted and pitted; torn bell-bronze shards still riveted to a
+    # crown plate at the top
+    m = K.Meta("clapper", res=0.024)
+    m.capsule(ctop + V((0, 0, -0.1)), ctop + V((0, 0, -0.34)), 0.21)          # the forged boss under the eye
+    shank = [ctop + V((0, 0, -0.34 - i * 0.21)) for i in range(5)]           # a long thick shank ...
+    m.chain(shank, [0.2, 0.18, 0.18, 0.2, 0.25])
+    bc = ctop + V((0, 0, -1.7))
+    m.ellip(bc + V((0, 0, 0.28)), (0.34, 0.34, 0.36))                           # ... swelling through the pear's neck
+    m.ellip(bc + V((0, 0, -0.06)), (0.66, 0.66, 0.48))                          # into the heavy ball
+    m.capsule(bc + V((0, 0, -0.3)), bc + V((0, 0, -0.56)), 0.16)              # the flight (tail) below the ball
+    rr2 = random.Random(142)
+    for k in range(34):                                                        # pitting: many small shallow pits
+        a = rr2.uniform(0, TAU); zz = rr2.uniform(-0.3, 0.3)
+        rad = 0.68 * math.sqrt(max(0.1, 1 - (zz / 0.49) ** 2))
+        m.ball(bc + V((math.cos(a) * rad, math.sin(a) * rad, zz - 0.06)), rr2.uniform(0.025, 0.045), neg=True)
+    R.add("Clapper", m.mesh(1700, mat=M["clapper"], seed=140, detail=((0.01, 14.0), (0.02, 4.5))))
+    o = ring_link(ctop + V((0, 0, -0.04)), (0, 0, 1), 0.1, 0.06, segs=12); K.assign(o, M["clapper"]); R.add("Clapper", o)
+    # the crown: an iron plate with torn shards of the bell's bronze shoulder still riveted on, flaring out and down
+    cp = ctop + V((0, 0, -0.3))
+    o = K.tube("crownplate", [cp + V((0, 0, 0.06)), cp + V((0, 0, -0.08))], [0.3, 0.3], segs=12); K.assign(o, M["iron"])
+    R.add("Clapper", o)
+    shards, rivets = [], []
+    # one big torn fragment of the bell's wall still riveted to the crown on one side, hanging down along the shank,
+    # with the thick sound-bow lip at its torn bottom edge; a small shard on the other side
+    for k, (a0, a1, top, depth, rr_) in enumerate(((-1.3, 0.35, 0.12, 1.15, 0.42), (2.2, 2.95, 0.08, 0.5, 0.36))):
+        def shard(u, v, a0=a0, a1=a1, top=top, depth=depth, rr_=rr_, k=k):
+            a = lerp(a0, a1, u)
+            jag = 0.18 * abs(math.sin(u * 9.3 + k)) + 0.1 * abs(math.sin(u * 23 + 2 * k))
+            d = max(0.15, depth - jag * (1 if v > 0.5 else 0))
+            r = rr_ + 0.1 * v + 0.04 * math.sin(v * math.pi)            # the wall bellies out a little
+            return cp + V((math.cos(a) * r, math.sin(a) * r, top - v * d))
+        shards.append(plate("shard", shard, 10, 5, 0.075, M["bronze"], 141 + k, 0.016))
+        for a in [lerp(a0, a1, t) for t in ((0.2, 0.5, 0.8) if k == 0 else (0.5,))]:
+            rv = cp + V((math.cos(a) * (rr_ + 0.05), math.sin(a) * (rr_ + 0.05), top - 0.08))
+            rivets.append(K.ellipsoid("rivet", rv, (0.055, 0.055, 0.055), segs=6, rings=3))
+    o = K.join(shards, "shards"); R.add("Clapper", o)
+    o = K.join(rivets, "rivets"); K.assign(o, M["iron"]); R.add("Clapper", o)
     R.define("Clapper", "Chain2", "ClapperRing", ctop)
-    R.clapper_tip = bc + V((0, 0, -0.58))
+    R.clapper_tip = bc + V((0, 0, -0.72))
 
 
 def bell_post(R):
@@ -1261,15 +1427,17 @@ def settle(R, clear=0.005):
 def flatten_soles(R, eps=0.002):
     """at rest, push every vertex below the floor up onto it (flat soles): the standing pose then sits exactly on y 0."""
     R.rest()
-    n = 0
+    n = 0; per = {}
     for o in R.mesh_parts():
         Mw = o.matrix_world
         for v in o.data.vertices:
             w = Mw @ v.co
             if w.z < eps:
+                per[o.name] = min(per.get(o.name, 9), w.z)
                 v.co.z += eps - w.z
                 n += 1
         o.data.update()
+    print("SOLES lowest per part before flattening:", {k: round(v, 3) for k, v in per.items()})
     for p, h in R.hi.items():
         Mw = h.matrix_world
         for v in h.data.vertices:
