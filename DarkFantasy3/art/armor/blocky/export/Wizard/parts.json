@@ -4,7 +4,7 @@
  "meshes": {
   "Wizard_Head_1": {
    "part": "Head",
-   "tris": 8988,
+   "tris": 8352,
    "pieces": [
     "WZ_Hood"
    ],
@@ -17,11 +17,11 @@
   },
   "Wizard_UpperTorso_1": {
    "part": "UpperTorso",
-   "tris": 18972,
+   "tris": 18846,
    "pieces": [
     "WZ_RobeTorso",
     "WZ_HoodDrape",
-    "WZ_Staff"
+    "WZ_Clasp"
    ],
    "maps": {
     "BC": "textures/T_Wizard_UpperTorso_1_BC.png",
@@ -32,10 +32,9 @@
   },
   "Wizard_UpperTorso_2": {
    "part": "UpperTorso",
-   "tris": 8134,
+   "tris": 2088,
    "pieces": [
-    "WZ_Mantle",
-    "WZ_Clasp"
+    "WZ_Staff"
    ],
    "maps": {
     "BC": "textures/T_Wizard_UpperTorso_2_BC.png",
@@ -86,7 +85,7 @@
   },
   "Wizard_LeftLowerArm_1": {
    "part": "LeftLowerArm",
-   "tris": 10570,
+   "tris": 10248,
    "pieces": [
     "WZ_BellSleeve_L",
     "WZ_BellSleeve_LTrim"
@@ -100,7 +99,7 @@
   },
   "Wizard_RightLowerArm_1": {
    "part": "RightLowerArm",
-   "tris": 10570,
+   "tris": 10294,
    "pieces": [
     "WZ_BellSleeve_R",
     "WZ_BellSleeve_RTrim"

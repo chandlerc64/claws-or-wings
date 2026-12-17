@@ -4,7 +4,7 @@
  "meshes": {
   "Rogue_Head_1": {
    "part": "Head",
-   "tris": 12452,
+   "tris": 9940,
    "pieces": [
     "RG_Hood",
     "RG_Mask"
@@ -18,7 +18,7 @@
   },
   "Rogue_UpperTorso_1": {
    "part": "UpperTorso",
-   "tris": 18062,
+   "tris": 18322,
    "pieces": [
     "RG_Cape",
     "RG_Jerkin"
@@ -32,7 +32,7 @@
   },
   "Rogue_UpperTorso_2": {
    "part": "UpperTorso",
-   "tris": 11696,
+   "tris": 12180,
    "pieces": [
     "RG_HoodDrape",
     "RG_Harness"
@@ -60,9 +60,9 @@
   },
   "Rogue_LeftUpperArm_1": {
    "part": "LeftUpperArm",
-   "tris": 14590,
+   "tris": 10810,
    "pieces": [
-    "RG_Spaulder_L",
+    "RG_Pauldron_L",
     "RG_Sleeve_L"
    ],
    "maps": {
@@ -87,7 +87,7 @@
   },
   "Rogue_LeftLowerArm_1": {
    "part": "LeftLowerArm",
-   "tris": 2840,
+   "tris": 6308,
    "pieces": [
     "RG_Bracer_L"
    ],
@@ -100,7 +100,7 @@
   },
   "Rogue_RightLowerArm_1": {
    "part": "RightLowerArm",
-   "tris": 2840,
+   "tris": 6308,
    "pieces": [
     "RG_Bracer_R"
    ],

@@ -565,3 +565,7 @@ Gotchas:
 
 Honest read: the drapes still look a bit broad and rounded-boxy from the front. The pauldron is the strongest new silhouette cue.
 Before/after: `art/classes/blocky/renders/Classes_vs_Voidcrystal_before_after.png`.
+In the place: re-baked with `art/armor/blocky/bake_export.py`, 32 GLBs uploaded as Chandler ("DF3 <Set> <Part> v3", all
+moderation Approved), `roblox_ids.json` + `tools/studio_import/outfit_data.luau` updated, swapped onto
+`Workspace.ClassOutfitMannequins` (all 32 posErr <= 0.0001, sizeErr 0; run-791 set parked in `ServerStorage.ClassOutfits_Prev`).
+Place saved v54. Studio screenshot skipped: capture times out while Studio is minimized.
