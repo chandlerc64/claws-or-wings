@@ -79,6 +79,9 @@ return {
 		Gray = { Top = rgb(190, 190, 190), Bottom = rgb(75, 75, 75), Lip = rgb(63, 63, 63), Outer = rgb(25, 25, 25), Shadow = rgb(200, 200, 200) },
 		Silver = { Top = rgb(253, 253, 253), Bottom = rgb(136, 136, 136), Lip = rgb(25, 25, 25), Outer = rgb(39, 34, 0), Shadow = rgb(255, 255, 255) },
 		Dark = { Top = rgb(138, 138, 138), Bottom = rgb(49, 49, 49), Lip = rgb(25, 25, 25), Outer = rgb(39, 34, 0), Shadow = rgb(255, 255, 255) },
+		-- DF3 (dark fantasy): muted oxblood and blackened iron for the touch STRIKE / SKILL buttons; the kit's Red is hot pink.
+		Blood = { Top = rgb(150, 44, 38), Bottom = rgb(82, 16, 18), Lip = rgb(42, 8, 10), Outer = rgb(14, 4, 6), Shadow = rgb(196, 96, 78) },
+		Iron = { Top = rgb(104, 102, 112), Bottom = rgb(38, 37, 44), Lip = rgb(18, 17, 22), Outer = rgb(10, 9, 12), Shadow = rgb(176, 166, 196) },
 		Rainbow = { Stops = { rgb(234, 0, 255), rgb(255, 0, 140), rgb(255, 234, 0), rgb(0, 238, 255), rgb(234, 0, 255) }, Rotation = -160,
 			Lip = rgb(25, 25, 25), Outer = rgb(39, 34, 0), Shadow = rgb(255, 85, 255) },
 	},
