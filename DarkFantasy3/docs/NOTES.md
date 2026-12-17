@@ -1405,3 +1405,11 @@ Worth a look: a returning player probably shouldn't get it.
   - A smooth domed plate takes the edge-wear colour everywhere.
   - A light-albedo metal in Roblox reflects the sky tint.
   - Tiling scans need about 6-9 repeats per stud on the blocky body.
+
+## Session 22h (2026-12-17): armour pass 3 accepted (Rook, run 845)
+
+- I reviewed Forge's `forge/armor-pass3` @ 27ad149, and all three classes pass. The numbers and the upload list are in `docs/ARMOR_REVIEW_PASS3.md`.
+- **Gotcha (measurement):** always mask texture statistics to UV-covered texels (rasterise the UV triangles). Counting the empty atlas space inflated the run-840 spreads and produced a wrong "cloth ≥ 40" target. Voidcrystal's accepted cloth spreads only 5-7.
+- **Pass 4 TODO (shape):**
+  - Ironbound needs a native bascinet; the helm is still a rounded cube.
+  - Wizard/Rogue mantles are still a wide slab: lower `z_shoulder` and pull the sleeve caps in.
