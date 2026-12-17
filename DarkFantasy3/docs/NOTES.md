@@ -313,3 +313,24 @@ Atlas, run 751. Forge's hand-offs: tavern `forge/town-photoreal` @ 7eddab3, cryp
   place is reopened (players fetch fresh). If it doesn't: re-upload those `TH_*_C` maps as JPG (a raw PNG upload of
   `df3_export/v2/export/tex/TH_4_4_C.png` rendered bright BLUE; test id 97989400387751, unused).
 - The tavern's new import (other run) brought ~45 more white MetalnessMaps: clear them the same way.
+
+## Session 10c (2026-12-16): "lighting in the tavern is bad"
+Atlas, run 751. Chandler's shot: tavern interior blown out to cream/yellow.
+- **Lights (live, place v35):** 76 PointLights stacked. `Light_int` x0.2 (range x0.75, 2000K amber 255,140,60),
+  `Light_win` x0.1 (range x0.6), `Light_spill` x0.5. Source values kept as `B0`/`R0` attributes on every light.
+- **Real cause of the flat cream walls:** every tavern material is full METAL. Blender's glTF exporter packs roughness
+  in G of the metallicRoughness texture and fills B (metal) with WHITE when a material has no metal map, relying on
+  `metallicFactor = 0`; Roblox ignores the factor. Measured: all MR maps B = 251-255; the StoneAtlas colour is dark
+  grey (mean 50) but renders cream. Fix in the file: `tools/studio_import/glb_zero_metal.py in.glb out.glb` (B := 0
+  except Iron/Gold/...). Run it on every GLB before upload. **Forge: add this to your export (or fbx_to_glb.py).**
+- **Blocker - TexturePacks fail in this place:** any SurfaceAppearance that is edited OR freshly imported logs
+  `Failed to upload TexturePack (... Referenced Asset NN is NOT found ...)` on play and renders blank white. Seen with:
+  clearing MetalnessMap (so session 10's metal clear likely caused the white ground band), cloning v1's SAs, and a
+  clean upload of the zero-metal tavern (all images Approved, Chandler-owned, Studio signed in as Chandler). Not caused
+  by Rook's Preston-owned outfit maps (tested with the outfits removed). Untouched pre-existing SAs still render.
+  `fit_glb.luau` no longer clears MetalnessMap (opts.clearMetal for the old behaviour).
+- **Ready to swap:** `ServerStorage.GildedRaven_v3_nometal_geo` = Forge's `e32e2a8` tavern (stone dormers, stage move),
+  zero-metal, fitted at origin (8,7,152), err <= 0.001, part settings copied. Model ids: 136644318033420,
+  87416718509651, 120494907236096, 113794385875622, 125972334996249. Swap = move its gr_00..04 into
+  `Workspace.Town.GildedRaven` (park the current gr_00..03) and turn off the dormer win/spill pairs at world x 22, 58
+  (z~104) and x 28, 52 (z~148). Do it once TexturePacks upload again (renders untextured until then).
