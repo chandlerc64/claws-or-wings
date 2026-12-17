@@ -592,7 +592,7 @@ def fresh(name):
 
 
 def mat_plate(name, tone, edge_col=(0.50, 0.50, 0.52), rough=(0.42, 0.66), rust=0.6, mud=0.6, mud_top=1.75,
-              crack_glow=None, seed=0.0, steel="rusty_metal_04"):
+              crack_glow=None, seed=0.0, steel="rusty_metal_04", scratch=0.55, cav_grime=0.85):
     """worn plate: scanned pitted steel blackened to `tone`, bright scratched edges, rust in cavities bleeding down in
     streaks, grime, mud splashed up the legs, optional glowing crack network ('crack' attribute)."""
     m = fresh(name)
@@ -611,10 +611,10 @@ def mat_plate(name, tone, edge_col=(0.50, 0.50, 0.52), rough=(0.42, 0.66), rust=
     scr = AL.mathn(m, "MAXIMUM", sc1, sc2, -1450, 950)
     edge = AL.maprange(m, wear, 0.10, 0.55, 0, 1, -1600, 1150)
     edge_n = AL.mathn(m, "MULTIPLY", edge, AL.maprange(m, AL.noise(m, rest, 9.0, -1800, 1300, detail=4), 0.35, 0.6, 0.2, 1.0, -1600, 1300), -1450, 1200, clamp=True)
-    bright = AL.mathn(m, "MAXIMUM", edge_n, AL.mathn(m, "MULTIPLY", scr, 0.55, -1300, 950), -1250, 1050, clamp=True)
+    bright = AL.mathn(m, "MAXIMUM", edge_n, AL.mathn(m, "MULTIPLY", scr, scratch, -1300, 950), -1250, 1050, clamp=True)
     col = AL.mixc(m, bright, base, edge_col, -1100, 700)
     # grime in cavities
-    grime = AL.maprange(m, cav, 0.05, 0.6, 0, 0.85, -1600, 1450)
+    grime = AL.maprange(m, cav, 0.05, 0.6, 0, cav_grime, -1600, 1450)
     col = AL.mixc(m, grime, col, (0.01, 0.009, 0.008), -950, 700)
     # rust: cavities + downward bleed streaks below them, broken up by a large mask
     streak = AL.maprange(m, AL.stretched_noise(m, rest, 6.0, (2.5, 2.5, 0.18), -1800, -700), 0.55, 0.75, 0, 1, -1600, -700)
@@ -712,7 +712,7 @@ def mat_leather(name, tint, mud=0.4, seed=0.0):
 
 
 def mat_cloth(name, tint, tex="rough_linen", scale=2.4, grime=0.8, scorch=0.5, sat=0.5, seed=0.0, mud=0.5,
-              quilt=0.0, stains=1.0):
+              quilt=0.0, stains=1.0, breakup=0.0, hem_lo=0.65):
     """weathered cloth: scanned weave, mottled stains, dark wet grime soaking up from the hem, charred scorch
     patches, mud; quilt > 0 adds gambeson quilting channels"""
     m = fresh(name)
@@ -727,6 +727,20 @@ def mat_cloth(name, tint, tex="rough_linen", scale=2.4, grime=0.8, scorch=0.5, s
     fade = AL.maprange(m, AL.noise(m, rest, 1.2, -1500, 1000, detail=3), 0.35, 0.7, 1.0 - 0.45 * stains, 1.0 + 0.35 * stains, -1300, 1000)
     blot = AL.maprange(m, AL.noise(m, rest, 4.5, -1500, 900, detail=8, rough=0.7), 0.5, 0.62, 1.0, 1.0 - 0.45 * stains, -1300, 900)
     fade = AL.mathn(m, "MULTIPLY", fade, blot, -1200, 950)
+    if breakup:
+        # large-scale value break (armour pass 3): broad darker/lighter fields across a whole garment, so cloth on the
+        # blocky body never reads as one flat value at 8-10 studs (p50 -> p90 >= 40 levels after the bake)
+        # darker broad fields (never lighter than the base: light blotches read as camouflage), and the worn crests of
+        # folds, dags, hems and seams rubbed lighter (the souls 'wear' curvature): value that follows the form
+        big = AL.maprange(m, AL.noise(m, rest, 0.6, -1500, 1250, detail=2), 0.35, 0.65,
+                          1.0 - 0.5 * breakup, 1.0, -1300, 1250)
+        fade = AL.mathn(m, "MULTIPLY", fade, big, -1200, 1250)
+        wr = AL.maprange(m, AL.attr(m, "wear", -1500, 1400).outputs["Fac"], 0.12, 0.55, 1.0, 1.0 + 1.6 * breakup,
+                         -1300, 1400)
+        fade = AL.mathn(m, "MULTIPLY", fade, wr, -1200, 1400)
+        cv = AL.maprange(m, AL.attr(m, "cavity", -1500, 1550).outputs["Fac"], 0.10, 0.50, 1.0, 1.0 - 0.6 * breakup,
+                         -1300, 1550)  # fold valleys and under-laps darker
+        fade = AL.mathn(m, "MULTIPLY", fade, cv, -1200, 1550)
     mul = AL.N(m, "ShaderNodeMix", -1100, 500)
     mul.data_type = "RGBA"
     mul.blend_type = "MULTIPLY"
@@ -739,7 +753,7 @@ def mat_cloth(name, tint, tex="rough_linen", scale=2.4, grime=0.8, scorch=0.5, s
     col = mul.outputs[2]
     # grime soaking up from the hem (ragged edge)
     gn = AL.noise(m, rest, 5.0, -1500, 1150, detail=5)
-    gmask = AL.mathn(m, "MULTIPLY", AL.maprange(m, AL.mathn(m, "ADD", hem, AL.mathn(m, "MULTIPLY", gn, 0.35, -1300, 1150), -1150, 1100), 0.65, 1.15, 0, 1, -1000, 1100), grime, -850, 1100, clamp=True)
+    gmask = AL.mathn(m, "MULTIPLY", AL.maprange(m, AL.mathn(m, "ADD", hem, AL.mathn(m, "MULTIPLY", gn, 0.35, -1300, 1150), -1150, 1100), hem_lo, 1.15, 0, 1, -1000, 1100), grime, -850, 1100, clamp=True)
     col = AL.mixc(m, gmask, col, (0.018, 0.015, 0.012), -900, 300)
     # mud splashes low down
     mz = AL.mathn(m, "MULTIPLY", AL.maprange(m, z, 0.2, 1.6, 1, 0, -1300, 1300),

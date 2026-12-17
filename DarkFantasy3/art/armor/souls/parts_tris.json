@@ -210,6 +210,10 @@
    "tris": 11544,
    "rides": "RightFoot"
   },
+  "IB_Plackart": {
+   "tris": 2312,
+   "rides": "UpperTorso"
+  },
   "IB_MailSkirt": {
    "tris": 8448,
    "rides": "blend:LeftUpperLeg,LowerTorso,RightUpperLeg"

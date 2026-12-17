@@ -1,10 +1,10 @@
 {
  "Wizard": {
   "skin_px_before": {
-   "front": 30628,
-   "3/4": 19679,
-   "3/4 left high": 16342,
-   "3/4 low": 23841
+   "front": 30070,
+   "3/4": 18611,
+   "3/4 left high": 15515,
+   "3/4 low": 22904
   },
   "skin_px_after": {
    "front": 0,
@@ -16,9 +16,9 @@
  "Rogue": {
   "skin_px_before": {
    "front": 21385,
-   "3/4": 13779,
-   "3/4 left high": 11046,
-   "3/4 low": 17071
+   "3/4": 13764,
+   "3/4 left high": 11039,
+   "3/4 low": 17007
   },
   "skin_px_after": {
    "front": 0,
