@@ -28,16 +28,16 @@ return {
 	},
 
 	Clips = {
-		IronboundSwing1 = { Id = 0, Upper = 0, Hit = 0.18 }, -- Sword_Regular_A: forehand cut
-		IronboundSwing2 = { Id = 0, Upper = 0, Hit = 0.05 }, -- Sword_Regular_B from its swing (the wind-up crossed the head)
-		IronboundSwing3 = { Id = 0, Upper = 0, Hit = 0.217 }, -- Sword_Regular_C: heavy finisher
-		IronboundBlock = { Id = 0, Upper = 0, Speed = 1.5 }, -- Sword_Block: raise the guard, held while blocking
-		WizardBolt = { Id = 0, Upper = 0, Hit = 0.086 }, -- Punch_Jab: left palm thrust, staff in the right hand
-		WizardNova = { Id = 0, Upper = 0, Hit = 0.25 }, -- OverhandThrow: both arms slam down
-		RogueStab1 = { Id = 0, Upper = 0, Hit = 0.114 }, -- Punch_Cross: right dagger stab
-		RogueStab2 = { Id = 0, Upper = 0, Hit = 0.083 }, -- Punch_Jab: off-hand (reverse grip) jab
-		RogueStab3 = { Id = 0, Upper = 0, Hit = 0.188 }, -- Sword_Regular_A: rising slash
-		RogueStab4 = { Id = 0, Upper = 0, Hit = 0.217 }, -- Sword_Regular_C: heavy 4th
-		RogueDash = { Id = 0, Speed = 2.2 }, -- Shield_Dash: shoulder-first burst (full body: the dash moves the legs)
+		IronboundSwing1 = { Id = 107662033124819, Upper = 126758761376708, Hit = 0.18 }, -- Sword_Regular_A: forehand cut
+		IronboundSwing2 = { Id = 88135627870163, Upper = 86752570594834, Hit = 0.05 }, -- Sword_Regular_B from its swing (the wind-up crossed the head)
+		IronboundSwing3 = { Id = 105735540472199, Upper = 114231777008201, Hit = 0.217 }, -- Sword_Regular_C: heavy finisher
+		IronboundBlock = { Id = 109185264226388, Upper = 103258450514019, Speed = 1.5 }, -- Sword_Block: raise the guard, held while blocking
+		WizardBolt = { Id = 77945582103702, Upper = 98185474851039, Hit = 0.086 }, -- Punch_Jab: left palm thrust, staff in the right hand
+		WizardNova = { Id = 122274047316383, Upper = 116278731107857, Hit = 0.25 }, -- OverhandThrow: both arms slam down
+		RogueStab1 = { Id = 72277678106552, Upper = 91506530347011, Hit = 0.114 }, -- Punch_Cross: right dagger stab
+		RogueStab2 = { Id = 108515515355282, Upper = 102251722973917, Hit = 0.083 }, -- Punch_Jab: off-hand (reverse grip) jab
+		RogueStab3 = { Id = 126755458018469, Upper = 86522230274002, Hit = 0.188 }, -- Sword_Regular_A: rising slash
+		RogueStab4 = { Id = 97797085500019, Upper = 136681353101620, Hit = 0.217 }, -- Sword_Regular_C: heavy 4th
+		RogueDash = { Id = 123520200888670, Speed = 2.2 }, -- Shield_Dash: shoulder-first burst (full body: the dash moves the legs)
 	},
 }
