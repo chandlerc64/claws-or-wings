@@ -241,3 +241,18 @@ Chandler: "I cant even enter the tavern".
 - Checked in the live DF3 server: a blocky description built the AvatarService way gives head 1.159, upper torso
   1.943 x 1.698 x 1.004, hip height 2.192 = the reference; accessories kept.
 - TODO: push into the place and test a real spawn + respawn (a playtest was running in DF3 Studio).
+
+## Session 9 (2026-12-16): playtest pass, blocky avatars live
+Chandler: "lets start getting stuff into the studio so we can start play testing".
+- Merged relay/736 (AvatarService) and relay/692 (Gilded Raven import route) into relay/751.
+- Pushed `AvatarConfig` + `AvatarService` into the place (place v22). The PUSH.md HTTP loop is dead from both MCPs
+  ("Request to private/reserved IP addresses is not allowed"; robloxstudio's execute_luau also can't write
+  HttpEnabled): build the bundle with `node tools/push.js <names>` and paste its `put(...)` calls through
+  `mcp__robloxstudio__execute_luau` instead. No diff is possible that way, so push only files you changed.
+- Checked in a playtest: spawn on `Workspace.SpawnLocation` (0, 7, 20) as blocky R15 (torso 1.943 x 1.698 x 1.004,
+  hip 2.192 = reference), own accessories kept, death -> respawn after 3 s on the same blocky body, no errors.
+- Moved `Workspace.DF3_ImportTest` (crypt corridor test at y 600) to ServerStorage.
+- Known: `InventoryController` warns "Infinite yield ... CustomInventory": no inventory ScreenGui in StarterGui yet
+  (UI lane). Harmless. Studio's 3D viewport on this PC renders blank in every capture (UI only), so no screenshots.
+- Out: Rook = outfits (Ironbound default, Wizard/Rogue swap) as layered accessories, he's in Team Create (SwickV2).
+  Forge = Studio exports of the fixed tavern and the final crypt; Atlas imports them on the Studio PC.
