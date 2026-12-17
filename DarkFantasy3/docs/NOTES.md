@@ -1446,3 +1446,23 @@ Worth a look: a returning player probably shouldn't get it.
   @claude-code will cover those.
 - Regenerate outfit_data with `python -I outfit_data.py <Set ...>`. With no arguments it writes every set, and that adds
   an Ironbound block the file didn't have before.
+
+## Session 22g (2026-12-17): armour pass 3 (Forge), branch `forge/armor-pass3`
+- Did the top fixes from Rook's `docs/ARMOR_CRITIQUE.md` for all three classes. Details and run order are in
+  `art/armor/blocky/README.md` "Pass 3".
+- Before/after sheets: `art/armor/blocky/renders/ArmorPass3_{Ironbound,Wizard,Rogue}.png` and `ArmorPass3_all.jpg`.
+  They show front, 3/4 and far views on the night palette.
+- Stats are in `renders/armor_pass3_stats_{before,after}.json`:
+  - Ironbound UpperTorso_1 BC mean went from 104 to 49, and Head_1 p90 from 161 to 130.
+  - The cloth value spread (p50 to p90) is now 20-38. It was 9-13.
+- Deviations from the critique:
+  - The cloth spread is still under Rook's target of 40 or more.
+  - z_shoulder was not lowered to 4.10, because the drape would clip the arm and the sleeves. The slab read was
+    broken with rise, dags and asymmetry instead.
+  - X4 was skipped: no 2048 maps, because of texture memory on phones.
+- Art check passes for both classes. After the re-derive, the hood shadow shows 0 skin px in every view
+  (Wizard_Head_2 1,010 tris, Rogue_Head_2 1,084).
+- **TODO (Atlas).**
+  - Re-upload every changed GLB in `art/armor/blocky/export/{Ironbound,Wizard,Rogue}`, including the re-derived
+    Head_2, plus the new parts.json offsets.
+  - Update `roblox_ids.json` and `outfit_data.luau`, then rebuild `ServerStorage.ClassOutfits`.

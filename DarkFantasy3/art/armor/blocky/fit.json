@@ -150,6 +150,11 @@
    "tris": 11544,
    "from": "IB_SabatonR"
   },
+  "IB_Plackart": {
+   "part": "UpperTorso",
+   "tris": 2312,
+   "from": "IB_Plackart"
+  },
   "IB_MailSkirt_LowerTorso": {
    "part": "LowerTorso",
    "tris": 5016,
