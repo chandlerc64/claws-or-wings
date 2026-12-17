@@ -1979,3 +1979,30 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
 - Open from 23a, not fixed yet: Wizard thigh panel shows its open hem in the walk, sleeve into hood in the Nova wind-up;
   Rogue coat tails rigid with under-layer gaps, first-person view into the right bracer end.
 - Next: Atlas re-uploads all three (Ironbound textures/cape, Wizard, Rogue) and reshoots lantern front/back per set.
+
+## Session 23c (2026-12-17): armour v4 repaint live in DF3, lantern reshoot (Atlas, run 892), place v106
+- **Uploads** (Chandler, 43/43 Approved, Open Cloud `open_cloud_invoke`, displayName `DF3 <Set>R15v4 <Part>`): Ironbound 15,
+  Wizard 15, Rogue 13. Ids + new c/s (Wizard LowerTorso changed shape) in each set's `roblox_ids.json`;
+  `outfit_data_r15.luau` regenerated (`outfit_data.py --r15 Ironbound Wizard Rogue`).
+- **Built** `ServerStorage.ClassArmour.{Ironbound,Wizard,Rogue}` with `build_armour_r15.luau`: every piece theta=180, sizeErr 0,
+  worst posErr 0.0001 in each set, all textured. v3 sets parked as `DF3_ParkedPass3.{Ironbound,Wizard,Rogue}_v3`.
+  No script changes since 7136ec6, so nothing pushed.
+- **Playtest checks** (server evals): Ironbound 15 pieces / 15 hidden; Wizard 15 / 13, hands visible; Rogue 13 / 13, hands visible;
+  round trip Ironbound -> Wizard -> Rogue -> Ironbound leaves 0 pieces of other classes; Smith wears 15/15 v4 ids; real death ->
+  respawn 15/15 v4, 15 body parts hidden. No script errors.
+- Gotcha: right after upload the new texture images logged "No asset content representation found" (still processing); ~5 min
+  later PreloadAsync returned Success. Restart the playtest before shooting so no failed fetch is cached.
+- **Shots** `docs/shots/r15_armor/v4_{pc,phone}_{ib,wiz,rog}_01..05` (lantern front, lantern back, square front, head close-up
+  under the lantern, mid-walk) + `v4_{pc,phone}_ib_06_swing1`. PC + iPhone 13 landscape, HUD hidden.
+- **Colour findings for Rook (meshes unchanged):**
+  - Ironbound: cape is a step down from v3 (crimson / deep red instead of scarlet-orange, `v4_pc_ib_02` vs `v3_pc_05`) but still
+    reads clearly red, the most saturated thing on the set; the texture itself is wine-black (max ~0.18), so the lantern + the
+    `DF3_Grade` ColorCorrection (Saturation +0.12, Exposure +0.25) lift it. Iron: dark grey-brown under the lantern, breastplate
+    + gorget still pale grey and mottled in close-up (`v4_pc_ib_04`); brow band saturated brass. Square: near-black violet.
+  - Wizard: still plum/violet under the lantern, a step darker and less saturated than v3 (`v4_pc_wiz_01` vs `wiz_pc_04`); back
+    reads darker maroon-plum. Bone chest bands darker but still the brightest thing. Front tabard gone (no loincloth). Boots still
+    orange-tan. Square: navy/blue-black.
+  - Rogue: coat darker chestnut than v3's tan but still orange-brown under the lantern, and boots the same tone (`v4_pc_rog_01`
+    vs `rog_pc_04`). Hood unchanged: grey-green bell helm with box slot + black specks (`v4_pc_rog_04`). Square: near-black.
+  - Clipping (unchanged meshes): Ironbound swing 1 cape tongues stand straight out (`v4_pc_ib_06`); Wizard walk thigh panel kicks
+    up showing its open hem (`v4_pc_wiz_05`); Rogue walk shows the glossy black under-layer thighs (`v4_pc_rog_05`).
