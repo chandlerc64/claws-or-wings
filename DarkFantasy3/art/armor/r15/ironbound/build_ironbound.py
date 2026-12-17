@@ -1,50 +1,32 @@
 # build_ironbound.py - the Ironbound knight armour, rebuilt from scratch on the LOCKED R15 Man body (run 887).
 #   blender -b --factory-startup --python-exit-code 1 -P build_ironbound.py -- [fast] [export] [shots]
-#     fast   = flat tones, no painting (look at the forms)
-#     export = export/<Part>.glb (one MeshPart per body part, in that part's space, Roblox axes) + textures + parts.json
-#     shots  = preview renders under a DF3-like night grade into renders/
+#   (fast = flat tones; export = export/*.glb + parts.json; shots = renders/ib_*.png; the pipeline is ../kit/armour_set.py)
 # Method: RobloxKit plate toolkit (../kit/qkit.py, Hollow Errant q1): watertight all-quad plates, hard edges only where a plate
 # ends, detail painted per pixel (tones, ray-cast AO, chipped pale edges, painted rivets). Every band is FITTED to the real
 # body mesh: its rings come from cross-sections of ../reference/parts/<Part>.obj plus a clearance, so the plates follow the
 # Man body's taper and the arms' outward slant. Plates split at the real joint pivots (r15_model.json):
 #   neck 5.24, shoulder 4.81, elbow 4.07, wrist 3.12, waist 3.25, hip 2.75, knee 1.38, ankle 0.57 (Blender z, floor 0).
 # Frame: Blender x = -Roblox X (the character's LEFT is +x), y = Roblox Z (FRONT = -y), z = up, 1 unit = 1 stud.
-import bpy, os, sys, json, math, time, random
+import bpy, os, sys, math, random
 IB_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(IB_DIR, "..", "kit"))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-import qkit
 from qkit import *
-IB_DIR = os.path.dirname(os.path.abspath(__file__))
-from mathutils import Matrix
+from armour_set import fr, side, smooth1, palette, suits, run
 PI = math.pi
-args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-FAST, EXPORT, SHOTS = "fast" in args, "export" in args, "shots" in args
-OUT = os.path.join(IB_DIR, "renders"); EXP = os.path.join(IB_DIR, "export"); os.makedirs(OUT, exist_ok=True); os.makedirs(EXP, exist_ok=True)
-t0 = time.time()
 
 # ---------------------------------------------------------------- Ironbound palette (sRGB file values: shadow / mid / light)
 # Blackened iron, NOT lilac: a neutral, faintly warm charcoal, matte (the game gives it metalness 0, so the night sky can't
-# tint it). Aged brass trim, oxblood cloth, dark leather straps. Every worn edge chips to pale steel.
-qkit.TONES[PLATE] = [(0.040, 0.038, 0.042), (0.180, 0.172, 0.176), (0.440, 0.420, 0.410)]
-qkit.TONES[TRIM] = [(0.070, 0.048, 0.026), (0.300, 0.215, 0.110), (0.640, 0.500, 0.280)]
-qkit.TONES[HORN] = [(0.040, 0.026, 0.018), (0.150, 0.090, 0.058), (0.330, 0.215, 0.140)]        # HORN = leather straps here
-qkit.KIND[HORN] = LEATHER
-qkit.TONES[CLOTH] = [(0.050, 0.012, 0.014), (0.230, 0.045, 0.040), (0.470, 0.120, 0.090)]       # oxblood
-qkit.TONES[UNDER] = [(0.022, 0.020, 0.022), (0.075, 0.068, 0.066), (0.160, 0.145, 0.135)]       # black mail / padding
-qkit.PALE[:] = (0.700, 0.680, 0.640)
-qkit.EMBER[:] = (0.180, 0.040, 0.025)                                                          # cloth hems char, they don't glow
+# tint it). Aged brass trim, oxblood cloth, dark leather straps (HORN is painted as leather). Every worn edge chips to pale steel.
+palette({PLATE: [(0.040, 0.038, 0.042), (0.180, 0.172, 0.176), (0.440, 0.420, 0.410)],
+         TRIM: [(0.070, 0.048, 0.026), (0.300, 0.215, 0.110), (0.640, 0.500, 0.280)],
+         HORN: [(0.040, 0.026, 0.018), (0.150, 0.090, 0.058), (0.330, 0.215, 0.140)],
+         CLOTH: [(0.050, 0.012, 0.014), (0.230, 0.045, 0.040), (0.470, 0.120, 0.090)],        # oxblood
+         UNDER: [(0.022, 0.020, 0.022), (0.075, 0.068, 0.066), (0.160, 0.145, 0.135)]},       # black mail / padding
+        pale=(0.700, 0.680, 0.640))
 LEATHER_R = HORN
 
-def fr(part, z, pad, gx=0.0, gy=None, hold=None, dz=0.0):
-    """a band ring fitted to the body: (z + dz, rx + pad + gx, ry + pad + gy, cx, cy) from the part's real cross-section at z"""
-    cx, cy, rx, ry = slice_of(part, z)
-    if hold is not None: cx, cy = hold
-    return (z + dz, rx + pad + gx, ry + pad + (gx if gy is None else gy), cx, cy)
-
-side = lambda d, w=0.55: (vhem(-d, PI / 2, w), vhem(-d, -PI / 2, w))
-
-HEAD, TORSO, ARMS, LEGS = Suit("IB_Head"), Suit("IB_Torso"), Suit("IB_Arms"), Suit("IB_Legs")
+HEAD, TORSO, ARMS, LEGS = suits("IB")
 
 # ================================================================= helm: a great bascinet with a pointed visor and a real eye slit
 def build_helm(S):
@@ -126,9 +108,6 @@ def build_torso(S):
             return max(0.08, (1.0 - rag) * (1.0 if f < 0.78 else max(0.0, 1 - ((f - 0.78) / 0.22) ** 1.4)))
         S.plate(leaf(root, fwd, out, L=L, W=W, R=12, C=5, wprof=prof, curl=6, bow=0.05 * (1 if k % 2 else -1), keel=0.02, power=1.5), thin(0.045, W, prof, 12),
                 reg=CLOTH, rim=CLOTH, root_rim=CLOTH, under=CLOTH, label="cape%d" % (k + 1), away=root - out, soft=80)
-
-def smooth1(a, b, x):
-    t = min(max((x - a) / (b - a), 0.0), 1.0); return t * t * (3 - 2 * t)
 
 # ================================================================= arm (left, mirrored): pauldron, rerebrace, couter, vambrace, gauntlet
 def build_arm(S):
@@ -220,94 +199,4 @@ def build_leg(S):
                 label="toe lame%d" % (k + 1), away=(cx, -0.2, 0.1), crease=(3,))
 
 build_helm(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
-suits = [HEAD, TORSO, ARMS, LEGS]
-for s in suits:
-    s.finish(); t = topology(s.ob); print("TOPO", s.name, t, "pieces", len(s.pieces))
-    assert t["tris"] == 0 and t["ngons"] == 0 and t["boundary"] == 0 and t["non_manifold"] == 0, s.name
-
-# ---------------------------------------------------------------- paint
-bvh = world_bvh(suits)
-objs = []
-for s in suits:
-    n, hid = unwrap(s.ob); d = density(s.ob, 1024)
-    print("UV %s islands %d hidden %d px/stud median %.1f p10 %.1f" % (s.name, n, hid, np.median(d), np.percentile(d, 10)))
-    png = os.path.join(EXP, s.name + ".png")
-    if FAST:
-        s.img = bpy.data.images.new(s.name, 8, 8); s.img.pixels.foreach_set(np.tile(np.array((0.2, 0.19, 0.19, 1), np.float32), 64))
-    else:
-        st = paint(s, 1024, png, bvh, seed=3 + suits.index(s), median=0.13, edge_s=0.75, wear_w=0.06)
-        print("PAINT", s.name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in st.items()}, "%.0f s" % (time.time() - t0))
-        assert not st["nan"] and st["clash"] == 0
-    objs += split(s, material_for(s.img, s.name), s.name)
-    s.ob.hide_render = True
-names = [r["name"] for o, r in objs]; assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]
-print("PIECES", len(objs), "tris", sum(r["triangles"] for o, r in objs))
-
-# ---------------------------------------------------------------- the body, near-black (comparisons of dark armour on a grey body lie)
-def body():
-    mat = bpy.data.materials.new("Body"); mat.use_nodes = True; b = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = (0.045, 0.040, 0.040, 1); b.inputs["Roughness"].default_value = 0.9
-    for name in R15:
-        if name in ("HumanoidRootPart", "Head"): continue
-        v, fs = body_mesh(name); me = bpy.data.meshes.new("body_" + name)
-        me.from_pydata([tuple(p) for p in v], [], [list(reversed(f)) for f in fs]); me.update()
-        for p in me.polygons: p.use_smooth = True
-        o = bpy.data.objects.new("body_" + name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat)
-body()
-
-# ---------------------------------------------------------------- per body part: join, move into the part's space, export
-if EXPORT:
-    meta = {"set": "Ironbound", "body": "locked R15 Man (art/armor/r15/reference)", "frame": "each GLB is in its body part's space, Roblox axes "
-            "(+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space", "meshes": {}}
-    byp = {}
-    for o, r in objs: byp.setdefault(r["rides"], []).append((o, r))
-    for part, lst in sorted(byp.items()):
-        for o in bpy.context.selected_objects: o.select_set(False)
-        name = "Ironbound_" + part
-        meshes = [o.data.copy() for o, r in lst]
-        tmp = [bpy.data.objects.new("tmp", m) for m in meshes]
-        for t in tmp: bpy.context.scene.collection.objects.link(t)
-        bpy.context.view_layer.objects.active = tmp[0]
-        for t in tmp: t.select_set(True)
-        bpy.ops.object.join(); j = bpy.context.view_layer.objects.active; j.name = name; j.data.name = name
-        c, h = box_of(part)
-        # Blender frame -> part space in Roblox axes via the glTF Y-up conversion: rotate 180 about Z after moving to the part centre,
-        # so (x, y, z) -> glTF (x, z, -y) lands on Roblox (-x, z, y)
-        j.data.transform(Matrix.Rotation(PI, 4, "Z") @ Matrix.Translation(-c)); j.data.update()
-        vs = np.array([v.co[:] for v in j.data.vertices]); lo, hi = vs.min(0), vs.max(0)
-        # Roblox = (x_b', z_b', -y_b') of the rotated mesh (x -> -x already applied by the rotation)
-        rlo = np.array((lo[0], lo[2], -hi[1])); rhi = np.array((hi[0], hi[2], -lo[1]))
-        tri = sum(len(p.vertices) - 2 for p in j.data.polygons); assert tri <= 19500, (name, tri)
-        bpy.ops.export_scene.gltf(filepath=os.path.join(EXP, name + ".glb"), use_selection=True, export_format="GLB", export_yup=True, export_apply=True,
-                                  export_image_format="AUTO", export_materials="EXPORT")
-        meta["meshes"][name] = {"part": part, "tris": tri, "c": [round(float(x), 4) for x in (rlo + rhi) / 2], "s": [round(float(x), 4) for x in rhi - rlo],
-                                "texture": lst[0][1]["tex"] + ".png", "pieces": [r["name"] for o, r in lst]}
-        print("@@", name, part, tri, meta["meshes"][name]["c"], meta["meshes"][name]["s"])
-        bpy.data.objects.remove(j)
-    json.dump(meta, open(os.path.join(EXP, "parts.json"), "w"), indent=1)
-    print("EXPORT", len(meta["meshes"]), "meshes", sum(m["tris"] for m in meta["meshes"].values()), "tris")
-
-# ---------------------------------------------------------------- previews under a DF3-like night: violet ambient, warm lantern key, teal bounce
-def night_lights():
-    sc = bpy.context.scene; sc.render.engine = 'BLENDER_EEVEE'; sc.view_settings.view_transform = 'Standard'
-    try: sc.eevee.taa_render_samples = 32
-    except Exception: pass
-    w = bpy.data.worlds.new("w"); w.use_nodes = True; sc.world = w; nt = w.node_tree
-    bgn = next(n for n in nt.nodes if n.type == 'BACKGROUND'); out = next(n for n in nt.nodes if n.type == 'OUTPUT_WORLD')
-    bgn.inputs[0].default_value = (0.020, 0.010, 0.032, 1)
-    amb = nt.nodes.new('ShaderNodeBackground'); amb.inputs[0].default_value = (0.30, 0.22, 0.42, 1); amb.inputs[1].default_value = 0.9
-    lp = nt.nodes.new('ShaderNodeLightPath'); mx = nt.nodes.new('ShaderNodeMixShader')
-    nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs['Fac']); nt.links.new(amb.outputs['Background'], mx.inputs[1]); nt.links.new(bgn.outputs['Background'], mx.inputs[2]); nt.links.new(mx.outputs['Shader'], out.inputs['Surface'])
-    def L(name, rot, energy, col):
-        ld = bpy.data.lights.new(name, 'SUN'); ld.energy = energy; ld.color = col; ld.angle = math.radians(15)
-        o = bpy.data.objects.new(name, ld); sc.collection.objects.link(o); o.rotation_euler = [math.radians(r) for r in rot]
-    L("lantern", (55, 0, 40), 3.6, (1.0, 0.66, 0.38)); L("moon", (-50, 0, 200), 1.1, (0.55, 0.50, 0.95)); L("bounce", (120, 0, -30), 0.35, (0.30, 0.75, 0.75))
-
-if SHOTS:
-    night_lights()
-    for tag, loc, tgt, ortho, res in (("front", (0, -40, 3.4), (0, 0, 3.4), 7.4, (900, 1100)), ("q34", (24, -30, 8), (0, 0.1, 3.4), 7.6, (900, 1100)),
-                                      ("back", (0, 40, 3.4), (0, 0, 3.4), 7.4, (900, 1100)), ("side", (40, 0, 3.4), (0, 0, 3.4), 7.4, (900, 1100)),
-                                      ("helm", (14, -24, 7.4), (0, 0, 5.85), 2.6, (900, 800)), ("arm", (30, -18, 5), (1.2, 0, 3.9), 3.4, (900, 1000))):
-        shot(os.path.join(OUT, "ib_%s.png" % tag), loc, tgt, ortho, res)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(IB_DIR, "Ironbound.blend"))
-print("DONE %.0f s" % (time.time() - t0))
+run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib")
