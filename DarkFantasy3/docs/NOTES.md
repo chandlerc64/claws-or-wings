@@ -1663,7 +1663,7 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
 - Settings test briefly changed Chandler's real save (SoundVolume 0); restored and re-verified `First/1/1`.
 - **Left**: Forge's tavern keg (`forge/tavern-keg` 3926691) needs gildedraven_00/_04 re-uploaded and swapped in; Codex review not done (tool broken); 2-player and audio checks by hand; Rook's Results-after-banner and phone layout untested in the DF3 place; publish itself.
 
-## Session 22n (2026-12-17): tavern keg fix live (Atlas, run 872), place v94
+## Session 22o (2026-12-17): tavern keg fix live (Atlas, run 872), place v94
 
 - Forge's keg fix (`forge/tavern-keg` 3926691) is now in the place. I took only that commit's art onto relay/872; the forge branch is far behind main, and its NOTES.md would have overwritten ours, so ours was kept.
 - `gildedraven_00` / `_04` went through `glb_zero_metal.py` and were uploaded as Chandler: **115550915713334** / **104423627710841**, both Approved. `village_assets.json` updated.
@@ -1675,3 +1675,11 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   - Still kit-bright: the vitals bars (neon green stamina, pink-red health). The Settings row descriptions scale to different sizes (the Camera row is larger than the others).
   - Pushed UiPackConfig and CombatController (hashes 16768:1670356050 / 20236:1020091035).
   - Mouse clicks in the Simulator don't open topbar menus; use `ClientState.OpenMenu("Settings")` to check a layout.
+## Session 22n (2026-12-17): Settings Camera + Music icons (Rook, run 875)
+
+- `art/ui/settings_icons/SettingsCamera.png` (a stern eye under a helm-brow plate) and `SettingsMusic.png` (a cast bell
+  with an eighth note), drawn by `art/ui/settings_icons/make_settings_icons.py` to match `SettingsSound.png`:
+  256x256 RGBA, transparent, flat bone fill (232, 222, 200), near-black ink outline (20, 16, 20) about 6 px wide, and fitted to the
+  speaker's content box (42..221 x 42..214). Preview of all three at 48 px: `art/ui/settings_icons/preview_48.png`.
+- TODO (Atlas): upload both as Chandler, set `IconPicksConfig.SettingsCamera.Id` / `SettingsMusic.Id`.
+- Gotcha: Pillow fits change the outline width. The script renders twice, so the outline lands on 6 px after the fit.
