@@ -177,3 +177,16 @@ getting finished work into the real Studio place.
   the manifest.
 - Queued: the full Sunken Crypt import after Codex's third pass, and the tavern + gothic set after Forge's fix pass is
   accepted.
+
+## Session 7 (2026-12-17): current valley in Studio
+Chandler: "yes you should be updating the studio as pieces get finished".
+- `Workspace.Map` is now the session-5 valley: 71 re-baked terrain chunks (hero ones PreciseConvexDecomposition),
+  Ravencrest + crag, the cliff hamlet + its 34 scan cliffs, 47 lane lanterns (warm PointLights), 3 castle + 3 hamlet
+  window glows, 3,182 pines + 143 rocks on the new ground, the old water, and a darker night sky
+  (`DF3_SKY_EXP=-1.8`; the default rendered a bright slate ground half). Place saved as version 18.
+- The session-2 map is kept at `ServerStorage.DF3_OldMap` (delete once nobody misses it).
+- Templates + placement kit: `ServerStorage.DF3_V2Templates` (FitGlb, PlaceKit, Zero/*, DF3_Placements).
+- Asset ids + route: `tools/studio_import/README.md`.
+- Not in yet: the scanned firs and ground cover (procedural pines stand in), the town buildings (Forge), the crypt
+  (Codex third pass). The castle atlas is dark and low-density: fine at range, re-bake with bigger UV islands if a
+  close shot is needed.

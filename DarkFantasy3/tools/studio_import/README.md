@@ -41,3 +41,21 @@ Gotchas:
 | Crypt atlas Normal (1024) | 74635744164924 |
 | Crypt atlas Roughness (1024) | 130761599563710 |
 | Crypt Straight corridor (second-pass geometry, test) | 117510475450840 |
+| Valley v2 terrain_00..08 (71 chunks) | 82045871359043, 79919721338884, 106765292224336, 128496024603280, 93891141237406, 93826135799050, 74137453765561, 91764876079573, 110895075246122 |
+| Ravencrest castle + crag | 140258170414788 |
+| Cliff hamlet | 84760333928151 |
+| Hamlet cliff scan templates (3) | 73008793998809 |
+| Lane lantern | 86612939189699 |
+| Sky v2 Ft/Bk/Lf/Rt/Up/Dn | 114463234747307, 99695800838137, 78000658771207, 112092118795957, 92010502586473, 121162385367480 |
+
+## GLB route (the valley: `art/map/bake_export.py terrain` + `art/map/export_props.py`)
+
+1. Bake/export in Blender (headless); each writes GLBs + a manifest with every GLB's true Roblox bbox.
+2. Upload each GLB as a Model (textures ride inside as SurfaceAppearances; no separate image uploads).
+3. Insert, then `fit_glb.luau` against the manifest bbox. It snaps the importer's random yaw back to the Ry(pi)
+   frame, rescales and centres. `err` should read 0.
+4. Instanced props: fit the template so the Blender origin sits at world (0,0,0), then clone per placement with
+   rotation `Ry(ez) * Rz(-ey) * Rx(ex)` (Blender Euler XYZ in Roblox axes) and scale `(sx, sz, sy)`.
+   Checked: a lantern flame lands on its Blender light to 0.01 stud.
+5. Big placement lists (3,182 pines): write a `.rbxmx` ModuleScript and load it with robloxstudio `import_rbxm`
+   instead of pasting data through execute_luau.
