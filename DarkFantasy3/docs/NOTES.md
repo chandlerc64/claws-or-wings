@@ -730,3 +730,21 @@ Atlas, run 795, branch `relay/795-dark-fantasy-3-place-81079930569057-plan` (mer
 - On Rook's PC, port 34991 belongs to another program. Run the servers with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set (41890 / 41891 this session).
 - `EnemyService.Died` is a BindableEvent's `.Event`, so tests can't `:Fire` it. Test with `LootService.Roll` + `LootService.Drop` instead.
 - Clicks in an open window no longer swing: CombatController.onAttack returns while ClientState.MenuOpen().
+
+### Session 16b, Studio half (Atlas, run 797): loot live in the place, **v59**
+- Merged relay/796 onto main (which has the dungeon runs). Boss reward now real: `DungeonConfig.Rewards.Items = { { Tier = "Fine" } }`
+  = a random Fine piece that fits the player's class, through `InventoryService.Give`; gold through `InventoryService.AddGold`.
+- Pushed the 22 changed scripts (Studio hashes == base before, == HEAD after). `ServerStorage.DF3_Loot`: GoldPile (asset
+  80438663543164, PrimaryPart Coins) and Satchel (91692369598014, PrimaryPart Body; Flap/Band/Buckle/Handle), uploaded as Chandler.
+- Slot icons: the icon pack isn't on Chandler's PC, so `art/ui/gear_icons/make_gear_icons.py` draws them in the pack style
+  (thick black outline, steel fill, shade + white highlight); ids in IconPicksConfig (GearHead 85407755247744,
+  GearChest 130204403328486, GearLegs 101665483214837, GearWeapon 88590727512257).
+- Playtest (crypt runs): 8 kills credited to the player -> 10 drops (7 gold, 3 satchels) on the floor at the corpses; a
+  second run's 8 drops all taken by walking the character (pathfinding) over them: Gold 35 -> 92, 4 items in the Bag
+  with "Picked up <name>" toasts. Boss kill: +220 gold, Robe_Fine given, back at the gate. Equip via GearEquip: Fine Slate
+  Robe MaxHealth 140 -> 156; Worn Longsword a 100 hit -> 107 (100 unequipped). Rejoin (stop + new playtest, real
+  ProfileStore): Gold 312, the 5-item Bag, Equipped Chest+Weapon and MaxHealth 156 all back; Gear window lists them, equipped first.
+- **Minimized Studio = no tweens:** a test tween stays at its start, so the drop bob and the HUD gold count-up (a tween
+  on a NumberValue; the attribute was 92 while the label read 0) can't be seen until the window is visible.
+- **TODO:** a CryptWraith reached the arrival room 4 s into one run (player 140 -> 91): wraiths path through the 2 safe
+  rooms; leash them to their room or give the first rooms a no-aggro zone.
