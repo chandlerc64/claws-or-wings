@@ -10,13 +10,14 @@
   "HitHand": "RightHand",
   "Upper": true,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
   "End": 0.45,
   "HitWindow": [
    0.1,
    0.3
-  ]
+  ],
+  "ArmOut": 20
  },
  {
   "Name": "IronboundSwing2",
@@ -25,17 +26,18 @@
    "Sword_Regular_B",
    "Sword_Regular_B_Rec"
   ],
-  "Start": 0.07,
+  "Start": 0.2,
   "HitHand": "RightHand",
   "Upper": true,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
   "End": 0.45,
   "HitWindow": [
-   0.1,
-   0.3
-  ]
+   0.0,
+   0.25
+  ],
+  "ArmOut": 20
  },
  {
   "Name": "IronboundSwing3",
@@ -47,13 +49,14 @@
   "HitHand": "RightHand",
   "Upper": true,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
   "End": 1.3,
   "HitWindow": [
    0.1,
    0.4
-  ]
+  ],
+  "ArmOut": 20
  },
  {
   "Name": "IronboundBlock",
@@ -65,7 +68,7 @@
   "HitHand": "RightHand",
   "Upper": true,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
   "End": 0.3,
   "HitWindow": [
@@ -83,7 +86,7 @@
   "HitHand": "LeftHand",
   "Upper": true,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
   "End": 0.6,
   "HitWindow": [
@@ -149,51 +152,52 @@
   "Name": "RogueStab3",
   "Glb": "UAL2_UAL2_Standard.glb",
   "Clips": [
-   "Sword_Regular_B"
+   "Sword_Regular_A"
   ],
-  "Start": 0.15,
+  "Start": 0.04,
   "HitHand": "RightHand",
   "Upper": true,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
   "HitWindow": [
-   0.0,
+   0.1,
    0.3
-  ]
+  ],
+  "End": 0.45,
+  "ArmOut": 20
  },
  {
   "Name": "RogueStab4",
   "Glb": "UAL2_UAL2_Standard.glb",
   "Clips": [
-   "Melee_Hook",
-   "Melee_Hook_Rec"
+   "Sword_Regular_C"
   ],
-  "Start": 0.15,
+  "Start": 0.4,
   "HitHand": "RightHand",
   "Upper": true,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
-  "End": 0.4,
+  "End": 1.3,
   "HitWindow": [
-   0.0,
-   0.3
-  ]
+   0.1,
+   0.4
+  ],
+  "ArmOut": 20
  },
  {
   "Name": "RogueDash",
   "Glb": "UAL2_UAL2_Standard.glb",
   "Clips": [
-   "Sword_Dash"
+   "Shield_Dash"
   ],
   "Start": 0.0,
   "HitHand": "RightHand",
   "Upper": false,
   "Travel": 0,
-  "Wrist": 1,
+  "Wrist": 0,
   "Ground": "feet",
-  "End": 0.75,
   "HitWindow": [
    0.0,
    0.2

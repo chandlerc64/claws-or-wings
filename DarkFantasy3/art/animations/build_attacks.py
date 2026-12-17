@@ -46,7 +46,7 @@ def finish(entry, keys):
             joints['LeftWrist'] = np.eye(3)
             joints['RightWrist'] = np.eye(3)
         if entry.get('ArmOut'):
-            for side, sign in (('Left', -1), ('Right', 1)):
+            for side, sign in (('Left', 1), ('Right', -1)):  # measured: + = away from the chest
                 joints[side + 'Shoulder'] = R.axis_rot([0, 0, 1], sign * entry['ArmOut']) @ joints[side + 'Shoulder']
         out.append((t, joints, root))
     return out

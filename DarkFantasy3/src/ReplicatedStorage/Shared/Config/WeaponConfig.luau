@@ -43,8 +43,10 @@ return {
 		RogueDagger = Vector3.new(0, -0.35, 0),
 	},
 
-	-- default C0 on the hand (an item's own C0 replaces it): fist centre, blade out of the thumb side
-	HandC0 = CFrame.new(0, -0.06, 0) * CFrame.Angles(-math.pi / 2, 0, 0),
+	-- default C0 on the hand (an item's own C0 replaces it): fist centre, blade out of the thumb side, then a quarter
+	-- roll about the blade so the crossguard lies along the knuckles and the EDGE faces where the fist punches. Without
+	-- the roll the flat faced the swing (attack clips measured flat-first, edge 0.9+) and the guard crossed the palm.
+	HandC0 = CFrame.new(0, -0.06, 0) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.Angles(0, math.pi / 2, 0),
 	HalfTurn = CFrame.Angles(0, math.pi, 0),
 
 	-- Roblox's own R15 toolnone animation (the arm pose the default Animate script plays while a Tool is held)

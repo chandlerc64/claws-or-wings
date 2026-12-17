@@ -16,7 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config.CombatAnimConfig)
 local CombatAnimController = {}
 
 local player = Players.LocalPlayer
-local tracks: { [number]: AnimationTrack } = {} -- by animation id, for the current character
+local tracks: { [number | string]: AnimationTrack } = {} -- by animation id, for the current character
 local current: AnimationTrack? = nil
 local held: AnimationTrack? = nil
 local warned: { [string]: boolean } = {}
@@ -57,7 +57,7 @@ local function trackFor(name: string, upper: boolean): AnimationTrack?
 		return nil
 	end
 	local animation = Instance.new("Animation")
-	animation.AnimationId = `rbxassetid://{id}`
+	animation.AnimationId = if type(id) == "string" then id else `rbxassetid://{id}`
 	local track = target:LoadAnimation(animation)
 	track.Priority = Config.Priority
 	track.Looped = false
