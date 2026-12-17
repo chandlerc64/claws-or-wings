@@ -6,8 +6,9 @@
 	own avatar (body parts, scales, accessories, animation packs, colours, face, clothing) is read. Armour is rebuilt on
 	this exact body (plan item 23); its part sizes, CFrames and joints are exported to art/armor/r15/reference/.
 
-	The body is Roblox's free "Classic Male v2" R15 body (catalog bundle 605 "Dennis", creator Roblox) with the Dennis
-	dynamic head, at Rthro-normal proportions.
+	The body is Roblox's free "Man" R15 body (catalog bundle 238, creator Roblox) with its dynamic head, at Rthro-normal
+	proportions. Picked in run 887 over Classic Male v2 / NeoClassic Male v2 (boxy classic shapes) and ROBLOX Boy: it
+	has real shoulders, a tapered torso and hands.
 ]]
 return {
 	-- Rig type every character must load as. The place's Game Settings > Avatar must say R15 as well
@@ -17,25 +18,25 @@ return {
 	-- The locked body: HumanoidDescription body-part asset ids. Change these (and re-export the reference) to change
 	-- every character at once.
 	Body = {
-		Torso = 4637244207, -- Classic Male v2 - Torso
-		LeftArm = 4637116155, -- Classic Male v2 - Left Arm
-		RightArm = 4637242874, -- Classic Male v2 - Right Arm
-		LeftLeg = 4637242166, -- Classic Male v2 - Left Leg
-		RightLeg = 4637243648, -- Classic Male v2 - Right Leg
-		Head = 11822635053, -- Dennis - Head (dynamic head: its own face, so Face stays 0)
+		Torso = 86500008, -- Man Torso
+		LeftArm = 86500054, -- Man Left Arm
+		RightArm = 86500036, -- Man Right Arm
+		LeftLeg = 86500064, -- Man Left Leg
+		RightLeg = 86500078, -- Man Right Leg
+		Head = 10725826963, -- Man Face - Head (dynamic head: its own face, so Face stays 0)
 		Face = 0,
 	},
 	-- Accessories every character wears (HumanoidDescription accessory blobs). Hair goes under helms and hoods, so the
 	-- armour rebuild may empty this.
 	Accessories = {
-		{ AssetId = 4637254498, AccessoryType = Enum.AccessoryType.Hair }, -- Classic Male v2 - Hair
+		{ AssetId = 62234425, AccessoryType = Enum.AccessoryType.Hair }, -- Brown Hair (the Man bundle's hair)
 	},
 
 	-- Scales of the locked body. BodyTypeScale 1 + ProportionScale 0 = Roblox's "Rthro normal" preset: the body parts
 	-- at their authored, realistic proportions. Height/Width/Depth/Head 0.95: the place's avatar height cap clamps this
 	-- body to 0.969 on players (LoadCharacterWithHumanoidDescriptionAsync, measured run 887) but not on NPCs built
 	-- with CreateHumanoidModelFromDescription, so a value under the cap keeps players and shopkeepers identical.
-	-- Result: hip height 2.80, about 6 studs tall.
+	-- 
 	Scales = {
 		HeightScale = 0.95,
 		WidthScale = 0.95,
