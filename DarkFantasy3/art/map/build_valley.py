@@ -22,7 +22,7 @@ os.makedirs(OUT, exist_ok=True)
 
 HERO = (-760.0, 560.0, -560.0, 440.0)  # x0 x1 z0 z1 (Roblox) - the walkable valley, 1.5-stud grid
 FAR = (-1700.0, 1900.0, -1600.0, 1000.0)  # backdrop ring, 8-stud grid
-FOG = (0.028, 0.018, 0.062)  # violet-indigo distance haze (dark fantasy pass)
+FOG = (0.020, 0.022, 0.034)  # violet-indigo distance haze (dark fantasy pass)
 
 
 def B(x, y, z):  # Roblox -> Blender
@@ -613,11 +613,12 @@ SHOT_DEFS = {
 EYE = 6.5
 EYES = {"meadow": 3.2, "trail": 5.8}
 # moon framing per shot: (screen x, screen y in -1..1, size in degrees, key-light yaw off the moon, blood 0..1)
+# session 5: moons ~4 deg (was 6.5-9: a sticker-sized moon is the strongest Halloween cue)
 MOON = {
-    "overview": (-0.62, 0.62, 6.5, 70), "falls": (0.5, 0.62, 6.0, -70), "north": (-0.55, 0.6, 7.0, 75),
-    "town": (0.45, 0.62, 7.0, -65), "castle": (-0.42, 0.55, 8.0, 55), "lane": (0.12, 0.58, 7.0, 80),
-    "meadow": (-0.45, 0.62, 7.5, 60), "trail": (0.38, 0.62, 7.0, -60), "hamlet": (-0.55, 0.62, 7.0, 150),
-    "blood": (-0.42, 0.52, 9.0, 55, 1.0),
+    "overview": (-0.62, 0.62, 3.6, 70), "falls": (0.5, 0.62, 3.3, -70), "north": (-0.55, 0.6, 3.9, 75),
+    "town": (0.45, 0.62, 3.9, -65), "castle": (-0.42, 0.55, 4.4, 55), "lane": (0.12, 0.58, 3.9, 80),
+    "meadow": (-0.45, 0.62, 4.1, 60), "trail": (0.38, 0.62, 3.9, -60), "hamlet": (-0.55, 0.62, 3.9, 150),
+    "blood": (-0.42, 0.52, 5.0, 55, 1.0),
 }
 
 

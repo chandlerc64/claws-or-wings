@@ -148,13 +148,14 @@ def height(x, z, detail=True):
         rid2 = 1 - np.abs(fbm(x, z, 70, 3, 1))
         north_far = _smooth(520, 1000, ad) * (d < 0)
         south_far = _smooth(560, 900, d) * (d > 0)
-        massif = np.maximum(fbm(x, z, 340, 3, 3) + 0.15, 0) * 300
-        spires = massif + rid ** 4.5 * 470 + rid2 ** 3 * 80
+        # session 5: broad eroded massifs with sharp ridgelines - the session-4 rid**4.5 needles read as cartoon fangs
+        massif = np.maximum(fbm(x, z, 340, 3, 3) + 0.25, 0) * 390
+        spires = massif + rid ** 2.4 * 260 + rid2 ** 2.2 * 45
         ccx, ccz = x - 950, z + 1050  # keep Ravencrest's crag standing alone (peaks behind it, not around it)
         spires = spires * (1 - np.exp(-(ccx * ccx + ccz * ccz) / (2 * 330 * 330)))
         rough = fbm(x, z, 24, 4, 9) * 16 + fbm(x, z, 9, 3, 2) * 5  # broken rock on the spires, not paper facets
         spires = spires + rough * np.clip(spires / 120, 0, 1)
-        h = h + north_far * spires + south_far * (massif * 0.6 + rid ** 4.5 * 260 + rid2 ** 3 * 50)
+        h = h + north_far * spires + south_far * (massif * 0.55 + rid ** 2.4 * 150 + rid2 ** 2.2 * 30)
     # Ravencrest crag
     cx, cz = x - 950, z + 1050
     h = h + np.exp(-(cx * cx + cz * cz) / (2 * 150 * 150)) * 200
