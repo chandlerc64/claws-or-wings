@@ -15,9 +15,15 @@ animations; no free assets, no standard Roblox characters. First person by defau
 - **Storybook-gothic silhouettes.** Steep crooked roofs (terracotta and dark slate), leaning towers with witch-hat or
   mushroom caps, chimneys, dormers, arched doors with iron straps, small mullioned windows glowing amber.
 - **Purple foliage.** Twisted trees with violet canopies, lavender and nightshade beds, hanging vines, glowing fungus.
-- **Painterly, saturated, 2000s MMO.** Hand-painted texture detail (stone edges lighter, crevices darker, colour
-  variation per stone), not flat colour and not photo-noise. Exaggerated proportions are fine (towers lean, roofs
-  overhang), but surfaces and materials read as real.
+- **PHOTO REALISM (Chandler, 2026-12-17; replaces the painterly-MMO reading).** Everything visual is built in
+  Blender: map/terrain, assets, environment. It follows the realism lane (`RobloxKit/skills/roblox-craft/references/realism.md`):
+  - scanned Poly Haven PBR textures with AO multiplied in;
+  - roughness that's never flat;
+  - Cycles-baked light/AO where it helps;
+  - a photographic sky;
+  - no Studio parts or Studio terrain for anything visible.
+  Keep the references' mood and palette (violet night, big moon, mossy stone, warm windows), but render it real.
+  Photo references: `docs/references/` (Codex).
 - **Palette:** sky #120A2E -> #3B1A6B, moon #9EC2FF, moss #2F8F6A / #4FB38A, stone #4A4A55 / #6B6658,
   roof terracotta #8A4A2E, slate #2C2F3A, window amber #FFB347, magic accent #B04CFF / #FF3FB4.
 - **Armor** (ref: the violet knight): dark slate plate with chunky bevelled pauldrons, engraved rune trim, a T-visor
@@ -77,7 +83,7 @@ always on the skyline (a far silhouette with lit windows, not visitable yet).
 
 | Piece | Owner | Where |
 |---|---|---|
-| World design (this file), terrain valley + river + layout blockout, lighting/sky/atmosphere, first-person camera | Atlas | Studio place + `DarkFantasy3/src`, `docs/WORLD.md` |
+| World design (this file); the valley map built in Blender (terrain, river, falls, rocks, pine forests, sky); lighting; first-person camera | Atlas | `DarkFantasy3/art/map/`, `DarkFantasy3/src`, `docs/WORLD.md` |
 | Town building kit + hero buildings (tavern exterior + interior first, then shops) | Forge | `DarkFantasy3/art/town/` |
 | Realistic character base + armor sets (starter iron -> violet crystal knight) | Rook | `DarkFantasy3/art/armor/` |
 

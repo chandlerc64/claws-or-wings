@@ -19,6 +19,29 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
 - CameraController + CameraConfig: first person by default, V / R3 toggles third person (Input Action System).
   Written and checked, NOT pushed yet (see gotchas).
 
+## Session 2 (2026-12-17): PHOTO REALISM, everything in Blender
+Chandler: "we are going for photo realism ... build all things in blender using rooks building rules, the map, the assets, the
+environment". The Studio terrain and `Workspace.Blockout` from session 1 are now placeholders: delete them once the Blender
+map is imported (both were made by Atlas).
+- `art/map/`, Blender 5.3.1 headless, run as `blender -b --factory-startup --python-exit-code 1 -P build_valley.py -- out render <shots>`:
+  - `valley_core.py`: valley shape + masks in numpy (the same layout as WORLD.md). The falls are now a horseshoe in a gorge
+    (a south ridge closes the valley west of x=-430).
+  - `build_valley.py`: hero terrain (1.5-stud grid, 588k verts) + backdrop ring (8-stud grid). It has a scanned-texture layer
+    shader: leafy_grass, forest_ground_04, brown_mud_leaves_01, river_small_rocks, rock_face_04, mossy_rock and
+    mossy_cobblestone are height-blended by mask attributes (M1 = rock/bank/path/forest, M2 = bed/moss), with anti-tiling,
+    macro variation and wet banks. Also: river water (fresnel glossy/transparent), falls sheet, 8 displaced boulder meshes
+    (140 placed), a night world from the qwantani_night_puresky HDRI pushed violet, a moon light + moon disc, and distance haze
+    in-shader.
+  - `trees.py`: custom pines (pine_bark scan trunk + crossed needle cards drawn in the shader); 3,200 placed by slope/clump
+    masks, keeping out of the town, lanes and banks.
+  - Textures live outside the repo (`C:/Users/Chandler/df3_dl/ph`, fetched with `ph_get.py`, all CC0 Poly Haven).
+- Renders: `art/map/out/shot_*.png` (overview, falls, north, town).
+- Next (the Roblox side): export the terrain in chunks to Studio. Test two ways on one chunk and compare in Studio:
+  - (a) a unique Cycles-baked colour/normal/roughness map per chunk;
+  - (b) region-split MeshParts with tiled UVs + MaterialVariants of the same scans.
+  Then pines as alpha-card MeshParts, rocks as instanced MeshParts, the sky cut into 6 faces (realism.md convention), and the
+  river as a water sheet. Uploads go through Open Cloud (asset:write; they create permanent assets on Chandler's account).
+
 ## Gotchas
 - The script push needs Game Settings > Security > **Allow HTTP Requests** ON. Neither MCP plugin can toggle HttpEnabled,
   and the built-in Assistant MCP blocks localhost entirely. After it is on, run the PUSH.md snippet through the
