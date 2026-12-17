@@ -77,8 +77,9 @@
   },
   "IB_Helm": {
    "part": "Head",
-   "tris": 17432,
-   "from": "IB_Helm"
+   "tris": 17806,
+   "from": "IB_Helm",
+   "helm_detail": true
   },
   "IB_Chest": {
    "part": "UpperTorso",

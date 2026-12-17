@@ -1662,3 +1662,10 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
 - Gotchas: in a playtest the client owns its character, so a server `PivotTo` can be undone; pivot the local character from the client for staging. Stage clones: check facing in world coords, not with `cf * CFrame.new(..)` guesses. `python -I` can't see Pillow (user site-packages); use plain python for my own screenshots.
 - Settings test briefly changed Chandler's real save (SoundVolume 0); restored and re-verified `First/1/1`.
 - **Left**: Forge's tavern keg (`forge/tavern-keg` 3926691) needs gildedraven_00/_04 re-uploaded and swapped in; Codex review not done (tool broken); 2-player and audio checks by hand; Rook's Results-after-banner and phone layout untested in the DF3 place; publish itself.
+
+## Session 22n (2026-12-17): Ironbound helm detail pass (Forge, branch `forge/ironbound-helm`)
+
+- `art/armor/blocky/helm_detail.py` gives `IB_Helm` a real visor slit, a T breath slot, a black matte backer (no glow), a riveted brow band, a sill and a crown keel. It is called from `fit_blocky.py fit`. Details are in `art/armor/blocky/README.md` "Helm detail".
+- Only `export/Ironbound/Ironbound_Head_1.glb` changed (`parts.json` tris 18629 -> 19003). GLB c/s are unchanged (-0.002,-0.4732,-0.0939 / 1.9765,2.7787,1.8443), so `outfit_data` needs no edit.
+- Render: `art/armor/blocky/renders/IronboundHelm_before_after.png` (close 3/4 + waist-up, with 150 px insets).
+- **TODO Atlas**: re-upload `Ironbound_Head_1.glb`, swap its id in `roblox_ids.json` / the outfit, and check posErr ≤ 1e-4. After that, the waist-up Ironbound icon can come back.
