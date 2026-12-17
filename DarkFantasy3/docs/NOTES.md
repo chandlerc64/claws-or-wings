@@ -1391,6 +1391,109 @@ Worth a look: a returning player probably shouldn't get it.
   Roblox_Studio `open_place`; the first call can say opened while the list still shows not open, so call it twice.
   Save before a playtest when you have unsaved edits.
 
+## Session 22e (2026-12-17): Studio restart fixes the grey textures; visual pass (Atlas, run 828)
+
+- **Root cause of grey/white surfaces:** a stale Studio session. After the PC's display had slept for hours, the
+  Wizard and Voidcrystal outfits, the town buildings and the ground all drew untextured. Quitting Studio and relaunching it
+  (`RobloxStudioBeta.exe -task EditPlace -placeId 81079930569057 -universeId 10789125052`, after save_place and
+  close_place) brought everything back. The assets were never broken; no re-upload is needed.
+- **Visual pass (shots in `docs/shots/visual_pass_run828/`):**
+  - Item 1: all four sets are textured on the mannequins, and the Wizard is textured on a live player.
+  - Item 2: no z-fighting on the tavern windows, even at a grazing angle. The interior is dark wood and stone, not white.
+  - Item 8: the village buildings are all textured.
+  - Item 11: the ground shows dirt and grass, with no lavender strip, and the north peaks show rock.
+- Still open on the outfits: the Roblox face shows in the hood openings, and skin plus the player's own pants show
+  in the gaps between pieces. @forge is building hood-shadow meshes and @claude-code an under-suit (pieces 1385 and 1386).
+- A small object on the bar with two orange glowing "eyes" (right of the bottle shelf, shot 5) may read as a
+  jack-o'-lantern (the 'not Halloween' rule). Check it in the item-13 playtest.
+## Hood shadow for the Wizard and Rogue hoods (2026-12-17, Forge)
+- **Problem.** On a real player, the Wizard and Rogue hood openings showed the Roblox default face and pale head skin.
+- **Fix.** `art/armor/blocky/hood_shadow.py` builds `export/<Set>/<Set>_Head_2.glb` (part Head; Wizard 1,050 tris, Rogue 1,032).
+  It is a near-black matte cowl lining just off the skin, shaped by where skin is visible past the hood and drape.
+  Each one is listed in `export/<Set>/parts.json`. The README has a "Hood shadow" section.
+- **Check.** Head-skin pixels before -> after, in the front / 3/4 / 3/4 high / 3/4 low views:
+  - Wizard: 30628 / 19679 / 16342 / 23841 -> 0 / 0 / 0 / 0.
+  - Rogue: 21385 / 13779 / 11046 / 17071 -> 0 / 0 / 0 / 0.
+  - Preview: `art/armor/blocky/renders/HoodShadow_preview.png`.
+- **Rogue mask.** RG_Mask in Rogue_Head_1 covers the mouth and chin. The only skin left under it, a sliver above the
+  drape, is covered by the insert too.
+- **TODO (Atlas).** Upload both GLBs as Chandler, add them to `roblox_ids.json` and `outfit_data.luau`, and add them to
+  `ServerStorage.ClassOutfits/<Set>` (Part = Head) with the same offset rule as Head_1. Then look at a player in game.
+
+## Session 22f (2026-12-17): hood shadows live in the place (Atlas, run 828), place v82
+- Uploaded Forge's `Wizard_Head_2` (asset 126199306294527) and `Rogue_Head_2` (114652187591795) as Chandler; both Approved.
+  Recorded in `roblox_ids.json` and `tools/studio_import/outfit_data.luau`. That TODO above is done.
+- Built into `ServerStorage.ClassOutfits/Wizard` and `/Rogue` (17 pieces each) and onto the mannequins. Offset rule is
+  the same as Head_1 (theta 180). Position and size error are both 0.0001, and the SurfaceAppearance is there.
+- Playtest on a player: both hood openings now read as solid black, with no Roblox face. Shots:
+  `docs/shots/visual_pass_run828/7_wizard_hood_shadow.jpg` and `8_rogue_hood_shadow.jpg`.
+- Still showing: skin and the player's own orange pants in the arm, leg and waist gaps. The under-suit from
+  @claude-code will cover those.
+- Regenerate outfit_data with `python -I outfit_data.py <Set ...>`. With no arguments it writes every set, and that adds
+  an Ironbound block the file didn't have before.
+- **Tavern bar keg (not-Halloween rule).** The "jack-o'-lantern" in shot 5 is a small keg lying on the bar, near
+  (30, 11.5, 139) in world space. Its face has two glowing orange slots that read as eyes from the room. Close-up:
+  `docs/shots/visual_pass_run828/9_bar_keg_reads_as_jackolantern.jpg`.
+  - It is baked into the merged GildedRaven meshes (one MeshPart per material, box collision, so raycasts can't
+    pick it out). It can't be fixed in Studio alone.
+  - Fix in `art/town/tavern/GildedRaven.fbx` (on `forge/town-photoreal`): dark wood or iron bung instead of the
+    glow, or turn the keg so the slots face the wall. Then re-import with TAVERN_IMPORT.md. Handed to @forge after
+    the armour pass.
+## Session 22g (2026-12-17): class under-suit live (Atlas, run 828), place v83
+- @claude-code's under-suit (commit 14f84f7 on relay/832) couldn't be pushed from its PC: `chandlercarr-ux` gets a 403.
+  It came over as a `git format-patch` file in Relay and was applied with `git apply` as commit c931ffb.
+- What it does: `AvatarConfig.UnderSuit` colours (Ironbound 58,54,52 / Wizard 28,26,36 / Rogue 46,38,32).
+  `AvatarService.ApplyUnderSuit` paints the torso, arms, legs, hands and feet through BodyColors and directly, and
+  strips Shirt, Pants and ShirtGraphic; the head is left alone. It runs in wearOutfit and again after each respawn
+  load. `ShopService.dress` gives the Smith and the Apothecary the same suit; the Inn keeper has no outfit.
+- Push: Studio matched main for all 3 scripts before the push (AvatarConfig 3802:2026402266, AvatarService
+  6351:1717326219, ShopService 10687:1025636019). After the push it matches the branch (5456:1899219996,
+  7834:966048425, 10788:854901093), checked again after the playtest. node tools/check.js passes.
+- Playtest: all 3 classes have 17 pieces, the class colour on the body parts and no classic clothing. The same is
+  true after a death and respawn. No skin or orange pants show in the waist, arm or leg gaps. No errors in the logs.
+  Shots in `docs/shots/undersuit_run828/`: 1 Wizard, 2 Rogue, 3 Ironbound, 4 Ironbound side view (legs),
+  5 Smith keeper.
+- Seen in passing, already there before this change (for item 13): `Infinite yield possible on
+  PlayerGui:WaitForChild("CustomInventory")` from InventoryController line 150, about 5 s after the client starts.
+## Session 22h (2026-12-17): `outfitcheck` admin command (Atlas, run 828), place v84
+- @hydra's command came as a patch file (parent bbe96a3; its PC gets a 403 on push). Applied as commit bc6bbfa, with
+  two changes: `Group = "Game"` like the other commands, and a warning when the outfit has no ClassOutfits set (it
+  used to pass silently with an expected count of 0). Every command is already admin-only through CmdrService's
+  BeforeRun hook.
+- Usage (F2): `outfitcheck [players]` prints `[name] Outfit=X | pieces=n/expected`. It warns about pieces with no
+  Weld, a piece count that doesn't match `ServerStorage.ClassOutfits/<X>`, or a missing set.
+- Push: Studio's Commands folder matched main (14 scripts) before the push. After it, the new files match the branch:
+  outfitcheck 287:1843322112, outfitcheckServer 1793:601808290. check.js passes.
+- Playtest, through `Cmdr.Dispatcher:EvaluateAndRun`: Ironbound, Wizard and Rogue each report 17/17 with no
+  warnings. Destroying one Weld and one piece gave 16/17 plus both warnings, and SetOutfit brought it back to 17/17.
+- Outfit-data consistency (the check codex-3 couldn't run): for Wizard and Rogue, `roblox_ids.json` and
+  `outfit_data.luau` agree on every name, assetId, part, c and s, Head_2 included. The place's
+  `ServerStorage.ClassOutfits` has exactly the json's 17 pieces per set (Ironbound too), with matching AssetId
+  attributes.
+## Session 22i (2026-12-17): inventory wait gone, menus clickable in first person (Atlas, run 828), place v86
+- **CustomInventory warning.** @claude-code's patch (caadf4b, parent bda2d73) was applied as f6c7312.
+  - The cause: `InventoryController` waited forever on `PlayerGui.CustomInventory`, the kit's Tool hotbar, which DF3
+    never built. DF3 has no Tools; the Gear window is its inventory.
+  - The fix: `InventoryConfig.Enabled = false`, and Start returns early.
+  - Atlas change: the Roblox core backpack is still hidden before that early return. InventoryController is the
+    only script that hides it, and the empty panel would have opened on the ` key.
+  - Checked in a fresh playtest: no CustomInventory line in the log, and CoreGui Backpack stays off.
+- **Bug found while checking the Gear window: no window could be clicked in first person.**
+  - LockFirstPerson pins the mouse to the screen centre. A real Equip click landed at (563, 212), the screen centre,
+    and did nothing. Earlier tests drove the windows from the server, so they never caught it.
+  - The fix (commit 2aed280): `CameraConfig.FreeMouseInMenus`. CameraController shows a zero-size `Modal` button
+    (ScreenGui MenuMouse) while any ClientState menu is open. That covers Gear, Class, Smith, Inn, Apothecary and
+    Results.
+  - Checked in a playtest: G opens the window, the click lands where aimed, and Equip on the Fine Mail Hauberk
+    equipped it (MaxHealth 99 -> 135). G again closes it, the Modal button hides and the camera locks again. The
+    test save was put back as it was.
+- **Testing tip.** robloxstudio `simulate_mouse_input` takes viewport coordinates, not screenshot pixels: divide
+  screenshot pixels by 2.25 on this PC (viewport 1127x540, screenshot 2536x1215). A click on a window under the
+  first-person lock without Modal lands at the screen centre.
+- **Hash checks.** Studio matched main before each push. After the pushes it matches the branch:
+  InventoryConfig 6141:1309900270, InventoryController 8067:1138948837, TopbarConfig 1405:1524339671,
+  CameraConfig 828:1712429207, CameraController 2749:1240628715. check.js passes.
+- `docs/research/GO_PUBLIC.md` is @hydra's go-public research, with links.
 ## Session 22e (2026-12-17): release playtest checklist (plan item 13, Rook, run 834)
 
 `docs/PLAYTEST.md` is the pass Chandler and @codex-3 play before Chandler publishes: 18 stops (class pick, tutorial art and STEP line, the dummy with every class move in 1st/3rd person, Smith/Apothecary/Inn, tavern, village and ground, solo and 2-player crypt, boss and results, loot and Gear, vitals chip, Ossuary unlock, rejoin, phone, audio, outfits). Each has steps, what correct looks like, shot names and checkboxes, plus a sign-off. It covers every item on the plan item 13 watch list. Shots go to `docs/shots/playtest_<date>/`.
@@ -1413,3 +1516,94 @@ Worth a look: a returning player probably shouldn't get it.
 - **Pass 4 TODO (shape):**
   - Ironbound needs a native bascinet; the helm is still a rounded cube.
   - Wizard/Rogue mantles are still a wide slab: lower `z_shoulder` and pull the sleeve caps in.
+## Session 22j (2026-12-17): release playtest, publish captures, mouse-free audit (Atlas, run 828, place v87)
+
+Played `docs/PLAYTEST.md` in a Studio solo playtest with real input (keys + viewport clicks). Shots are in
+`docs/shots/release_run828/` (named by stop). Studio == branch for every pushed script (hashes below); place saved as **v87**.
+
+**Per stop**
+| # | Stop | Result | Notes / owner |
+|---|---|---|---|
+| 1 | Class pick | PASS | New save: window after ~1.5 s, Wizard pick sets staff/outfit/90 HP/mana; veteran save gets no window. Topbar Class in 1st person now works with Left Alt held (fix below). |
+| 2 | Tutorial | PASS (2 checks open) | Line, beam, dummy tally, steps 3-5, crypt clear pays +50 once (554 -> 604), line gone after. SKIP -> red "SKIP?" verified with Alt. **Open:** full skip on a fresh save and "tutorial me refused in a run": Chandler's hand pass. |
+| 3 | Dummy, all moves | PARTIAL | Wizard bolt, Rogue and Ironbound swings hit (dummy + enemies). Block / dash / nova per class in both views not each checked: Chandler's hand pass. |
+| 4 | Smith | PASS | Buy 30, sell 12, upgrade 45 exact; upgraded piece stays equipped. Minor: keeper bubble behind window; Wool Cowl uses the helm icon. |
+| 5 | Apothecary | PASS | Draught 25, Z heals, full-health refusal keeps it. |
+| 6 | Inn | PASS + fixed | Rest heals for exactly 10, 2nd refused free. **Fixed:** Old Gideon drew a bare red default body; now wears the Rogue set (`fix_inn_gideon_rogue_outfit`). |
+| 7 | Tavern | PASS | Dark stone/wood interior (`07_tavern_bar_interior`). |
+| 8 | Village | PASS | See `docs/publish/thumb_01_hollowmere_1920x1080.jpg`. |
+| 9 | Crypt solo | PASS | Countdown, landing, title; 3 runs built 3 different layouts. Death -> village respawn keeps gold. Climb-out pad not stepped on (the clear auto-returns): Chandler's hand pass. |
+| 10 | Crypt, 2 players | NOT RUN | Owner: Chandler + a 2nd account (or multiplayer_playtest next round). |
+| 11 | Boss / Results | PASS | Brute killed with real clicks: banner, Results cards (Gold +200, loot, Slain, Time), gold 354 -> 554, back at the gate in 8 s. Minor: the fading banner text overlaps the Results window for ~1 s. |
+| 12 | Loot + Gear | PASS | Gold drop walked over: +7 pop (347 -> 354). Robe_Fine and IronHelm_Cursed landed in the Bag; Gear equip raises MaxHealth. |
+| 13 | Vitals chip | PASS | Pale chip holds then slides. |
+| 14 | Ossuary | PASS | With 0 crypt clears, E-hold says "Clear the Sunken Crypt first"; with 1 it descends ("10 chambers below"). Bellwarden killed: Gold +390, Cursed Iron Helm, 604 -> 994. The gate prompt is a 0.4 s hold (a 0.3 s tap does nothing; by design). |
+| 15 | Rejoin | PASS | Stop -> start reloads the identical save (checked against the JSON snapshot). |
+| 16 | Phone | PASS (notes) | iPhone 13 landscape: Gear window fits, STRIKE/SKILL/joystick/jump show. Minor: window bottom crowds the vitals bars; STRIKE/SKILL stay visible while a menu is open. |
+| 17 | Audio by ear | NOT RUN | Owner: Preston / Chandler (needs ears). |
+| 18 | Outfits | ISSUES | All 3 sets render. **Issues:** in 1st person the armour fills the view (Wizard sleeve takes the right third; Ironbound shoulder plates fill both bottom corners); the Rogue back plate is large and bright red; Ironbound iron reads pale/blown out under fires. Owner: Forge pass 3 (`forge/armor-pass3` 27ad149, darker iron) -> Rook upload -> Atlas import; 1st-person hide of shoulder/sleeve pieces (LocalTransparencyModifier on own character in 1st person) is the next Atlas code piece. |
+
+**Fixes this run (pushed to Studio, hash-verified)**
+- **Toasts over the STEP line:** every toast drew over the tutorial line. `TutorialController` now emits an "Objective" event with the line's frame and hides the line while a menu window is open (`TutorialConfig.Ui.HideInMenus`); `NotifyController.restack` keeps toasts under the line (`NotifyConfig.ObjectiveGap`).
+- **Gideon's body:** `ShopConfig` Inn keeper `Look.Outfit = "Rogue"`.
+- **Mouse-free audit (@claude-code patch, 1423, applied with `git apply`):** `CameraController.RequestMouse(owner, on)` / `MouseFree()` behind the one Modal button; hold **Left Alt** (`CameraConfig.FreeMouseKey`) to click SKIP and topbar icons in 1st person (a click then isn't a swing); `ClientState.OpenMenu` refuses unregistered names (the old Settings icon jammed every window and every swing); `TopbarController` deselects such icons.
+- **Settings icon removed** from `TopbarConfig` until a Settings window exists (it did nothing). TODO: a real Settings window, then put the line back.
+- `docs/PLAYTEST.md` stops 1/2 now mention Alt; `docs/PUBLISH.md` has the blood answer and the capture notes.
+
+**Blood (PUBLISH.md row):** light, unrealistic, repeated; no gore. Frozen-frame evidence: `blood_01_*`, `blood_02_*`.
+
+**Publish captures:** `docs/publish/icon_512.png` (+150 px check) and 3 thumbnails at 1920x1080. Drafts: retake after
+the armour pass 3 import (pale iron) and a dungeon grade pass (crypt/ossuary read magenta-pink, not the brief's
+blue-grey: the village Atmosphere colour 0.38/0.16/0.38 stays on underground). Owner for the grade: next Forge/Atlas piece.
+
+**Test aids used (all undone):** server teleports, Cmdr `givecash`, a heal loop (`_G.HealOn`, now false), boss HP
+lowered server-side before the kill clicks, `Dungeons.SunkenCrypt` set to 0 then back to 1 for the lock check, class
+set to Ironbound server-side for the captures, cloned/anchored party members in `workspace._ThumbStage` (destroyed),
+frozen particle emitters (TimeScale 0) for the blood shots. Chandler's real save was snapshotted before and restored
+exactly after (Wizard, 836 gold, both dungeons cleared, verified after a rejoin).
+
+**Hashes (Studio == branch, CRLF->LF, a=(a*31+b)%2147483647):** CameraConfig 1177:1767939977, NotifyConfig
+3525:1686685754, ShopConfig 5463:2908791, TopbarConfig 1601:2058603537, TutorialConfig 4517:1190984030, CameraController
+4642:1402558171, CombatController 20105:895807854, NotifyController 10679:1097799394, TopbarController 1969:104039106,
+TutorialController 6929:1871271763, ClientState 4106:1358253422. `node tools/check.js` passes.
+
+**Pre-existing warnings:** "No asset content representation found" for ids 128543133430883, 83957065212430,
+81451687871604, 81817458613274 (warnings, not errors; seen before this run).
+
+**Testing tips:** the 0.4 s prompt hold needs `simulate_keyboard_input` duration >= 0.5. Device Simulator screenshots
+use device coordinates directly. Effects shorter than the ~1.8 s capture gap: rebuild the burst and set
+`ParticleEmitter.TimeScale = 0` to freeze it.
+
+## Session 22k (2026-12-17): Settings window + UI minors (Rook, run 868, branch relay/868-df3-ui-piece off 371be36)
+
+**What changed**
+- **Settings window** (`SettingsConfig` + `SettingsService` + `Controllers/SettingsMenu`, built on `PackViews/UpgradesView`
+  like the kit Settings system, registered with `ClientState.RegisterMenu("Settings")`). Rows: Camera FIRST/THIRD
+  (`CameraController.SetView`; V also saves it), Music volume and Sounds volume (OFF/25/50/75/100%), and Tutorial SKIP.
+  Row kinds are Choice / Steps / Toggle / SkipTutorial. Choices are saved with `ClientState.SetSetting` and the "SaveSettings" bridge. The server
+  only accepts listed values (forged `MusicVolume=0.33` / `CameraView="Top"` / unknown keys are ignored) and fills in defaults on load.
+  Saved values are applied on join (camera, music `SoundGroup`, the `Sfx.Master` fader through `Sfx.SetVolume`, and classic UI Sounds).
+- The `TopbarConfig` Settings icon is back.
+- `CombatConfig.Input.HideTouchInMenus`: STRIKE/SKILL hide while any menu is open (`CombatController` listens to the Menu event).
+- `UiPackConfig.Windows.CompactBottom = 0.1`: on short screens (under CompactHeight) `Window:Fit/Center` keep the bottom 10%
+  free, so windows clear the vitals and potions on a phone.
+- `DungeonController`: Results opens after the banner's In + Hold + Out (2.85 s), so the CRYPT CLEARED text no longer overlaps it.
+
+**Checked** (scratch Baseplate, PlaceId 0): on PC, real clicks opened Settings from the topbar in first person (Left Alt) and pressed
+every row. The server profile then read `{CameraView="Third", MusicVolume=0.25, SoundVolume=0.5}`. After a rejoin with a seeded
+mock save, the client came up in third person with music at 0.0875 and sfx at 0.5. On an iPhone 13 landscape (Device Simulator),
+Class, Settings and Gear windows end at y ~315, above the potions (~320) and vitals (~355). Touch buttons hide with a window open and come back when it closes.
+`node tools/check.js` passes. Shots: `docs/shots/ui_run868/`. The banner timing was checked from the code only, not in a live crypt run.
+
+**TODO**
+- Upload icons for `IconPicksConfig.SettingsCamera / SettingsMusic / SettingsSound` (Id 0 = the kit fallback for now).
+  Music and Sounds both show the grey note until then.
+- The description text sizes differ (TextScaled: "Music volume" renders big). Optional fix: make the description lengths similar.
+- Harvest: the kit Settings could take the Choice/Steps row kinds, and the kit Window could take CompactBottom.
+
+**Gotchas**
+- A node/sed regex on a CRLF file fails silently (`.` won't match `\r`). Use Edit, or normalise line endings first.
+- `Roblox_Studio user_mouse_input` y is in GUI space: subtract the 58 px top-bar inset from the screenshot y.
+- If the kit ports are busy, run serve/sync with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set to spare ports. Inside Studio use `localhost`, not `127.0.0.1`.
+- To read `DataService` state in a playtest, create a runtime Script in ServerScriptService (it shares the game's require cache;
+  execute_luau doesn't).

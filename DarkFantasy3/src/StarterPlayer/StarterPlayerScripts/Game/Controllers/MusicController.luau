@@ -3,7 +3,7 @@
 	SetOverride's mood if one is set (a boss fight, an area's own music), else the first Rule whose player
 	attribute is truthy or equals the rule's Equals (e.g. "Chased" -> Chase), else Default. Moods crossfade;
 	each mood's playlist rotates when a track ends. The playlist is the Sounds in SoundService.<Folder>.<Mood>
-	when that folder has any (Studio-edited), else the mood's Tracks. The SettingKey setting silences the "Music" SoundGroup.
+	when that folder has any (Studio-edited), else the mood's Tracks. The SettingKey setting (0..1) scales the "Music" SoundGroup.
 	  MusicController.SetOverride(mood?)   nil hands control back to the rules
 ]]
 local Players = game:GetService("Players")
@@ -89,7 +89,7 @@ end
 function MusicController.Start()
 	group = Ui.Make("SoundGroup", { Name = "Music", Volume = Config.Volume, Parent = SoundService })
 	local function applySetting()
-		group.Volume = ClientState.Settings[Config.SettingKey] and 0 or Config.Volume
+		group.Volume = Config.Volume * (ClientState.Settings[Config.SettingKey] or 1) -- 0..1 from the Settings window
 	end
 	ClientState.On("Settings", applySetting)
 	applySetting()

@@ -171,6 +171,14 @@ local function bounds(frame: GuiObject): (Vector2, Vector2)
 	return lo, hi
 end
 
+-- The px kept free at the bottom of a short (phone) screen for the bottom HUD (W.CompactBottom); 0 on taller screens.
+local function bottomBand(screenY: number): number
+	if workspace.CurrentCamera.ViewportSize.Y < W.CompactHeight then
+		return screenY * (W.CompactBottom or 0)
+	end
+	return 0
+end
+
 -- Pack windows are sized in screen fractions: grow them on short (phone) screens, then shrink them until the WHOLE
 -- window (side tabs, header icon included) fits inside W.FitMargin of the screen (Steal A Halloween Egg 2026-10-13:
 -- the Index's tab column hung off the right edge on phones). Same look on every device.
@@ -188,8 +196,9 @@ function Window:Fit()
 	local lo, hi = bounds(frame)
 	local size = (hi - lo) / scale
 	-- the window fits in the screen BELOW the Roblox top bar (GuiInset) and Center centres it there: a phone's 390 px
-	-- screen put the close X under the topbar buttons (Race Your Snail 2026-11-04)
-	local tall = screen.Y - GuiService:GetGuiInset().Y
+	-- screen put the close X under the topbar buttons (Race Your Snail 2026-11-04). On short screens it also stays
+	-- above the bottom HUD band (W.CompactBottom, see bottomBand).
+	local tall = screen.Y - GuiService:GetGuiInset().Y - bottomBand(screen.Y)
 	local fit = math.min(1, screen.X * W.FitMargin / math.max(size.X, 1), tall * W.FitMargin / math.max(size.Y, 1))
 	if fit < 1 then
 		frame.Size = UDim2.fromScale(frame.Size.X.Scale * fit, frame.Size.Y.Scale * fit)
@@ -206,7 +215,8 @@ function Window:Center()
 	end
 	local scale = Ui.BounceScale(frame).Scale
 	local delta = ((lo + hi) / 2 - (frame.AbsolutePosition + frame.AbsoluteSize / 2)) / math.max(scale, 0.01)
-	local below = GuiService:GetGuiInset().Y / 2 -- centred in the area under the top bar (Fit)
+	local screenY = (frame:FindFirstAncestorWhichIsA("LayerCollector") :: any).AbsoluteSize.Y
+	local below = (GuiService:GetGuiInset().Y - bottomBand(screenY)) / 2 -- centred between the top bar and the bottom HUD (Fit)
 	frame.Position = UDim2.new(0.5, -math.round(delta.X), 0.5 - self.Lift, -math.round(delta.Y) + math.round(below))
 end
 

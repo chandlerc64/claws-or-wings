@@ -11,10 +11,11 @@ return {
 	Wait = 10, -- seconds to wait for it before giving up (warns once)
 	Icons = {
 		-- Dark Fantasy 3 carries gear, not Tools: the inventory button opens the Gear window (GearController). The kit's
-		-- Tool hotbar ("Backpack" menu) stays reachable on its ToggleKey for any Tools a later system hands out.
+		-- Tool hotbar ("Backpack" menu) is off (InventoryConfig.Enabled = false) until a system hands out Tools.
 		-- Dark Fantasy 3 class pick (ClassController): the Ironbound shield icon (IconPicksConfig.ClassIronbound).
 		{ Menu = "Class", Label = "Class", Image = "rbxassetid://113713604650252", Right = true },
 		{ Menu = "Gear", Label = "Gear", Image = "rbxassetid://98286148870880", Right = true },
+		-- The Settings window (SettingsMenu, SettingsConfig): camera view, music and sound volume, skip tutorial.
 		{ Menu = "Settings", Label = "Settings", Image = "rbxassetid://95985042841987", Right = true }, -- plain white gear
 	},
 }

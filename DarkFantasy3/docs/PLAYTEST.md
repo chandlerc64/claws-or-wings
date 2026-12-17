@@ -37,7 +37,7 @@ visible. When a stop fails, write one line under it: what you saw, and the shot'
 1. Join with the **new-player** save.
 2. Wait 1.5 s: the Class window opens by itself.
 3. Pick **Wizard**.
-4. Close the window, then open it again from the topbar **Class** button.
+4. Close the window, then open it again from the topbar **Class** button. In first person the mouse is locked: hold **Left Alt** to free it for the topbar (CameraConfig.FreeMouseKey); in third person (V) it is free anyway.
 
 **Correct:**
 - You spawn in the village and nothing is floating or sunk.
@@ -62,12 +62,12 @@ for a given step).
    3. Smith or Apothecary
    4. gate
    5. clear the crypt
-3. Tap **SKIP** once; it turns red **SKIP?**. Wait 3 s and it reverts. Don't skip on this run.
+3. Tap **SKIP** once (PC first person: hold **Left Alt** while clicking); it turns red **SKIP?**. Wait 3 s and it reverts. Don't skip on this run.
 4. On a second test save: tap SKIP, then SKIP? within 3 s.
 
 **Correct:**
 - **The line:** gold "STEP n / N" over the step text, key words in ember. It sits fully **below** the top bar: the
-  Class / Gear / Settings buttons never cover it. It reads clearly against the night sky. The dummy count updates live
+  Class / Gear buttons never cover it (Settings is off until a Settings window exists). It reads clearly against the night sky. The dummy count updates live
   ("Strike the training dummy 2/3").
 - **The beam:** worn **bone-coloured chevrons** scrolling from you to the target, over an ember glow, with an ember
   ring on the floor at the target. No navy, blue or black outlines, no cartoon yellow.

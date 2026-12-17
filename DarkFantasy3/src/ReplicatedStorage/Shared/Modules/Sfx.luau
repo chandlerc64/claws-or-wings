@@ -13,6 +13,7 @@
 	  Sfx.Fader(name)              a named AudioFader wired into Master (ambience zones crossfade on these)
 	  Sfx.Loop(name, fader)        an ambience bed AudioPlayer, looping, wired into the fader (not playing yet)
 	  Sfx.Preload()                loads every take so the first hit is not late
+	  Sfx.SetVolume(scale)         the player's Sounds setting (0..1): Master = AudioConfig.Volume x scale
 ]]
 local SoundService = game:GetService("SoundService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -193,6 +194,10 @@ function Sfx.Loop(name: string, fader: AudioFader): AudioPlayer
 	player.Parent = fader
 	wire(player, fader, player)
 	return player
+end
+
+function Sfx.SetVolume(scale: number)
+	master.Volume = Config.Volume * scale
 end
 
 function Sfx.Preload()

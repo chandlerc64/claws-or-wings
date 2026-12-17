@@ -27,6 +27,7 @@ local Scheduler = require(ReplicatedStorage.Shared.Modules.Scheduler)
 local CombatFx = require(script.Parent.CombatFxController)
 local CombatAnim = require(script.Parent.CombatAnimController)
 local ClientState = require(script.Parent.Parent.State.ClientState)
+local CameraController = require(script.Parent.CameraController)
 
 local CombatController = {}
 
@@ -256,7 +257,7 @@ end
 
 local function onAttack()
 	local character = myCharacter()
-	if not character or character:GetAttribute("Blocking") or ClientState.MenuOpen() then -- a click in an open window (Gear, Settings...) is not a swing
+	if not character or character:GetAttribute("Blocking") or ClientState.MenuOpen() or CameraController.MouseFree() then -- a click in an open window (Gear...) or with the mouse freed by the key is UI, not a swing
 		return
 	end
 	local stats = Config.Classes[classOf(character)]
@@ -372,9 +373,11 @@ local function buildInput(screen: ScreenGui)
 	end)
 
 	local function updateTouch()
-		touch.Visible = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		local menu = Config.Input.HideTouchInMenus and ClientState.MenuOpen() ~= nil
+		touch.Visible = UserInputService.PreferredInput == Enum.PreferredInput.Touch and not menu
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateTouch)
+	ClientState.On("Menu", updateTouch)
 	updateTouch()
 end
 

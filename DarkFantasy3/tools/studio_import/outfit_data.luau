@@ -16,6 +16,7 @@ return {
 		{ name = "Wizard_RightLowerLeg_1", id = 132993170867187, part = "RightLowerLeg", c = Vector3.new(0.0276, 0.0004, 0.0012), s = Vector3.new(1.1556, 0.9188, 1.1946) },
 		{ name = "Wizard_LeftFoot_1", id = 82542119368968, part = "LeftFoot", c = Vector3.new(-0.0239, 0.0025, -0.0044), s = Vector3.new(1.1676, 0.4509, 1.2122) },
 		{ name = "Wizard_RightFoot_1", id = 77351154364332, part = "RightFoot", c = Vector3.new(0.023, 0.0025, -0.0044), s = Vector3.new(1.1693, 0.451, 1.2122) },
+		{ name = "Wizard_Head_2", id = 126199306294527, part = "Head", c = Vector3.new(0, 0, -0.54), s = Vector3.new(1.183, 1.206, 0.105) },
 	},
 	Rogue = {
 		{ name = "Rogue_Head_1", id = 139702173190929, part = "Head", c = Vector3.new(0.0006, 0.2433, 0.1863), s = Vector3.new(1.934, 1.3674, 2.0768) },
@@ -34,5 +35,6 @@ return {
 		{ name = "Rogue_RightLowerLeg_1", id = 123721534173660, part = "RightLowerLeg", c = Vector3.new(0.0536, 0.1318, -0.0425), s = Vector3.new(1.1271, 1.1822, 1.2979) },
 		{ name = "Rogue_LeftFoot_1", id = 137793829927774, part = "LeftFoot", c = Vector3.new(-0.0249, 0.0021, -0.0044), s = Vector3.new(1.1639, 0.4501, 1.2123) },
 		{ name = "Rogue_RightFoot_1", id = 103997472580278, part = "RightFoot", c = Vector3.new(0.0262, 0.002, -0.0044), s = Vector3.new(1.1614, 0.4501, 1.2122) },
+		{ name = "Rogue_Head_2", id = 114652187591795, part = "Head", c = Vector3.new(0, 0, -0.54), s = Vector3.new(1.183, 1.206, 0.105) },
 	},
 }

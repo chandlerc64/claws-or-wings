@@ -71,7 +71,9 @@ return {
 			Modes = { "Rest" },
 			Stand = Vector3.new(37, 7, 142.5),
 			Face = Vector3.new(0, 0, -1), -- across the bar to the hall
-			Look = { Skin = rgb(210, 160, 120) },
+			-- (Skin only drew a bare default body with the classic face under the tavern's warm light - release
+			-- playtest run 828.) The Rogue set: leather, cloak and hood, with its under-suit.
+			Look = { Skin = rgb(210, 160, 120), Outfit = "Rogue" },
 			Rest = { Price = 10 }, -- refills health and mana
 		},
 	},

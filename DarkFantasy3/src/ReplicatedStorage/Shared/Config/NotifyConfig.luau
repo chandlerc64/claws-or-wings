@@ -20,6 +20,9 @@ return {
 	-- open the stack drops to MenuTop design px, just under the window's header.
 	MenuTop = 64,
 	MenuMove = 0.2, -- seconds to slide there / back
+	-- While a game's objective line shows at the top (ClientState "Objective" = its GuiObject, e.g. DF3's tutorial
+	-- STEP line), the stack starts this many design px under the line's bottom edge instead of drawing over it.
+	ObjectiveGap = 6,
 	Gap = 4, -- design px between toasts
 	Grow = 0.35, -- seconds: grow in (Back)
 	Shrink = 0.25, -- seconds: shrink out (Back In) + collapse its slot
