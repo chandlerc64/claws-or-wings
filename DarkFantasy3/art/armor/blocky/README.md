@@ -48,3 +48,27 @@ blender -b export/<Set>/Baked_<Set>.blend --factory-startup -P bake_export.py --
 - **Box corners poke through.** Wrapping to a rounded box with the same half extents leaves the real box's corners
   sticking out, which showed as tan skin on every arm edge. Grow the rounded box by `rho * (1 - 1/sqrt 3)` plus a skin
   gap.
+
+## Hood shadow (Wizard_Head_2, Rogue_Head_2)
+
+In game the Wizard and Rogue hood openings showed the player's Roblox face (the smiley) and pale head skin.
+`hood_shadow.py` adds one extra Head mesh per set: a near-black, matte cowl lining that sits just off the skin
+inside the hood opening.
+
+```
+blender -b --factory-startup --python-exit-code 1 -P hood_shadow.py -- build [Wizard Rogue]   # -> export/<Set>/<Set>_Head_2.glb + parts.json entry
+blender -b --factory-startup --python-exit-code 1 -P hood_shadow.py -- preview                # -> renders/HoodShadow_preview.png, renders/hood_shadow_check.json
+```
+
+- **Shape from visibility.** The blocky head box (from the reference json) is sampled on its front, sides and
+  underside. A cell is covered when a ray from that patch of skin escapes past `<Set>_Head_1` (hood, Rogue mask)
+  and `<Set>_UpperTorso_*` (hood drape). Rays leave from 5 points per cell, toward 90 view directions (yaw ±70°,
+  pitch -25..36°). Covered cells, plus a 1-cell margin where the hood leaves room, become a thin panel 0.005-0.012
+  off the skin, always under 45% of the hood's own gap, so it stays behind the hood. Tris: Wizard 1,050, Rogue 1,032.
+- **Look.** Lining albedo is 0.004-0.012 linear (cold violet-brown), darkest deep in the cowl with a slight lift
+  toward the lip, soft vertical folds and roughness ~0.95. No glow and no eye glints. 512 BC/N/R/M maps, embedded in the GLB.
+- **Check.** `preview` renders the set on the blocky body with the default face, before and after. It counts the
+  head-skin pixels in 4 views (skin as pure magenta emission, everything else black). After: 0 in every view for
+  both sets (`renders/hood_shadow_check.json`).
+- **Studio.** Weld it to Head the same way as `<Set>_Head_1` (bbox centre c = (0, 0, -0.54), so the importer's half
+  turn shows up as c.z = +0.54). Faces point outward, so single-sided rendering is fine.
