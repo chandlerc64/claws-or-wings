@@ -1308,3 +1308,42 @@ Worth a look: a returning player probably shouldn't get it.
 - **Hooking a progress service into CombatService** makes a require cycle through InventoryService/GearService. Require
   the far end inside `Start()`.
 - **Kit GuidePointer bug:** `Glow.Color` read `A.Colors` (the chevrons). It should read `G.Colors`.
+
+## Session 22b (2026-12-17): tutorial pushed into DF3 (Atlas, run 808 branch), place v76
+
+- **Branch:** main 6b1b2b9 already holds relay/814 (c239824); `src/` here == c239824. check.js passes.
+- **Diff before push:** Studio's HudConfig, Emphasis, Class/Combat/Shop/DungeonService (and Enemy*) hashed
+  identical to 28f1393 (pre-tutorial main). The branch changes to them are only the tutorial hooks (HudConfig
+  Tutorial group + Touch list, Emphasis.Marked, one require + one call per service).
+- **Push:** 13 ModuleScripts (TutorialConfig, GuidePointerConfig, HudConfig, Emphasis, GuidePointer, TutorialService,
+  ClassService, CombatService, ShopService, DungeonService, TutorialController, Commands.tutorial/tutorialServer).
+  All 13 hash-match main in Studio. Nothing placed: targets resolve from the place.
+- **Playtest (Studio minimized all session, so driven from eval_server/eval_client; no screenshots):**
+  - Chandler's real save loaded as Done (veteran rule: it has crypt clears). Reset to a fresh state for the test
+    (Class nil, Dungeons {}, Restart), restored afterwards (Wizard, 836 gold, SunkenCrypt 1 / DrownedOssuary 2, Done).
+  - Class via the ClassPick bridge -> Dummy. Line "STEP 1 / 5", then "Strike the training dummy 0/3".
+  - Pointer: chevrons/glow/ring end and the HERE marker on `Workspace.Training.TrainingDummy`, then
+    `ShopKeepers.Smith` (nearest, not the Inn), then `Town.DungeonGate.PortalTrigger` (CryptGate).
+  - Dummy: 3 real swings through the Attack InputAction -> tally 1, 2 -> Shop.
+  - Shop: the ProximityPrompt never shows on a client with no rendered frames (InputHoldBegin does nothing), so the
+    prompt's Triggered body was run server-side for "Smith" -> Gate. (Rook's scratch test pressed a real E.)
+  - Gate: walked into the PortalTrigger -> Crypt; run started (SunkenCrypt). Pointer + marker hidden in the run,
+    line "STEP 5 / 5". Restart in the run refused: "You can't restart the tutorial inside a dungeon".
+  - Boss (CryptGhoulBrute) killed, credited to the player -> home at GateArrival (-134.5, 10.6, 120) -> Done.
+    Gold 836 -> 1036 (crypt reward) -> 1086 (+50). ONE tutorial toast "Tutorial complete: +50 gold".
+    (Also "Drowned Ossuary unlocked", because the test wiped Dungeons.) Line, beam and marker gone.
+  - Rejoin: Done stayed Done, nothing shown. Restart to Shop, rejoin -> "STEP 3 / 5" resumed.
+  - Skip (SkipTutorial bridge, what the SKIP? second tap fires): Done + Skipped, gold unchanged, line hidden.
+  - No Tutorial / Scheduler / script errors. Only old TexturePack "Referenced Asset NN" errors from ~3 h before
+    (no short ids exist in the place now).
+- **Images:** the chevron 125034500555973 and marker icons 98090053078288 / 79194705268624 are live, approved PNGs
+  (thumbnails fetched); images aren't permission-locked, so no re-upload. ContentProvider:PreloadAsync never returns
+  on a minimized Studio (not even for old public textures), so "they render" is NOT seen yet. Note: the kit chevron
+  has a navy outline and the marker icons a black outline with a light-blue fill; under the BONE/EMBER tint they may
+  read off-palette. Look once on screen.
+- **Layout:** Hud IgnoreGuiInset = true, group at a fixed 64 px down; TopbarInset is 58 px, so the STEP line's top
+  sits 6 px under the bar. SKIP sits left of the line.
+- **Gotcha:** while Studio is minimized RenderStepped never fires, so the pointer never draws. Set LocalPlayer
+  attribute `PerfStats = "Drive"` (Scheduler runs Render jobs from Heartbeat) to test it.
+- **Still to see on screen (item 13):** beam images and colours against the night town, line legibility over the sky.
+- **Side note (Rook):** ClassController opens the Class window on every join even with a saved class. Not changed.
