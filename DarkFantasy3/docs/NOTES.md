@@ -1781,3 +1781,21 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   to 0 (first person hides the body).
 - TODO (Rook, item 23): build the armour on this body into `ServerStorage.ClassArmour/<Class>` (attributes Part and
   Offset). The Man smirk face is cartoony: a helm covers it, or swap `AvatarConfig.Body.Head` (and re-export).
+
+## Session 22v (2026-12-17): Ironbound rebuilt on the locked R15 body (Rook, run 887 piece 1465)
+- New set, from scratch: `art/armor/r15/ironbound/` (build_ironbound.py, README, renders/ironbound_preview.jpg, export/).
+  - Method: the kit's plate toolkit (copied to `art/armor/r15/kit/`). Every band is fitted to cross-sections of the Man
+    body's real part meshes and splits at the real joint pivots.
+  - Look: blackened matte iron, aged brass trim, oxblood cape.
+  - 15 GLBs, one per body part, 21,352 tris. QA (blender-asset-qa, roblox profile) passes with 0 errors.
+  - GLB bboxes read back equal to parts.json.
+- Code: `AvatarConfig.HideUnderHelm` + `AvatarService.HideHead`. While a worn piece rides Head, the head, its face decals
+  and head accessories (the Man hair) go to Transparency 1, and they are restored when the helm comes off. HideHead
+  runs from Dress and again after Respawn's load, because the hair can arrive late.
+- Gotcha: the dynamic head's mesh can't be read (only its box was exported), and the box corners stand out of any
+  round helm. Hide the head under helms instead of fitting a helm around a box.
+- Lesson: the Blender previews were dim, flat-lit ortho shots; judge the set in Studio. At first the plates read as
+  boxes: high squircle powers (sq 2.5+) and five stacked waist bands. sq around 2.1, a forward peascod bulge and
+  fewer lames fixed it.
+- Next: Atlas uploads as Chandler, builds `ServerStorage.ClassArmour.Ironbound` and shoots it in DF3 (`docs/shots/r15_armor/`).
+  Then Chandler OKs it, and Wizard and Rogue are built the same way.
