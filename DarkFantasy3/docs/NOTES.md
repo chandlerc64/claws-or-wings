@@ -1725,3 +1725,6 @@ captures (`make_previews.py`). `recipe_check_old_palettes.png` redraws the OLD p
 stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 after the push.
 
 **Gotcha**: over a dark face, the pack's white `Effect` stripes and `Inner` rim read as polished metal. Dark palettes need their own dull Sheen/Rim.
+- **Decision (Chandler, 2026-12-17):** blood stays ON (`CombatFxConfig.Blood = true`, the questionnaire answer is Mild). Agents may publish and run playtests without asking him.
+- **Run 885, round 2:** still no free Studio on Rook's PC (only another person's place, mid-playtest). The in-engine after shots and the
+  EvenText check move to Atlas's DF3 integration (piece 1459).
