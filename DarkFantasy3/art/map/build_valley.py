@@ -20,7 +20,7 @@ SAMPLES = int(os.environ.get("DF3_SAMPLES", "192"))
 RES = os.environ.get("DF3_RES", "1600x900")
 os.makedirs(OUT, exist_ok=True)
 
-HERO = (-760.0, 560.0, -560.0, 440.0)  # x0 x1 z0 z1 (Roblox) - the walkable valley, 1.5-stud grid
+HERO = (-740.0, 540.0, -540.0, 420.0)  # x0 x1 z0 z1 (Roblox) - the walkable valley, 1.5-stud grid
 FAR = (-1700.0, 1900.0, -1600.0, 1000.0)  # backdrop ring, 8-stud grid
 FOG = (0.020, 0.022, 0.034)  # violet-indigo distance haze (dark fantasy pass)
 
@@ -197,6 +197,10 @@ def hmix(nt, prev, layer, mask, width=0.12, bias=0.5):
 
 
 def fog_out(nt, shader_sock):
+    if os.environ.get("DF3_NOFOG") == "1":  # bakes: no camera-distance haze in the maps
+        out = nt.node("ShaderNodeOutputMaterial")
+        nt.link(shader_sock, out.inputs["Surface"])
+        return out
     cam = nt.node("ShaderNodeCameraData")
     f = nt.maprange(cam.outputs["View Distance"], 320.0, 3600.0, 0.0, 0.82)
     f = nt.math("POWER", f, 1.2)

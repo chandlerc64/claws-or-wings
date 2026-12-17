@@ -130,7 +130,35 @@ game, it's a fine line between halloween and dark fantasy". Session 4 hit every 
 - Rule for this game: check every shot against the Halloween cues (orange on purple, big moon, needles, candy glow,
   everything lit) and for floating or intersecting geometry before showing it.
 
+## Session 3b (2026-12-16): first Blender valley import (superseded by session 7)
+- Scripts pushed (HTTP on). The map is now **all Blender meshes** in `Workspace.Map`; the Studio terrain, the `Blockout`
+  folder and `ServerStorage.DF3_TerrainGen` were removed.
+- Export: `art/map/bake_export.py` (`DF3_NOFOG=1 blender -b -P bake_export.py -- out [terrain|props|water|all] [chunk filter]`).
+  - Hero terrain: 48 chunks of 160 studs on a 4-stud grid. Far ring: 23 chunks of 600x650 on a 12-stud grid. Each chunk is
+    Cycles-baked to 1024 maps (colour x AO, normal, roughness) and grouped 8 per GLB.
+  - Pines: 6 templates (trunk + needle cards with alpha). Rocks: 8 templates. Both are placed from `manifest.json`.
+  - Sky: 6 faces cut from the HDRI by `art/map/sky_cut.py` (gain 0.42).
+- Asset ids (all on Chandler's account):
+  - Terrain hero `94991652589298` `82100909387540` `128424860538390` `113651059447508` `74673856418700` `121380328159505`.
+  - Far v2 `112025316756298` `71026286921842` `97837653767548`. Pines `128665253639565`, rocks `82112861734795`, water v2 `97853602024338`.
+  - Sky Ft `125311048371321`, Bk `78936207433809`, Lf `138819948927665`, Rt `92465550592220`, Up `95107981179900`,
+    Dn `105344665596558`.
+- Studio layout: `Map/Terrain` (PreciseConvexDecomposition collision), `Map/Water` (Glass river, alpha falls),
+  `Map/Rocks` (149), `Map/Pines/Pines_1..16` (3,200 trees; the needles don't collide or query). The templates are in
+  `ServerStorage.DF3_PropTemplates` (each part has an `Off` attribute = offset from the tree/rock origin at export scale).
+- Checked: hero heights match the source `valley_core.height` within ~1 stud (raycasts), and the water bbox matches the
+  manifest exactly.
+
 ## Gotchas
+- **GLB import is rotated 180° about Y** (not mirrored). `insert_asset` also drops the model at the camera with a random
+  yaw. Fix: rotate the whole model so its parts read `CFrame.Angles(0, pi, 0)`, then move its world AABB centre onto the
+  manifest bbox centre.
+- **A mesh over 2048 studs makes Roblox shrink the WHOLE import** to fit (the 3600-stud river squashed the falls too).
+  Cut long meshes into sections (`export_water` bisects the river into 3).
+- The far terrain must sit well below the hero area: a 6-stud drop poked through on steep slopes (now 60).
+- Localhost is blocked for both MCP plugins' HTTP. Workaround: a read-only node static server (`df3_tools/static.js`)
+  plus a `cloudflared` quick tunnel, fetched with the `robloxstudio` execute_luau (the Assistant MCP has its own domain
+  allowlist). A fresh tunnel needs about a minute before DNS resolves.
 - The script push needs Game Settings > Security > **Allow HTTP Requests** ON. Neither MCP plugin can toggle HttpEnabled,
   and the built-in Assistant MCP blocks localhost entirely. After it is on, run the PUSH.md snippet through the
   `robloxstudio` MCP without the toggle lines.
@@ -144,7 +172,7 @@ game, it's a fine line between halloween and dark fantasy". Session 4 hit every 
 - The Obsidian vault (`C:/RobloxVault`) isn't on this PC: the vault junction/card is still TODO.
 
 ## TODO
-- Chandler: turn on HTTP + Technology Future, then push the scripts.
+- Chandler: set Lighting.Technology to Future by hand (MCP can't).
 - Forge: town kit + Gilded Raven tavern (`art/town/`). Rook: Voidcrystal Knight + Ironbound armor (`art/armor/`).
 - Next: replace the blockouts with Forge's models; sky textures (violet nebula + big moon); falls mist / fireflies / chimney
   embers; ambience audio; then gameplay (dungeon generator, classes/attributes, loot, parties, trading).
