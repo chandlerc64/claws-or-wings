@@ -271,7 +271,7 @@ def back_bar(A, L=20.0, seed=1):
             else:
                 mat = rnd.choice(["BottleGlass", "BottleGlass", "Ale"])
                 A.lathe(mat, [(r, 0), (r * 1.05, hgt * 0.6), (r * 0.4, hgt * 0.78), (r * 0.35, hgt), (r * 0.42, hgt + 0.05)],
-                        segs=8, center=(x, yc + J(rnd, 0.25), z + 0.1))
+                        segs=8, center=(x, yc + J(rnd, 0.25), z + 0.09))   # sunk 0.01: base not coplanar with the shelf
                 A.lathe("Wood", [(r * 0.3, 0), (r * 0.3, 0.12)], segs=6, center=(x, yc + 0.0, z + 0.1 + hgt + 0.03)) if False else None
             x += r * 2 + rnd.uniform(0.08, 0.35)
     # barrels on a rack at the base

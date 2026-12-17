@@ -332,6 +332,30 @@ def _bar_chain(A, mat, pts, yy, wd, dp, closed=False, cellrnd=None):
         A.box(mat, (mid.x, yy, mid.y), (dv.length + wd * 0.9, dp, wd), rot=(0, -math.atan2(dv.y, dv.x), 0), bev=min(0.06, wd * 0.25), **kw)
 
 
+def inset_poly(pts, d):
+    """offset a convex (x, z) polygon inward by d (mitred corners, duplicate points dropped)."""
+    q = []
+    for p in pts:
+        if not q or math.hypot(p[0] - q[-1][0], p[1] - q[-1][1]) > 1e-5:
+            q.append(p)
+    if len(q) > 2 and math.hypot(q[0][0] - q[-1][0], q[0][1] - q[-1][1]) <= 1e-5:
+        q.pop()
+    area = sum(q[i][0] * q[(i + 1) % len(q)][1] - q[(i + 1) % len(q)][0] * q[i][1] for i in range(len(q)))
+    s = 1.0 if area > 0 else -1.0                     # CCW: inward normal is the left of each edge
+    out = []
+    for i in range(len(q)):
+        a, b, c = q[i - 1], q[i], q[(i + 1) % len(q)]
+        def nrm(p0, p1):
+            dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+            L = math.hypot(dx, dz)
+            return (-dz / L * s, dx / L * s)
+        n1, n2 = nrm(a, b), nrm(b, c)
+        k = 1.0 + n1[0] * n2[0] + n1[1] * n2[1]
+        k = max(k, 0.3)                               # cap very sharp mitres (arch apex)
+        out.append((b[0] + d * (n1[0] + n2[0]) / k, b[1] + d * (n1[1] + n2[1]) / k))
+    return out
+
+
 def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0, dark_mat="WindowDark"):
     """window set deep in its reveal.  Arched (gothic) windows: a stone frame, a stone mullion and simple
     tracery (two sub-lancets + an oculus) for openings 3+ studs wide, leaded diamond came, amber glass
@@ -341,7 +365,11 @@ def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0
     yg = depth_in
     arch = o.get("arch")
     poly = opening_poly(o, 16)
-    A.panel("WindowGlow" if glow > 0 else dark_mat, poly, [], yg, yg + 0.06, faces=(True, True))     # unlit room: dark glass
+    # glass (z-fight fix 2026-12-17, Preston): inset 0.14 from the opening so its edges hide inside the frame bars
+    # instead of lying on the wall reveal, and set 0.03-0.07 behind the frame plane so no face is coplanar with
+    # the stone frame, tracery (backs at yg+0.105..0.155) or the lead came (backs at gy0-0.05).
+    gy0, gy1 = yg + 0.03, yg + 0.07
+    A.panel("WindowGlow" if glow > 0 else dark_mat, inset_poly(poly, 0.14), [], gy0, gy1, faces=(True, True), edges=False)
     fmat = "StoneAtlas" if arch else "Timber"
     fw = 0.34 if arch else 0.32
     _bar_chain(A, fmat, poly, yg - 0.12, fw, 0.5, closed=True, cellrnd=rnd)
@@ -368,11 +396,11 @@ def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0
                     A.box("StoneAtlas", (xm + oc_r * 0.55 * math.cos(a), yg - 0.12, oz + oc_r * 0.55 * math.sin(a)),
                           (oc_r * 0.75, 0.45, 0.16), rot=(0, -a, 0), bev=0.03)
         else:
-            A.box("Iron", (xm, yg - 0.08, (z0 + zs) / 2), (0.12, 0.2, zs - z0), bev=0.02)
+            A.box("Iron", (xm, yg - 0.13, (z0 + zs) / 2), (0.12, 0.2, zs - z0), bev=0.02)
     else:
         zt = z0 + (z1 - z0) * 0.55
-        A.box("Timber", (xm, yg - 0.08, (z0 + z1) / 2), (0.26, 0.36, (z1 - z0) - 0.3), bev=0.04)
-        A.box("Timber", (xm, yg - 0.08, zt), (o["w"] - 0.2, 0.34, 0.24), bev=0.04)
+        A.box("Timber", (xm, yg - 0.11, (z0 + z1) / 2), (0.26, 0.36, (z1 - z0) - 0.3), bev=0.04)
+        A.box("Timber", (xm, yg - 0.11, zt), (o["w"] - 0.2, 0.34, 0.24), bev=0.04)
     if lattice:   # leaded diamond came (thin lead strips) - real content on the glass, not a blank glowing pane
         step = 0.8
         for k in range(-16, 16):
@@ -396,7 +424,7 @@ def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0
                 mid = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
                 ln = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
                 ang = math.atan2(pb[1] - pa[1], pb[0] - pa[0])
-                A.box("Iron", (mid[0], yg - 0.025, mid[1]), (ln, 0.06, 0.05), rot=(0, -ang, 0), grain=None)
+                A.box("Iron", (mid[0], gy0 - 0.08, mid[1]), (ln, 0.06, 0.05), rot=(0, -ang, 0), grain=None)
     if shutters and not arch:
         for side in (0, 1):
             w = o["w"] / 2

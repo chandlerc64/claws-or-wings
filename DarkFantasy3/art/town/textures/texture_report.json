@@ -55,18 +55,18 @@
  },
  "Wood": {
   "src": "scan",
-  "lum_mean": 0.256,
-  "lum_min": 0.062,
-  "lum_max": 0.39,
+  "lum_mean": 0.168,
+  "lum_min": 0.041,
+  "lum_max": 0.255,
   "rough_mean": 0.62,
-  "rough_sd": 0.032,
+  "rough_sd": 0.063,
   "nan": false
  },
  "Planks": {
   "src": "scan",
-  "lum_mean": 0.208,
-  "lum_min": 0.042,
-  "lum_max": 0.303,
+  "lum_mean": 0.149,
+  "lum_min": 0.03,
+  "lum_max": 0.216,
   "rough_mean": 0.72,
   "rough_sd": 0.102,
   "nan": false
@@ -82,9 +82,9 @@
  },
  "Plaster": {
   "src": "scan",
-  "lum_mean": 0.265,
-  "lum_min": 0.049,
-  "lum_max": 0.346,
+  "lum_mean": 0.167,
+  "lum_min": 0.031,
+  "lum_max": 0.218,
   "rough_mean": 0.896,
   "rough_sd": 0.058,
   "nan": false

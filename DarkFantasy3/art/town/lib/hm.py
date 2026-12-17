@@ -306,7 +306,7 @@ class Asset:
             B = [p(-sx, -sy, -sz), p(sx, -sy, -sz), p(sx, sy, -sz), p(-sx, sy, -sz)]
         self.slab(mat, A, B, bevA=bev, bevB=bev, cell=cell, grain=grain, scale=scale)
 
-    def panel(self, mat, outer, holes, y0, y1, grain=None, scale=None, reveal_mat=None, faces=(True, True)):
+    def panel(self, mat, outer, holes, y0, y1, grain=None, scale=None, reveal_mat=None, faces=(True, True), edges=True):
         """flat wall panel in the local XZ plane (x along, z up) from y=y0 (front) to y=y1 (back) with holes.
         outer/holes are lists of (x, z)."""
         loops = [outer] + holes
@@ -326,6 +326,8 @@ class Asset:
                 part.face_tiled(fa, g, scale)
             if faces[1]:
                 part.face_tiled([self.T((p[0], y1, p[1])) for p in (c, b, a)], g, scale)
+        if not edges:          # thin sheets (window glass) buried in a frame: no edge strips to z-fight
+            return
         rp = self.P(reveal_mat or mat)
         for L in loops:
             for i in range(len(L)):

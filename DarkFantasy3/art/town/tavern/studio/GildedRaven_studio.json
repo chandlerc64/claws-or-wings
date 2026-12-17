@@ -15,7 +15,7 @@
     69.7,
     3.44
    ],
-   "mb": 9.37,
+   "mb": 9.31,
    "meshes": [
     "GildedRaven_Ale",
     "GildedRaven_Bark",
@@ -89,14 +89,14 @@
    "min": [
     -1.975,
     -1.436,
-    -62.36
+    -62.306
    ],
    "max": [
-    67.617,
+    67.481,
     59.22,
     2.553
    ],
-   "mb": 7.16,
+   "mb": 7.09,
    "meshes": [
     "GildedRaven_StoneAtlas_6",
     "GildedRaven_StoneAtlas_7",
@@ -121,7 +121,7 @@
     19.71,
     -3.47
    ],
-   "mb": 1.02,
+   "mb": 1.04,
    "meshes": [
     "GildedRaven_Wood"
    ]

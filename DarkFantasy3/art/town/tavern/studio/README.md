@@ -20,6 +20,18 @@ stone gabled dormers, flush tower masonry, matte dormer glass. Regenerated from 
 - The 197 colliders are the same, except the 6 stage boxes, which moved 30.5 studs west with the stage. Lights are unchanged (69).
   The 5 door GLBs are unchanged, and only the front door's hinge yaw in the JSON changed.
 
+**Window z-fighting and darker interior (2026-12-17, Preston's report / plan item 2):**
+- Every window pane (`kit.window`: ground and upper lancets, tower, dormers incl. the lit one) is inset 0.14 from
+  its opening and has no edge faces, so it no longer lies on the wall reveal. It sits 0.03-0.07 behind the frame
+  plane. The lead came is 0.05 in front of the glass and the narrow iron mullion is 0.06 in front. Bar bottles
+  are sunk 0.01 into the shelf. Measured on the built tavern: **0 glass faces within 0.03 stud of a parallel
+  overlapping face** (was 732 at 0.02).
+- Interior albedo is darker: Plaster 68 -> 43, Wood 65 -> 44, Planks 53 -> 39 (mean sRGB of the colour maps). The
+  roughness maps are unchanged, except Wood's, which is wider (sd 0.03 -> 0.06). StoneAtlas, Timber and Mortar are
+  shared with the outside, so they are unchanged.
+- Changed GLBs: `gildedraven_00`, `_03`, `_04` (`_01`, `_02` and the 5 door GLBs are byte-identical). Colliders (197),
+  lights (69) and doors are unchanged.
+
 Ready to upload. No Blender step is left.
 
 ## Files

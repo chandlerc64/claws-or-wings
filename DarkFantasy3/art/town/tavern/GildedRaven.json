@@ -1,6 +1,6 @@
 {
  "building": "The Gilded Raven",
- "tris_total": 388328,
+ "tris_total": 386846,
  "tris_by_material": {
   "Ale": 2202,
   "Bark": 288,
@@ -27,9 +27,9 @@
   "StoneAtlas": 219192,
   "Timber": 8026,
   "Wax": 6006,
-  "WindowDark": 1368,
-  "WindowDarkMatte": 288,
-  "WindowGlow": 1152,
+  "WindowDark": 646,
+  "WindowDarkMatte": 136,
+  "WindowGlow": 544,
   "Wood": 15890
  },
  "meshparts": {
@@ -72,9 +72,9 @@
   "GildedRaven_StoneAtlas_11": 19686,
   "GildedRaven_Timber": 8026,
   "GildedRaven_Wax": 6006,
-  "GildedRaven_WindowDark": 1368,
-  "GildedRaven_WindowDarkMatte": 288,
-  "GildedRaven_WindowGlow": 1152,
+  "GildedRaven_WindowDark": 646,
+  "GildedRaven_WindowDarkMatte": 136,
+  "GildedRaven_WindowGlow": 544,
   "GildedRaven_Wood": 15890
  },
  "footprint_studs": [
