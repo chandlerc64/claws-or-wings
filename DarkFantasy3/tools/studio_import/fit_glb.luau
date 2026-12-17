@@ -9,7 +9,7 @@ CFrame.Angles(0, pi, 0) frame, scales by the bbox ratio and moves the bbox centr
 
 Usage (execute_luau, Edit): local fit = <this chunk>; fit(model, {minX,minY,minZ}, {maxX,maxY,maxZ})
 ]]
-return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: boolean?, collide: boolean? }?)
+return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: boolean?, collide: boolean?, clearMetal: boolean? }?)
 	opts = opts or {}
 	local link = model:FindFirstChildWhichIsA("PackageLink")
 	if link then
@@ -53,6 +53,16 @@ return function(model: Model, mn: { number }, mx: { number }, opts: { anchored: 
 	-- 4. move the bbox centre onto the manifest's
 	model:PivotTo(model:GetPivot() + ((tlo + thi) / 2 - (lo + hi) / 2))
 	for _, p in parts do
+		-- Metal: DON'T touch the SurfaceAppearance here. Editing any SA property makes Studio build a new
+		-- TexturePack, and in the DF3 place that upload fails ("Referenced Asset NN is NOT found"), so the
+		-- texture renders blank WHITE (2026-12-16). Fix the "everything is polished metal" bug in the file
+		-- instead: run glb_zero_metal.py on each GLB before upload (Blender's exporter writes metal = white
+		-- when a material has no metal map; Roblox ignores metallicFactor). opts.clearMetal is the old,
+		-- broken behaviour, kept only for places where TexturePack uploads work.
+		local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+		if sa and opts.clearMetal then
+			sa.MetalnessMap = ""
+		end
 		p.Anchored = opts.anchored ~= false
 		if opts.collide == false then
 			p.CanCollide, p.CanQuery, p.CanTouch = false, false, false

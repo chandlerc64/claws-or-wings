@@ -35,6 +35,12 @@ animations; no free assets, no standard Roblox characters. First person by defau
 - Character 5.5-6 studs tall. 1 stud ~ 0.3 m. Doors 8 x 5 studs, ceilings 12-14 studs, stair steps 1 stud.
 - Every public building holds 10-15 players: the tavern hall >= 50 x 40 studs inside, shops >= 30 x 24.
 - Lanes 14-20 studs wide; the market square ~ 90 x 70 studs.
+- **Play area = one small village (Chandler, 2026-12-16: "the map is wayyyy too big ... its a small village where
+  you go into dungeons").** Walkable ground is X -170..250, Z -40..320 (420 x 360 studs) around the Gilded Raven,
+  fenced by invisible walls (`Workspace.Map.VillageBounds`): the river bank to the north, the pine wall on the other
+  three sides. Everything in the plan below has to fit inside it: tavern, square, the shops, the dungeon gate (move it
+  from the far west falls to the village's west edge, about X -150, Z 120). The valley, the mountains and Ravencrest
+  are backdrop only. Re-run: `tools/studio_import/village_bounds.luau`.
 
 ## 3. Layout: Hollowmere, a mountainside hamlet
 

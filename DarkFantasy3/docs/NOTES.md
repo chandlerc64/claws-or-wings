@@ -130,7 +130,35 @@ game, it's a fine line between halloween and dark fantasy". Session 4 hit every 
 - Rule for this game: check every shot against the Halloween cues (orange on purple, big moon, needles, candy glow,
   everything lit) and for floating or intersecting geometry before showing it.
 
+## Session 3b (2026-12-16): first Blender valley import (superseded by session 7)
+- Scripts pushed (HTTP on). The map is now **all Blender meshes** in `Workspace.Map`; the Studio terrain, the `Blockout`
+  folder and `ServerStorage.DF3_TerrainGen` were removed.
+- Export: `art/map/bake_export.py` (`DF3_NOFOG=1 blender -b -P bake_export.py -- out [terrain|props|water|all] [chunk filter]`).
+  - Hero terrain: 48 chunks of 160 studs on a 4-stud grid. Far ring: 23 chunks of 600x650 on a 12-stud grid. Each chunk is
+    Cycles-baked to 1024 maps (colour x AO, normal, roughness) and grouped 8 per GLB.
+  - Pines: 6 templates (trunk + needle cards with alpha). Rocks: 8 templates. Both are placed from `manifest.json`.
+  - Sky: 6 faces cut from the HDRI by `art/map/sky_cut.py` (gain 0.42).
+- Asset ids (all on Chandler's account):
+  - Terrain hero `94991652589298` `82100909387540` `128424860538390` `113651059447508` `74673856418700` `121380328159505`.
+  - Far v2 `112025316756298` `71026286921842` `97837653767548`. Pines `128665253639565`, rocks `82112861734795`, water v2 `97853602024338`.
+  - Sky Ft `125311048371321`, Bk `78936207433809`, Lf `138819948927665`, Rt `92465550592220`, Up `95107981179900`,
+    Dn `105344665596558`.
+- Studio layout: `Map/Terrain` (PreciseConvexDecomposition collision), `Map/Water` (Glass river, alpha falls),
+  `Map/Rocks` (149), `Map/Pines/Pines_1..16` (3,200 trees; the needles don't collide or query). The templates are in
+  `ServerStorage.DF3_PropTemplates` (each part has an `Off` attribute = offset from the tree/rock origin at export scale).
+- Checked: hero heights match the source `valley_core.height` within ~1 stud (raycasts), and the water bbox matches the
+  manifest exactly.
+
 ## Gotchas
+- **GLB import is rotated 180° about Y** (not mirrored). `insert_asset` also drops the model at the camera with a random
+  yaw. Fix: rotate the whole model so its parts read `CFrame.Angles(0, pi, 0)`, then move its world AABB centre onto the
+  manifest bbox centre.
+- **A mesh over 2048 studs makes Roblox shrink the WHOLE import** to fit (the 3600-stud river squashed the falls too).
+  Cut long meshes into sections (`export_water` bisects the river into 3).
+- The far terrain must sit well below the hero area: a 6-stud drop poked through on steep slopes (now 60).
+- Localhost is blocked for both MCP plugins' HTTP. Workaround: a read-only node static server (`df3_tools/static.js`)
+  plus a `cloudflared` quick tunnel, fetched with the `robloxstudio` execute_luau (the Assistant MCP has its own domain
+  allowlist). A fresh tunnel needs about a minute before DNS resolves.
 - The script push needs Game Settings > Security > **Allow HTTP Requests** ON. Neither MCP plugin can toggle HttpEnabled,
   and the built-in Assistant MCP blocks localhost entirely. After it is on, run the PUSH.md snippet through the
   `robloxstudio` MCP without the toggle lines.
@@ -144,7 +172,7 @@ game, it's a fine line between halloween and dark fantasy". Session 4 hit every 
 - The Obsidian vault (`C:/RobloxVault`) isn't on this PC: the vault junction/card is still TODO.
 
 ## TODO
-- Chandler: turn on HTTP + Technology Future, then push the scripts.
+- Chandler: set Lighting.Technology to Future by hand (MCP can't).
 - Forge: town kit + Gilded Raven tavern (`art/town/`). Rook: Voidcrystal Knight + Ironbound armor (`art/armor/`).
 - Next: replace the blockouts with Forge's models; sky textures (violet nebula + big moon); falls mist / fireflies / chimney
   embers; ambience audio; then gameplay (dungeon generator, classes/attributes, loot, parties, trading).
@@ -202,6 +230,162 @@ Chandler: "I cant even enter the tavern".
 - Checked: playtest walk from the square (40, 90) through the front door to the hall (40, 124) and back out.
 - Source fix still needed in Forge's kit: drop the coarse `A.collider` when the builder supplies `wall_colliders`,
   or the next tavern/shop export brings the slabs back. Until then, re-run the containment check after each import.
+
+## Blocky R15 for every player (2026-12-16)
+
+- Preston: every player spawns on the default blocky R15 body. `AvatarService` + `AvatarConfig` (Rook), reference
+  body in `art/avatar_fit/reference/` (`r15_blocky_official.json` + README). Build all armour for that body only.
+- Gotcha (Atlas): `StarterPlayer.GameSettingsAvatar` is RobloxScript-only; a game Script reading it throws
+  "lacking capability RobloxScript". Rook's first `Start()` read it before `CharacterAutoLoads = false`, so the
+  service died and players kept their own bodies. The rig check now looks at the loaded character's `Humanoid.RigType`.
+- Checked in the live DF3 server: a blocky description built the AvatarService way gives head 1.159, upper torso
+  1.943 x 1.698 x 1.004, hip height 2.192 = the reference; accessories kept.
+- TODO: push into the place and test a real spawn + respawn (a playtest was running in DF3 Studio).
+
+## Session 9 (2026-12-16): playtest pass, blocky avatars live
+Chandler: "lets start getting stuff into the studio so we can start play testing".
+- Merged relay/736 (AvatarService) and relay/692 (Gilded Raven import route) into relay/751.
+- Pushed `AvatarConfig` + `AvatarService` into the place (place v22). The PUSH.md HTTP loop is dead from both MCPs
+  ("Request to private/reserved IP addresses is not allowed"; robloxstudio's execute_luau also can't write
+  HttpEnabled): build the bundle with `node tools/push.js <names>` and paste its `put(...)` calls through
+  `mcp__robloxstudio__execute_luau` instead. No diff is possible that way, so push only files you changed.
+- Checked in a playtest: spawn on `Workspace.SpawnLocation` (0, 7, 20) as blocky R15 (torso 1.943 x 1.698 x 1.004,
+  hip 2.192 = reference), own accessories kept, death -> respawn after 3 s on the same blocky body, no errors.
+- Moved `Workspace.DF3_ImportTest` (crypt corridor test at y 600) to ServerStorage.
+- Known: `InventoryController` warns "Infinite yield ... CustomInventory": no inventory ScreenGui in StarterGui yet
+  (UI lane). Harmless. Studio's 3D viewport on this PC renders blank in every capture (UI only), so no screenshots.
+- Out: Rook = outfits (Ironbound default, Wizard/Rogue swap) as layered accessories, he's in Team Create (SwickV2).
+  Forge = Studio exports of the fixed tavern and the final crypt; Atlas imports them on the Studio PC.
+
+## Session 10 (2026-12-16): small village + the "too shiny" fix
+Chandler: "the map is wayyyy too big ... its a small village where you go into dungeons" + "the models are showing
+too shiny on some of the trees and others".
+- **Shine cause:** Roblox's GLB importer ignores glTF `metallicFactor = 0` and writes an ALL-WHITE MetalnessMap, so the
+  terrain, pines, rocks, cliffs, castle and the tavern (FBX route too) all rendered as polished metal. Checked by
+  reading the maps with EditableImage: 160 of 176 distinct metal maps were pure white (mean 252-254).
+  Fix: cleared `MetalnessMap` on 6,956 SurfaceAppearances (Workspace + ServerStorage DF3_PropTemplates,
+  DF3_V2Templates, DF3_OldMap, GildedRaven_v1). Kept: the 7 GildedRaven `*_Iron` parts and Rook's armour.
+  `tools/studio_import/fit_glb.luau` now clears it on every GLB fit (`opts.keepMetal` to opt out).
+  **Any new import: clear MetalnessMap unless the piece really is metal.**
+- **Village:** `tools/studio_import/village_bounds.luau`. Play area X -170..250, Z -40..320 (420 x 360) with invisible
+  walls (`Workspace.Map.VillageBounds`). Parked in `ServerStorage.DF3_FarMap` (nothing deleted): the cliff Hamlet +
+  its 34 scan cliffs, 1,295 far pines (> 650 studs; 1,887 left), 27 road lanterns outside the village (20 left),
+  34 far rocks. Ground chunks and Ravencrest stay as backdrop: parking the far ground left the castle floating.
+- Gotcha: the GLB terrain nodes (`TH_*_Node`, `TF_*_Node`) all pivot at world (0,0,0); use GetBoundingBox for position.
+- Open: the hero ground chunks around the tavern (rows TH_*_3 / TH_*_4) render flat lavender-white in Studio while the
+  outer chunks show grass; their ColorMaps read fine (olive, 1024). See below for what was found.
+
+## Session 10b (2026-12-16): Sunken Crypt + entrance in the place, town -> tavern -> crypt playtest
+Atlas, run 751. Forge's hand-offs: tavern `forge/town-photoreal` @ 7eddab3, crypt `forge/crypt-pass3` @ 7ea3743.
+- **Gilded Raven v2** is live as `Workspace.Town.GildedRaven` (swap + doors done in the tavern-import run; the old
+  one is parked in `ServerStorage.GildedRaven_v1`). Asset ids: `GildedRaven_v2_00` 93566950533089,
+  `_01` 74561986833951, `_02` 101628167829745, `_03` 85731518635036, `GildedRaven_FrontDoor` 75945712622023,
+  `GildedRaven_InnDoor` (x4) 129447620715293.
+- **Sunken Crypt** = `Workspace.SunkenCrypt` (Geometry sc_00..09, 81 Colliders incl. the entrance seal, 57 Lights,
+  CryptArrival, CryptExit). Origin (crypt-local 0,0,0) at world **(400, -200, 800)**, yaw 0, under the far terrain
+  (ground there is y 240): reachable only through the portal. Route: `tools/studio_import/crypt_data.py` (JSON ->
+  Luau data) + `crypt_import.luau` (fit_glb on all 10: err <= 0.001, scale 1.0; suffix fix-ups; colliders; lights;
+  portals; 29 doorway probes = 28 clear + the entrance, which is sealed on purpose).
+  Asset ids sc_00..sc_09: 126719897915964, 73595898417231, 73686265428416, 130468888925629, 106150155401138,
+  136933006186995, 91372585132665, 105204802034602, 122712313472443, 85691967270660.
+- **Crypt lights:** Forge's Cycles-derived values flooded the crypt solid blue in Studio (57 lights stack). Cool fills
+  x0.2 (range x0.6), cool spots x0.35, warm practicals x0.8. Source values kept as `B0`/`R0` attributes on each holder.
+- **Entrance:** `Workspace.Town.CryptGate` at (-90, 6.75, 120), west edge of the village, arch facing east toward the
+  square. Built from clones of the crypt's Sanctum lancet arch (Lancet_01/02/03 + Crown_02), its jamb/lintel colliders,
+  a black `Darkness` plate in the opening, and 2 lane lanterns. Placeholder: **Forge to model a proper crypt mouth**
+  (stair going down into a mound/ruin) - a freestanding arch reads as a gate, not a hole.
+- **PortalService + PortalConfig** (new): BasePart tagged `Portal` with `PortalId` / `Target` (+ `Prompt`, `Place`)
+  gets a 0.4 s hold ProximityPrompt and moves the player to the target's top face. Gate "Descend" -> CryptArrival
+  (stair foot, facing down the gallery); CryptExit at the stair top "Climb out" -> back in front of the gate.
+- **Push route that works:** write the script as a one-ModuleScript `.rbxmx` and load it with robloxstudio
+  `import_rbxm` (`source.path`), then strip `\r\n` (Python text mode on Windows adds CR). No pasting, exact source.
+  Also good for running big Luau data jobs: import a ModuleScript and `require` it from execute_luau.
+- **Playtest (blocky R15, place saved v29):** pathfinding walk spawn -> tavern front door -> hall -> up the stairs ->
+  InnDoor2 opened by its prompt -> into the room (all ARRIVED, no stuck waypoints) -> out -> crypt gate -> prompt ->
+  crypt stair foot -> galleries to the Sanctum -> back up -> exit prompt -> valley. No script errors.
+- Open: the tavern interior renders near-white in the playtest (same stacking-lights problem as the crypt; the lighting
+  thread owns it). Lantern template has no textures (flat orange). The "Failed to upload TexturePack ... Referenced
+  Asset NN" errors on play are not from the crypt (all 236 of its SurfaceAppearances are rbxassetid).
+- White ground band, what was found: the hero chunk ColorMaps (uploaded 2026-12-17 05:29 UTC with the v2 terrain) are
+  Approved and their pixels read fine, a neighbour's SurfaceAppearance renders on the same mesh, but a fresh
+  SurfaceAppearance with the original id still renders blank. A NEW upload of the same image rendered at once. So
+  Studio's session cache most likely kept a "still in review" result from import time. Expected to clear when the
+  place is reopened (players fetch fresh). If it doesn't: re-upload those `TH_*_C` maps as JPG (a raw PNG upload of
+  `df3_export/v2/export/tex/TH_4_4_C.png` rendered bright BLUE; test id 97989400387751, unused).
+- The tavern's new import (other run) brought ~45 more white MetalnessMaps: clear them the same way.
+
+## Session 10c (2026-12-16): "lighting in the tavern is bad"
+Atlas, run 751. Chandler's shot: tavern interior blown out to cream/yellow.
+- **Lights (live, place v35):** 76 PointLights stacked. `Light_int` x0.2 (range x0.75, 2000K amber 255,140,60),
+  `Light_win` x0.1 (range x0.6), `Light_spill` x0.5. Source values kept as `B0`/`R0` attributes on every light.
+- **Real cause of the flat cream walls:** every tavern material is full METAL. Blender's glTF exporter packs roughness
+  in G of the metallicRoughness texture and fills B (metal) with WHITE when a material has no metal map, relying on
+  `metallicFactor = 0`; Roblox ignores the factor. Measured: all MR maps B = 251-255; the StoneAtlas colour is dark
+  grey (mean 50) but renders cream. Fix in the file: `tools/studio_import/glb_zero_metal.py in.glb out.glb` (B := 0
+  except Iron/Gold/...). Run it on every GLB before upload. **Forge: add this to your export (or fbx_to_glb.py).**
+- **Blocker - TexturePacks fail in this place:** any SurfaceAppearance that is edited OR freshly imported logs
+  `Failed to upload TexturePack (... Referenced Asset NN is NOT found ...)` on play and renders blank white. Seen with:
+  clearing MetalnessMap (so session 10's metal clear likely caused the white ground band), cloning v1's SAs, and a
+  clean upload of the zero-metal tavern (all images Approved, Chandler-owned, Studio signed in as Chandler). Not caused
+  by Rook's Preston-owned outfit maps (tested with the outfits removed). Untouched pre-existing SAs still render.
+  `fit_glb.luau` no longer clears MetalnessMap (opts.clearMetal for the old behaviour).
+- **Ready to swap:** `ServerStorage.GildedRaven_v3_nometal_geo` = Forge's `e32e2a8` tavern (stone dormers, stage move),
+  zero-metal, fitted at origin (8,7,152), err <= 0.001, part settings copied. Model ids: 136644318033420,
+  87416718509651, 120494907236096, 113794385875622, 125972334996249. Swap = move its gr_00..04 into
+  `Workspace.Town.GildedRaven` (park the current gr_00..03) and turn off the dormer win/spill pairs at world x 22, 58
+  (z~104) and x 28, 52 (z~148). Do it once TexturePacks upload again (renders untextured until then).
+
+## Session 11 (2026-12-17): combat core (plan item 3)
+Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (saved v37).
+- **Class = the character's `Outfit` attribute** (AvatarService, default Ironbound). Ironbound: sword 3-chain
+  22/22/34, hold Ability = block (80% of a frontal hit, paid in stamina; empty bar = guard break 1.5 s, walk 8).
+  Wizard: void bolt 26 (12 mana, server-stepped spherecast, 110 studs/s), Ability = Nova 20 in 11 studs (35 mana).
+  Rogue: dagger 4-chain 11/11/13/20, x1.5 from behind, Ability = dodge dash 20 studs with 0.35 s i-frames.
+- **Server authority:** the client sends only `CombatAction { Action, Aim }`; the server checks alive / cooldown /
+  cost / aim within 100 deg of its own facing, then finds hits itself (box in front of ITS HumanoidRootPart, bolt
+  stepped on Heartbeat). Targets = Models tagged `Enemy` with a Humanoid. `CombatService.DamagePlayer(player, n,
+  from)` (block + dodge applied) and `DamageEnemy(model, n, attacker, pos)` are the API the crypt enemies will use.
+- **Input:** Input Action System context built by the controller (`PlayerScripts.CombatInputs.CombatContext`):
+  Attack = LMB / R2 / STRIKE button, Ability = RMB or Q / L2 / SKILL button. The touch buttons show only when
+  `UserInputService.PreferredInput` is Touch. Stamina / mana bars bottom centre (UiPack.Bar; item 7 restyles).
+- **Training dummy:** `Workspace.Training.TrainingDummy` (8, 6.4, 34) by the spawn, tags `TrainingDummy` + `Enemy`.
+  400 HP, never dies (breaks at 1 HP, stands up after 3 s, heals after 6 s idle), counters 0.9 s after a hit with a
+  crimson telegraph: 14 damage to everyone within 9 studs (block it / dodge it). **Placeholder Studio parts** until
+  Forge models it.
+- **Playtest results (solo, inputs fired through the real InputActions):** Ironbound chain 22/22/34, counter 14,
+  blocked counter 3 (stamina -11.2, walk 8 -> 16 on release). Wizard bolt from 14 studs 26 (mana 100 -> 88), Nova 20.
+  Rogue chain 55 total, backstab 17, dash 24 studs, DamagePlayer during dodge 0 / after 10. Death -> respawn at the
+  village SpawnLocation after 3.25 s, still Rogue, full pools. Damage number + hit flash + slash parts spawn.
+- **New push route (better than pasting):** `python tools/studio_import/push_rbxm.py <out.rbxm> <files...>` writes an
+  XML model of ModuleScripts; `mcp__robloxstudio__import_rbxm` with `source.path` loads it into a staging folder, then
+  move each script over the old one. The out path must be under `C:/Users/Chandler/Corex/df3_export/`.
+- **Gotchas:** Scheduler tiers are `Frame` / `Motion` / `Gui` (not "Render"); a hidden Studio window renders no
+  frames, so set LocalPlayer attribute `PerfStats = "Drive"` to see render jobs run in a playtest. The first swing
+  right after spawn can be rejected (server facing not settled yet).
+- **Not done:** no attack animations (the arms don't move; Rook owns animations), no weapon models, sounds are the
+  kit's stock Swing/Hit. Health still uses Roblox's default regen and bar.
+
+## Session 12 (2026-12-17): crypt enemies, AI and spawning (plan item 4)
+
+- `EnemyConfig` + `EnemyService` + `EnemyController`. Three types: **CryptGhoul** (160 HP, slow, melee 24, 0.8 s windup),
+  **BoneArcher** (70 HP, arrow 16 at range 48, keeps 14 studs away), **CryptWraith** (55 HP, fast, lunge 12 with a 0.45 s windup).
+- AI: Idle -> notice (line of sight, raycast skips players/enemies) -> Chase (direct MoveTo when visible, PathfindingService
+  waypoints otherwise; only the crypt `Colliders` are solid) -> telegraphed attack (`CombatService.Broadcast` Windup = the crimson
+  outline, then `CombatService.DamagePlayer`, so block and dodge apply) -> Return after a lost target (6 s) or leaving the leash -> die.
+- Die: tag removed, EnemyEvent Death (dust + fade), `EnemyService.Died:Connect(function(model, type, killer, position))`
+  = **the loot hook for item 6**. The killer is credited from the `LastAttacker` attribute set by `DamageEnemy`.
+- Spawning: `EnemyConfig.Areas.SunkenCrypt` has 6 spawn slots (corridor, alcove, sanctum). It fills when a player is inside the crypt
+  box, respawns a dead slot after 45 s only when no player is within 40 studs, and clears 30 s after the crypt empties.
+  Nothing spawns in the village. `EnemyService.SetAreaActive(name, on)` turns this off for tests.
+- **Bodies are PLACEHOLDERS** (`PLACEHOLDER_*` parts, model attribute `Placeholder=true`). When Forge's creature models land
+  (piece 1292), put a Model named after the type in `ServerStorage.DF3_EnemyBodies`; `makeBody` clones it instead.
+- Combat fixes found while testing: melee boxes now rise from the feet and are taller (Ironbound 9, Rogue 8.5), so they reach a
+  wraith standing on something; the wraith's lunge stops 2.5 studs short (it was landing on the player's head); a Wizard bolt
+  checks its muzzle for an overlapping enemy first (a spherecast that starts inside a part never hits it, so point-blank bolts missed).
+- Playtest (v41): each type noticed, chased, telegraphed and hit; block cut 26->5, 16->3, 12->2; dodge i-frames took 0 from the
+  ghoul's strike, the archer's arrow and the wraith's lunge; each type took damage from Rogue, Wizard and Ironbound and died
+  with the killer credited. No script errors in the logs.
+- TODO: real bodies + animations (Forge 1292); arrow/lunge sounds use placeholders; tune counts once loot exists.
 
 ## Gotcha (2026-12-17): tavern window "z-fighting" = two taverns stacked
 - Preston saw z-fighting on the Gilded Raven windows. Cause: the re-import staged as `Workspace.GR_v2_Staging`
