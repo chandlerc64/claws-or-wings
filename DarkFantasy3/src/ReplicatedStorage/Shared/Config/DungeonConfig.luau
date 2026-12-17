@@ -1,26 +1,38 @@
 --[[
 	DungeonConfig - dungeon runs through the village DungeonGate (DungeonService on the server, DungeonController on
-	the client). Plan item 5.
+	the client). Plan items 5 and 9.
 
-	Flow: a player walks into the gate's walk-in portal (PortalId GatePortal) -> they join a gathering group (their
-	Roblox party, Player.PartyId, or the public group when not in a party) that waits GatherTime for anyone else in
-	the same group to walk in (MaxPlayers at most) -> a fresh layout is generated from the Sunken Crypt's rooms, built
-	in its own run area far below the map, and everyone lands together at the top of its descent -> enemies in every
-	room (scaled to the group size) -> the boss in the Sanctum -> when it dies everyone gets the rewards, a results
-	toast, and is sent back to the gate forecourt (ReturnPortal) after ReturnDelay. A party member who walks in while
-	their party's run is still going joins it. A run ends (and its area is destroyed) when it is cleared and empty,
-	or when nobody is left inside it (all died, left the game, or climbed out).
+	Kits: every dungeon is a kit (Kits below): a placed source (Forge's room kit, imported into Workspace[Source.Folder])
+	plus its rooms, arrival, enemies, boss and rewards. The kit's Entry says how players get in:
+	  - Sunken Crypt: the gate's walk-in portal (PortalId CryptGate, at the stair foot).
+	  - Drowned Ossuary: a "Descend deeper" prompt at the gate's top landing, open once the player has cleared the
+	    Sunken Crypt (saved: data[Progress.Field][kit] = clears). A party enters if anyone in it has the unlock.
+	A kit table may override any top-level setting (MainRooms, MaxRooms, SafeRooms, ...): DungeonService reads a kit
+	through a fallback to this table.
 
-	Rooms: the source is the placed Sunken Crypt (Workspace[Source.Folder], crypt-local origin Source.Origin). Its
-	geometry, colliders and lights are cut into 16-stud cells; each room below names the cells it owns (cell (i, j)
-	= crypt-local x 16i..16i+16, z -16(j+1)..-16j, so +j is "north" = crypt -Z) and its ports in that orientation.
-	DungeonService rotates rooms in quarter turns (E -> N -> W -> S) to join port to port on a grid.
-	Directions: "E" (+i, +X), "N" (+j, -Z), "W", "S".
+	Flow: a player enters a kit -> they join a gathering group (their Roblox party, Player.PartyId, or the public group
+	when not in a party; one group per kit) that waits GatherTime for anyone else in the same group to walk in
+	(MaxPlayers at most) -> a fresh layout is generated from the kit's rooms, built in its own run area far below the
+	map, and everyone lands together at the foot of its descent -> enemies in every room (scaled to the group size) ->
+	the boss in the Sanctum -> when it dies everyone gets the rewards and the results window, and is sent back to the
+	gate forecourt (ReturnPortal) after ReturnDelay. A party member who enters while their party's run of that kit is
+	still going joins it. A run ends (and its area is destroyed) when nobody is left inside it.
 
-	Layout: Descent (entry) -> MainRooms random rooms (Straight / Moonwell / Tee; a Tee's spare port always gets a
-	Shrine side chapel) -> the Sanctum (3x3 boss room). Seeded random walk on the grid, never overlapping; it retries
-	with the next seed if it paints itself into a corner.
+	Rooms: a kit's source is cut into 16-stud cells; each room names the cells it owns (cell (i, j) = source-local
+	x 16i..16i+16, z -16(j+1)..-16j, so +j is "north" = -Z) and its ports in that orientation. DungeonService rotates
+	rooms in quarter turns (E -> N -> W -> S) to join port to port on a grid. Directions: "E" (+i, +X), "N" (+j, -Z),
+	"W", "S".
+
+	Layout: Descent (entry) -> MainRooms random rooms (the kit's rooms with a Weight; every spare port of a main room
+	gets a Role = "Side" room: a shrine / tomb) -> the Sanctum (Role = "Boss", 3x3). Seeded random walk on the grid,
+	never overlapping; it retries with the next seed if it paints itself into a corner.
 ]]
+local CRYPT_SANCTUM = {
+	{ 0, 6 }, { -1, 6 }, { 1, 6 },
+	{ 0, 7 }, { -1, 7 }, { 1, 7 },
+	{ 0, 8 }, { -1, 8 }, { 1, 8 },
+}
+
 return {
 	Bridges = { "DungeonEvent" },
 
@@ -30,6 +42,7 @@ return {
 	-- The results window (UiPackConfig.Menus.Results, the pack's Daily window) after the boss dies: one pack day card per
 	-- reward and per stat. Each card: Label (top), an IconPicksConfig icon, the value under it. Items take their slot
 	-- icon (GearConfig.SlotIcons) / potion icon and their tier colour. The window closes itself as you climb out.
+	-- Title is the fallback: each kit sends its own (Kits[k].ClearedTitle).
 	Results = {
 		Menu = "Results",
 		Title = "CRYPT CLEARED",
@@ -45,9 +58,12 @@ return {
 		Value = { Size = UDim2.fromScale(0.9, 0.17), Position = UDim2.fromScale(0.5, 0.79) },
 	},
 
-	GatePortal = "CryptGate", -- the DungeonGate's walk-in PortalTrigger (PortalService.SetRoute takes it over)
 	ReturnPortal = "GateArrival", -- the forecourt pad players land on when the run is over
 	Enabled = true, -- false = the gate goes back to the fixed Sunken Crypt (PortalConfig Target)
+	Gate = { "Town", "DungeonGate" }, -- Workspace path of the gate model; kit Entry.Pad positions are gate-local
+
+	-- Saved progress: data[Field] = { [kitName] = times cleared } (unlocks the next kit). Initialised on load.
+	Progress = { Field = "Dungeons" },
 
 	GatherTime = 5, -- seconds a new group waits for the rest of its party at the gate
 	MaxPlayers = 10,
@@ -56,75 +72,143 @@ return {
 	CheckEvery = 1, -- seconds between membership checks
 
 	-- Run areas: slot k is built at Base + Spacing * k (far from the village and the fixed crypt, above
-	-- Workspace.FallenPartsDestroyHeight = -500).
+	-- Workspace.FallenPartsDestroyHeight = -500). Shared by every kit.
 	Area = { Base = Vector3.new(1800, -320, -1800), Spacing = Vector3.new(700, 0, 0), Slots = 8, Bounds = 360 },
 
-	MainRooms = { Min = 4, Max = 6 }, -- rooms between the descent and the sanctum (plus any side shrines)
-	MaxRooms = 10, -- a layout with more rooms in total (descent + main + shrines + sanctum) is rejected and re-rolled
+	MainRooms = { Min = 4, Max = 6 }, -- rooms between the descent and the sanctum (plus any side rooms)
+	MaxRooms = 10, -- a layout with more rooms in total (descent + main + sides + sanctum) is rejected and re-rolled
 	SafeRooms = 2, -- the first N main rooms stay empty: archers further in still see down a straight corridor (48 studs)
 	RoomHeight = 24, -- studs above the floor a room's leash box reaches (EnemyConfig.Leash): every enemy stays in its room
 	Attempts = 40, -- layout retries before giving up
-
-	Source = {
-		Folder = "SunkenCrypt",
-		Origin = Vector3.new(400, -200, 800),
-		Cell = 16,
-	},
-
-	-- Room catalogue. Cells are source cells; the first cell is the anchor the room rotates about. Ports are
-	-- { cell index, direction }. Variants = more source copies of the same shape (different wall dressing).
-	Rooms = {
-		Descent = { Cells = { { 0, -1 } }, Ports = { { 1, "N" } }, Role = "Entry" },
-		Straight = {
-			Cells = { { 0, 0 } },
-			Variants = { { { 0, 3 } }, { { 0, 5 } } },
-			Ports = { { 1, "S" }, { 1, "N" } },
-			Weight = 4,
-		},
-		Moonwell = { Cells = { { 0, 1 } }, Variants = { { { 0, 4 } } }, Ports = { { 1, "S" }, { 1, "N" } }, Weight = 3 },
-		Tee = { Cells = { { 0, 2 } }, Ports = { { 1, "S" }, { 1, "N" }, { 1, "E" } }, Weight = 3 },
-		Shrine = { Cells = { { 1, 2 } }, Ports = { { 1, "W" } }, Role = "Side" },
-		Sanctum = {
-			Cells = {
-				{ 0, 6 }, { -1, 6 }, { 1, 6 },
-				{ 0, 7 }, { -1, 7 }, { 1, 7 },
-				{ 0, 8 }, { -1, 8 }, { 1, 8 },
-			},
-			Ports = { { 1, "S" } },
-			Role = "Boss",
-		},
-	},
-
-	-- Where players land (crypt-local, in the Descent's source frame): the stair foot, facing down the gallery
-	-- (the fixed crypt's CryptArrival spot). Players are spread sideways by Spread studs so a party doesn't stack.
-	Arrival = { Room = "Descent", At = Vector3.new(8, 1.2, 1.2), Look = Vector3.new(0, 0, -1), Spread = 2.5 },
-	-- The "climb out" prompt at the stair top (leave the run early, back to the gate): the fixed crypt's CryptExit.
-	ClimbOut = { Room = "Descent", At = Vector3.new(8, 12.1, 13), Size = Vector3.new(4, 0.2, 4), Prompt = "Climb out", Object = "Sunken Crypt" },
-
-	-- Enemies per room (room-local offsets from the anchor cell's centre at floor level, before rotation).
-	-- Count scales with the group: Count + floor((players - 1) * PerExtraPlayer).
-	Spawns = {
-		Straight = { Count = 1, PerExtraPlayer = 0.5, Pool = { "CryptGhoul", "BoneArcher", "CryptWraith" }, Spread = 4 },
-		Moonwell = { Count = 2, PerExtraPlayer = 0.5, Pool = { "CryptWraith", "CryptGhoul", "BoneArcher" }, Spread = 4 },
-		Tee = { Count = 1, PerExtraPlayer = 0.34, Pool = { "BoneArcher", "CryptGhoul" }, Spread = 3 },
-		Shrine = { Count = 1, PerExtraPlayer = 0.34, Pool = { "CryptWraith", "BoneArcher" }, Spread = 2 },
-		Sanctum = { Count = 2, PerExtraPlayer = 0.5, Pool = { "CryptWraith", "BoneArcher" }, Spread = 12, At = Vector3.new(0, 0, -12) },
-	},
 	EnemyHealthPerExtraPlayer = 0.25, -- +25% health per extra player on every enemy
 
-	Boss = {
-		Type = "CryptGhoulBrute", -- EnemyConfig type
-		At = Vector3.new(0, 0, -20), -- Sanctum anchor-local: the middle of the 3x3 room, in front of the tomb
-		HealthPerExtraPlayer = 0.6,
-		Title = "The Sexton of the Sunken Crypt",
-	},
+	DefaultKit = "SunkenCrypt",
+	Order = { "SunkenCrypt", "DrownedOssuary" }, -- easiest first
 
-	-- Rewards to every player inside the run when the boss dies.
-	Rewards = {
-		Gold = 120,
-		GoldPerRoom = 10,
-		-- Items go through InventoryService.Give(player, itemId, qty). An entry is a fixed GearItems Id, or a Tier:
-		-- a random piece of that tier that fits the player's class (their weapon or any armour).
-		Items = { { Tier = "Fine", Qty = 1 } },
+	Kits = {
+		SunkenCrypt = {
+			Name = "The Sunken Crypt", -- the arrival banner
+			ClearedTitle = "CRYPT CLEARED",
+			Lost = "The crypt claims you", -- toast when you die in a run
+			Entry = { Portal = "CryptGate" }, -- the DungeonGate's walk-in PortalTrigger (PortalService.SetRoute takes it over)
+
+			Source = { Folder = "SunkenCrypt", Origin = Vector3.new(400, -200, 800), Cell = 16 },
+
+			-- Cells are source cells; the first cell is the anchor the room rotates about. Ports are
+			-- { cell index, direction }. Variants = more source copies of the same shape (different wall dressing).
+			Rooms = {
+				Descent = { Cells = { { 0, -1 } }, Ports = { { 1, "N" } }, Role = "Entry" },
+				Straight = {
+					Cells = { { 0, 0 } },
+					Variants = { { { 0, 3 } }, { { 0, 5 } } },
+					Ports = { { 1, "S" }, { 1, "N" } },
+					Weight = 4,
+				},
+				Moonwell = { Cells = { { 0, 1 } }, Variants = { { { 0, 4 } } }, Ports = { { 1, "S" }, { 1, "N" } }, Weight = 3 },
+				Tee = { Cells = { { 0, 2 } }, Ports = { { 1, "S" }, { 1, "N" }, { 1, "E" } }, Weight = 3 },
+				Shrine = { Cells = { { 1, 2 } }, Ports = { { 1, "W" } }, Role = "Side" },
+				Sanctum = { Cells = CRYPT_SANCTUM, Ports = { { 1, "S" } }, Role = "Boss" },
+			},
+
+			-- Where players land (source-local, in the Descent's source frame): the stair foot, facing down the gallery.
+			-- Players are spread sideways by Spread studs so a party doesn't stack.
+			Arrival = { Room = "Descent", At = Vector3.new(8, 1.2, 1.2), Look = Vector3.new(0, 0, -1), Spread = 2.5 },
+			-- The "climb out" prompt at the stair top (leave the run early, back to the gate).
+			ClimbOut = { Room = "Descent", At = Vector3.new(8, 12.1, 13), Size = Vector3.new(4, 0.2, 4), Prompt = "Climb out", Object = "Sunken Crypt" },
+
+			-- Enemies per room (room-local offsets from the anchor cell's centre at floor level, before rotation).
+			-- Count scales with the group: Count + floor((players - 1) * PerExtraPlayer).
+			Spawns = {
+				Straight = { Count = 1, PerExtraPlayer = 0.5, Pool = { "CryptGhoul", "BoneArcher", "CryptWraith" }, Spread = 4 },
+				Moonwell = { Count = 2, PerExtraPlayer = 0.5, Pool = { "CryptWraith", "CryptGhoul", "BoneArcher" }, Spread = 4 },
+				Tee = { Count = 1, PerExtraPlayer = 0.34, Pool = { "BoneArcher", "CryptGhoul" }, Spread = 3 },
+				Shrine = { Count = 1, PerExtraPlayer = 0.34, Pool = { "CryptWraith", "BoneArcher" }, Spread = 2 },
+				Sanctum = { Count = 2, PerExtraPlayer = 0.5, Pool = { "CryptWraith", "BoneArcher" }, Spread = 12, At = Vector3.new(0, 0, -12) },
+			},
+
+			Boss = {
+				Type = "CryptGhoulBrute", -- EnemyConfig type
+				At = Vector3.new(0, 0, -20), -- Sanctum anchor-local: the middle of the 3x3 room, in front of the tomb
+				HealthPerExtraPlayer = 0.6,
+				Title = "The Sexton of the Sunken Crypt",
+			},
+
+			-- Rewards to every player inside the run when the boss dies.
+			Rewards = {
+				Gold = 120,
+				GoldPerRoom = 10,
+				-- Items go through InventoryService.Give(player, itemId, qty). An entry is a fixed GearItems Id, or a Tier:
+				-- a random piece of that tier that fits the player's class (their weapon or any armour).
+				Items = { { Tier = "Fine", Qty = 1 } },
+			},
+			UnlockToast = "Drowned Ossuary unlocked", -- first clear only (descend from the gate arch)
+		},
+
+		-- Forge's second kit (forge/town-photoreal 2f2b366, art/dungeon/drowned): the flooded charnel vaults one level
+		-- under the crypt. Same cell contract as the crypt (the proof source repeats its nine placements cell for cell),
+		-- plus a Cross, a Turn and two Tombs on a proof branch east of the Tee.
+		DrownedOssuary = {
+			Name = "The Drowned Ossuary",
+			ClearedTitle = "OSSUARY CLEARED",
+			Lost = "The black water takes you",
+			-- A prompt on the south jamb of the arch at the gate's top landing (gate-local: DungeonGate:GetPivot()). Locked until the player (or anyone in their party) has cleared Unlock.
+			Entry = {
+				Portal = "OssuaryGate",
+				Unlock = "SunkenCrypt",
+				Pad = { At = Vector3.new(15.6, 2.14, -22.5), Size = Vector3.new(0.6, 4, 3) }, -- world (-147.5, 9.5, 115.6)
+				Prompt = "Descend deeper",
+				Object = "Drowned Ossuary",
+				Locked = "Clear the Sunken Crypt first",
+			},
+
+			Source = { Folder = "DrownedOssuary", Origin = Vector3.new(400, -300, 800), Cell = 16 },
+
+			MainRooms = { Min = 5, Max = 7 },
+			MaxRooms = 12,
+
+			Rooms = {
+				Descent = { Cells = { { 0, -1 } }, Ports = { { 1, "N" } }, Role = "Entry" },
+				Straight = {
+					Cells = { { 0, 0 } },
+					Variants = { { { 0, 3 } }, { { 0, 5 } } },
+					Ports = { { 1, "S" }, { 1, "N" } },
+					Weight = 4,
+				},
+				Moonwell = { Cells = { { 0, 1 } }, Variants = { { { 0, 4 } } }, Ports = { { 1, "S" }, { 1, "N" } }, Weight = 3 },
+				Tee = { Cells = { { 0, 2 } }, Ports = { { 1, "S" }, { 1, "N" }, { 1, "E" } }, Weight = 2 },
+				Turn = { Cells = { { 5, 2 } }, Ports = { { 1, "W" }, { 1, "S" } }, Weight = 2 }, -- placed q=2: E,N -> W,S
+				Cross = { Cells = { { 4, 2 } }, Ports = { { 1, "S" }, { 1, "N" }, { 1, "E" }, { 1, "W" } }, Weight = 1 },
+				Shrine = { Cells = { { 1, 2 } }, Ports = { { 1, "W" } }, Role = "Side" },
+				Tomb = { Cells = { { 4, 3 } }, Ports = { { 1, "S" } }, Role = "Side" }, -- the (5,1) tomb faces N: not a variant
+				Sanctum = { Cells = CRYPT_SANCTUM, Ports = { { 1, "S" } }, Role = "Boss" },
+			},
+
+			Arrival = { Room = "Descent", At = Vector3.new(8, 1.2, 1.2), Look = Vector3.new(0, 0, -1), Spread = 2.5 },
+			ClimbOut = { Room = "Descent", At = Vector3.new(8, 12.1, 13), Size = Vector3.new(4, 0.2, 4), Prompt = "Climb out", Object = "Drowned Ossuary" },
+
+			Spawns = {
+				Straight = { Count = 1, PerExtraPlayer = 0.5, Pool = { "DrownedGhoul", "DrownedArcher", "DrownedWraith" }, Spread = 4 },
+				Moonwell = { Count = 2, PerExtraPlayer = 0.5, Pool = { "DrownedWraith", "DrownedGhoul", "DrownedArcher" }, Spread = 4 },
+				Tee = { Count = 2, PerExtraPlayer = 0.34, Pool = { "DrownedArcher", "DrownedGhoul" }, Spread = 3 },
+				Turn = { Count = 1, PerExtraPlayer = 0.5, Pool = { "DrownedGhoul", "DrownedWraith" }, Spread = 3 },
+				Cross = { Count = 2, PerExtraPlayer = 0.5, Pool = { "DrownedGhoul", "DrownedArcher", "DrownedWraith" }, Spread = 4 },
+				Shrine = { Count = 1, PerExtraPlayer = 0.34, Pool = { "DrownedWraith", "DrownedArcher" }, Spread = 2 },
+				Tomb = { Count = 1, PerExtraPlayer = 0.34, Pool = { "DrownedGhoul", "DrownedWraith" }, Spread = 2 },
+				Sanctum = { Count = 3, PerExtraPlayer = 0.5, Pool = { "DrownedWraith", "DrownedArcher", "DrownedGhoul" }, Spread = 12, At = Vector3.new(0, 0, -12) },
+			},
+
+			Boss = {
+				Type = "Bellwarden",
+				At = Vector3.new(0, 0, -20), -- the middle of the arena's fight floor, in front of the fallen bell
+				HealthPerExtraPlayer = 0.6,
+				Title = "The Bellwarden of the Drowned Ossuary",
+			},
+
+			Rewards = {
+				Gold = 240,
+				GoldPerRoom = 15,
+				Items = { { Tier = "Cursed", Qty = 1 } }, -- a step up from the crypt's Fine piece
+			},
+		},
 	},
 }
