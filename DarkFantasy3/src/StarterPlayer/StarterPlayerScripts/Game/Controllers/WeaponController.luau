@@ -27,11 +27,24 @@ local function updateHold(character: Model)
 		local track = animator:LoadAnimation(animation)
 		track.Priority = Config.HoldPriority
 		track.Looped = true
-		track:Play(0.2)
 		holdTrack = track
+		-- Roblox's Animate script stops and destroys every playing track when it starts (after the character
+		-- spawns, often after this ran): if the pose is stopped by anyone else, load it again.
+		track.Stopped:Connect(function()
+			if holdTrack == track then
+				holdTrack = nil
+				task.delay(0.1, function()
+					if character.Parent and player.Character == character then
+						updateHold(character)
+					end
+				end)
+			end
+		end)
+		track:Play(0.2)
 	elseif not holding and holdTrack then
-		holdTrack:Stop(0.2)
+		local track = holdTrack
 		holdTrack = nil
+		track:Stop(0.2)
 	end
 end
 

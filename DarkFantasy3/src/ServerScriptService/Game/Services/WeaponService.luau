@@ -48,7 +48,7 @@ function WeaponService.Equip(character: Model)
 		local weld = Instance.new("Weld")
 		weld.Part0 = hand :: BasePart
 		weld.Part1 = part
-		weld.C0 = Config.HandC0
+		weld.C0 = item.C0 or Config.HandC0
 		weld.C1 = CFrame.new(Config.Grip[item.Mesh] or Vector3.zero) * Config.HalfTurn
 		weld.Parent = part
 		part.CFrame = (hand :: BasePart).CFrame * weld.C0 * weld.C1:Inverse()
@@ -59,9 +59,13 @@ function WeaponService.Equip(character: Model)
 end
 
 local function onCharacter(character: Model)
-	-- the hands exist once the HumanoidDescription is applied; wait for both before welding
-	if not character:WaitForChild("RightHand", 10) or not character:WaitForChild("LeftHand", 10) then
-		return
+	-- the body parts exist once the HumanoidDescription is applied; wait for every one a weapon is welded to
+	for _, items in Config.ByClass do
+		for _, item in items do
+			if not character:WaitForChild(item.Hand, 10) then
+				return
+			end
+		end
 	end
 	WeaponService.Equip(character)
 	local current = classOf(character)

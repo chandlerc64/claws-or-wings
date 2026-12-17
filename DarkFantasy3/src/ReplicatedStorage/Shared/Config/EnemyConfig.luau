@@ -87,7 +87,7 @@ return {
 			Placeholder = { Color = Color3.fromRGB(196, 188, 168), Height = 5.8, Width = 1.8, Hunch = 0, Eyes = Color3.fromRGB(140, 200, 255) },
 			Animations = {
 				idle = 129848804860439, walk = 95062283945940, windup = 139779917849056,
-				attack = 130981854041266, hit = 123480926354725, death = 88407703010096,
+				attack = 130981854041266, hit = 123480926354725, death = 102471528444819,
 			},
 			Marker = "release", MarkerAt = 0.067, WalkCycleSpeed = 12, DeathTime = 1.5,
 			ArrowPart = "Arrow", -- shown from `nock` to `release`

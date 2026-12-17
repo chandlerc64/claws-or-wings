@@ -5,7 +5,7 @@
 	each in ServerStorage[Folder]. Every mesh's Grip (the centre of the fist, +Y up the blade/shaft) sits at Grip
 	offset from the MeshPart centre (the package README / <Name>_studio.json weld.C1).
 
-	Weld (README): Part0 = the hand, C0 = HandC0, C1 = CFrame.new(Grip) * HalfTurn. The Roblox GLB importer turns every
+	Weld (README): Part0 = the item's Hand (a body part), C0 = the item's C0 or HandC0, C1 = CFrame.new(Grip) * HalfTurn. The Roblox GLB importer turns every
 	mesh a half turn about Y (NOTES session 14: imported centres have x/z negated), so HalfTurn puts the edge and the
 	flat back the way Forge built them.
 
@@ -23,7 +23,16 @@ return {
 		Wizard = { { Mesh = "WizardStaff", Hand = "RightHand" } },
 		Rogue = {
 			{ Mesh = "RogueDagger", Hand = "RightHand" },
-			{ Mesh = "RogueDagger", Hand = "LeftHand" },
+			-- Reverse grip: the off-hand dagger lies flat along the OUTSIDE of the left forearm, hilt at the fist,
+			-- tip angled 7 degrees out at the elbow. Welded to the forearm, not the hand: Roblox's default run swings the
+			-- left arm up to the chin and bends the wrist, so a forward blade on the hand reached the head and a
+			-- hand-welded one cut into the forearm (playtest 2026-12-17). Clearance over idle/walk/run in 4
+			-- directions: >= 0.018 stud from every body part.
+			{
+				Mesh = "RogueDagger",
+				Hand = "LeftLowerArm",
+				C0 = CFrame.new(-0.62, -0.72, 0) * CFrame.Angles(0, 0, math.rad(7)) * CFrame.Angles(0, math.pi / 2, 0),
+			},
 		},
 	},
 
@@ -34,7 +43,8 @@ return {
 		RogueDagger = Vector3.new(0, -0.35, 0),
 	},
 
-	HandC0 = CFrame.new(0, -0.06, 0) * CFrame.Angles(-math.pi / 2, 0, 0), -- fist centre, blade out of the thumb side
+	-- default C0 on the hand (an item's own C0 replaces it): fist centre, blade out of the thumb side
+	HandC0 = CFrame.new(0, -0.06, 0) * CFrame.Angles(-math.pi / 2, 0, 0),
 	HalfTurn = CFrame.Angles(0, math.pi, 0),
 
 	-- Roblox's own R15 toolnone animation (the arm pose the default Animate script plays while a Tool is held)
