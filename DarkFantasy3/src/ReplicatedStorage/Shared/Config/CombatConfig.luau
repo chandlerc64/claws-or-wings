@@ -142,11 +142,7 @@ return {
 		NumberTime = 0.8,
 		FlashTime = 0.14, -- target hit flash
 		Shake = 0.18, -- camera shake strength (degrees) on landing a hit
-		HurtShake = 0.6, -- on being hit
-		Sounds = { -- SoundConfig names
-			Swing = "Swing",
-			Hit = "Hit",
-		},
+		HurtShake = 0.6, -- on being hit (sounds and impact bursts: CombatFxConfig)
 	},
 
 	-- Bindings for the Input Action System (CombatController builds the InputContext from these).

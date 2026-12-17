@@ -933,3 +933,42 @@ Class, pick Wizard + rejoin keeps it, vitals, 2-player run shows the party panel
   - **Vitals checked with Drive.** Player attribute `PerfStats = "Drive"` makes the Scheduler run Render jobs on Heartbeat, so it works in a minimized Studio. As a Wizard the bars read Health 90 / 90, Mana 100 / 100 and Stamina (no number), group at bottom centre (0.5, 0.98). After a hit + spend: fill 0.51 / 0.40 / 0.25 with text 46 / 90, 40 / 100.
   - **Chip bug fixed (VitalsController `Set`).** Health regen ticks the fill up every frame, and the old "rise ≥ Chipped → chip = share" branch snapped the chip to the fill 0.35 s after a hit. With frames it would also have fought the drain tween. Now a rise only moves the chip when it passes the chip (a heal), and a new drop or heal cancels a running drain. Re-test: the chip holds at 1.00 while the fill regens 0.33 → 0.36.
   - Still frozen here: tweens (the chip slide, the HUD gold count-up). A multiplayer test client renders 0 frames too (TweenService value stuck at 0 after 2 s).
+
+## Session 20 (2026-12-17): audio and VFX (plan item 12, Rook, run 803 branch)
+
+New systems (client only, config first; Audio API: AudioPlayer -> Wire -> AudioEmitter / AudioFader -> AudioDeviceOutput,
+one AudioListener on the camera; no classic Sound except the kit's UI SoundController):
+- **AudioConfig + Modules/Sfx**: the sound bank. Every sound = a few takes (Pro Sound Effects library ids only), random
+  pitch, never the same take twice running, a repeat cap per name (Caps), 3D falloff Near/Far, culled past Far.
+  `Sfx.Play(name, at?, pitch?)` (at nil = 2D), `Sfx.Fader`, `Sfx.Loop`, `Sfx.Preload`. Graph lives in `SoundService.Sfx`.
+- **CombatFxConfig + CombatFxController**: a sound and an impact burst (VFXKit specs in `Effects`) for every attack and
+  spell (Ironbound swing/hit/block/guard break, Wizard bolt/nova, Rogue dagger/dash), every enemy (windup growl,
+  strike, arrow loose/impact, wraith lunge, hit, death sound + burst landing at DeathAt of the death anim) and the
+  training dummy. Crits drop the pitch and use the big burst. CombatController and EnemyController hand their bridge
+  payloads to it (`CombatFx.OnCombat` / `OnEnemy`; your own presses through `CombatFx.Predict`). Their old
+  SoundController calls, the `burst()` sparks and `CombatConfig.Feel.Sounds` are gone; the readability effects
+  (slash, bolt, nova ring, numbers, flash, shake) stay in CombatController.
+- **AmbienceConfig + AmbienceController**: zone beds that crossfade (Fade 2.5 s): Village (crickets + night wind; owl,
+  raven, distant wolves, gusts), Tavern (walla + fire, inside `Town.GildedRaven`), Crypt (low rumble + choir; drips,
+  chains) inside `SunkenCrypt` or while the player has the `DungeonRun` attribute. Zones are first-match; boxes are
+  cached part AABBs.
+- **FootstepConfig + FootstepController**: a step every Stride (5.2 studs) per FloorMaterial: wood planks, stone
+  (default), dirt/grass/mud/sand, fabric, water. Roblox's default "Running" sound is muted.
+- **LanternConfig + LanternController**: warm Lights (red > green > blue, R-B >= 60) under Town / SunkenCrypt /
+  DungeonRuns flicker (noise, 72-100% of base, rare dips) within 160 studs; cold lights and lights in an EnemyType
+  model are left alone.
+- **VFXKit** installed from the kit (`Modules/VFXKit`, `Config/VFXConfig`, `docs/systems/VFXKit.md`).
+
+Sound levels were measured, not guessed: AudioAnalyzer PeakLevel/RmsLevel in Edit mode (silent) for every take.
+
+Tested in a scratch place (PC + iPhone 13 landscape simulator): zone switch Village -> Crypt by attribute, loops
+playing, footsteps wood vs stone ids right, Running muted, lantern flicker on warm only, every CombatEvent / EnemyEvent
+kind fired from the server played its sound ids and bursts (25/25 bursts on the full pass), no errors.
+Not heard by a person yet: footstep takes are the weakest (the library has no real footsteps; robot / rock / stomp
+takes), so Preston should listen and swap ids in AudioConfig.
+
+Gotchas:
+- Footsteps read the floor part's Material: tavern / house floor colliders must be Wood/WoodPlanks or you hear stone.
+- `new.js --add X --dest <dir>` treats --dest as the GAME folder: run it with the DF3 folder, not the repo root.
+
+TODO (Atlas, DF3 push): push the item 12 scripts, set tavern/house floor colliders to WoodPlanks, playtest listening.
