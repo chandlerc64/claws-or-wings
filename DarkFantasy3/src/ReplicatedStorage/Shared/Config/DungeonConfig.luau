@@ -41,7 +41,9 @@ return {
 	-- Workspace.FallenPartsDestroyHeight = -500).
 	Area = { Base = Vector3.new(1800, -320, -1800), Spacing = Vector3.new(700, 0, 0), Slots = 8, Bounds = 360 },
 
-	MainRooms = { Min = 4, Max = 7 }, -- rooms between the descent and the sanctum (plus side shrines: 6-10+ total)
+	MainRooms = { Min = 4, Max = 6 }, -- rooms between the descent and the sanctum (plus any side shrines)
+	MaxRooms = 10, -- a layout with more rooms in total (descent + main + shrines + sanctum) is rejected and re-rolled
+	SafeRooms = 2, -- the first N main rooms stay empty: archers further in still see down a straight corridor (48 studs)
 	Attempts = 40, -- layout retries before giving up
 
 	Source = {

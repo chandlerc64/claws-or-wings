@@ -637,3 +637,45 @@ Atlas, run 787, piece 1310. Place saved **v56**.
 - **Not seen:** Studio still minimized: no shots from the square or the arch. Whether the gate reads from the square at
   night (8 warm lights + Neon flames) is unverified by eye. Next visible session: shot from the square (spawn) and at
   the arch, and decide if the cresset spill needs a bump like the houses got.
+
+## Session 16 (2026-12-17): dungeon runs through the gate (plan item 5) + DoorService on the branch (item 16)
+Atlas, run 795, branch `relay/795-dark-fantasy-3-place-81079930569057-plan` (merged relay/787 first: EnemyService + gate).
+- **DungeonConfig / DungeonService / DungeonController.** The gate's walk-in portal (PortalId `CryptGate`) is taken over with
+  `PortalService.SetRoute`: walking in joins a gathering group (your Roblox party via `Player.PartyId`, else the public
+  group) for `GatherTime` 5 s ("Descending in N" toast), then everyone lands together at the stair foot of a FRESH layout.
+  A party member walking in while their party's run is going joins it. Max 10 players.
+- **Room kit = the placed Sunken Crypt, cut into 16-stud cells at server start** (406 pieces: MeshParts, invisible
+  colliders, practical lights). Rooms (cells in crypt-local grid, +j = crypt -Z): Descent (0,-1) entry, Straight (0,0)
+  +variants (0,3) (0,5), Moonwell (0,1) +(0,4), Tee (0,2) ports S N E, Shrine (1,2) port W, Sanctum 3x3 (-1..1, 6..8) port S.
+  No uploads: a run is clones of the crypt's own pieces turned in quarter turns. `CFrame.Angles(0, q*pi/2, 0)` takes
+  E -> N (crypt -Z), matching the kit README.
+- **Layout:** seeded random walk on the grid: Descent -> 4-6 main rooms (Straight / Moonwell / Tee; a Tee's spare port
+  always gets a Shrine) -> Sanctum; never overlapping, total <= 10 rooms (300 seeds: 0 failures, 6-10 rooms).
+- **Run areas:** `Workspace.DungeonRuns/Run_<id>` at (1800, -320, -1800) + 700 X per slot (8 slots), above
+  FallenPartsDestroyHeight -500. Arrival pads per player (sideways spread), a "Climb out" prompt pad at the stair top
+  (-> GateArrival). Membership checked every 1 s: died / left / outside the area -> out of the run; an empty run is
+  destroyed (enemies through the new `EnemyService.Remove`).
+- **Enemies:** `EnemyService.Spawn` per room from `DungeonConfig.Spawns`, count and health scaled per extra player
+  (+25% health each). The first 2 main rooms are quiet: with 1 quiet room, archers 2 rooms in shot the arrival down the
+  corridor (a player idle at the arrival died in ~7 s). **Boss** = new EnemyConfig type `CryptGhoulBrute` ("The Sexton",
+  900 HP, +60% per extra player): EnemyService now supports `Body` (wear another type's body) and `Scale` (Model:ScaleTo).
+- **End:** the boss's Died -> every member gets gold (`DataService.AddCash`, 120 + 10/room; the currency is still "Cash")
+  and items through `InventoryService.Give(player, id, qty)` IF it exists (Rook's item 6; until then listed as pending),
+  the rest of the enemies are removed, results toasts ("CRYPT CLEARED", "+200 gold", "9 slain in 0:11", "Climbing out"),
+  and after 8 s everyone is sent to GateArrival; the run is then empty and destroyed.
+- **Push route:** the PUSH.md HTTP loop is still blocked, so I used `push_rbxm.py` + `import_rbxm` into a stage folder, then
+  `.Source` copied over the existing scripts. Before overwriting, I checked that Studio's EnemyService, EnemyConfig and
+  PortalService match the branch byte for byte (Studio keeps CRLF).
+- **Playtests (place v58):**
+  - Solo: gate walk-in -> run 1 (7 rooms), landed standing.
+  - 2 players (multiplayer_playtest): both walked into the gate 1.5-2 s apart and landed in ONE run, side by side. The
+    first run had 8 rooms and the second a different 10-room layout. Then: kills credited, the boss banner on entering the
+    Sanctum (2/2), boss killed -> cleared, both got +200 Cash, the client showed the results, both returned to
+    GateArrival (3.7 / 5.4 studs) and the run folder was destroyed with 0 enemies left registered.
+  - Climb out -> the empty run was destroyed.
+  - Both players dying -> the run was destroyed.
+  - Final solo run on the shipped build: rooms 2-3 empty, player at 140/140 HP after 6 s idle.
+- **Item 16:** `DoorService.luau` + `DoorConfig.luau` from relay/758 (145d21a) are in src, identical to the place.
+- **TODO:** a real reward item once Rook's loot lands (`Rewards.Items` id "CryptRelic"); a Turn/Cross/Tomb would need
+  those assemblies placed in the crypt (kit.json has them) or uploaded; screenshots of a run once Studio is visible; the
+  boss's attack set is the ghoul's (no special moves yet).

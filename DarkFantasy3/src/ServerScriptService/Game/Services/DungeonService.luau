@@ -314,7 +314,7 @@ function Layout.Generate(seed: number)
 	for n = 0, Config.Attempts - 1 do
 		local s = seed + n * 7919
 		local placements = attempt(Random.new(s))
-		if placements then
+		if placements and #placements <= Config.MaxRooms then
 			return placements, s
 		end
 	end
@@ -507,8 +507,15 @@ function Run:spawnEnemies()
 	local rng = Random.new(self.seed + 101)
 	local extra = math.max(0, self:expected() - 1)
 	local healthScale = 1 + extra * Config.EnemyHealthPerExtraPlayer
+	local mainSeen = 0
 	for _, p in self.placements do
 		local spec = Config.Spawns[p.room]
+		if Config.Rooms[p.room].Weight then
+			mainSeen += 1
+			if mainSeen <= Config.SafeRooms then
+				spec = nil -- a quiet first room
+			end
+		end
 		if spec then
 			local count = spec.Count + math.floor(extra * spec.PerExtraPlayer)
 			-- face the way players come in from
