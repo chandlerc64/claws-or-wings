@@ -42,6 +42,36 @@ map is imported (both were made by Atlas).
   Then pines as alpha-card MeshParts, rocks as instanced MeshParts, the sky cut into 6 faces (realism.md convention), and the
   river as a water sheet. Uploads go through Open Cloud (asset:write; they create permanent assets on Chandler's account).
 
+## Session 3 (2026-12-17): photoreal + the dark fantasy vibe back
+Chandler: "I like the photo realism but still want to retain that dark fantasy vibe from our original references".
+The session-2 renders were real but read as a grey-brown dusk valley. The fix is palette, light and silhouette;
+the materials stay real.
+- `art/map/mood.py`, called from `build_valley.py`:
+  - **Sky:** a procedural violet-to-indigo gradient with a magenta horizon glow, nebula wisps with dust lanes, two
+    voronoi star layers and a faint violet-tinted milky way from the HDRI. Camera and glossy rays see the full sky;
+    the scene is lit by a smooth violet-teal dome, so the stars don't add noise.
+  - **Moon:** the NASA LRO colour map (public domain, `C:/Users/Chandler/df3_dl/moon/moon_color.jpg`) on an emissive
+    sphere 14k studs out. It's re-aimed per shot to sit in frame (`MOON` in `build_valley.py`: screen x/y, size,
+    key-light yaw). The cool key light is yawed off the moon so slopes get side light; a weak violet fill keeps the
+    shadows off black.
+  - **Mist:** a low valley mist volume and a dense falls-mist volume.
+  - **Wisps:** 260 tiny cyan/violet emissive motes over the river and banks, kept 45 studs from cameras.
+  - **Lanterns:** 41 iron lantern posts along the lanes and on the square corners, each with a 2700K point light.
+  - **Violet trees:** 170 gnarled violet-canopy broadleaf trees on the south bank and meadow, sparse in the town plots.
+  - **Ravencrest:** the gothic castle on the crag (curtain wall, 7 spired towers, keep with turrets and a great spire,
+    chapel, lit lancet windows, courtyard firelight, rocky footing).
+  - **Post:** bloom, violet shadow lift and vignette, run in numpy on the linear EXR, then AgX on save.
+- Material tints moved to WORLD.md's palette: teal moss, cooler stone, blue-green grass. The water has a faint blue
+  glow in its ripples (ref 4), the falls are lit blue-white, and the haze is violet-indigo.
+- New shots: `castle` (river bank to Ravencrest under the moon) and `lane` (the lantern lane west). Renders are in
+  `art/map/renders/df_*.jpg`.
+- Roblox mapping (for the import step): the sky becomes 6 faces baked from this world shader. The moon is a sky
+  texture, or a BillboardGui on a far part. Lanterns get a PointLight (2700K) + Neon core; the wisps become
+  ParticleEmitters; the mist becomes Atmosphere density + falls particles; the bloom becomes Lighting.Bloom. The
+  castle is a MeshPart set, and its windows get a Neon or emissive SurfaceAppearance.
+- Taste: keep the realism lane, and get the fantasy from the night palette, the big moon, warm-against-cool light
+  and gothic silhouettes. Never from stylised textures.
+
 ## Gotchas
 - The script push needs Game Settings > Security > **Allow HTTP Requests** ON. Neither MCP plugin can toggle HttpEnabled,
   and the built-in Assistant MCP blocks localhost entirely. After it is on, run the PUSH.md snippet through the
