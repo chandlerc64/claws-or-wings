@@ -98,7 +98,7 @@ local function render()
 			else Config.Button.WrongClass
 		local count = bag[id]
 		view:SetRow(id, {
-			Title = string.format(Config.RowTitle, item.Name, if count > 1 then " x" .. count else "", Config.SlotNames[item.Slot]),
+			Title = string.format(Config.RowTitle, item.Name, if count > 1 then " x" .. count else ""),
 			Before = GearItems.Describe(item),
 			Button = string.format(button.Text, item.Class or ""),
 			Color = button.Color,

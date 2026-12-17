@@ -642,3 +642,49 @@ Atlas, run 787, piece 1310. Place saved **v56**.
 - **Not seen:** Studio still minimized: no shots from the square or the arch. Whether the gate reads from the square at
   night (8 warm lights + Neon flames) is unverified by eye. Next visible session: shot from the square (spawn) and at
   the arch, and decide if the cresset spill needs a bump like the houses got.
+
+## Session 16 (2026-12-17): loot and progression (plan item 6, Rook, run 796)
+
+**Built** (config first, kit house rules):
+- `GearConfig` + `Shared/Modules/GearItems`: 10 gear bases (Head / Chest / Legs, plus one weapon per class) x 4 tiers (Worn 0.6x, Common 1x, Fine 1.6x, Cursed 2.4x with -15 Health). Item ids are `<Base>_<Tier>`, e.g. `Hauberk_Fine`. Each item has a Price, kept for the shops (item 10).
+- `LootConfig` + `LootService`:
+  - Per-enemy drop tables (gold range, gear chance, tier weights).
+  - Rolls happen on `EnemyService.Died`. A weapon drop is for the killer's class 30% of the time.
+  - Drops are Blender models (`ServerStorage.DF3_Loot`: GoldPile / Satchel, with the band tinted by tier), bob client-side, can be picked up by walking within 6 studs, belong to the killer for 15 s and despawn after 60 s.
+- `GearService`:
+  - Saves `Bag {[id]=count}` and `Equipped {[slot]=id}` in the ProfileStore profile.
+  - Gold is DataService's currency, renamed `Cash -> Gold` by DataMigrations v2.
+  - Equip totals are mirrored to the player attributes `GearHealth` / `GearMana` / `GearDamage`.
+- `CombatService`:
+  - MaxHealth = class + GearHealth, MaxMana = class + GearMana (casters only).
+  - `DamageEnemy` multiplies by `1 + GearDamage`.
+  - Changing gear re-applies the class while you're alive.
+- `GearController` + the "Gear" window (UiPack Upgrades view; G key or the topbar "Gear" icon), the Gold HUD stat, and `LootController` (bob, pickup toast in the tier colour, coin sound).
+- Cmdr: `givegear <players> <itemId> [count]`.
+
+**API for Atlas / items 7 and 10** (in `InventoryService`, which forwards to GearService):
+- `InventoryService.Give(player, itemId, qty?) -> bool`
+- `InventoryService.Take(player, itemId, qty?) -> bool`: never takes the last copy of an equipped item.
+- `InventoryService.Count(player, itemId) -> number`
+- `InventoryService.AddGold(player, n) -> bool`: n can be negative for spending; it refuses to go below 0.
+- `GearService.Equip(player, slot, itemId?)` and `GearService.Changed`. For prices, use `GearItems.Get(id).Price` and `GearConfig.SellShare`.
+
+**Checked** (scratch place on Rook's PC, full src push, solo playtest):
+- 1000 Ghoul rolls gave 40.8% gear, split Worn 185 / Common 158 / Fine 52 / Cursed 13.
+- 6 kills gave 10 drops. Walking over them gave 82 gold and 4 items in the Bag.
+- Equipping through the real `GearEquip` bridge took MaxHealth from 140 to 157, and a 100 hit to 107.
+- Equipping an item you don't own is refused.
+- The Gear window renders, and the profile holds Gold / Bag / Equipped.
+- Not checked here: the rejoin test (ProfileStore is mock in an unpublished place) and real crypt kills. Both are left for DF3.
+
+**To do in the DF3 place (AI_PC):**
+- Import `art/loot/GoldPile.glb` and `Satchel.glb` into `ServerStorage.DF3_Loot` as Models. GoldPile's PrimaryPart is `Coins`. Satchel's PrimaryPart is `Body`, with meshes `Flap` / `Band` / `Buckle` / `Handle` named exactly.
+- Upload the 4 slot icons and fill the `IconPicksConfig` `GearHead` / `GearChest` / `GearLegs` / `GearWeapon` ids (they show a Star until then).
+- Gear is stat-only: there are no per-tier wearable models yet.
+
+**Gotchas:**
+- Studio now refuses `http://127.0.0.1` from execute_luau ("Request to private/reserved IP addresses is not allowed"), but `http://localhost` works. When pushing, rewrite the host, including the `ui_import.lua` line inside push.lua (it fetches `127.0.0.1` itself).
+- The robloxstudio connector can't set HttpEnabled (it lacks the LocalUser capability). Set it through the Roblox_Studio connector, then run the push through either.
+- On Rook's PC, port 34991 belongs to another program. Run the servers with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set (41890 / 41891 this session).
+- `EnemyService.Died` is a BindableEvent's `.Event`, so tests can't `:Fire` it. Test with `LootService.Roll` + `LootService.Drop` instead.
+- The CombatController attack is on left mouse, so clicking Gear window buttons may also swing. Not handled yet.

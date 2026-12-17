@@ -25,7 +25,6 @@ return {
 	Bridges = { "GearEquip" },
 
 	Slots = { "Head", "Chest", "Legs", "Weapon" }, -- display order too
-	SlotNames = { Head = "Head", Chest = "Chest", Legs = "Legs", Weapon = "Weapon" },
 
 	-- The player attributes the totals are mirrored to: CombatConfig.Gear (CombatService reads them).
 	Attributes = CombatConfig.Gear,
@@ -63,7 +62,7 @@ return {
 	Menu = "Gear",
 	ToggleKey = Enum.KeyCode.G,
 	Title = "Gear   %s Gold", -- %s = your gold
-	RowTitle = "%s%s  -  %s", -- name, " x3" when you have more than one, slot
+	RowTitle = "%s%s", -- name, " x3" when you have more than one (the slot icon shows the slot; long titles cram the row border)
 	EmptyText = "Nothing yet. Crypt enemies drop gear.",
 	Button = {
 		Equip = { Text = "Equip", Color = "Green" },
