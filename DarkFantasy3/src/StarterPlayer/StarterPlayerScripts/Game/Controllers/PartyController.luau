@@ -90,7 +90,7 @@ function PartyController.Start()
 		local members = {}
 		if run then
 			for _, other in Players:GetPlayers() do
-				if other ~= player and other:GetAttribute(Config.RunAttribute) == run then
+				if (other ~= player or Config.ShowSelf) and other:GetAttribute(Config.RunAttribute) == run then
 					table.insert(members, other)
 				end
 			end

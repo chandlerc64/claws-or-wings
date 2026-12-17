@@ -877,3 +877,40 @@ Atlas, run 787, piece 1325 (built on run 798's merge, v62).
   - `outfit Ironbound` → back to the sword.
   - The class is kept on respawn, the client sees the Outfit/Weapon attributes, and there were no errors.
 - The class is per session (not in ProfileStore); a rejoin starts as Ironbound. TODO: a class pick (item 7) should save it.
+
+## Session 19 (2026-12-17): game UI from the UiPack (plan item 7, Rook, run 796 branch)
+
+Audit (main before this): Gear window, shops, potion hotbar, toasts/banners and the Gold stat were already pack
+screens. Missing / not pack: health was Roblox's CoreGui bar, mana/stamina were offset-sized bars inside
+CombatController, dungeon results were toasts only, no class pick, no party panel. Built:
+
+- **Vitals HUD** (`VitalsConfig` + `VitalsController`, HudConfig.Groups.Vitals, bottom centre): pack Bars with a
+  palette per vital (Health Red, Mana Blue, Stamina Green), icon-pack icons, "cur / max" text, a pale chip that holds
+  0.35 s then drains on a hit. CoreGui health off. A bar with max 0 hides (Ironbound / Rogue have no mana).
+  CombatController's old bars section is removed (it only feeds the attributes now).
+- **Potions** moved into a HUD group (`PotionConfig.Hotbar.Group = "Potions"`, above the vitals), sizes are shares.
+- **Class pick** (`ClassConfig` + `ClassService` + `ClassController`, pack Upgrades window "Class", topbar button):
+  first join opens it after 1.5 s; the pick is SAVED in `data.Class` (snapshot field) and re-applied on join via
+  `AvatarService.SetOutfit`. Refused inside a dungeon run ("Change class in the village."). Current class row shows a
+  grey Current button.
+- **Party panel** (`PartyConfig` + `PartyController`, HudConfig.Groups.Party, left edge under the topbar): one row per
+  OTHER member of your run (same `DungeonRun` attribute): class icon, name, pack health bar (grey when fallen). Hidden
+  solo / outside a run. Row ~24 px on a phone (390 px tall); group width 0.5 of the screen height so the name clears
+  the icon. 9+ members on a phone reach the thumbstick area (rare).
+- **Dungeon results** = pack Daily-source window "Results" (UiPackConfig.Menus.Results): DayCards GOLD / LOOT (one per
+  item, tier colour) / SLAIN / TIME after the CRYPT CLEARED banner; closes itself 3 s before the climb out.
+- Icons (icon pack, uploaded 2026-12-17, IconPicksConfig): VitalHealth 82719082491491, VitalMana 96232610634406,
+  VitalStamina 112586927978137, ClassIronbound 113713604650252, ClassWizard 98044796493359, ClassRogue 107293557739241,
+  Party 102035523944851, Skull 124300528683043.
+
+**HUD gold "0 while gold was 92" (Atlas):** not a wiring bug. HudStatsController tweens the counter; a minimized /
+hidden Studio window renders no frames, so TweenService and render-bound jobs never advance and the label sits at
+its old value. In a visible scratch playtest gold 0 -> 92 -> 132 read 92 then 132. Gotcha: judge HUD numbers only
+with the Studio window visible.
+
+Tested in a scratch place (PC 1217x764 and Device Simulator iPhone 13 landscape 844x390): class window (tap Choose on
+the phone: refused in a run, Rogue picked and saved outside), vitals + chip, party panel (ShowSelf flipped at runtime
+for a solo test), results window, no new errors. check.js passes.
+
+TODO (Atlas, DF3 place): push the item 7 scripts (list in the hand-off), playtest with Studio visible: first join opens
+Class, pick Wizard + rejoin keeps it, vitals, 2-player run shows the party panel, boss clear shows Results, gold HUD.

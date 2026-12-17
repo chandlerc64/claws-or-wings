@@ -22,7 +22,9 @@ return {
 		{ Key = "Wizard", Icon = "ClassWizard", Blurb = "Bolts and a nova. Fragile." },
 		{ Key = "Rogue", Icon = "ClassRogue", Blurb = "Quick daggers and a dash." },
 	},
-	Stats = "%d HP   %d Mana   %d Stamina", -- the row's stat line: health, mana, stamina
+	Stats = { Health = "%d HP", Mana = "%d Mana", Stamina = "%d Stamina" }, -- the row's stat line, in this order; a 0 stat is left out
+	StatOrder = { "Health", "Mana", "Stamina" },
+	StatGap = "   ",
 	Title = "Choose your class",
 	Button = {
 		Pick = { Text = "Choose", Color = "Green" },

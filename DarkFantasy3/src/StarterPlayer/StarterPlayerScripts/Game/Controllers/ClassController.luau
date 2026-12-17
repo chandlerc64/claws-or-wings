@@ -25,6 +25,16 @@ local function current(): string?
 	return character and character:GetAttribute(CombatConfig.ClassAttribute)
 end
 
+local function statLine(stats): string
+	local parts = {}
+	for _, key in Config.StatOrder do
+		if stats[key] > 0 then
+			table.insert(parts, string.format(Config.Stats[key], stats[key]))
+		end
+	end
+	return table.concat(parts, Config.StatGap)
+end
+
 local function render()
 	local wearing = current()
 	for _, def in Config.Classes do
@@ -32,7 +42,7 @@ local function render()
 		local button = if wearing == def.Key and ClientState.Data[Config.Field] then Config.Button.Current else Config.Button.Pick
 		view:SetRow(def.Key, {
 			Title = def.Key,
-			Before = string.format(Config.Stats, stats.Health, stats.Mana, stats.Stamina) .. "\n" .. def.Blurb,
+			Before = statLine(stats) .. "\n" .. def.Blurb,
 			Button = button.Text,
 			Color = button.Color,
 		})

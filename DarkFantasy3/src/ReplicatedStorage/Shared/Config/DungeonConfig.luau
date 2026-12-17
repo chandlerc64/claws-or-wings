@@ -40,6 +40,9 @@ return {
 			Time = { Label = "TIME", Icon = "Timer", Value = "%d:%02d" },
 		},
 		CardSize = UDim2.fromScale(0.23, 0.46), -- one card, a share of the window body (4 per row, 2 rows)
+		-- Inside a card (the pack day card's claim pill is hidden): the icon in the middle, the value under it where the pill was.
+		Icon = { Size = UDim2.fromScale(0.9, 0.5), Position = UDim2.fromScale(0.5, 0.5) },
+		Value = { Size = UDim2.fromScale(0.9, 0.17), Position = UDim2.fromScale(0.5, 0.79) },
 	},
 
 	GatePortal = "CryptGate", -- the DungeonGate's walk-in PortalTrigger (PortalService.SetRoute takes it over)

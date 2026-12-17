@@ -8,11 +8,12 @@ return {
 	Group = "Party", -- HudConfig.Groups entry
 	RunAttribute = "DungeonRun", -- player attribute DungeonService sets while a player is in a run
 	Refresh = 0.2, -- seconds between member / health refreshes (Scheduler.Every)
-	Max = 9, -- rows (DungeonConfig.MaxPlayers - 1)
-	RowHeight = 0.105, -- share of the group height per member row
-	RowGap = 0.012, -- share of the group height between rows
-	NameShare = 0.5, -- the name's share of a row's height (the bar takes the rest)
-	Header = { Text = "PARTY", Icon = "Party", Height = 0.09 },
+	ShowSelf = false, -- true = you are listed too (off: your own bars are the vitals HUD)
+	Max = 9, -- rows: the other members (DungeonConfig.MaxPlayers - 1; ShowSelf on drops the last)
+	RowHeight = 0.098, -- share of the group height per member row (0.063 of the screen: ~24 px on a phone, 12 px names)
+	RowGap = 0.005, -- share of the group height between rows
+	NameShare = 0.55, -- the name's share of a row's height (the bar takes the rest)
+	Header = { Text = "PARTY", Icon = "Party", Height = 0.06 },
 	Health = "Red", -- UiPackConfig.Colors palette of the bars
 	Fallen = "Gray", -- palette while the member is dead / has no character
 	ClassIcons = { Ironbound = "ClassIronbound", Wizard = "ClassWizard", Rogue = "ClassRogue" }, -- IconPicksConfig

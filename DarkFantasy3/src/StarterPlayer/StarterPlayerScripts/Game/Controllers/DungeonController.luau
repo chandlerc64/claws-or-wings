@@ -92,6 +92,8 @@ local function card(order: number, label: string, icon: string, value: string, c
 		end
 	end
 	c.Claim.Visible = false
+	c.Icon.Size, c.Icon.Position = R.Icon.Size, R.Icon.Position
+	c.ItemName.Size, c.ItemName.Position = R.Value.Size, R.Value.Position
 end
 
 local function cleared(payload)
