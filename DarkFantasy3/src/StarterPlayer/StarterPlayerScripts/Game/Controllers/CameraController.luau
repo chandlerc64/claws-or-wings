@@ -3,10 +3,15 @@
 	The toggle is an Input Action System action (keyboard + gamepad binding), so it works on every device
 	without ContextActionService. Client-only: the view is a local preference, nothing to replicate.
 	While a ClientState menu is open, a zero-size Modal button frees the first-person mouse so the window can be
-	clicked (CameraConfig.FreeMouseInMenus).
+	clicked (CameraConfig.FreeMouseInMenus). Holding CameraConfig.FreeMouseKey frees it too (buttons that are not
+	windows). Each reason is one entry in a request table, so any number can hold the mouse without clobbering the
+	others; the button shows while any is held.
 	  CameraController.SetView("First" | "Third")
+	  CameraController.RequestMouse(owner, on)   hold / release the free mouse under a name of your own
+	  CameraController.MouseFree() -> boolean    true while any request is held (a click is then UI, not a swing)
 ]]
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.CameraConfig)
@@ -16,6 +21,8 @@ local CameraController = {}
 
 local player = Players.LocalPlayer
 local view = Config.Default
+local mouseRequests: { [string]: boolean } = {}
+local mouseButton: TextButton? = nil
 
 local function apply()
 	if view == "First" then
@@ -55,6 +62,21 @@ local function buildToggle()
 	end)
 end
 
+local function refreshMouse()
+	if mouseButton then
+		mouseButton.Visible = next(mouseRequests) ~= nil
+	end
+end
+
+function CameraController.RequestMouse(owner: string, on: boolean)
+	mouseRequests[owner] = if on then true else nil
+	refreshMouse()
+end
+
+function CameraController.MouseFree(): boolean
+	return next(mouseRequests) ~= nil
+end
+
 -- A visible Modal GuiButton is Roblox's way to free the mouse in LockFirstPerson; zero size so it takes no clicks.
 local function buildMouseFree()
 	local gui = Instance.new("ScreenGui")
@@ -69,9 +91,34 @@ local function buildMouseFree()
 	button.Visible = false
 	button.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
+	mouseButton = button
 	ClientState.On("Menu", function(name: string?)
-		button.Visible = name ~= nil
+		CameraController.RequestMouse("Menu", name ~= nil)
 	end)
+	CameraController.RequestMouse("Menu", ClientState.MenuOpen() ~= nil) -- a window opened before this ran
+	local key = Config.FreeMouseKey
+	if key then
+		local context = Instance.new("InputContext")
+		context.Name = "MouseFreeContext"
+		local action = Instance.new("InputAction")
+		action.Name = "FreeMouse"
+		action.Type = Enum.InputActionType.Bool
+		local binding = Instance.new("InputBinding")
+		binding.KeyCode = key
+		binding.Parent = action
+		action.Parent = context
+		context.Parent = player:WaitForChild("PlayerScripts")
+		action.Pressed:Connect(function()
+			CameraController.RequestMouse("Key", true)
+		end)
+		action.Released:Connect(function()
+			CameraController.RequestMouse("Key", false)
+		end)
+		-- Alt-Tab away with the key down never sends the release: drop the hold when the window loses focus.
+		UserInputService.WindowFocusReleased:Connect(function()
+			CameraController.RequestMouse("Key", false)
+		end)
+	end
 end
 
 function CameraController.Start()
