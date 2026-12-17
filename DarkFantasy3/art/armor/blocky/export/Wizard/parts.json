@@ -1,0 +1,225 @@
+{
+ "set": "Wizard",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre: weld to that part with an identity offset",
+ "meshes": {
+  "Wizard_Head_1": {
+   "part": "Head",
+   "tris": 8352,
+   "pieces": [
+    "WZ_Hood"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_Head_1_BC.png",
+    "R": "textures/T_Wizard_Head_1_R.png",
+    "M": "textures/T_Wizard_Head_1_M.png",
+    "N": "textures/T_Wizard_Head_1_N.png"
+   }
+  },
+  "Wizard_UpperTorso_1": {
+   "part": "UpperTorso",
+   "tris": 18846,
+   "pieces": [
+    "WZ_RobeTorso",
+    "WZ_HoodDrape",
+    "WZ_Clasp"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_UpperTorso_1_BC.png",
+    "R": "textures/T_Wizard_UpperTorso_1_R.png",
+    "M": "textures/T_Wizard_UpperTorso_1_M.png",
+    "N": "textures/T_Wizard_UpperTorso_1_N.png"
+   }
+  },
+  "Wizard_UpperTorso_2": {
+   "part": "UpperTorso",
+   "tris": 2088,
+   "pieces": [
+    "WZ_Staff"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_UpperTorso_2_BC.png",
+    "R": "textures/T_Wizard_UpperTorso_2_R.png",
+    "M": "textures/T_Wizard_UpperTorso_2_M.png",
+    "N": "textures/T_Wizard_UpperTorso_2_N.png"
+   }
+  },
+  "Wizard_LowerTorso_1": {
+   "part": "LowerTorso",
+   "tris": 12640,
+   "pieces": [
+    "WZ_BeltKit",
+    "WZ_Belt"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_LowerTorso_1_BC.png",
+    "R": "textures/T_Wizard_LowerTorso_1_R.png",
+    "M": "textures/T_Wizard_LowerTorso_1_M.png",
+    "N": "textures/T_Wizard_LowerTorso_1_N.png"
+   }
+  },
+  "Wizard_LeftUpperArm_1": {
+   "part": "LeftUpperArm",
+   "tris": 5728,
+   "pieces": [
+    "WZ_Sleeve_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_LeftUpperArm_1_BC.png",
+    "R": "textures/T_Wizard_LeftUpperArm_1_R.png",
+    "M": "textures/T_Wizard_LeftUpperArm_1_M.png",
+    "N": "textures/T_Wizard_LeftUpperArm_1_N.png"
+   }
+  },
+  "Wizard_RightUpperArm_1": {
+   "part": "RightUpperArm",
+   "tris": 5728,
+   "pieces": [
+    "WZ_Sleeve_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_RightUpperArm_1_BC.png",
+    "R": "textures/T_Wizard_RightUpperArm_1_R.png",
+    "M": "textures/T_Wizard_RightUpperArm_1_M.png",
+    "N": "textures/T_Wizard_RightUpperArm_1_N.png"
+   }
+  },
+  "Wizard_LeftLowerArm_1": {
+   "part": "LeftLowerArm",
+   "tris": 10248,
+   "pieces": [
+    "WZ_BellSleeve_L",
+    "WZ_BellSleeve_LTrim"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_LeftLowerArm_1_BC.png",
+    "R": "textures/T_Wizard_LeftLowerArm_1_R.png",
+    "M": "textures/T_Wizard_LeftLowerArm_1_M.png",
+    "N": "textures/T_Wizard_LeftLowerArm_1_N.png"
+   }
+  },
+  "Wizard_RightLowerArm_1": {
+   "part": "RightLowerArm",
+   "tris": 10294,
+   "pieces": [
+    "WZ_BellSleeve_R",
+    "WZ_BellSleeve_RTrim"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_RightLowerArm_1_BC.png",
+    "R": "textures/T_Wizard_RightLowerArm_1_R.png",
+    "M": "textures/T_Wizard_RightLowerArm_1_M.png",
+    "N": "textures/T_Wizard_RightLowerArm_1_N.png"
+   }
+  },
+  "Wizard_LeftHand_1": {
+   "part": "LeftHand",
+   "tris": 2296,
+   "pieces": [
+    "WZ_Glove_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_LeftHand_1_BC.png",
+    "R": "textures/T_Wizard_LeftHand_1_R.png",
+    "M": "textures/T_Wizard_LeftHand_1_M.png",
+    "N": "textures/T_Wizard_LeftHand_1_N.png"
+   }
+  },
+  "Wizard_RightHand_1": {
+   "part": "RightHand",
+   "tris": 2296,
+   "pieces": [
+    "WZ_Glove_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_RightHand_1_BC.png",
+    "R": "textures/T_Wizard_RightHand_1_R.png",
+    "M": "textures/T_Wizard_RightHand_1_M.png",
+    "N": "textures/T_Wizard_RightHand_1_N.png"
+   }
+  },
+  "Wizard_LeftUpperLeg_1": {
+   "part": "LeftUpperLeg",
+   "tris": 14832,
+   "pieces": [
+    "WZ_RobeSkirt_L",
+    "WZ_UnderRobeUpper_L",
+    "WZ_RobeSkirt_LTrim"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_LeftUpperLeg_1_BC.png",
+    "R": "textures/T_Wizard_LeftUpperLeg_1_R.png",
+    "M": "textures/T_Wizard_LeftUpperLeg_1_M.png",
+    "N": "textures/T_Wizard_LeftUpperLeg_1_N.png"
+   }
+  },
+  "Wizard_RightUpperLeg_1": {
+   "part": "RightUpperLeg",
+   "tris": 14814,
+   "pieces": [
+    "WZ_RobeSkirt_R",
+    "WZ_UnderRobeUpper_R",
+    "WZ_RobeSkirt_RTrim"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_RightUpperLeg_1_BC.png",
+    "R": "textures/T_Wizard_RightUpperLeg_1_R.png",
+    "M": "textures/T_Wizard_RightUpperLeg_1_M.png",
+    "N": "textures/T_Wizard_RightUpperLeg_1_N.png"
+   }
+  },
+  "Wizard_LeftLowerLeg_1": {
+   "part": "LeftLowerLeg",
+   "tris": 7812,
+   "pieces": [
+    "WZ_BootShaft_L",
+    "WZ_UnderRobe_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_LeftLowerLeg_1_BC.png",
+    "R": "textures/T_Wizard_LeftLowerLeg_1_R.png",
+    "M": "textures/T_Wizard_LeftLowerLeg_1_M.png",
+    "N": "textures/T_Wizard_LeftLowerLeg_1_N.png"
+   }
+  },
+  "Wizard_RightLowerLeg_1": {
+   "part": "RightLowerLeg",
+   "tris": 7780,
+   "pieces": [
+    "WZ_BootShaft_R",
+    "WZ_UnderRobe_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_RightLowerLeg_1_BC.png",
+    "R": "textures/T_Wizard_RightLowerLeg_1_R.png",
+    "M": "textures/T_Wizard_RightLowerLeg_1_M.png",
+    "N": "textures/T_Wizard_RightLowerLeg_1_N.png"
+   }
+  },
+  "Wizard_LeftFoot_1": {
+   "part": "LeftFoot",
+   "tris": 3194,
+   "pieces": [
+    "WZ_Boot_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_LeftFoot_1_BC.png",
+    "R": "textures/T_Wizard_LeftFoot_1_R.png",
+    "M": "textures/T_Wizard_LeftFoot_1_M.png",
+    "N": "textures/T_Wizard_LeftFoot_1_N.png"
+   }
+  },
+  "Wizard_RightFoot_1": {
+   "part": "RightFoot",
+   "tris": 3194,
+   "pieces": [
+    "WZ_Boot_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Wizard_RightFoot_1_BC.png",
+    "R": "textures/T_Wizard_RightFoot_1_R.png",
+    "M": "textures/T_Wizard_RightFoot_1_M.png",
+    "N": "textures/T_Wizard_RightFoot_1_N.png"
+   }
+  }
+ }
+}

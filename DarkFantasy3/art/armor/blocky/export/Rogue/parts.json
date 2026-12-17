@@ -1,0 +1,225 @@
+{
+ "set": "Rogue",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre: weld to that part with an identity offset",
+ "meshes": {
+  "Rogue_Head_1": {
+   "part": "Head",
+   "tris": 9940,
+   "pieces": [
+    "RG_Hood",
+    "RG_Mask"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_Head_1_BC.png",
+    "R": "textures/T_Rogue_Head_1_R.png",
+    "M": "textures/T_Rogue_Head_1_M.png",
+    "N": "textures/T_Rogue_Head_1_N.png"
+   }
+  },
+  "Rogue_UpperTorso_1": {
+   "part": "UpperTorso",
+   "tris": 18322,
+   "pieces": [
+    "RG_Cape",
+    "RG_Jerkin"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_UpperTorso_1_BC.png",
+    "R": "textures/T_Rogue_UpperTorso_1_R.png",
+    "M": "textures/T_Rogue_UpperTorso_1_M.png",
+    "N": "textures/T_Rogue_UpperTorso_1_N.png"
+   }
+  },
+  "Rogue_UpperTorso_2": {
+   "part": "UpperTorso",
+   "tris": 12180,
+   "pieces": [
+    "RG_HoodDrape",
+    "RG_Harness"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_UpperTorso_2_BC.png",
+    "R": "textures/T_Rogue_UpperTorso_2_R.png",
+    "M": "textures/T_Rogue_UpperTorso_2_M.png",
+    "N": "textures/T_Rogue_UpperTorso_2_N.png"
+   }
+  },
+  "Rogue_LowerTorso_1": {
+   "part": "LowerTorso",
+   "tris": 6052,
+   "pieces": [
+    "RG_Belt",
+    "RG_BeltGear"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_LowerTorso_1_BC.png",
+    "R": "textures/T_Rogue_LowerTorso_1_R.png",
+    "M": "textures/T_Rogue_LowerTorso_1_M.png",
+    "N": "textures/T_Rogue_LowerTorso_1_N.png"
+   }
+  },
+  "Rogue_LeftUpperArm_1": {
+   "part": "LeftUpperArm",
+   "tris": 10810,
+   "pieces": [
+    "RG_Pauldron_L",
+    "RG_Sleeve_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_LeftUpperArm_1_BC.png",
+    "R": "textures/T_Rogue_LeftUpperArm_1_R.png",
+    "M": "textures/T_Rogue_LeftUpperArm_1_M.png",
+    "N": "textures/T_Rogue_LeftUpperArm_1_N.png"
+   }
+  },
+  "Rogue_RightUpperArm_1": {
+   "part": "RightUpperArm",
+   "tris": 4880,
+   "pieces": [
+    "RG_Sleeve_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_RightUpperArm_1_BC.png",
+    "R": "textures/T_Rogue_RightUpperArm_1_R.png",
+    "M": "textures/T_Rogue_RightUpperArm_1_M.png",
+    "N": "textures/T_Rogue_RightUpperArm_1_N.png"
+   }
+  },
+  "Rogue_LeftLowerArm_1": {
+   "part": "LeftLowerArm",
+   "tris": 6308,
+   "pieces": [
+    "RG_Bracer_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_LeftLowerArm_1_BC.png",
+    "R": "textures/T_Rogue_LeftLowerArm_1_R.png",
+    "M": "textures/T_Rogue_LeftLowerArm_1_M.png",
+    "N": "textures/T_Rogue_LeftLowerArm_1_N.png"
+   }
+  },
+  "Rogue_RightLowerArm_1": {
+   "part": "RightLowerArm",
+   "tris": 6308,
+   "pieces": [
+    "RG_Bracer_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_RightLowerArm_1_BC.png",
+    "R": "textures/T_Rogue_RightLowerArm_1_R.png",
+    "M": "textures/T_Rogue_RightLowerArm_1_M.png",
+    "N": "textures/T_Rogue_RightLowerArm_1_N.png"
+   }
+  },
+  "Rogue_LeftHand_1": {
+   "part": "LeftHand",
+   "tris": 3440,
+   "pieces": [
+    "RG_Glove_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_LeftHand_1_BC.png",
+    "R": "textures/T_Rogue_LeftHand_1_R.png",
+    "M": "textures/T_Rogue_LeftHand_1_M.png",
+    "N": "textures/T_Rogue_LeftHand_1_N.png"
+   }
+  },
+  "Rogue_RightHand_1": {
+   "part": "RightHand",
+   "tris": 3440,
+   "pieces": [
+    "RG_Glove_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_RightHand_1_BC.png",
+    "R": "textures/T_Rogue_RightHand_1_R.png",
+    "M": "textures/T_Rogue_RightHand_1_M.png",
+    "N": "textures/T_Rogue_RightHand_1_N.png"
+   }
+  },
+  "Rogue_LeftUpperLeg_1": {
+   "part": "LeftUpperLeg",
+   "tris": 8572,
+   "pieces": [
+    "RG_Trouser_L",
+    "RG_Tasset_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_LeftUpperLeg_1_BC.png",
+    "R": "textures/T_Rogue_LeftUpperLeg_1_R.png",
+    "M": "textures/T_Rogue_LeftUpperLeg_1_M.png",
+    "N": "textures/T_Rogue_LeftUpperLeg_1_N.png"
+   }
+  },
+  "Rogue_RightUpperLeg_1": {
+   "part": "RightUpperLeg",
+   "tris": 9340,
+   "pieces": [
+    "RG_Trouser_R",
+    "RG_Tasset_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_RightUpperLeg_1_BC.png",
+    "R": "textures/T_Rogue_RightUpperLeg_1_R.png",
+    "M": "textures/T_Rogue_RightUpperLeg_1_M.png",
+    "N": "textures/T_Rogue_RightUpperLeg_1_N.png"
+   }
+  },
+  "Rogue_LeftLowerLeg_1": {
+   "part": "LeftLowerLeg",
+   "tris": 17202,
+   "pieces": [
+    "RG_BootShaft_L",
+    "RG_Greave_L",
+    "RG_BootCuff_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_LeftLowerLeg_1_BC.png",
+    "R": "textures/T_Rogue_LeftLowerLeg_1_R.png",
+    "M": "textures/T_Rogue_LeftLowerLeg_1_M.png",
+    "N": "textures/T_Rogue_LeftLowerLeg_1_N.png"
+   }
+  },
+  "Rogue_RightLowerLeg_1": {
+   "part": "RightLowerLeg",
+   "tris": 17168,
+   "pieces": [
+    "RG_BootShaft_R",
+    "RG_Greave_R",
+    "RG_BootCuff_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_RightLowerLeg_1_BC.png",
+    "R": "textures/T_Rogue_RightLowerLeg_1_R.png",
+    "M": "textures/T_Rogue_RightLowerLeg_1_M.png",
+    "N": "textures/T_Rogue_RightLowerLeg_1_N.png"
+   }
+  },
+  "Rogue_LeftFoot_1": {
+   "part": "LeftFoot",
+   "tris": 4554,
+   "pieces": [
+    "RG_Boot_L"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_LeftFoot_1_BC.png",
+    "R": "textures/T_Rogue_LeftFoot_1_R.png",
+    "M": "textures/T_Rogue_LeftFoot_1_M.png",
+    "N": "textures/T_Rogue_LeftFoot_1_N.png"
+   }
+  },
+  "Rogue_RightFoot_1": {
+   "part": "RightFoot",
+   "tris": 4554,
+   "pieces": [
+    "RG_Boot_R"
+   ],
+   "maps": {
+    "BC": "textures/T_Rogue_RightFoot_1_BC.png",
+    "R": "textures/T_Rogue_RightFoot_1_R.png",
+    "M": "textures/T_Rogue_RightFoot_1_M.png",
+    "N": "textures/T_Rogue_RightFoot_1_N.png"
+   }
+  }
+ }
+}

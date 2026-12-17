@@ -13,21 +13,21 @@ return {
 	SlowCallback = 30, -- ms: DataService warns an OnPrepare / OnLoaded / OnSynced callback that blocks the server longer
 
 	Template = {
-		Cash = 0,
+		Gold = 0, -- the one currency: crypt loot, boss rewards, shops (LootService, InventoryService.AddGold)
 		Purchases = {}, -- the last Robux receipt PurchaseIds granted (ShopService; kept on data resets)
 	},
 
 	-- The currency DataService.AddCash / Spend work on (a Template field).
-	Currency = "Cash",
+	Currency = "Gold",
 
 	-- Versioned migrations (ServerScriptService.Game.Modules.DataMigrations): saves whose DataVersion is
 	-- below Version run every migration above it once, in order, on load. Bump it when you add one.
 	-- Fields that must NOT apply to old saves stay out of the Template and get initialised on load instead.
-	Version = 1,
+	Version = 2, -- 2: Cash renamed to Gold (DataMigrations[2])
 
 	-- Mirrored to Player attributes for the HUD, leaderstats and other services. Attributes replicate to
 	-- EVERYONE, so mirror only small values and throttle frequent ones (AddCash's `quiet`).
-	Attributes = { "Cash" },
+	Attributes = { "Gold" },
 
 	-- Saved fields the client keeps in ClientState.Data (snapshot-diffed: only changed fields resend).
 	-- Systems add their own with DataService.AddSnapshot(key).

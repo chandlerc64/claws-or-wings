@@ -9,5 +9,9 @@
 	  drop a replaced field     data.OldField = nil
 ]]
 return {
-	-- [2] = function(data) end,
+	-- Loot and progression: the kit's Cash became the game's Gold (Reconcile already added Gold = 0).
+	[2] = function(data)
+		data.Gold += data.Cash or 0
+		data.Cash = nil
+	end,
 }

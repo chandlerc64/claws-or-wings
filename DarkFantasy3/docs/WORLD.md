@@ -15,9 +15,15 @@ animations; no free assets, no standard Roblox characters. First person by defau
 - **Storybook-gothic silhouettes.** Steep crooked roofs (terracotta and dark slate), leaning towers with witch-hat or
   mushroom caps, chimneys, dormers, arched doors with iron straps, small mullioned windows glowing amber.
 - **Purple foliage.** Twisted trees with violet canopies, lavender and nightshade beds, hanging vines, glowing fungus.
-- **Painterly, saturated, 2000s MMO.** Hand-painted texture detail (stone edges lighter, crevices darker, colour
-  variation per stone), not flat colour and not photo-noise. Exaggerated proportions are fine (towers lean, roofs
-  overhang), but surfaces and materials read as real.
+- **PHOTO REALISM (Chandler, 2026-12-17; replaces the painterly-MMO reading).** Everything visual is built in
+  Blender: map/terrain, assets, environment. It follows the realism lane (`RobloxKit/skills/roblox-craft/references/realism.md`):
+  - scanned Poly Haven PBR textures with AO multiplied in;
+  - roughness that's never flat;
+  - Cycles-baked light/AO where it helps;
+  - a photographic sky;
+  - no Studio parts or Studio terrain for anything visible.
+  Keep the references' mood and palette (violet night, big moon, mossy stone, warm windows), but render it real.
+  Photo references: `docs/references/` (Codex).
 - **Palette:** sky #120A2E -> #3B1A6B, moon #9EC2FF, moss #2F8F6A / #4FB38A, stone #4A4A55 / #6B6658,
   roof terracotta #8A4A2E, slate #2C2F3A, window amber #FFB347, magic accent #B04CFF / #FF3FB4.
 - **Armor** (ref: the violet knight): dark slate plate with chunky bevelled pauldrons, engraved rune trim, a T-visor
@@ -29,6 +35,12 @@ animations; no free assets, no standard Roblox characters. First person by defau
 - Character 5.5-6 studs tall. 1 stud ~ 0.3 m. Doors 8 x 5 studs, ceilings 12-14 studs, stair steps 1 stud.
 - Every public building holds 10-15 players: the tavern hall >= 50 x 40 studs inside, shops >= 30 x 24.
 - Lanes 14-20 studs wide; the market square ~ 90 x 70 studs.
+- **Play area = one small village (Chandler, 2026-12-16: "the map is wayyyy too big ... its a small village where
+  you go into dungeons").** Walkable ground is X -170..250, Z -40..320 (420 x 360 studs) around the Gilded Raven,
+  fenced by invisible walls (`Workspace.Map.VillageBounds`): the river bank to the north, the pine wall on the other
+  three sides. Everything in the plan below has to fit inside it: tavern, square, the shops, the dungeon gate (move it
+  from the far west falls to the village's west edge, about X -150, Z 120). The valley, the mountains and Ravencrest
+  are backdrop only. Re-run: `tools/studio_import/village_bounds.luau`.
 
 ## 3. Layout: Hollowmere, a mountainside hamlet
 
@@ -77,7 +89,7 @@ always on the skyline (a far silhouette with lit windows, not visitable yet).
 
 | Piece | Owner | Where |
 |---|---|---|
-| World design (this file), terrain valley + river + layout blockout, lighting/sky/atmosphere, first-person camera | Atlas | Studio place + `DarkFantasy3/src`, `docs/WORLD.md` |
+| World design (this file); the valley map built in Blender (terrain, river, falls, rocks, pine forests, sky); lighting; first-person camera | Atlas | `DarkFantasy3/art/map/`, `DarkFantasy3/src`, `docs/WORLD.md` |
 | Town building kit + hero buildings (tavern exterior + interior first, then shops) | Forge | `DarkFantasy3/art/town/` |
 | Realistic character base + armor sets (starter iron -> violet crystal knight) | Rook | `DarkFantasy3/art/armor/` |
 

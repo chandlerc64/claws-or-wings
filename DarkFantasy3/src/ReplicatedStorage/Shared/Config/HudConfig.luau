@@ -41,11 +41,11 @@
 local IconPick = require(script.Parent.Parent.Modules.IconPick)
 local UiPackConfig = require(script.Parent.UiPackConfig)
 
-local _icon = IconPick.Image -- icon("Gem") etc. for game Stats rows (rename to `icon` when you use it)
+local icon = IconPick.Image -- icon("Gem") etc. for game Stats rows
 local _P = UiPackConfig.Icons -- P.Daily etc. for the button examples below (rename to `P` when you use it)
 
--- at(x, y, w, h) for Box values (rename to `at` when you use it)
-local function _at(x: number, y: number, w: number, h: number)
+-- at(x, y, w, h) for Box values
+local function at(x: number, y: number, w: number, h: number)
 	return { Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h) }
 end
 
@@ -113,7 +113,9 @@ return {
 	-- Attribute (DataConfig.Attributes / DataService.AddAttribute). A game whose cash is a Money + Float stat row sets
 	-- Cash = nil (one big number per currency, never both).
 	Stats = {
-		-- e.g. { Name = "Gems", Attribute = "Gems", Icon = _icon("Gem"), Text = "Blue", Box = at(0, 0, 0.55, 0.41) },
+		-- e.g. { Name = "Gems", Attribute = "Gems", Icon = icon("Gem"), Text = "Blue", Box = at(0, 0, 0.55, 0.41) },
+		-- Dark Fantasy 3: gold from crypt loot (DataConfig.Currency); every pickup floats "+N".
+		{ Name = "Gold", Attribute = "Gold", Icon = icon("CoinStack"), Text = "Gold", Float = true, Box = at(0, 0.59, 0.55, 0.41) },
 	},
 	-- Off by default (no default HUD): when asked, e.g.
 	-- Cash = { Attribute = "Cash", Menu = "Shop", Tab = "Cash", Box = at(0, 0.42, 0.64, 0.58) }, -- ~0.08 of the screen height

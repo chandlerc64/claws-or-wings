@@ -1,0 +1,28 @@
+{
+ "GoldPile": {
+  "tris": 1984,
+  "size": [
+   1.183,
+   1.002,
+   0.434
+  ],
+  "meshes": {
+   "Coins": 1984
+  }
+ },
+ "Satchel": {
+  "tris": 1036,
+  "size": [
+   1.16,
+   0.69,
+   1.038
+  ],
+  "meshes": {
+   "Body": 300,
+   "Flap": 216,
+   "Band": 108,
+   "Buckle": 176,
+   "Handle": 236
+  }
+ }
+}

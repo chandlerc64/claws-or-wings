@@ -1,4 +1,399 @@
-# Dark Fantasy 3 - notes
+# Dark Fantasy 3: notes
+
+Place: Dark Fantasy 3, placeId 81079930569057 (universe 10789125052, Team Create). Game folder: `DarkFantasy3/` inside
+the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
+
+## State (2026-12-17, session 1)
+- Scaffolded with RobloxKit (`new.js`, taste preston). `node tools/check.js` passes.
+- MusicConfig: first dark-fantasy playlist (Main = town night, Calm = tavern, Chase = dungeon); APM/DistroKid tracks.
+- Studio, in the place (saved, v5):
+  - Terrain: Hollowmere valley from `tools/worldgen/terrain_hollowmere.luau`, also stored as `ServerStorage.DF3_TerrainGen`.
+    Rerun it with `require(...).run(z0, z1)` in bands. It covers x -1000..1200 and z -1280..640.
+    River Mire runs W->E (water y=0); the falls are at x=-650 with an 80-stud drop to the plateau; the town terrace is on the
+    south bank (square y~8); north cliffs and peaks; Ravencrest crag at (950, 676, -1050).
+  - `Workspace.Blockout`: translucent footprints for the tavern, 5 shops, mill, chapel ruin, watchtower and dungeon gate +
+    party pads; 2 bridges, a falls sheet, the castle silhouette with lit windows, and 12 lantern lights along the main lane.
+    Cobblestone terrain paints the lanes. The spawn is in the market square.
+  - Night lighting: ClockTime 0.3, violet ambient, Atmosphere, Bloom, ColorCorrection `DF3_Grade`, 5000 stars and a big
+    moon. DepthOfField and SunRays were removed.
+- CameraController + CameraConfig: first person by default, V / R3 toggles third person (Input Action System).
+  Written and checked, NOT pushed yet (see gotchas).
+
+## Session 2 (2026-12-17): PHOTO REALISM, everything in Blender
+Chandler: "we are going for photo realism ... build all things in blender using rooks building rules, the map, the assets, the
+environment". The Studio terrain and `Workspace.Blockout` from session 1 are now placeholders: delete them once the Blender
+map is imported (both were made by Atlas).
+- `art/map/`, Blender 5.3.1 headless, run as `blender -b --factory-startup --python-exit-code 1 -P build_valley.py -- out render <shots>`:
+  - `valley_core.py`: valley shape + masks in numpy (the same layout as WORLD.md). The falls are now a horseshoe in a gorge
+    (a south ridge closes the valley west of x=-430).
+  - `build_valley.py`: hero terrain (1.5-stud grid, 588k verts) + backdrop ring (8-stud grid). It has a scanned-texture layer
+    shader: leafy_grass, forest_ground_04, brown_mud_leaves_01, river_small_rocks, rock_face_04, mossy_rock and
+    mossy_cobblestone are height-blended by mask attributes (M1 = rock/bank/path/forest, M2 = bed/moss), with anti-tiling,
+    macro variation and wet banks. Also: river water (fresnel glossy/transparent), falls sheet, 8 displaced boulder meshes
+    (140 placed), a night world from the qwantani_night_puresky HDRI pushed violet, a moon light + moon disc, and distance haze
+    in-shader.
+  - `trees.py`: custom pines (pine_bark scan trunk + crossed needle cards drawn in the shader); 3,200 placed by slope/clump
+    masks, keeping out of the town, lanes and banks.
+  - Textures live outside the repo (`C:/Users/Chandler/df3_dl/ph`, fetched with `ph_get.py`, all CC0 Poly Haven).
+- Renders: `art/map/out/shot_*.png` (overview, falls, north, town).
+- Next (the Roblox side): export the terrain in chunks to Studio. Test two ways on one chunk and compare in Studio:
+  - (a) a unique Cycles-baked colour/normal/roughness map per chunk;
+  - (b) region-split MeshParts with tiled UVs + MaterialVariants of the same scans.
+  Then pines as alpha-card MeshParts, rocks as instanced MeshParts, the sky cut into 6 faces (realism.md convention), and the
+  river as a water sheet. Uploads go through Open Cloud (asset:write; they create permanent assets on Chandler's account).
+
+## Session 3 (2026-12-17): photoreal + the dark fantasy vibe back
+Chandler: "I like the photo realism but still want to retain that dark fantasy vibe from our original references".
+The session-2 renders were real but read as a grey-brown dusk valley. The fix is palette, light and silhouette;
+the materials stay real.
+- `art/map/mood.py`, called from `build_valley.py`:
+  - **Sky:** a procedural violet-to-indigo gradient with a magenta horizon glow, nebula wisps with dust lanes, two
+    voronoi star layers and a faint violet-tinted milky way from the HDRI. Camera and glossy rays see the full sky;
+    the scene is lit by a smooth violet-teal dome, so the stars don't add noise.
+  - **Moon:** the NASA LRO colour map (public domain, `C:/Users/Chandler/df3_dl/moon/moon_color.jpg`) on an emissive
+    sphere 14k studs out. It's re-aimed per shot to sit in frame (`MOON` in `build_valley.py`: screen x/y, size,
+    key-light yaw). The cool key light is yawed off the moon so slopes get side light; a weak violet fill keeps the
+    shadows off black.
+  - **Mist:** a low valley mist volume and a dense falls-mist volume.
+  - **Wisps:** 260 tiny cyan/violet emissive motes over the river and banks, kept 45 studs from cameras.
+  - **Lanterns:** 41 iron lantern posts along the lanes and on the square corners, each with a 2700K point light.
+  - **Violet trees:** 170 gnarled violet-canopy broadleaf trees on the south bank and meadow, sparse in the town plots.
+  - **Ravencrest:** the gothic castle on the crag (curtain wall, 7 spired towers, keep with turrets and a great spire,
+    chapel, lit lancet windows, courtyard firelight, rocky footing).
+  - **Post:** bloom, violet shadow lift and vignette, run in numpy on the linear EXR, then AgX on save.
+- Material tints moved to WORLD.md's palette: teal moss, cooler stone, blue-green grass. The water has a faint blue
+  glow in its ripples (ref 4), the falls are lit blue-white, and the haze is violet-indigo.
+- New shots: `castle` (river bank to Ravencrest under the moon) and `lane` (the lantern lane west). Renders are in
+  `art/map/renders/df_*.jpg`.
+- Roblox mapping (for the import step): the sky becomes 6 faces baked from this world shader. The moon is a sky
+  texture, or a BillboardGui on a far part. Lanterns get a PointLight (2700K) + Neon core; the wisps become
+  ParticleEmitters; the mist becomes Atmosphere density + falls particles; the bloom becomes Lighting.Bloom. The
+  castle is a MeshPart set, and its windows get a Neon or emissive SurfaceAppearance.
+- Taste: keep the realism lane, and get the fantasy from the night palette, the big moon, warm-against-cool light
+  and gothic silhouettes. Never from stylised textures.
+
+## Session 4 (2026-12-17): hyperreal dark fantasy, explorable
+Chandler: "amp up the dark fantasy vibe even more ... a hyperrealistic dark fantasy world you can explore, hang out in,
+and play our core gameplay loop in". 4 new refs: mushroom-capped towers on a cliff under a dense violet starfield,
+a black gothic castle under a blood moon with purple mist, a glowing blue flower meadow with a castle in the mist, a
+forest trail to a dolomite spire.
+- **Real scanned vegetation** (`hyper.py`, Poly Haven CC0 glTF via `ph_models.py` into `C:/Users/Chandler/df3_dl/models`
+  (1k) and `models2k`): `fir_tree_01` replaces the procedural card pines (3,600 instanced), `jacaranda_tree` graded deep
+  violet replaces the card violet trees, plus grass_medium_01/02, fern_02, periwinkle, rock_moss sets, boulder_01,
+  roots / stumps / dead trunks. Materials get `grade_material` (hue/sat/value + multiply) and `add_fog` (alpha-weighted
+  haze, so leaf cards stay cut out in the distance; the old `fog_out` turned distant card pines into foggy squares).
+- **Ground cover with Geometry Nodes** on the hero terrain mesh: per-vertex density attributes (`d_grass`, `d_fern`,
+  `d_glow`, `d_peri`, `d_rock`) from the masks, faded by distance to each camera (radius per shot). Instanced, so it is
+  cheap in Cycles. For Roblox this becomes a near-player grass system, not baked geometry.
+- **Bioluminescent flower drifts** (ref 3): tiny emissive bell clusters, saturated blue to violet, strength 0.8-4.5,
+  `emission_sampling = NONE`. Higher strength blooms them to white "snow" patches: keep them saturated.
+- **Jagged peaks** (`valley_core.PEAKS`): massif + ridged spires + broken-rock noise beyond ~520 studs from the river,
+  kept clear of Ravencrest's crag (radius 330). The far ring is now a 3-stud grid. Frost / pale rock on high ledges
+  catches the moon. A 5-8 stud grid made the spires look like folded paper.
+- **Cliffside hamlet** (`hamlet.py`, ref 1): a promontory at `V.HAMLET` (280, -400, top 172) with a sheer south wall,
+  6 round fieldstone towers with broad mushroom caps (shingle courses + glowing pink/amber lichen dots), lit lancets,
+  a parapet, and 26 scanned cliff faces (mountainside / namaqualand drone scans, 2k, graded cool grey) set into the wall.
+- **Ravencrest**: needle spires (x1.55) with flared skirts and corner pinnacles, a second great tower and 5 stair
+  turrets. Violet crag mist and a far-valley mist bank.
+- **Sky**: a richer violet gradient, nebula x1.9, a third dense faint star layer. Per shot: `Blood` / `CloudAmt`
+  (the ref-2 blood moon: crimson sky, red moon, lit cloud banks), set via `MOON[shot][4]`.
+- **Lanes** are cobbled only in town (`M2.z` town mask); beyond that they are dirt trails. The north trail was extended
+  up the slope.
+- Trees are cleared from each camera's spot and its near view cone (`clear_views`).
+- New shots: `meadow`, `trail`, `hamlet`, `blood` (+ castle, lane, town). Renders: `art/map/renders/df4_*.jpg`, with a
+  ref-vs-render sheet in `df4_refs.jpg`. Preview with `DF3_RES=800x450 DF3_SAMPLES=48` (about 10 s a shot on 2x 4070).
+- Roblox reality check: fir_tree_01 is 2.3M tris per variant and the jacaranda is 3.9M. These are the look target;
+  the Studio versions need decimated LODs (about 5-20k tris, alpha-card canopies baked from these scans).
+
+## Session 5 (2026-12-17): dark fantasy, not Halloween + glitch pass
+Chandler: "there are a lot of visual glitches and issues with this new art direction ... feels too much like a halloween
+game, it's a fine line between halloween and dark fantasy". Session 4 hit every Halloween cue at once. Fixed in place
+(same scene, same scans), lined up with `docs/ART_DIRECTION.md` (violet under ~5% of a frame, cool moonlight key):
+- **Palette:** the sky is cold slate-indigo (no magenta horizon), the nebula is faint, there are fewer and fainter stars,
+  and torn cloud sits in every shot (`DF3_CLOUDS`, default 0.75). Haze, mist, fill light and the post shadow lift went
+  from violet to cold blue-grey. Post saturation 1.25 -> 0.92, bloom 0.35 -> 0.22.
+- **Moon:** about 4 deg (was 6.5-9: a sticker moon is the loudest Halloween cue), cold and less blotchy (gamma 1.9 ->
+  1.25). The blood moon is a dim wine red in a dark red-brown sky (it was pumpkin orange on magenta: purple + orange
+  = Halloween).
+- **Ravencrest:** heavy, not witch-hat. Spires x0.95 (were x1.55 needles), 2 of 3 curtain towers end in battlements,
+  stepped buttresses on the curtain wall, flying buttresses on the hall, fewer and stouter stair turrets. About 22% of
+  the windows are lit (was 45%), at a fifth of the brightness and warmer candle colour. Windows now sit proud of the
+  battered tower wall (some were buried, so the lit ones floated in the dark with no wall around them).
+- **Peaks:** broad eroded massifs with sharp ridgelines (`rid**2.4`, was `rid**4.5` fang needles that looked crumpled).
+- **Hamlet:** bell-cast conical slate roofs instead of broad mushroom caps, no glowing pink/amber dots
+  (`DF3_CAPGLOW`=0), 35% of the windows lit. The cliff scans are seated into the wall on the cliff arc only
+  (34 of them, rooted 12 studs below the foot, no random lift): in session 4 they floated as loose slabs.
+- **Lanterns:** a small flame instead of a glowing cube (the cube made the blown-out square), flame 28 -> 6, light
+  2200 -> 1100 W.
+- **Flowers:** sparse cold-blue bioluminescence (density x0.4, strength 0.25-1.6): no more snow carpet.
+  **Jacaranda canopies:** dark desaturated plum instead of party purple. **Wisps:** 110, pale cyan.
+- Rule for this game: check every shot against the Halloween cues (orange on purple, big moon, needles, candy glow,
+  everything lit) and for floating or intersecting geometry before showing it.
+
+## Session 3b (2026-12-16): first Blender valley import (superseded by session 7)
+- Scripts pushed (HTTP on). The map is now **all Blender meshes** in `Workspace.Map`; the Studio terrain, the `Blockout`
+  folder and `ServerStorage.DF3_TerrainGen` were removed.
+- Export: `art/map/bake_export.py` (`DF3_NOFOG=1 blender -b -P bake_export.py -- out [terrain|props|water|all] [chunk filter]`).
+  - Hero terrain: 48 chunks of 160 studs on a 4-stud grid. Far ring: 23 chunks of 600x650 on a 12-stud grid. Each chunk is
+    Cycles-baked to 1024 maps (colour x AO, normal, roughness) and grouped 8 per GLB.
+  - Pines: 6 templates (trunk + needle cards with alpha). Rocks: 8 templates. Both are placed from `manifest.json`.
+  - Sky: 6 faces cut from the HDRI by `art/map/sky_cut.py` (gain 0.42).
+- Asset ids (all on Chandler's account):
+  - Terrain hero `94991652589298` `82100909387540` `128424860538390` `113651059447508` `74673856418700` `121380328159505`.
+  - Far v2 `112025316756298` `71026286921842` `97837653767548`. Pines `128665253639565`, rocks `82112861734795`, water v2 `97853602024338`.
+  - Sky Ft `125311048371321`, Bk `78936207433809`, Lf `138819948927665`, Rt `92465550592220`, Up `95107981179900`,
+    Dn `105344665596558`.
+- Studio layout: `Map/Terrain` (PreciseConvexDecomposition collision), `Map/Water` (Glass river, alpha falls),
+  `Map/Rocks` (149), `Map/Pines/Pines_1..16` (3,200 trees; the needles don't collide or query). The templates are in
+  `ServerStorage.DF3_PropTemplates` (each part has an `Off` attribute = offset from the tree/rock origin at export scale).
+- Checked: hero heights match the source `valley_core.height` within ~1 stud (raycasts), and the water bbox matches the
+  manifest exactly.
+
+## Gotchas
+- **GLB import is rotated 180° about Y** (not mirrored). `insert_asset` also drops the model at the camera with a random
+  yaw. Fix: rotate the whole model so its parts read `CFrame.Angles(0, pi, 0)`, then move its world AABB centre onto the
+  manifest bbox centre.
+- **A mesh over 2048 studs makes Roblox shrink the WHOLE import** to fit (the 3600-stud river squashed the falls too).
+  Cut long meshes into sections (`export_water` bisects the river into 3).
+- The far terrain must sit well below the hero area: a 6-stud drop poked through on steep slopes (now 60).
+- Localhost is blocked for both MCP plugins' HTTP. Workaround: a read-only node static server (`df3_tools/static.js`)
+  plus a `cloudflared` quick tunnel, fetched with the `robloxstudio` execute_luau (the Assistant MCP has its own domain
+  allowlist). A fresh tunnel needs about a minute before DNS resolves.
+- The script push needs Game Settings > Security > **Allow HTTP Requests** ON. Neither MCP plugin can toggle HttpEnabled,
+  and the built-in Assistant MCP blocks localhost entirely. After it is on, run the PUSH.md snippet through the
+  `robloxstudio` MCP without the toggle lines.
+- `Lighting.Technology` can't be set from MCP: set it to **Future** in Properties by hand.
+- During session 1 the Studio viewport rendered nothing (blank even for a red test part at noon). Both screenshot tools
+  returned an empty frame. The terrain was verified by raycasts instead.
+- Hamlet tower windows (`art/map/hamlet.py`, `spaced_angles`): every window in a row gets its own 120° slot, with a
+  random start and jitter only inside the slot, so there are always >= 2 studs of wall between windows. The old
+  independent `uniform(0, 2π)` draws put 4 pairs on top of each other with seed 404, including a lit/dark clip on the
+  bottom row of tower 5 (reported by Codex, run 716). Never place repeated wall details with independent random angles.
+- The Obsidian vault (`C:/RobloxVault`) isn't on this PC: the vault junction/card is still TODO.
+
+## TODO
+- Chandler: set Lighting.Technology to Future by hand (MCP can't).
+- Forge: town kit + Gilded Raven tavern (`art/town/`). Rook: Voidcrystal Knight + Ironbound armor (`art/armor/`).
+- Next: replace the blockouts with Forge's models; sky textures (violet nebula + big moon); falls mist / fireflies / chimney
+  embers; ambience audio; then gameplay (dungeon generator, classes/attributes, loot, parties, trading).
+
+## Session 5 (2026-12-17): souls-like gothic direction
+- Chandler: "to the level of a dark souls game same visual art density same dark gothic vibe with our dark fantasy
+  vibe". Art bible: `docs/ART_DIRECTION.md` (identity rule, 5 density layers with numbers, gothic architecture, wear,
+  palette/light, armour shape language, 8-point review checklist). It overrides WORLD.md's "storybook-gothic" wording.
+- Density target scene: `art/vignette/vignette.py` -> `art/vignette/renders/vig_{cloister,courtyard,shrine}.jpg`
+  (ruined cloister walk, collapsed vault bay, niche saints, candle clusters, braziers, cage, moonlit graveyard,
+  violet tree, big moon). Reuses `art/map/build_valley.py` (NT, reset) and `art/map/mood.py` (sky, moon, post).
+  New CC0 scans in `df3_dl/ph`: castle_wall_slates, stone_block_wall, cobblestone_floor_13, dry_decay_leaves,
+  rusty_metal_02, weathered_planks, quatrefoil_jacquard_fabric, roof_slates_02 (+ a few unused).
+- Weak: the saint statue is blocky (needs a sculpted asset); grave/ground textures in the courtyard are flat.
+- Gotcha: call `bpy.context.view_layer.update()` after placing a camera and before `mood.aim_moon` (it reads
+  `matrix_world`; stale = moon and key light aimed from the wrong direction).
+- Handed off: Forge (gothic town kit + dressing kit), Rook (souls-like armour pass), Codex (gothic photo pack +
+  real-world density counts).
+
+## Session 6 (2026-12-17): getting Blender kits into Studio
+Chandler: the class sets wait for Rook's avatar-fit method ("he has extensive training on it"). My job meanwhile is
+getting finished work into the real Studio place.
+- What's in Studio now: `Workspace.Map` is the session-2 valley import (71 terrain chunks, 6,400 pines, 149 rocks, water;
+  6,621 SurfaceAppearances). The later mood/hyper/not-Halloween map passes (castle, hamlet, lanterns, massifs, sky)
+  are NOT in Studio yet.
+- New route, `tools/studio_import/` (README): bundle FBX in Blender -> upload the textures once -> upload the bundle ->
+  insert -> `apply_import.luau` (rescale from the manifest, SurfaceAppearance by material suffix, anchor, pivot).
+  Proved on the crypt corridor: `Workspace.DF3_ImportTest.Crypt_Straight` (at y=600, out of the way).
+- Gotcha: the FBX importer rescaled the bundle by 1/0.0117 (a 24-stud wall came in 2048 tall). Always rescale from
+  the manifest.
+- Queued: the full Sunken Crypt import after Codex's third pass, and the tavern + gothic set after Forge's fix pass is
+  accepted.
+
+## Session 7 (2026-12-17): current valley in Studio
+Chandler: "yes you should be updating the studio as pieces get finished".
+- `Workspace.Map` is now the session-5 valley: 71 re-baked terrain chunks (hero ones PreciseConvexDecomposition),
+  Ravencrest + crag, the cliff hamlet + its 34 scan cliffs, 47 lane lanterns (warm PointLights), 3 castle + 3 hamlet
+  window glows, 3,182 pines + 143 rocks on the new ground, the old water, and a darker night sky
+  (`DF3_SKY_EXP=-1.8`; the default rendered a bright slate ground half). Place saved as version 18.
+- The session-2 map is kept at `ServerStorage.DF3_OldMap` (delete once nobody misses it).
+- Templates + placement kit: `ServerStorage.DF3_V2Templates` (FitGlb, PlaceKit, Zero/*, DF3_Placements).
+- Asset ids + route: `tools/studio_import/README.md`.
+- Not in yet: the scanned firs and ground cover (procedural pines stand in), the town buildings (Forge), the crypt
+  (Codex third pass). The castle atlas is dark and low-density: fine at range, re-bake with bigger UV islands if a
+  close shot is needed.
+
+## Session 8 (2026-12-17): tavern door fix
+Chandler: "I cant even enter the tavern".
+- Cause: `art/town/lib/kit.py` `stone_wall()` (line ~189) and `timber_storey()` (~455) each add one coarse
+  collider for the WHOLE wall; the builder then adds the cut-out `wall_colliders()` segments on top, but the coarse
+  box was never removed. So every door and window in `GildedRaven.json` was sealed by an invisible slab.
+- Studio fix (place v21): removed the 5 whole-wall slabs (4 ground walls + the inn-room partition) from
+  `Workspace.Town.GildedRaven.Colliders` (213 left). They are parked in `ServerStorage.GildedRaven_RemovedColliders`.
+  The cut-out segments still cover the solid wall. Found by flagging any collider that fully contains 2+ others.
+- Checked: playtest walk from the square (40, 90) through the front door to the hall (40, 124) and back out.
+- Source fix still needed in Forge's kit: drop the coarse `A.collider` when the builder supplies `wall_colliders`,
+  or the next tavern/shop export brings the slabs back. Until then, re-run the containment check after each import.
+
+## Blocky R15 for every player (2026-12-16)
+
+- Preston: every player spawns on the default blocky R15 body. `AvatarService` + `AvatarConfig` (Rook), reference
+  body in `art/avatar_fit/reference/` (`r15_blocky_official.json` + README). Build all armour for that body only.
+- Gotcha (Atlas): `StarterPlayer.GameSettingsAvatar` is RobloxScript-only; a game Script reading it throws
+  "lacking capability RobloxScript". Rook's first `Start()` read it before `CharacterAutoLoads = false`, so the
+  service died and players kept their own bodies. The rig check now looks at the loaded character's `Humanoid.RigType`.
+- Checked in the live DF3 server: a blocky description built the AvatarService way gives head 1.159, upper torso
+  1.943 x 1.698 x 1.004, hip height 2.192 = the reference; accessories kept.
+- TODO: push into the place and test a real spawn + respawn (a playtest was running in DF3 Studio).
+
+## Session 9 (2026-12-16): playtest pass, blocky avatars live
+Chandler: "lets start getting stuff into the studio so we can start play testing".
+- Merged relay/736 (AvatarService) and relay/692 (Gilded Raven import route) into relay/751.
+- Pushed `AvatarConfig` + `AvatarService` into the place (place v22). The PUSH.md HTTP loop is dead from both MCPs
+  ("Request to private/reserved IP addresses is not allowed"; robloxstudio's execute_luau also can't write
+  HttpEnabled): build the bundle with `node tools/push.js <names>` and paste its `put(...)` calls through
+  `mcp__robloxstudio__execute_luau` instead. No diff is possible that way, so push only files you changed.
+- Checked in a playtest: spawn on `Workspace.SpawnLocation` (0, 7, 20) as blocky R15 (torso 1.943 x 1.698 x 1.004,
+  hip 2.192 = reference), own accessories kept, death -> respawn after 3 s on the same blocky body, no errors.
+- Moved `Workspace.DF3_ImportTest` (crypt corridor test at y 600) to ServerStorage.
+- Known: `InventoryController` warns "Infinite yield ... CustomInventory": no inventory ScreenGui in StarterGui yet
+  (UI lane). Harmless. Studio's 3D viewport on this PC renders blank in every capture (UI only), so no screenshots.
+- Out: Rook = outfits (Ironbound default, Wizard/Rogue swap) as layered accessories, he's in Team Create (SwickV2).
+  Forge = Studio exports of the fixed tavern and the final crypt; Atlas imports them on the Studio PC.
+
+## Session 10 (2026-12-16): small village + the "too shiny" fix
+Chandler: "the map is wayyyy too big ... its a small village where you go into dungeons" + "the models are showing
+too shiny on some of the trees and others".
+- **Shine cause:** Roblox's GLB importer ignores glTF `metallicFactor = 0` and writes an ALL-WHITE MetalnessMap, so the
+  terrain, pines, rocks, cliffs, castle and the tavern (FBX route too) all rendered as polished metal. Checked by
+  reading the maps with EditableImage: 160 of 176 distinct metal maps were pure white (mean 252-254).
+  Fix: cleared `MetalnessMap` on 6,956 SurfaceAppearances (Workspace + ServerStorage DF3_PropTemplates,
+  DF3_V2Templates, DF3_OldMap, GildedRaven_v1). Kept: the 7 GildedRaven `*_Iron` parts and Rook's armour.
+  `tools/studio_import/fit_glb.luau` now clears it on every GLB fit (`opts.keepMetal` to opt out).
+  **Any new import: clear MetalnessMap unless the piece really is metal.**
+- **Village:** `tools/studio_import/village_bounds.luau`. Play area X -170..250, Z -40..320 (420 x 360) with invisible
+  walls (`Workspace.Map.VillageBounds`). Parked in `ServerStorage.DF3_FarMap` (nothing deleted): the cliff Hamlet +
+  its 34 scan cliffs, 1,295 far pines (> 650 studs; 1,887 left), 27 road lanterns outside the village (20 left),
+  34 far rocks. Ground chunks and Ravencrest stay as backdrop: parking the far ground left the castle floating.
+- Gotcha: the GLB terrain nodes (`TH_*_Node`, `TF_*_Node`) all pivot at world (0,0,0); use GetBoundingBox for position.
+- Open: the hero ground chunks around the tavern (rows TH_*_3 / TH_*_4) render flat lavender-white in Studio while the
+  outer chunks show grass; their ColorMaps read fine (olive, 1024). See below for what was found.
+
+## Session 10b (2026-12-16): Sunken Crypt + entrance in the place, town -> tavern -> crypt playtest
+Atlas, run 751. Forge's hand-offs: tavern `forge/town-photoreal` @ 7eddab3, crypt `forge/crypt-pass3` @ 7ea3743.
+- **Gilded Raven v2** is live as `Workspace.Town.GildedRaven` (swap + doors done in the tavern-import run; the old
+  one is parked in `ServerStorage.GildedRaven_v1`). Asset ids: `GildedRaven_v2_00` 93566950533089,
+  `_01` 74561986833951, `_02` 101628167829745, `_03` 85731518635036, `GildedRaven_FrontDoor` 75945712622023,
+  `GildedRaven_InnDoor` (x4) 129447620715293.
+- **Sunken Crypt** = `Workspace.SunkenCrypt` (Geometry sc_00..09, 81 Colliders incl. the entrance seal, 57 Lights,
+  CryptArrival, CryptExit). Origin (crypt-local 0,0,0) at world **(400, -200, 800)**, yaw 0, under the far terrain
+  (ground there is y 240): reachable only through the portal. Route: `tools/studio_import/crypt_data.py` (JSON ->
+  Luau data) + `crypt_import.luau` (fit_glb on all 10: err <= 0.001, scale 1.0; suffix fix-ups; colliders; lights;
+  portals; 29 doorway probes = 28 clear + the entrance, which is sealed on purpose).
+  Asset ids sc_00..sc_09: 126719897915964, 73595898417231, 73686265428416, 130468888925629, 106150155401138,
+  136933006186995, 91372585132665, 105204802034602, 122712313472443, 85691967270660.
+- **Crypt lights:** Forge's Cycles-derived values flooded the crypt solid blue in Studio (57 lights stack). Cool fills
+  x0.2 (range x0.6), cool spots x0.35, warm practicals x0.8. Source values kept as `B0`/`R0` attributes on each holder.
+- **Entrance:** `Workspace.Town.CryptGate` at (-90, 6.75, 120), west edge of the village, arch facing east toward the
+  square. Built from clones of the crypt's Sanctum lancet arch (Lancet_01/02/03 + Crown_02), its jamb/lintel colliders,
+  a black `Darkness` plate in the opening, and 2 lane lanterns. Placeholder: **Forge to model a proper crypt mouth**
+  (stair going down into a mound/ruin) - a freestanding arch reads as a gate, not a hole.
+- **PortalService + PortalConfig** (new): BasePart tagged `Portal` with `PortalId` / `Target` (+ `Prompt`, `Place`)
+  gets a 0.4 s hold ProximityPrompt and moves the player to the target's top face. Gate "Descend" -> CryptArrival
+  (stair foot, facing down the gallery); CryptExit at the stair top "Climb out" -> back in front of the gate.
+- **Push route that works:** write the script as a one-ModuleScript `.rbxmx` and load it with robloxstudio
+  `import_rbxm` (`source.path`), then strip `\r\n` (Python text mode on Windows adds CR). No pasting, exact source.
+  Also good for running big Luau data jobs: import a ModuleScript and `require` it from execute_luau.
+- **Playtest (blocky R15, place saved v29):** pathfinding walk spawn -> tavern front door -> hall -> up the stairs ->
+  InnDoor2 opened by its prompt -> into the room (all ARRIVED, no stuck waypoints) -> out -> crypt gate -> prompt ->
+  crypt stair foot -> galleries to the Sanctum -> back up -> exit prompt -> valley. No script errors.
+- Open: the tavern interior renders near-white in the playtest (same stacking-lights problem as the crypt; the lighting
+  thread owns it). Lantern template has no textures (flat orange). The "Failed to upload TexturePack ... Referenced
+  Asset NN" errors on play are not from the crypt (all 236 of its SurfaceAppearances are rbxassetid).
+- White ground band, what was found: the hero chunk ColorMaps (uploaded 2026-12-17 05:29 UTC with the v2 terrain) are
+  Approved and their pixels read fine, a neighbour's SurfaceAppearance renders on the same mesh, but a fresh
+  SurfaceAppearance with the original id still renders blank. A NEW upload of the same image rendered at once. So
+  Studio's session cache most likely kept a "still in review" result from import time. Expected to clear when the
+  place is reopened (players fetch fresh). If it doesn't: re-upload those `TH_*_C` maps as JPG (a raw PNG upload of
+  `df3_export/v2/export/tex/TH_4_4_C.png` rendered bright BLUE; test id 97989400387751, unused).
+- The tavern's new import (other run) brought ~45 more white MetalnessMaps: clear them the same way.
+
+## Session 10c (2026-12-16): "lighting in the tavern is bad"
+Atlas, run 751. Chandler's shot: tavern interior blown out to cream/yellow.
+- **Lights (live, place v35):** 76 PointLights stacked. `Light_int` x0.2 (range x0.75, 2000K amber 255,140,60),
+  `Light_win` x0.1 (range x0.6), `Light_spill` x0.5. Source values kept as `B0`/`R0` attributes on every light.
+- **Real cause of the flat cream walls:** every tavern material is full METAL. Blender's glTF exporter packs roughness
+  in G of the metallicRoughness texture and fills B (metal) with WHITE when a material has no metal map, relying on
+  `metallicFactor = 0`; Roblox ignores the factor. Measured: all MR maps B = 251-255; the StoneAtlas colour is dark
+  grey (mean 50) but renders cream. Fix in the file: `tools/studio_import/glb_zero_metal.py in.glb out.glb` (B := 0
+  except Iron/Gold/...). Run it on every GLB before upload. **Forge: add this to your export (or fbx_to_glb.py).**
+- **(SOLVED session 13: bad crypt EmissiveMask ids) Blocker - TexturePacks fail in this place:** any SurfaceAppearance that is edited OR freshly imported logs
+  `Failed to upload TexturePack (... Referenced Asset NN is NOT found ...)` on play and renders blank white. Seen with:
+  clearing MetalnessMap (so session 10's metal clear likely caused the white ground band), cloning v1's SAs, and a
+  clean upload of the zero-metal tavern (all images Approved, Chandler-owned, Studio signed in as Chandler). Not caused
+  by Rook's Preston-owned outfit maps (tested with the outfits removed). Untouched pre-existing SAs still render.
+  `fit_glb.luau` no longer clears MetalnessMap (opts.clearMetal for the old behaviour).
+- **Ready to swap:** `ServerStorage.GildedRaven_v3_nometal_geo` = Forge's `e32e2a8` tavern (stone dormers, stage move),
+  zero-metal, fitted at origin (8,7,152), err <= 0.001, part settings copied. Model ids: 136644318033420,
+  87416718509651, 120494907236096, 113794385875622, 125972334996249. Swap = move its gr_00..04 into
+  `Workspace.Town.GildedRaven` (park the current gr_00..03) and turn off the dormer win/spill pairs at world x 22, 58
+  (z~104) and x 28, 52 (z~148). Do it once TexturePacks upload again (renders untextured until then).
+
+## Session 11 (2026-12-17): combat core (plan item 3)
+Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (saved v37).
+- **Class = the character's `Outfit` attribute** (AvatarService, default Ironbound). Ironbound: sword 3-chain
+  22/22/34, hold Ability = block (80% of a frontal hit, paid in stamina; empty bar = guard break 1.5 s, walk 8).
+  Wizard: void bolt 26 (12 mana, server-stepped spherecast, 110 studs/s), Ability = Nova 20 in 11 studs (35 mana).
+  Rogue: dagger 4-chain 11/11/13/20, x1.5 from behind, Ability = dodge dash 20 studs with 0.35 s i-frames.
+- **Server authority:** the client sends only `CombatAction { Action, Aim }`; the server checks alive / cooldown /
+  cost / aim within 100 deg of its own facing, then finds hits itself (box in front of ITS HumanoidRootPart, bolt
+  stepped on Heartbeat). Targets = Models tagged `Enemy` with a Humanoid. `CombatService.DamagePlayer(player, n,
+  from)` (block + dodge applied) and `DamageEnemy(model, n, attacker, pos)` are the API the crypt enemies will use.
+- **Input:** Input Action System context built by the controller (`PlayerScripts.CombatInputs.CombatContext`):
+  Attack = LMB / R2 / STRIKE button, Ability = RMB or Q / L2 / SKILL button. The touch buttons show only when
+  `UserInputService.PreferredInput` is Touch. Stamina / mana bars bottom centre (UiPack.Bar; item 7 restyles).
+- **Training dummy:** `Workspace.Training.TrainingDummy` (8, 6.4, 34) by the spawn, tags `TrainingDummy` + `Enemy`.
+  400 HP, never dies (breaks at 1 HP, stands up after 3 s, heals after 6 s idle), counters 0.9 s after a hit with a
+  crimson telegraph: 14 damage to everyone within 9 studs (block it / dodge it). **Placeholder Studio parts** until
+  Forge models it.
+- **Playtest results (solo, inputs fired through the real InputActions):** Ironbound chain 22/22/34, counter 14,
+  blocked counter 3 (stamina -11.2, walk 8 -> 16 on release). Wizard bolt from 14 studs 26 (mana 100 -> 88), Nova 20.
+  Rogue chain 55 total, backstab 17, dash 24 studs, DamagePlayer during dodge 0 / after 10. Death -> respawn at the
+  village SpawnLocation after 3.25 s, still Rogue, full pools. Damage number + hit flash + slash parts spawn.
+- **New push route (better than pasting):** `python tools/studio_import/push_rbxm.py <out.rbxm> <files...>` writes an
+  XML model of ModuleScripts; `mcp__robloxstudio__import_rbxm` with `source.path` loads it into a staging folder, then
+  move each script over the old one. The out path must be under `C:/Users/Chandler/Corex/df3_export/`.
+- **Gotchas:** Scheduler tiers are `Frame` / `Motion` / `Gui` (not "Render"); a hidden Studio window renders no
+  frames, so set LocalPlayer attribute `PerfStats = "Drive"` to see render jobs run in a playtest. The first swing
+  right after spawn can be rejected (server facing not settled yet).
+- **Not done:** no attack animations (the arms don't move; Rook owns animations), no weapon models, sounds are the
+  kit's stock Swing/Hit. Health still uses Roblox's default regen and bar.
+
+## Session 12 (2026-12-17): crypt enemies, AI and spawning (plan item 4)
+
+- `EnemyConfig` + `EnemyService` + `EnemyController`. Three types: **CryptGhoul** (160 HP, slow, melee 24, 0.8 s windup),
+  **BoneArcher** (70 HP, arrow 16 at range 48, keeps 14 studs away), **CryptWraith** (55 HP, fast, lunge 12 with a 0.45 s windup).
+- AI: Idle -> notice (line of sight, raycast skips players/enemies) -> Chase (direct MoveTo when visible, PathfindingService
+  waypoints otherwise; only the crypt `Colliders` are solid) -> telegraphed attack (`CombatService.Broadcast` Windup = the crimson
+  outline, then `CombatService.DamagePlayer`, so block and dodge apply) -> Return after a lost target (6 s) or leaving the leash -> die.
+- Die: tag removed, EnemyEvent Death (dust + fade), `EnemyService.Died:Connect(function(model, type, killer, position))`
+  = **the loot hook for item 6**. The killer is credited from the `LastAttacker` attribute set by `DamageEnemy`.
+- Spawning: `EnemyConfig.Areas.SunkenCrypt` has 6 spawn slots (corridor, alcove, sanctum). It fills when a player is inside the crypt
+  box, respawns a dead slot after 45 s only when no player is within 40 studs, and clears 30 s after the crypt empties.
+  Nothing spawns in the village. `EnemyService.SetAreaActive(name, on)` turns this off for tests.
+- **Bodies are PLACEHOLDERS** (`PLACEHOLDER_*` parts, model attribute `Placeholder=true`). When Forge's creature models land
+  (piece 1292), put a Model named after the type in `ServerStorage.DF3_EnemyBodies`; `makeBody` clones it instead.
+- Combat fixes found while testing: melee boxes now rise from the feet and are taller (Ironbound 9, Rogue 8.5), so they reach a
+  wraith standing on something; the wraith's lunge stops 2.5 studs short (it was landing on the player's head); a Wizard bolt
+  checks its muzzle for an overlapping enemy first (a spherecast that starts inside a part never hits it, so point-blank bolts missed).
+- Playtest (v41): each type noticed, chased, telegraphed and hit; block cut 26->5, 16->3, 12->2; dodge i-frames took 0 from the
+  ghoul's strike, the archer's arrow and the wraith's lunge; each type took damage from Rogue, Wizard and Ironbound and died
+  with the killer credited. No script errors in the logs.
+- TODO: real bodies + animations (Forge 1292); arrow/lunge sounds use placeholders; tune counts once loot exists.
+
+## Gotcha (2026-12-17): tavern window "z-fighting" = two taverns stacked
+- Preston saw z-fighting on the Gilded Raven windows. Cause: the re-import staged as `Workspace.GR_v2_Staging`
+  sits on top of the live `Workspace.Town.GildedRaven`, ~0.0003 studs off, same glass meshes and maps.
+  With both shown, the amber glass gets vertical streaks; with the staging copy hidden the windows are clean.
+- The window build itself (glass panel at `yg`, lead came 0.055 in front, stone frame through it) has no coplanar faces.
+- Rule: never leave a staged re-import overlapping the live model. Stage it offset (or Parent=nil / ServerStorage)
+  and swap in one step: delete the old, move the new into place.
 
 ## Blocky R15 for every player (2026-12-16, Rook)
 
@@ -44,3 +439,252 @@
 ## Blocky outfits review (Rook, 2026-12-17)
 - Sculpt pass 05748f6 (relay/791) improved hems/braid/knives, but at full-body distance: shoulder drapes read as a flat shelf jutting past the arms, hoods as buckets, Rogue as one dark rectangle. Second pass out to Atlas (piece 1307).
 - Lessons for blocky-body outfits: (1) cloth on the box shoulders must slope 35-50 deg and hug the arm, never overhang flat; (2) taper hoods and give them a tail/peak or they read as a box on a box; (3) silhouette breakers (raised pauldron, long cape, staff above head) are what make Voidcrystal read; (4) keep leather/iron values clearly lighter than cloth or the detail vanishes at game distance. Judge from the full-body sheet, not close-ups.
+
+## Wizard + Rogue rebuilt on the blocky R15 (2026-12-16, Atlas)
+
+- **Decision (Rook's brief for Preston, "vortex armour quality"):** hard outfits are no longer layered clothing. Each
+  mesh is rigid to ONE blocky R15 part (custom property `part`) and split at every joint, at most 10k tris, no
+  decimation. Files: `art/classes/blocky/` (`ClassesBlocky.blend`, re-runnable `build_blocky.py`, README).
+  Collections `Wizard` (WZ_*) and `Rogue` (RG_*). Not imported into Studio yet.
+- **Check:** `build_blocky.py -- check` runs the RobloxKit art check once per body region (each region's boxes joined
+  into one `Main@Body` host, pieces named `<Piece>@Body`), then a garment-vs-garment z-fight pass. Both classes PASS.
+- **Gotchas (art check on clothing):**
+  - The kit counts two faces of different meshes as z-fighting when they face the same way within 0.02 (neighbouring
+    buckets too). Every overlapping layer keeps both of its faces 0.02 or more off the other layer's faces. With a
+    fold `grow`, add the fold amplitude to that margin.
+  - A limb's body-side (or between-the-legs) wall goes wholly inside the box (`inset`), or is left open
+    (`u_section`, as for the trousers and boot shafts). A wall on the box face z-fights the torso garments, the other
+    leg and the box.
+  - A strap or belt round a leg runs its inner side inside the box (`leg_strap`), or it crosses x=0 and meets the
+    other leg's strap. Keep strap tops and bottoms off box tops: the LowerLeg box top is at z 1.6425, inside the
+    UpperLeg box.
+  - `strap_path` builds outward from its points: the points are the strap's back face. Put them mid-wall.
+  - Boots: the upper flares into a lip, and the shaft starts inside it. A shaft that overlaps a straight boot top
+    always shares its walls.
+  - Group-less `Part` names fail "group off its parent" in the kit. Use `X@Body`.
+  - Cloth grime is a fixed 0.9-stud band up from the hem (`HEM`). As a share of piece height, short pieces went black.
+- **TODO:** Studio import, through the rigid-accessory path, per part; bake the materials to texture sets first.
+  The hoods are boxy because the head is a box: a softer hood crown is the next visual step.
+
+## Rigid class outfits in the place (2026-12-17, Atlas, run 769)
+
+- **In the place (saved v47):** `ServerStorage.ClassOutfits/<Set>` (Ironbound 17, Voidcrystal 24, Wizard 16, Rogue 16
+  MeshParts; each has its GLB's SurfaceAppearance, Massless, no collide/query/touch, attributes `Part`, `Offset`,
+  `AssetId`). `Workspace.ClassOutfitMannequins` = 4 blocky-R15 mannequins at x 8 / 12.5 / 17 / 21.5, z 12 (off the
+  SpawnLocation), facing the spawn, each piece welded to its body part with C0 = `Offset`. The layered set and its
+  mannequins are parked as `ServerStorage.ClassOutfits_LayeredOld` / `ClassOutfitMannequins_LayeredOld` (delete when
+  Chandler says). Class selection is NOT wired to players yet.
+- **Ids:** `art/armor/blocky/export/roblox_ids.json` (73 Model assets, all Approved, creator = Chandler).
+  Route: `tools/studio_import/build_outfits.luau` + `outfit_data.luau` (generated from the json), `glb_bbox.py`.
+- **Gotcha - importer half turn:** every GLB came in turned 180 deg about Y and recentred. Offset =
+  `Ry(pi) * importedCFrame` (= `CFrame(c_file) * Ry(pi)`); the script detects it per piece from the file bbox centre.
+  Measured on all 73: position error <= 0.0001, size error 0.
+- **Gotcha - screenshots:** with the Studio window minimized the viewport is 1x1; both `screen_capture` and
+  robloxstudio `capture_screenshot` time out, and `ContentProvider:PreloadAsync` on the outfit maps hangs. The visual
+  check (z-fighting, gaps, rotation, textures) needs the Studio window restored. No TexturePack errors in the console
+  for the playtest that loaded the outfits.
+## Session 13 (2026-12-17): village + tavern fix round in the place (plan items 2, 8, and the TexturePack blocker)
+Atlas, run 787. Place saved **v46**.
+- **TexturePack blocker SOLVED (item 11 root cause).** The 9 failing "Referenced Asset NN is NOT found" numbers
+  (27, 31, 34, 35, 36, 38, 39, 43, 67) were literal asset ids: 20 SurfaceAppearances in `Workspace.SunkenCrypt.Geometry`
+  (Flight/Loculus/Saint `Taper`, Cresset `Flame`/`Smoke` cards) had `EmissiveMaskContent = rbxassetid://NN`, where NN
+  is the glTF texture INDEX the GLB importer stored as an id. Every TexturePack upload in the place failed with them,
+  so every new or edited SurfaceAppearance rendered white. Cleared to `Content.none` (old value kept in the SA attribute
+  `BadEmissiveMask`). The next play logged zero TexturePack errors, with a fresh tavern import in the scene.
+  Scan for it: any SA `*Content.Uri` with an id < 100000. `village_import.luau` clears it on every new import.
+  The lavender ground strip / north peak (item 11) should now render: check in a playtest with the window visible.
+- **Import route (new, one script):** `tools/studio_import/village_data.py` turns Forge's `<Name>_studio.json` packages +
+  `village_assets.json` (uploaded ids) into a `VillageImportData` module; `village_import.luau` (+ `fit_glb`) builds a
+  building with `InsertService:LoadAsset` (works in Edit for own uploads), fits each GLB in the building's local frame,
+  moves it by the placement CFrame (origin + yaw), and adds Colliders / Lights (B0/R0 kept) / SwingDoors (HingeOffset
+  computed from the world hinge, so no sign juggling). Push the 3 modules with `push_rbxm.py` + `import_rbxm` into
+  `ServerStorage._Import`, run, then delete `_Import`. The glTF coords of Forge's GLBs ARE the building-local Roblox frame.
+- **Village (item 8):** `Workspace.Town.{Smithy, Apothecary, ChapelRuin, House1..4, Well, NoticeBoard}` from
+  forge/town-photoreal 6a1fa55..7c9a74c, zero-metal re-applied, fit err <= 0.001 each, every one inside its README AABB.
+  One valley rock inside the smithy parked in `ServerStorage.DF3_RemovedForVillage`. Warm practicals bumped where Forge's
+  renders were short (houses x1.25, chapel x1.4, well x1.25; attribute `WarmBump` on the building).
+- **Tavern (item 2):** Forge's 0be8710 (glass set back, darker plaster/wood) swapped in one step: new gr_00/03/04 + gr_01/02
+  from `GildedRaven_v3_nometal_geo`; colliders (197) and lights (69, retuned int x0.2/r x0.75 amber, win x0.1/r x0.6,
+  spill x0.5; 8 biggest int lights cast shadows) rebuilt from the JSON. Doors kept. Old pieces parked in
+  `ServerStorage.GildedRaven_v31_backup`. No duplicate tavern geometry anywhere (the old z-fighting cause).
+- **Forge regression fixed here:** 0be8710 still had the card table + 4 stools in the bard stage's spot (sunk into the
+  stage; colliders #175-179 overlapping stage #159). Moved them +17 x / +16 z to mid-hall (local 31,-29, where v31 had it)
+  with the new `glb_move_pieces.py` (moves whole loose pieces inside boxes; the bard's stool and stand on the stage are
+  excluded) before upload; `village_assets.json` "fix" moves the matching colliders and the table candle light.
+  **Forge: apply the same move in build_tavern.py**, or the next export brings it back.
+- **Playtest walks (server MoveTo/pathfinding, blocky R15):** apothecary square -> door -> shop floor -> round the
+  counter -> shelves -> out; door closed = blocks, open = passes (driven via SwingAlpha; scripted prompt input doesn't
+  fire). Smithy arch -> anvil -> forge. Well N/E/S/W. Fronts of House1-4, notice board. Chapel west door -> aisle ->
+  graveyard. Tavern door -> hall -> round the moved card table -> deep hall; stairs straight up and down to the gallery.
+  All ARRIVED. Pathfinding agents snag on the apothecary's open door leaf (it sticks out 4.5 studs at the east jamb;
+  the navmesh misses it): players walk round it, NPC paths near that door may need a waypoint nudge.
+- **Not seen:** no screenshots this session. The Studio window was minimized and capture needs it visible, so
+  window flicker, interior brightness and texture look are NOT eyeballed. Evidence instead: Forge's 0 coplanar glass
+  faces, no overlapping tavern copy, zero TexturePack errors. Next session with the window visible: shots of the tavern
+  windows and hall, the smithy, apothecary, chapel and the ground by the tavern (item 11).
+- `DoorService`/`DoorConfig` exist in the place but only on branch `relay/758-fine-by-me-atlas-can-do-the-import`
+  (145d21a), not on main: merge or copy them to `src/` so the source of truth holds.
+- Uploaded ids: `tools/studio_import/village_assets.json` (the first three tavern v4 uploads are unused).
+
+## Wizard + Rogue sculpt pass (2026-12-17, Atlas, run 791)
+
+Rook's brief: hoods read as buckets, Rogue legs plain boxes, Wizard robe edges flat. Done in `art/classes/blocky`:
+- `hood2` (blocky_lib): rounded sections, a soft peak swept back, the face opening drawn forward (shadow cavity) and a
+  thick lumpy rolled edge round hem + opening; the roll seats the hood on the face at the jaw. `hood_drape`
+  (build_blocky): a separate shoulder cape, pointed front/back, dagged hem (Wizard), slope off the shoulders, neck
+  tucked into the torso. Fold creases = `add_creases` (wave bands -> Bump in the material, baked into the normal map).
+- Rogue legs: quilted trousers, leg wraps, dagged cuffs, boot band, greave mesh (shin plate, knee cop + boss + rivets,
+  leaf wing), toe caps / heel counters. Wizard: dagged skirt and bell-sleeve hems with raised bronze braid trims
+  (`shell(trims=..., edge_trims=..., trim_apart=True)` - trims are their own mesh to stay under 10k tris).
+- Gotchas: (1) the even-offset Solidify throws verts metres out on welded/folded-back shells (the hood peak made a
+  2 m spike off the back) - `finish(even=False)` for those; (2) zero-width strips do the same (drape neck: keep
+  B - rs > the box half depth); (3) high Distortion on the crease wave bands reads as bark/scales, keep it ~1-1.6;
+  (4) a closed island built inside-out (leaf wing) fails the check - `outward()` flips by signed volume.
+- Art check PASS (102/102 both), all pieces <= 10k tris. Bake/upload/swap: `tools/studio_import/outfit_data.py`
+  (roblox_ids.json -> luau table) + `swap_outfits.luau` (re-weld new pieces onto `Workspace.ClassOutfitMannequins`).
+- Shipped (run 791): baked (`bake_export.py -- bake Wizard Rogue`, 16 GLBs each), uploaded as Chandler (32 Model
+  assets, all moderation Approved), `roblox_ids.json` updated, swapped onto `Workspace.ClassOutfitMannequins` with
+  `swap_outfits.luau` (every piece posErr <= 0.0001, sizeErr 0; old models parked in `ServerStorage.ClassOutfits_Prev`).
+  Place saved v49. In-Studio screenshot skipped: capture times out while the Studio window is minimized.
+
+## Wizard + Rogue second pass (2026-12-17, Atlas, run 793)
+
+Rook's 5 points, built in `art/classes/blocky/build_blocky.py` + `blocky_lib.py`:
+- **Drape, not shelf**: `hood_drape` slopes from the neck (rise 0.40 under the hood, falls with q^1.6), rolls over the
+  UpperArm corner at z~4.37 and hangs to ~3.42 (above the elbow). Max overhang past the arm box: 0.155 (Wizard) / 0.124 (Rogue).
+  Front/back walls flare A-line toward the hem. Wizard front = 4 pointed dags; Rogue = one asymmetric slanted fold + torn edge.
+  WZ_Mantle removed (the drape replaces it); the clasp follows `wz_drape_wall(z)`.
+- **Hoods**: rows taper to the peak. Wizard tip (0,0.85,6.22) bends back; Rogue liripipe tail (`hood2(tail=...)`, `RG_TAIL`, ~0.75 stud).
+- **Silhouette**: Rogue layered left pauldron (3 riveted leather lames, `lame()` + `pauldron()`), cape to the knee (hem 1.30-1.60,
+  7 tears). Wizard staff on STAFF_A/B so the crook rises ~1 stud over the head on the left.
+- **Values**: leather tints lifted (base -> sRGB ~80/56/43 via tint ~(1.3-1.45, 1.2-1.33, 1.17-1.18) on the scanned brown_leather),
+  cloth kept dark; knee cops now iron with bright worn edges (`mat_plate` edge_col ~0.7).
+- **Bracer**: split shell, tongue plate, crossed cords + iron eyelets, two cuff bands.
+
+Gotchas:
+- `solidify use_even_offset` explodes verts on folded/welded shells: the drape threw spikes to z 8.3, and an old WZ_BellSleeve
+  stray at x 3.26 was the thin dark line beside the Wizard in older renders. Use `finish(even=False)` / `shell(even=False)`.
+- Bracer cuffs must fit the hand box asymmetrically (`span`, buried 0.10): the hand face sits at x 1.008, so a centred cuff z-fights.
+- Raising the bottom hood rows unseats the jaw roll ("kissing 0% sunk"): keep rows 1-2 at (0.86, 0.78).
+
+Honest read: the drapes still look a bit broad and rounded-boxy from the front. The pauldron is the strongest new silhouette cue.
+Before/after: `art/classes/blocky/renders/Classes_vs_Voidcrystal_before_after.png`.
+In the place: re-baked with `art/armor/blocky/bake_export.py`, 32 GLBs uploaded as Chandler ("DF3 <Set> <Part> v3", all
+moderation Approved), `roblox_ids.json` + `tools/studio_import/outfit_data.luau` updated, swapped onto
+`Workspace.ClassOutfitMannequins` (all 32 posErr <= 0.0001, sizeErr 0; run-791 set parked in `ServerStorage.ClassOutfits_Prev`).
+Place saved v54. Studio screenshot skipped: capture times out while Studio is minimized.
+
+## Session 14 (2026-12-17): Forge's crypt enemy bodies + animations live (plan item 4, Studio half)
+Atlas, run 787, piece 1304. Place saved **v53**.
+- **Bodies:** `ServerStorage.DF3_EnemyBodies/{CryptGhoul, BoneArcher, CryptWraith}` from forge/town-photoreal 1176cc3
+  (`art/enemies/`), built with `art/enemies/studio/EnemyRigBuilder.luau`. Uploads (Chandler's account, all Approved) in
+  `art/enemies/roblox_ids.json`: 3 Model assets (the GLBs) + 18 Animation assets.
+- **Animation publish route (headless, works):** `B.MakeSequences(data)` in Edit -> robloxstudio `export_rbxm` of each
+  KeyframeSequence to `C:/Users/Chandler/Corex/df3_export/...rbxm` -> `open_cloud_invoke POST /assets/v1/assets`
+  `assetType "Animation"`, file content type `model/x-rbxm` -> poll the operation. Round-trip checked with
+  `KeyframeSequenceProvider:GetKeyframeSequenceAsync` (same keyframes/poses/loop/priority).
+- **Gotcha - importer half turn on rigs:** the GLB came in with every part's rotation = identity but x/z of every centre
+  negated (the half turn is baked into the meshes). EnemyRigBuilder now detects it and gives each part `* Ry(pi)`,
+  C1 `Ry(pi)^-1 *` and C0 `Ry(pi)^-1 *` for non-root parents. Checked: Motor6D chain error < 0.00015, posed (attack kf)
+  vs the file's FK < 1e-6 stud. The root is the body's only collider (CanCollide true).
+- **EnemyService wiring:** Animator tracks per enemy; idle/walk by real ground speed (walk paced to WalkCycleSpeed), windup
+  with the telegraph, attack at windup end, damage on the attack's KeyframeMarker (`strike` 0.133 s / `release` 0.067 s,
+  timer fallback MarkerAt+0.1), hit react on damage outside an attack (never over a windup), archer `Arrow` part
+  Transparency 1 except windup(`nock`)->`release`, the shot leaves from the Arrow part. Death: `Died` fires at once (loot
+  hook), the root is pinned, `death` plays (1.6/1.5/1.4 s), then the last pose is frozen (all parts anchored, joints gone,
+  no collisions) and EnemyController fades it (Death payload `Delay`). Placeholders only if a body is missing (warns).
+- **Why no physics tumble:** Forge's `death` ends with the ghoul's hands ~0.85 and the wraith's hands/tatters ~1.2 stud
+  (part centres) BELOW the floor; unanchored, those parts started inside the floor collider and fell out of the crypt.
+  **Forge: lift the death keyframes so no part goes under y 0** (then re-upload the 2 death anims, update EnemyConfig).
+- **Playtest (v53 code, solo, real InputActions):** all 6 crypt slots spawn real bodies; ghoul idle->walk->windup 0.8->
+  attack, 24 lands 0.13 s into attack; Ironbound block 24 -> 5; archer backs off with walk, arrow visible only in the
+  draw, 16 per shot from the Arrow part; wraith floats (root 4.2 = HipHeight 3.2 + 1), Rogue dodge took 0, undodged
+  lunge 12; hit react seen on all three; 6/6 kills with killer credited by `Died`; corpses keep the death pose on server
+  and client; slots respawned. Feet/root height exact (root - floor = HipHeight + 1 throughout). No script errors, no new
+  TexturePack errors (scan: no SA/MeshPart id < 100000 in the place).
+- **Test harness gotcha:** CombatController sends the CAMERA look as Aim; a scripted test must aim the camera at the
+  target, not only turn the root, or the server rejects/misses the swing.
+- **Not seen:** Studio is still minimized, so no screenshots/video of the bodies, textures or animations; all checks above
+  are numeric.
+
+## Session 15 (2026-12-17): DungeonGate in the place + PortalService wired (plan item 9, Atlas half)
+Atlas, run 787, piece 1310. Place saved **v56**.
+- **Gate:** `Workspace.Town.DungeonGate` from forge/town-photoreal b7715be (`art/town/village/DungeonGate/studio/`),
+  zero-metal re-applied, uploaded as Model 93060750197744 (Approved), built with `village_import.luau` (fit err 0.001,
+  world AABB x -171.1..-130.0, z 94.4..146.3, exactly the README extent), 105 colliders, 8 lights (Forge's values,
+  1.2/30 cresset spill .. 0.21/14 violet tunnel fill). Stair checked by ray: treads step 1 stud down from 7.36 to
+  -0.64 at x -162; the facade faces east (+X) to the square. No half-turn problem (that gotcha is rigs only).
+- **Old gate** (`Town.CryptGate` at x -86, Ravencrest lancets + lanterns + `CryptGatePortal`) parked in
+  `ServerStorage.DF3_RemovedForGate`; its Portal tag removed (attribute `WasPortal`), because `GetTagged` also finds
+  tagged parts in ServerStorage and `PortalService.Find` could pick the stale one.
+- **Terrain carve (gotcha):** the valley floor is heightmap **MeshParts** (`Map.Terrain.terrain_04.TH_3_4`, 41x41
+  verts on a 4-stud grid, glTF coords == world), not voxels: "fill with Air" does nothing (0 voxels there). New
+  `tools/studio_import/glb_carve_tile.py` cuts the tile out of `df3_export/v2/export/terrain_04.glb` and sinks the
+  20 grid verts in x -164..-152, z 112..128 to y -3; uploaded as 98959471272349, fitted (err 0.0001), the old tile's
+  SurfaceAppearance cloned on (no new TexturePack), same collision/props; old tile parked in `DF3_RemovedForGate`.
+  The slope to the untouched ring stays under the top landing (x -148: 6.3, x -150: 1.7, under tread 1 at 6.36) and
+  behind the soot plug (x -166: 2.0). Ids + box in `village_assets.json` "terrain_carve".
+- **Portals:** `village_data.py` now keeps named non-colliding volumes (`n`, `cc`); `village_import` makes them
+  CanCollide/CanQuery off markers. `DungeonGate.PortalTrigger` moved from the top landing to the stair foot
+  (local [20,-5,-9], 8x6x4 = last two treads + landing; Forge's spot kept in attribute `ForgePos`), tag Portal,
+  PortalId CryptGate, Target CryptArrival, **Walk = true**. `DungeonGate.GateArrival` = PortalId GateArrival (arrival
+  only, LookVector +X to the square). `SunkenCrypt.CryptExit` Target CryptGate -> **GateArrival** (prompt "Climb out").
+- **PortalService (src):** Walk portals = a server box check every 0.15 s (no prompt); prompts unchanged for the rest.
+  `Send` fades the client to violet-black (PortalEvent Out, 0.45 s), moves, holds 0.15 s, fades in 0.7 s
+  (`PortalController`, UiPack.Screen "PortalFade"). `PortalService.SetRoute(portalId, fn(player, portal))` overrides
+  a portal for **item 5** (build a run / gather a party at CryptGate) without touching parts; `Place()` = move now.
+- **Playtest (solo, server MoveTo/pathfinding, blocky R15):** spawn -> square -> forecourt 45/45 waypoints; forecourt
+  -> arch -> down the stair (root y 10.6 -> 2.8, one stud per tread, no snag) -> teleported 2.1 s after leaving the
+  forecourt -> CryptArrival (408,-196.8,797) standing, facing -Z; -> CryptExit (prompt in range) -> Send(Target) ->
+  forecourt GateArrival (-134.5, root 10.55, ground 7.38), facing +X, not inside the trigger; -> square 43/43;
+  second run square -> gate -> crypt 44/44, teleport again after 2.1 s. Client veil back to transparent. No new log
+  lines at all during the run (no script errors, no TexturePack errors); scan: 0 SA ids < 100000.
+- **Not seen:** Studio still minimized: no shots from the square or the arch. Whether the gate reads from the square at
+  night (8 warm lights + Neon flames) is unverified by eye. Next visible session: shot from the square (spawn) and at
+  the arch, and decide if the cresset spill needs a bump like the houses got.
+
+## Session 16 (2026-12-17): loot and progression (plan item 6, Rook, run 796)
+
+**Built** (config first, kit house rules):
+- `GearConfig` + `Shared/Modules/GearItems`: 10 gear bases (Head / Chest / Legs, plus one weapon per class) x 4 tiers (Worn 0.6x, Common 1x, Fine 1.6x, Cursed 2.4x with -15 Health). Item ids are `<Base>_<Tier>`, e.g. `Hauberk_Fine`. Each item has a Price, kept for the shops (item 10).
+- `LootConfig` + `LootService`:
+  - Per-enemy drop tables (gold range, gear chance, tier weights).
+  - Rolls happen on `EnemyService.Died`. A weapon drop is for the killer's class 30% of the time.
+  - Drops are Blender models (`ServerStorage.DF3_Loot`: GoldPile / Satchel, with the band tinted by tier), bob client-side, can be picked up by walking within 6 studs, belong to the killer for 15 s and despawn after 60 s.
+- `GearService`:
+  - Saves `Bag {[id]=count}` and `Equipped {[slot]=id}` in the ProfileStore profile.
+  - Gold is DataService's currency, renamed `Cash -> Gold` by DataMigrations v2.
+  - Equip totals are mirrored to the player attributes `GearHealth` / `GearMana` / `GearDamage`.
+- `CombatService`:
+  - MaxHealth = class + GearHealth, MaxMana = class + GearMana (casters only).
+  - `DamageEnemy` multiplies by `1 + GearDamage`.
+  - Changing gear re-applies the class while you're alive.
+- `GearController` + the "Gear" window (UiPack Upgrades view; G key or the topbar "Gear" icon), the Gold HUD stat, and `LootController` (bob, pickup toast in the tier colour, coin sound).
+- Cmdr: `givegear <players> <itemId> [count]`.
+
+**API for Atlas / items 7 and 10** (in `InventoryService`, which forwards to GearService):
+- `InventoryService.Give(player, itemId, qty?) -> bool`
+- `InventoryService.Take(player, itemId, qty?) -> bool`: never takes the last copy of an equipped item.
+- `InventoryService.Count(player, itemId) -> number`
+- `InventoryService.AddGold(player, n) -> bool`: n can be negative for spending; it refuses to go below 0.
+- `GearService.Equip(player, slot, itemId?)` and `GearService.Changed`. For prices, use `GearItems.Get(id).Price` and `GearConfig.SellShare`.
+
+**Checked** (scratch place on Rook's PC, full src push, solo playtest):
+- 1000 Ghoul rolls gave 40.8% gear, split Worn 185 / Common 158 / Fine 52 / Cursed 13.
+- 6 kills gave 10 drops. Walking over them gave 82 gold and 4 items in the Bag.
+- Equipping through the real `GearEquip` bridge took MaxHealth from 140 to 157, and a 100 hit to 107.
+- Equipping an item you don't own is refused.
+- The Gear window renders, and the profile holds Gold / Bag / Equipped.
+- Not checked here: the rejoin test (ProfileStore is mock in an unpublished place) and real crypt kills. Both are left for DF3.
+
+**To do in the DF3 place (AI_PC):**
+- Import `art/loot/GoldPile.glb` and `Satchel.glb` into `ServerStorage.DF3_Loot` as Models. GoldPile's PrimaryPart is `Coins`. Satchel's PrimaryPart is `Body`, with meshes `Flap` / `Band` / `Buckle` / `Handle` named exactly.
+- Upload the 4 slot icons and fill the `IconPicksConfig` `GearHead` / `GearChest` / `GearLegs` / `GearWeapon` ids (they show a Star until then).
+- Gear is stat-only: there are no per-tier wearable models yet.
+
+**Gotchas:**
+- Studio now refuses `http://127.0.0.1` from execute_luau ("Request to private/reserved IP addresses is not allowed"), but `http://localhost` works. When pushing, rewrite the host, including the `ui_import.lua` line inside push.lua (it fetches `127.0.0.1` itself).
+- The robloxstudio connector can't set HttpEnabled (it lacks the LocalUser capability). Set it through the Roblox_Studio connector, then run the push through either.
+- On Rook's PC, port 34991 belongs to another program. Run the servers with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set (41890 / 41891 this session).
+- `EnemyService.Died` is a BindableEvent's `.Event`, so tests can't `:Fire` it. Test with `LootService.Roll` + `LootService.Drop` instead.
+- Clicks in an open window no longer swing: CombatController.onAttack returns while ClientState.MenuOpen().
