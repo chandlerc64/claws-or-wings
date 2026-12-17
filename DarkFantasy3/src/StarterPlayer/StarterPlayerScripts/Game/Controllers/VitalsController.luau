@@ -25,7 +25,7 @@ local Vital = {}
 Vital.__index = Vital
 
 function Vital.new(def, width: number, parent: Frame, order: number)
-	local self = setmetatable({ Def = def, Share = 1, Chipped = 1, Token = 0 }, Vital)
+	local self = setmetatable({ Def = def, Share = 1, Token = 0, Drain = nil :: Tween? }, Vital)
 	local frame = Ui.Make("Frame", { Name = def.Name, BackgroundTransparency = 1, Size = UDim2.fromScale(width, 1),
 		LayoutOrder = order, Parent = parent })
 	local bar = UiPack.Bar({ Name = "Bar", Size = UDim2.fromScale(1, 1), Parent = frame })
@@ -69,18 +69,27 @@ function Vital:Set(value: number, max: number)
 	if self.Text then
 		UiPack.Text(self.Text, string.format(Config.Number, math.ceil(value), max))
 	end
-	if share >= self.Chipped then -- a rise (or a full refill): the chip just sits under the fill
-		self.Chipped = share
-		self.Chip.Size = UDim2.fromScale(share, 1)
-	elseif share < self.Share then -- a new drop: hold the chip at the old share, then slide it down
+	if share < self.Share then -- a drop: the chip holds where it is, then slides down to the fill
 		self.Token += 1
 		local token = self.Token
+		if self.Drain then
+			self.Drain:Cancel()
+			self.Drain = nil
+		end
 		task.delay(Config.Chip.Hold, function()
 			if token == self.Token then
-				self.Chipped = self.Share
-				Ui.Tween(self.Chip, Config.Chip.Time, { Size = UDim2.fromScale(self.Share, 1) })
+				self.Drain = Ui.Tween(self.Chip, Config.Chip.Time, { Size = UDim2.fromScale(self.Share, 1) })
 			end
 		end)
+	elseif share > self.Chip.Size.X.Scale then
+		-- a rise past the chip (a heal, a refill): the chip sits under the fill. Regen ticking up while a chip is
+		-- held or draining stays below it and leaves it alone, so the drain always plays out.
+		self.Token += 1
+		if self.Drain then
+			self.Drain:Cancel()
+			self.Drain = nil
+		end
+		self.Chip.Size = UDim2.fromScale(share, 1)
 	end
 	self.Share = share
 end

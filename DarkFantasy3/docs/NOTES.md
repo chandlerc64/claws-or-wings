@@ -914,3 +914,22 @@ for a solo test), results window, no new errors. check.js passes.
 
 TODO (Atlas, DF3 place): push the item 7 scripts (list in the hand-off), playtest with Studio visible: first join opens
 Class, pick Wizard + rejoin keeps it, vitals, 2-player run shows the party panel, boss clear shows Results, gold HUD.
+
+## Session 19b (2026-12-17): item 7 UI pushed into DF3, place **v66** (Atlas, run 802)
+- Diff first: the place equalled main (e59d7da, all 255 scripts). Pushed Rook's 16 item-7 scripts. Now place == branch e2f6546 for all 262 scripts (fingerprint 1825704391). check.js passes. Saved as **v66**.
+- Playtest, functional (Studio minimized, so only state was checked, not frames):
+  - First join opened the Class window: 3 rows with Choose, plus the topbar Class button.
+  - Picked Wizard: saved `data.Class`, staff equipped, the button reads Current. Rejoin: still Wizard, and the window doesn't reopen.
+  - Picking inside a run is refused with "Change class in the village." and nothing changes.
+  - CoreGui health is off.
+  - 2-player run: Player1's PARTY panel lists Player2 with the Ironbound class icon and a health bar that follows (70/140 → 0.52).
+  - Boss kill: CRYPT CLEARED banner, then the Results window with GOLD +220, LOOT Fine Iron Greaves, SLAIN 1, TIME 0:35. The cards' CLAIM labels are hidden.
+- **Not verifiable while minimized** (RenderStepped / tweens don't run):
+  - The vitals bars: VitalsController binds to Scheduler Render, so the value text still read the template's "4".
+  - The chip drain.
+  - The HUD gold count-up: the attribute was 420, the label sat at 200.
+  - TODO: re-check these with the Studio window visible.
+- **Round 2 (place v67):**
+  - **Vitals checked with Drive.** Player attribute `PerfStats = "Drive"` makes the Scheduler run Render jobs on Heartbeat, so it works in a minimized Studio. As a Wizard the bars read Health 90 / 90, Mana 100 / 100 and Stamina (no number), group at bottom centre (0.5, 0.98). After a hit + spend: fill 0.51 / 0.40 / 0.25 with text 46 / 90, 40 / 100.
+  - **Chip bug fixed (VitalsController `Set`).** Health regen ticks the fill up every frame, and the old "rise ≥ Chipped → chip = share" branch snapped the chip to the fill 0.35 s after a hit. With frames it would also have fought the drain tween. Now a rise only moves the chip when it passes the chip (a heal), and a new drop or heal cancels a running drain. Re-test: the chip holds at 1.00 while the fill regens 0.33 → 0.36.
+  - Still frozen here: tweens (the chip slide, the HUD gold count-up). A multiplayer test client renders 0 frames too (TweenService value stuck at 0 after 2 s).
