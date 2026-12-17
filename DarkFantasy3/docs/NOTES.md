@@ -190,3 +190,15 @@ Chandler: "yes you should be updating the studio as pieces get finished".
 - Not in yet: the scanned firs and ground cover (procedural pines stand in), the town buildings (Forge), the crypt
   (Codex third pass). The castle atlas is dark and low-density: fine at range, re-bake with bigger UV islands if a
   close shot is needed.
+
+## Session 8 (2026-12-17): tavern door fix
+Chandler: "I cant even enter the tavern".
+- Cause: `art/town/lib/kit.py` `stone_wall()` (line ~189) and `timber_storey()` (~455) each add one coarse
+  collider for the WHOLE wall; the builder then adds the cut-out `wall_colliders()` segments on top, but the coarse
+  box was never removed. So every door and window in `GildedRaven.json` was sealed by an invisible slab.
+- Studio fix (place v21): removed the 5 whole-wall slabs (4 ground walls + the inn-room partition) from
+  `Workspace.Town.GildedRaven.Colliders` (213 left). They are parked in `ServerStorage.GildedRaven_RemovedColliders`.
+  The cut-out segments still cover the solid wall. Found by flagging any collider that fully contains 2+ others.
+- Checked: playtest walk from the square (40, 90) through the front door to the hall (40, 124) and back out.
+- Source fix still needed in Forge's kit: drop the coarse `A.collider` when the builder supplies `wall_colliders`,
+  or the next tavern/shop export brings the slabs back. Until then, re-run the containment check after each import.
