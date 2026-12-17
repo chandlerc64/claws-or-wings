@@ -22,7 +22,7 @@ os.makedirs(OUT, exist_ok=True)
 
 HERO = (-760.0, 560.0, -560.0, 440.0)  # x0 x1 z0 z1 (Roblox) - the walkable valley, 1.5-stud grid
 FAR = (-1700.0, 1900.0, -1600.0, 1000.0)  # backdrop ring, 8-stud grid
-FOG = (0.020, 0.020, 0.030)
+FOG = (0.028, 0.018, 0.062)  # violet-indigo distance haze (dark fantasy pass)
 
 
 def B(x, y, z):  # Roblox -> Blender
@@ -198,7 +198,7 @@ def hmix(nt, prev, layer, mask, width=0.12, bias=0.5):
 
 def fog_out(nt, shader_sock):
     cam = nt.node("ShaderNodeCameraData")
-    f = nt.maprange(cam.outputs["View Distance"], 450.0, 4200.0, 0.0, 0.8)
+    f = nt.maprange(cam.outputs["View Distance"], 320.0, 3600.0, 0.0, 0.82)
     f = nt.math("POWER", f, 1.2)
     em = nt.node("ShaderNodeEmission")
     em.inputs["Color"].default_value = (*FOG, 1)
@@ -217,13 +217,13 @@ def terrain_material():
     nt = NT(mat)
     rock_m, bank_m, path_m, forest_m = nt.attr("M1")
     bed_m, moss_m, _, _ = nt.attr("M2")
-    grass = texset(nt, "leafy_grass", 7.0, antitile=True, tint=(0.62, 0.86, 0.70))
-    forest = texset(nt, "forest_ground_04", 9.0, rot=23, antitile=True, tint=(0.85, 0.85, 0.92))
+    grass = texset(nt, "leafy_grass", 7.0, antitile=True, tint=(0.46, 0.80, 0.74))
+    forest = texset(nt, "forest_ground_04", 9.0, rot=23, antitile=True, tint=(0.72, 0.74, 0.90))
     mud = texset(nt, "brown_mud_leaves_01", 7.0, rot=61, tint=(0.80, 0.78, 0.82))
     bed = texset(nt, "river_small_rocks", 5.0, rot=12)
-    rock = texset(nt, "rock_face_04", 20.0, box=True, tint=(0.86, 0.90, 0.98))
-    mossy = texset(nt, "mossy_rock", 11.0, box=True, rot=33, tint=(0.55, 0.62, 0.58))
-    cobble = texset(nt, "mossy_cobblestone", 13.0, rot=8, tint=(0.62, 0.64, 0.72))
+    rock = texset(nt, "rock_face_04", 20.0, box=True, tint=(0.74, 0.76, 0.92))
+    mossy = texset(nt, "mossy_rock", 11.0, box=True, rot=33, tint=(0.42, 0.78, 0.66))
+    cobble = texset(nt, "mossy_cobblestone", 13.0, rot=8, tint=(0.56, 0.66, 0.70))
     # normal-up mask so moss sits on the tops of rock ledges
     geo = nt.node("ShaderNodeNewGeometry")
     sep = nt.node("ShaderNodeSeparateXYZ")
@@ -266,7 +266,7 @@ def rock_material():
     mat = bpy.data.materials.new("Boulder")
     nt = NT(mat)
     rock = texset(nt, "rock_face_04", 7.0, box=True, tint=(0.86, 0.9, 0.98))
-    mossy = texset(nt, "mossy_rock", 5.0, box=True, rot=20)
+    mossy = texset(nt, "mossy_rock", 5.0, box=True, rot=20, tint=(0.5, 0.85, 0.72))
     geo = nt.node("ShaderNodeNewGeometry")
     sep = nt.node("ShaderNodeSeparateXYZ")
     nt.link(geo.outputs["Normal"], sep.inputs[0])
@@ -305,7 +305,7 @@ def water_material():
     fr.inputs["IOR"].default_value = 1.33
     nt.link(bump.outputs["Normal"], fr.inputs["Normal"])
     tr = nt.node("ShaderNodeBsdfTransparent")
-    tr.inputs["Color"].default_value = (0.36, 0.42, 0.46, 1)
+    tr.inputs["Color"].default_value = (0.22, 0.40, 0.52, 1)
     gl = nt.node("ShaderNodeBsdfGlossy")
     gl.inputs["Roughness"].default_value = 0.035
     nt.link(bump.outputs["Normal"], gl.inputs["Normal"])
@@ -313,7 +313,14 @@ def water_material():
     nt.link(nt.maprange(fr.outputs[0], 0.0, 1.0, 0.18, 1.0), ms.inputs[0])
     nt.link(tr.outputs[0], ms.inputs[1])
     nt.link(gl.outputs[0], ms.inputs[2])
-    fog_out(nt, ms.outputs[0])
+    # faint cold glow in the current (bioluminescent / moonlit water, ref 4): brighter in the ripple crests
+    glow = nt.node("ShaderNodeEmission")
+    glow.inputs["Color"].default_value = (0.16, 0.42, 1.0, 1)
+    nt.link(nt.maprange(n1.outputs["Fac"], 0.45, 0.75, 0.02, float(os.environ.get("DF3_WATERGLOW", "0.35"))), glow.inputs["Strength"])
+    add = nt.node("ShaderNodeAddShader")
+    nt.link(ms.outputs[0], add.inputs[0])
+    nt.link(glow.outputs[0], add.inputs[1])
+    fog_out(nt, add.outputs[0])
     return mat
 
 
@@ -330,7 +337,9 @@ def falls_material():
     nt.link(mp.outputs[0], nz.inputs["Vector"])
     streak = nt.maprange(nz.outputs["Fac"], 0.38, 0.72)
     white = nt.node("ShaderNodeBsdfPrincipled")
-    white.inputs["Base Color"].default_value = (0.78, 0.84, 0.92, 1)
+    white.inputs["Base Color"].default_value = (0.72, 0.82, 0.98, 1)
+    white.inputs["Emission Color"].default_value = (0.35, 0.55, 1.0, 1)
+    white.inputs["Emission Strength"].default_value = float(os.environ.get("DF3_FALLSGLOW", "0.25"))
     white.inputs["Roughness"].default_value = 0.25
     white.inputs["Subsurface Weight"].default_value = 0.4
     tr = nt.node("ShaderNodeBsdfTransparent")
@@ -576,19 +585,29 @@ def build_world():
 
 SHOT_DEFS = {
     # name: (camera Roblox pos, look-at Roblox pos, focal mm)
-    "overview": ((140, 85, 360), (-330, 30, -170), 26),
+    "overview": ((140, 85, 360), (-330, 70, -170), 26),
     "falls": ((-515, 18, -38), (-664, 44, -80), 24),
     "north": ((-120, 22, 70), (180, 150, -560), 24),
     "town": ((-10, 13, 150), (-60, 20, -120), 22),
+    "castle": ((150, None, -30), (950, 690, -1050), 32),
+    "lane": ((330, None, 22), (-150, 14, 18), 24),
+}
+EYE = 6.5
+# moon framing per shot: (screen x, screen y in -1..1, size in degrees, key-light yaw off the moon)
+MOON = {
+    "overview": (-0.62, 0.62, 6.5, 70), "falls": (0.5, 0.62, 6.0, -70), "north": (-0.55, 0.6, 7.0, 75),
+    "town": (0.45, 0.62, 7.0, -65), "castle": (-0.42, 0.55, 8.0, 55), "lane": (0.12, 0.58, 7.0, 80),
 }
 
 
 def camera(name):
     pos, look, focal = SHOT_DEFS[name]
+    if pos[1] is None:
+        pos = (pos[0], float(V.height(np.array([pos[0]]), np.array([pos[2]]))[0]) + EYE, pos[2])
     cd = bpy.data.cameras.new(name)
     cd.lens = focal
     cd.clip_start = 0.3
-    cd.clip_end = 12000
+    cd.clip_end = 30000
     co = bpy.data.objects.new("Cam_" + name, cd)
     bpy.context.scene.collection.objects.link(co)
     p, l = B(*pos), B(*look)
@@ -611,20 +630,44 @@ def build():
         pines = [trees.pine_mesh(500 + i, bark, ndl) for i in range(6)]
         npine = trees.scatter_pines(pines, HERO, FAR, int(os.environ.get("DF3_PINES", "3200")))
         print("[valley] pines", npine)
-    build_world()
+    import mood
+    hdri = os.path.join(TEX, "qwantani_night_puresky", "qwantani_night_puresky.hdr")
+    mood.build_sky(NT, hdri)
+    mood.moon_objects(NT)
     for s in SHOT_DEFS:
         camera(s)
+    cams = [tuple(SHOT_DEFS[s][0]) for s in SHOT_DEFS]
+    print("[valley] pines cleared near cameras", mood.clear_pines_near(cams))
+    if os.environ.get("DF3_MOOD_FX", "1") == "1":
+        mood.build_mist(NT, HERO)
+        print("[valley] wisps", mood.build_wisps(NT, HERO, cams))
+        print("[valley] lanterns", mood.build_lanterns(NT, HERO))
+        bark2 = trees.bark_material(NT, texset, fog_out)
+        leaves = mood.leaf_material(NT, fog_out)
+        vt = [mood.violet_tree_mesh(900 + i, bark2, leaves) for i in range(6)]
+        print("[valley] violet trees", mood.scatter_violet_trees(vt, HERO, cams))
+        _, castle_at = mood.build_castle(NT, texset, fog_out)
+        print("[valley] Ravencrest at", castle_at)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "valley.blend"), compress=True)
     print(f"[valley] built: hero {len(hero.data.vertices)} verts, far {len(far.data.vertices)} verts, rocks {n}")
     return sc
 
 
 def render(sc, shots):
+    import mood
     for s in shots:
-        sc.camera = bpy.data.objects["Cam_" + s]
-        sc.render.filepath = os.path.join(OUT, f"shot_{s}.png")
+        cam = bpy.data.objects["Cam_" + s]
+        sc.camera = cam
+        bpy.context.view_layer.update()
+        mood.aim_moon(sc, cam, MOON.get(s, (0.0, 0.6, 7.0, 60)))
+        exr = os.path.join(OUT, f"shot_{s}.exr")
+        sc.render.image_settings.file_format = "OPEN_EXR"
+        sc.render.image_settings.color_depth = "32"
+        sc.render.filepath = exr
         bpy.ops.render.render(write_still=True)
-        print("[valley] rendered", sc.render.filepath)
+        png = os.path.join(OUT, f"shot_{s}.png")
+        mood.post(sc, exr, png)
+        print("[valley] rendered", png)
 
 
 if __name__ == "__main__":
