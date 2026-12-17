@@ -1044,3 +1044,38 @@ TODO (Atlas, DF3 push): push the item 12 scripts, set tavern/house floor collide
   - A crypt run still builds. No script errors on the server or either client.
 - **Gotcha:** `execute_luau` (the Roblox_Studio MCP) on the Server datamodel runs in plugin context, so `require` there returns a fresh, unstarted copy of a module. `DataService.Get` is nil and a test that waits on it hangs for 300 s. Drive live services with `mcp__robloxstudio__eval_server_runtime` (the real require cache), and run long tests in `task.spawn` with results in `_G`.
 - **Not done:** no screenshots (Studio minimized: capture times out). The Ossuary enemies are placeholders until 1344. The TexturePack "Asset 27..67 NOT found" errors in the Edit log are old; the place now holds no short ids (scanned).
+
+## Session 21 (2026-12-17): Forge's Ossuary enemies live (plan item 18, Atlas, run 787, piece 1352), place **v75**
+- **Bodies:** `ServerStorage.DF3_EnemyBodies/{DrownedThrall, OssuaryCrawler, Bellwarden}` from forge/town-photoreal
+  (thrall + Bellwarden c0da918 pass 2, crawler 76f7354; packages in `art/enemies/<Name>/`, README section appended).
+  GLBs uploaded as Models on Chandler's account (Approved), `InsertService:LoadAsset` in Edit, built with our
+  `art/enemies/studio/EnemyRigBuilder.luau` (NOT Forge's branch copy: it lacks the half-turn fix). Half turn detected
+  on all 3; Motor6D chain error <= 0.00014; sizes match the README (6.52 / 2.86 x 6.82 / 10.34 tall). The importer's
+  empty `<Part>_Node` models were deleted. No SA/MeshPart id < 100000. Zero-metal was already applied by Forge.
+- **18 animations** (idle/walk/windup/attack/hit/death x3) published headless (MakeSequences -> export_rbxm ->
+  Open Cloud Animation), all Approved, round-trip checked (keyframes, poses, markers, loop, priority).
+  Ids in `art/enemies/roblox_ids.json` and EnemyConfig.
+- **EnemyConfig:** DrownedGhoul / DrownedWraith (scaled crypt bodies) removed. New **DrownedThrall** (280 HP, WalkSpeed 7,
+  Melee 36, windup 1.0, strike 0.167) and **OssuaryCrawler** (95 HP, WalkSpeed 18, HipHeight 0.55, Lunge 18, windup 0.5,
+  strike 0.133). **DrownedArcher** kept (archer body), the one ranged type. **Bellwarden** now its own body: 1600 HP,
+  HipHeight 3.7, Attack Kind **"Slam"** (Range 8.5, Damage 48, windup 1.2, Radius 6, Part "Clapper", Offset
+  (1.2, -3.5, -5.7)), DeathTime 1.8. DungeonConfig Ossuary pools use Thrall/Crawler/Archer. LootConfig gained drops
+  for the three Ossuary regulars (a step up from the crypt). CombatFxConfig: sounds/bursts per new type + `SlamDust`.
+- **Slam (EnemyService):** on the `strike` marker, area damage (Radius, flat, |dy| < 7) at the floor under the Clapper
+  part; EnemyEvent `{ Kind = "Slam", Target, Position, Radius }` -> CombatFx plays GuardBreak + NovaBoom and SlamDust.
+- **Gotcha - server reads an animated part a frame late on a track's first play:** at the first slam's marker the
+  Clapper still read 10 studs up and 1.3 studs off. `slamPoint` uses the part only when it is within 3 studs of the
+  floor, else the root-relative Offset (the clapper's spot at the marker, from Forge's FK: (1.18, 1.19, -5.67) from
+  the ground point). Verified: first slam lands at root-local (1.20, -5.70); a later one at the part (0 from clapper).
+- **Playtest (solo, eval_server_runtime, DamagePlayer wrapped to log the source):** Ossuary run spawns 5 thralls, 6
+  crawlers, 2 archers + the Bellwarden, all real bodies, 6 tracks each, root above floor = HipHeight + 1 exactly.
+  Thrall: chase (walk) -> windup 1.0 -> attack, 36 lands 0.18 s in; hit react; death 1.6 s, Died credits the killer,
+  frozen above the floor (lowest part centre +0.29). Crawler: windup 0.5 -> lunge bite 18 during the lunge; hit react;
+  death (+0.20). Bellwarden: walk -> windup -> slam 48 on the clapper point; with the player moved to root-local
+  (-7, -2) (in front, inside the old 170 deg melee arc, away from the clapper) the slam missed, as it should. Boss kill
+  -> Died -> OSSUARY CLEARED results -> back at GateArrival 6.5 s later. Crypt run still fine (real bodies, ghoul hit 24).
+  No script errors from game code (one error came from my own test code).
+- **Test gotchas:** destroying a run sends its members home a moment later, which can empty the NEXT run you start and
+  destroy it (its boss vanishes with no Died). Wait for the player to be `run:inside` before testing. An isolation
+  sweep (`ES.Remove` near the test enemy) must skip `run.boss`.
+- **Not seen:** Studio is minimized, so screenshot capture failed (no frame); every check above is numeric.

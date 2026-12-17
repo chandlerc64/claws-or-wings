@@ -17,6 +17,10 @@ return {
 		CryptGhoul = { Gold = { 10, 18 }, GearChance = 0.4, Tiers = { Worn = 45, Common = 38, Fine = 14, Cursed = 3 } },
 		BoneArcher = { Gold = { 6, 12 }, GearChance = 0.3, Tiers = { Worn = 45, Common = 38, Fine = 14, Cursed = 3 } },
 		CryptWraith = { Gold = { 7, 14 }, GearChance = 0.35, Tiers = { Worn = 35, Common = 38, Fine = 19, Cursed = 8 } },
+		-- Drowned Ossuary: a step up (more gold, better tiers)
+		DrownedThrall = { Gold = { 16, 26 }, GearChance = 0.45, Tiers = { Worn = 25, Common = 40, Fine = 25, Cursed = 10 } },
+		DrownedArcher = { Gold = { 10, 18 }, GearChance = 0.35, Tiers = { Worn = 25, Common = 40, Fine = 25, Cursed = 10 } },
+		OssuaryCrawler = { Gold = { 11, 20 }, GearChance = 0.4, Tiers = { Worn = 20, Common = 38, Fine = 28, Cursed = 14 } },
 	},
 	WeaponShare = 0.3,
 

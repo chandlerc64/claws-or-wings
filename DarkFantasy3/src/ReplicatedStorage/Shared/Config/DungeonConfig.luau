@@ -187,14 +187,14 @@ return {
 			ClimbOut = { Room = "Descent", At = Vector3.new(8, 12.1, 13), Size = Vector3.new(4, 0.2, 4), Prompt = "Climb out", Object = "Drowned Ossuary" },
 
 			Spawns = {
-				Straight = { Count = 1, PerExtraPlayer = 0.5, Pool = { "DrownedGhoul", "DrownedArcher", "DrownedWraith" }, Spread = 4 },
-				Moonwell = { Count = 2, PerExtraPlayer = 0.5, Pool = { "DrownedWraith", "DrownedGhoul", "DrownedArcher" }, Spread = 4 },
-				Tee = { Count = 2, PerExtraPlayer = 0.34, Pool = { "DrownedArcher", "DrownedGhoul" }, Spread = 3 },
-				Turn = { Count = 1, PerExtraPlayer = 0.5, Pool = { "DrownedGhoul", "DrownedWraith" }, Spread = 3 },
-				Cross = { Count = 2, PerExtraPlayer = 0.5, Pool = { "DrownedGhoul", "DrownedArcher", "DrownedWraith" }, Spread = 4 },
-				Shrine = { Count = 1, PerExtraPlayer = 0.34, Pool = { "DrownedWraith", "DrownedArcher" }, Spread = 2 },
-				Tomb = { Count = 1, PerExtraPlayer = 0.34, Pool = { "DrownedGhoul", "DrownedWraith" }, Spread = 2 },
-				Sanctum = { Count = 3, PerExtraPlayer = 0.5, Pool = { "DrownedWraith", "DrownedArcher", "DrownedGhoul" }, Spread = 12, At = Vector3.new(0, 0, -12) },
+				Straight = { Count = 1, PerExtraPlayer = 0.5, Pool = { "DrownedThrall", "DrownedArcher", "OssuaryCrawler" }, Spread = 4 },
+				Moonwell = { Count = 2, PerExtraPlayer = 0.5, Pool = { "OssuaryCrawler", "DrownedThrall", "DrownedArcher" }, Spread = 4 },
+				Tee = { Count = 2, PerExtraPlayer = 0.34, Pool = { "DrownedArcher", "DrownedThrall" }, Spread = 3 },
+				Turn = { Count = 1, PerExtraPlayer = 0.5, Pool = { "DrownedThrall", "OssuaryCrawler" }, Spread = 3 },
+				Cross = { Count = 2, PerExtraPlayer = 0.5, Pool = { "DrownedThrall", "DrownedArcher", "OssuaryCrawler" }, Spread = 4 },
+				Shrine = { Count = 1, PerExtraPlayer = 0.34, Pool = { "OssuaryCrawler", "DrownedArcher" }, Spread = 2 },
+				Tomb = { Count = 1, PerExtraPlayer = 0.34, Pool = { "DrownedThrall", "OssuaryCrawler" }, Spread = 2 },
+				Sanctum = { Count = 3, PerExtraPlayer = 0.5, Pool = { "OssuaryCrawler", "DrownedArcher", "DrownedThrall" }, Spread = 12, At = Vector3.new(0, 0, -12) },
 			},
 
 			Boss = {
