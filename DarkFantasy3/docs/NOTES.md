@@ -521,3 +521,20 @@ Atlas, run 787. Place saved **v46**.
 - `DoorService`/`DoorConfig` exist in the place but only on branch `relay/758-fine-by-me-atlas-can-do-the-import`
   (145d21a), not on main: merge or copy them to `src/` so the source of truth holds.
 - Uploaded ids: `tools/studio_import/village_assets.json` (the first three tavern v4 uploads are unused).
+
+## Wizard + Rogue sculpt pass (2026-12-17, Atlas, run 791)
+
+Rook's brief: hoods read as buckets, Rogue legs plain boxes, Wizard robe edges flat. Done in `art/classes/blocky`:
+- `hood2` (blocky_lib): rounded sections, a soft peak swept back, the face opening drawn forward (shadow cavity) and a
+  thick lumpy rolled edge round hem + opening; the roll seats the hood on the face at the jaw. `hood_drape`
+  (build_blocky): a separate shoulder cape, pointed front/back, dagged hem (Wizard), slope off the shoulders, neck
+  tucked into the torso. Fold creases = `add_creases` (wave bands -> Bump in the material, baked into the normal map).
+- Rogue legs: quilted trousers, leg wraps, dagged cuffs, boot band, greave mesh (shin plate, knee cop + boss + rivets,
+  leaf wing), toe caps / heel counters. Wizard: dagged skirt and bell-sleeve hems with raised bronze braid trims
+  (`shell(trims=..., edge_trims=..., trim_apart=True)` - trims are their own mesh to stay under 10k tris).
+- Gotchas: (1) the even-offset Solidify throws verts metres out on welded/folded-back shells (the hood peak made a
+  2 m spike off the back) - `finish(even=False)` for those; (2) zero-width strips do the same (drape neck: keep
+  B - rs > the box half depth); (3) high Distortion on the crease wave bands reads as bark/scales, keep it ~1-1.6;
+  (4) a closed island built inside-out (leaf wing) fails the check - `outward()` flips by signed volume.
+- Art check PASS (102/102 both), all pieces <= 10k tris. Bake/upload/swap: `tools/studio_import/outfit_data.py`
+  (roblox_ids.json -> luau table) + `swap_outfits.luau` (re-weld new pieces onto `Workspace.ClassOutfitMannequins`).
