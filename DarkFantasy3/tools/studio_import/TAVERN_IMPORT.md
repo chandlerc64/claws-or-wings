@@ -58,3 +58,25 @@ Same route and origin (8, 7, 152). The old tavern is parked in `ServerStorage.Gi
 | gr_03 | 85731518635036 |
 | FrontDoor | 75945712622023 |
 | InnDoor (x4) | 129447620715293 |
+
+## v3 (2026-12-17): stair access (Chandler: "the stairs access is still blocked")
+Place save v31. Two blockers between the front door and the stair foot (stair foot = x 54-60, z -48.5..-44 local):
+1. **Bard stage** sat on the north wall at x 39.5-49.5, so the stair foot was only reachable through a 4-stud slot
+   between the stage and the stair rail, round the bench ends. Moved to x 9-19 (west of the door); the card table
+   that stood there went to the hall centre (31, -29 local). Rebuilt with Forge's `build_tavern.py` + the 2-line change
+   in `tavern_stage_move.patch` (applies on forge/town-photoreal), GLBs in `Corex/df3_export/town_v3/`. Only gr_00,
+   gr_01, gr_03 changed (gr_02 identical); 9 colliders and 3 lights moved in place.
+2. **Front door** swung inward (OpenYaw 78): the open leaf stood 8 studs into the hall at the doorway's east edge and
+   walled off the route east to the stairs. Now `OpenYaw = -78` (swings out onto the street, clear of the buttresses).
+Checked in a playtest (blocky R15, Humanoid:MoveTo): street -> through the open door -> straight along the north wall
+-> stair foot -> up the stairs -> gallery (feet at y 16); hall -> stair foot; door -> bar both sides of the card table;
+onto the stage by its steps; front door still closes in its frame. A box sweep of the collider json passes the same
+routes, and fails both stair routes on the v2 layout.
+
+| GLB | Asset id |
+|---|---|
+| gr_00 v3 | 83999415304138 |
+| gr_01 v3 | 75319749075320 |
+| gr_03 v3 | 104824877601932 |
+| gr_02 | 101628167829745 (unchanged) |
+The v2 pieces are parked in `ServerStorage.GildedRaven_v2_parts`.

@@ -1,0 +1,26 @@
+Gilded Raven: bard stage off the stair foot (Atlas, 2026-12-17). Apply on forge/town-photoreal:
+  git apply DarkFantasy3/tools/studio_import/tavern_stage_move.patch
+Chandler (playtest): "the stairs access is still blocked in the tavern". With the stage at x 39.5-49.5 the stair
+foot was only reachable through a 4-stud slot between the stage and the stair rail, round the bench ends.
+Already live in place 81079930569057 (GildedRaven v3, save v31); re-exports must keep it.
+ALSO: the front door must swing OUT (GildedRaven.json doors[FrontDoor].open_yaw_deg = -78, was 78). Swinging in,
+the open leaf stood 8 studs out from the front wall at the doorway's east edge and walled off the door -> stair route.
+
+--- a/DarkFantasy3/art/town/build_tavern.py
++++ b/DarkFantasy3/art/town/build_tavern.py
+@@ -283,8 +283,10 @@
+     # stair along the east wall, rail on the hall (west) side; its foot (x 54-60.5, y 44-48.5) stays open
+     put(props.stairs, (STAIR_X, STAIR_Y0, 0.0), rz=math.pi, width=6.0, rise=G, run=STAIR_RUN, rail_side=1)
+-    # bard stage: 10 x 7 against the north wall, x 39.5-49.5 -> 4.5 clear to the stair stringer, door swing clear
+-    put(props.stage, (44.5, LY - T - 3.5, 0.0), rz=0.0, w=10.0, d=7.0, h=1.5)
++    # bard stage: 10 x 7 against the north wall WEST of the front door (x 9-19, clear of the hearth at x <= 8.5).
++    # Chandler (playtest): with the stage at x 39.5-49.5 the stair foot was only reachable through a 4-stud slot
++    # between the stage and the stair rail, round the bench ends. Now x 36-54, y 37.5-48.5 (door -> stair foot) is open.
++    put(props.stage, (14.0, LY - T - 3.5, 0.0), rz=0.0, w=10.0, d=7.0, h=1.5)
+     # long tables (benches reach 3.45 each side): two rows per side with 3+ stud aisles between bench backs,
+     # to the gallery posts (y 18.7), the card tables, the stage steps and the stair
+     for (x, y) in ((17.0, 24.5), (17.0, 34.0), (45.0, 24.5), (45.0, 34.0)):
+         put(props.long_table, (x, y, 0.0), L=10.0, seed=int(x * 10 + y))
+-    put(props.card_table, (14.0, 45.0, 0.0), seed=501)
++    put(props.card_table, (31.0, 29.0, 0.0), seed=501)     # hall centre, between the table columns (5+ studs each side)
+     put(props.card_table, (24.0, 45.5, 0.0), seed=502)
