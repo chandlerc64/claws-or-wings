@@ -1663,6 +1663,18 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
 - Settings test briefly changed Chandler's real save (SoundVolume 0); restored and re-verified `First/1/1`.
 - **Left**: Forge's tavern keg (`forge/tavern-keg` 3926691) needs gildedraven_00/_04 re-uploaded and swapped in; Codex review not done (tool broken); 2-player and audio checks by hand; Rook's Results-after-banner and phone layout untested in the DF3 place; publish itself.
 
+## Session 22o (2026-12-17): tavern keg fix live (Atlas, run 872), place v94
+
+- Forge's keg fix (`forge/tavern-keg` 3926691) is now in the place. I took only that commit's art onto relay/872; the forge branch is far behind main, and its NOTES.md would have overwritten ours, so ours was kept.
+- `gildedraven_00` / `_04` went through `glb_zero_metal.py` and were uploaded as Chandler: **115550915713334** / **104423627710841**, both Approved. `village_assets.json` updated.
+- Swap: inserted, fitted to the tavern frame (origin 8,7,152; err 0.0005 / 0.0004; bbox equal to the old parts), then copied each old MeshPart's Material, Color, CastShadow, collision and SA alpha onto its new twin by name. Only `GildedRaven_Gold` changed shape (the taps are gone). The old `gr_00` / `gr_04` are in `ServerStorage.DF3_RemovedKeg` for rollback.
+- Checked in a playtest: the room-side keg head is plain wood, with no "face" (`docs/shots/run872/01_keg_fixed_in_place.jpg`).
+- **Phone check in DF3** (iPhone 13 landscape, Device Simulator), shots 02-04 in `docs/shots/run872/`:
+  - The HUD fits. The touch STRIKE button was the kit's hot-pink `Red`; it now uses a new `UiPackConfig.Colors.Blood` (oxblood). SKILL uses `Iron`, but still reads silver because the pack's sheen layer stays light.
+  - The Settings window fits the phone, and STRIKE/SKILL hide while it's open (HideTouchInMenus).
+  - Still kit-bright: the vitals bars (neon green stamina, pink-red health). The Settings row descriptions scale to different sizes (the Camera row is larger than the others).
+  - Pushed UiPackConfig and CombatController (hashes 16768:1670356050 / 20236:1020091035).
+  - Mouse clicks in the Simulator don't open topbar menus; use `ClientState.OpenMenu("Settings")` to check a layout.
 ## Session 22n (2026-12-17): Settings Camera + Music icons (Rook, run 875)
 
 - `art/ui/settings_icons/SettingsCamera.png` (a stern eye under a helm-brow plate) and `SettingsMusic.png` (a cast bell
@@ -1671,3 +1683,63 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   speaker's content box (42..221 x 42..214). Preview of all three at 48 px: `art/ui/settings_icons/preview_48.png`.
 - TODO (Atlas): upload both as Chandler, set `IconPicksConfig.SettingsCamera.Id` / `SettingsMusic.Id`.
 - Gotcha: Pillow fits change the outline width. The script renders twice, so the outline lands on 6 px after the fit.
+## Session 22p (2026-12-17): Ironbound helm detail pass (Forge, branch `forge/ironbound-helm`)
+
+- `art/armor/blocky/helm_detail.py` gives `IB_Helm` a real visor slit, a T breath slot, a black matte backer (no glow), a riveted brow band, a sill and a crown keel. It is called from `fit_blocky.py fit`. Details are in `art/armor/blocky/README.md` "Helm detail".
+- Only `export/Ironbound/Ironbound_Head_1.glb` changed (`parts.json` tris 18629 -> 19003). GLB c/s are unchanged (-0.002,-0.4732,-0.0939 / 1.9765,2.7787,1.8443), so `outfit_data` needs no edit.
+- Render: `art/armor/blocky/renders/IronboundHelm_before_after.png` (close 3/4 + waist-up, with 150 px insets).
+- **TODO Atlas**: re-upload `Ironbound_Head_1.glb`, swap its id in `roblox_ids.json` / the outfit, and check posErr ≤ 1e-4. After that, the waist-up Ironbound icon can come back.
+
+## Session 22q (2026-12-17): run 872 integration (Atlas), place v96
+
+- **Helm visor** (Forge `forge/ironbound-helm` b8dbc03, merged): `Ironbound_Head_1.glb` uploaded as Chandler, **133288743454692**, Approved. Updated `roblox_ids.json` and `outfit_data.luau`. The Ironbound set was swapped with swap_outfits (only Ironbound in DATA): all 17 pieces posErr <= 0.0001, sizeErr 0. Seen on a live player (`docs/shots/run872/05_helm_visor_live.jpg`).
+- **Settings icons** (Rook, relay/875, merged): Camera **122018628888739** (Approved) and Music **123341186314263** (In review at upload; it loads in Studio). `IconPicksConfig` now points at both. Shot 06.
+- **Blood switch** (Claude Code's patch, applied as a diff because its PC can't push): `CombatFxConfig.Blood` / `NoBlood` plus one line in CombatFxController `burst()`; PUBLISH.md blood row. Pushed, with matching hashes. Blood=false was checked by reading the code (every NoBlood target exists); it was not watched on screen.
+- **HANDCHECK.md** (Hydra's file, from the chat attachment): 10-minute 2-player + audio list. Its names (The Sexton of the Sunken Crypt, CRYPT CLEARED, PLAYTEST.md) were checked against the configs.
+- **Review** (Codex failed again on its CLI; a Claude subagent reviewed instead):
+  - Fixed: `Run:join` now leaves a previous run first, and `Run:leave` only clears DungeonRun/DungeonKit if the player isn't in another run. Before, StartRun moving a player between runs got the new run's attributes wiped by the old run's next check. Tested: moving 1/SunkenCrypt -> 2/DrownedOssuary keeps 2/DrownedOssuary; walking out clears them and the client tweens back to the village grade (240,232,255 / 0.12).
+  - Fixed: AvatarController treats LockFirstPerson (non-Scriptable camera) as first person, regardless of the 0.6-stud distance. Looking hard up or down could flash the shoulder plates. Tested: only the lower arms and hands are drawn in first person.
+  - Not changed (cosmetic): the grade starts tweening before the portal fade, and returns up to 1 s after arriving home.
+- **Listing check** (Gemini failed on its CLI setup; done here): pass/fail table in PUBLISH.md. **Icon** is now a waist-up visored Ironbound at the gate; the old icon is `icon_512_alt_party_gate.png`.
+- Pushed scripts this session (len:hash): CombatFxConfig 14786:947680748, CombatFxController 6913:1739854061, IconPicksConfig 7382:51090456, DungeonService 34858:2055323372, AvatarController 3939:1686564091.
+
+## Session 22r (2026-12-17): grade swap inside the portal fade (Atlas, run 884), place v97
+- Fixed a reviewer note: the dungeon grade used to tween in view before the portal fade. On the return home, it cleared up to 1 s after arrival (next `check()`).
+- `LightingController` now keeps `blackAt`, the time the latest portal "Out" fade reaches black. When `DungeonKit` changes inside a fade, it waits for black and swaps over `PortalConfig.FadeHold`. Otherwise it tweens as before.
+- The kit's one-client-connect rule applies: only `PortalController` connects `PortalEvent`. It relays the phase through `ClientState.Emit("PortalPhase", payload)`, and `LightingController` listens with `ClientState.On`.
+- `DungeonService` boss-kill return: the player leaves the run `PortalConfig.FadeOut` after `PortalService.Send(ReturnPortal)`. The attributes clear at the move, while the screen is black.
+- Verified in a solo playtest with a client probe:
+  - Entering SunkenCrypt: Saturation went 0.113 → -0.140 entirely at veil=0.00.
+  - `run:clear()` return: the kit went to nil and Saturation went -0.135 → 0.120, all at veil=0.00.
+- Hashes in Studio match disk: LightingController 4209:1042085731, PortalController 1539:786391647, DungeonService 35136:2017124929.
+- Handed out this run:
+  - Rook (piece 1457): HUD colour pass (vitals bars, SKILL Iron, Settings text sizes and button colour).
+  - Forge (piece 1458): Ironbound gorget without the mouth-like cut-out.
+  - Atlas (piece 1459): integrates both.
+- Still on Chandler: HANDCHECK.md (2 players and audio), the blood on/off choice (`CombatFxConfig.Blood`), and publishing (PUBLISH.md).
+
+## Session 22s (2026-12-17): HUD colour pass, no more simulator neon (Rook, run 885)
+
+**What changed**
+- **Vitals bars** (`VitalsConfig` palettes): health uses `Rust` (deep oxblood to rust, was the kit's hot-pink `Red`), stamina uses
+  `Amber` (dull bone-amber, was lime `Green`) and mana uses `Steel` (cold steel-blue, was cyan `Blue`). White value text keeps its ink outline.
+- **SKILL reads as blackened iron.** It looked silver because of the pack's `Container.Effect` (white diagonal stripes at 0.5 over the
+  face) and the white `Inner` rim stroke. Palettes can now set `Rim` and `Sheen = { Color, Transparency }` (`UiPackConfig.Colors`),
+  and `Core.Paint` applies them. A palette without them gets the pack's own look back (`UiPackConfig.Sheen`/`Rim`; a plain rim stroke's
+  original colour is recorded as attribute `PackColor`), so kit buttons are unchanged and a repaint never keeps a dull sheen.
+  `Iron` is darker with a dull sheen; `Blood` (STRIKE) got a dull warm sheen too.
+- **Settings value buttons**: On = `Ember` (iron face, ember rim and lip, warm glow), Off = `Iron`, SKIP = `Blood` (was Green / Gray / Red).
+- **Settings descriptions at one size**: `UpgradesView:EvenText()` finds the size TextScaled would give the hardest-to-fit visible
+  description (TextService:GetTextBoundsAsync, in the layout box at UIScale 1), then caps every description with a UITextSizeConstraint at
+  that size. It re-fits on resize. SettingsMenu calls it after each refresh. The Sounds line is now "Effects and ambience": at 30
+  characters, "Combat, footsteps and ambience" dragged all three down to a size too small to read on a phone.
+
+**Checked**: `node tools/check.js` passes. There was no free Studio on this PC (only another person's place was open), so the shots in
+`docs/shots/hud_run885/` are PREVIEWS: the pack's layer recipe (from `assets/ui/GameUI.json`), drawn with the real palettes over the run-872
+captures (`make_previews.py`). `recipe_check_old_palettes.png` redraws the OLD palettes and matches the real capture (silver SKILL, the same
+stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 after the push.
+
+**Gotcha**: over a dark face, the pack's white `Effect` stripes and `Inner` rim read as polished metal. Dark palettes need their own dull Sheen/Rim.
+- **Decision (Chandler, 2026-12-17):** blood stays ON (`CombatFxConfig.Blood = true`, the questionnaire answer is Mild). Agents may publish and run playtests without asking him.
+- **Run 885, round 2:** still no free Studio on Rook's PC (only another person's place, mid-playtest). The in-engine after shots and the
+  EvenText check move to Atlas's DF3 integration (piece 1459).

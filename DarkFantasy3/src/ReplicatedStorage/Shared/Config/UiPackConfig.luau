@@ -69,6 +69,11 @@ return {
 		},
 	},
 
+	-- The pack's own shine on skinned buttons and headers (Container.Effect stripes, Container.Inner rim): Core.Paint
+	-- puts these back for any palette without its own Sheen / Rim, so a repaint (Settings on -> off) never keeps a dull one.
+	Sheen = { Color = rgb(255, 255, 255), Transparency = 0.5 },
+	Rim = rgb(255, 255, 255),
+
 	Colors = {
 		Green = { Top = rgb(255, 255, 0), Bottom = rgb(21, 255, 0), Lip = rgb(7, 138, 0), Outer = rgb(27, 39, 0), Shadow = rgb(170, 255, 127) },
 		Red = { Top = rgb(255, 0, 140), Bottom = rgb(255, 0, 4), Lip = rgb(138, 0, 0), Outer = rgb(39, 0, 6), Shadow = rgb(255, 85, 127) },
@@ -79,6 +84,22 @@ return {
 		Gray = { Top = rgb(190, 190, 190), Bottom = rgb(75, 75, 75), Lip = rgb(63, 63, 63), Outer = rgb(25, 25, 25), Shadow = rgb(200, 200, 200) },
 		Silver = { Top = rgb(253, 253, 253), Bottom = rgb(136, 136, 136), Lip = rgb(25, 25, 25), Outer = rgb(39, 34, 0), Shadow = rgb(255, 255, 255) },
 		Dark = { Top = rgb(138, 138, 138), Bottom = rgb(49, 49, 49), Lip = rgb(25, 25, 25), Outer = rgb(39, 34, 0), Shadow = rgb(255, 255, 255) },
+		-- DF3 (dark fantasy, no neon): the kit's Red / Green / Blue are simulator pink, lime and cyan.
+		-- Optional per palette: Rim = the face's inner rim colour (default white) and Sheen = the diagonal shine stripes'
+		-- { Color, Transparency } (default the pack's white at 0.5, below). Over a dark face the pack's white rim and
+		-- stripes read as polished silver (SKILL, run 872), so the dark palettes dull both.
+		-- Buttons: STRIKE (oxblood), SKILL and Settings "off" (blackened iron), Settings "on" (iron with an ember rim).
+		Blood = { Top = rgb(150, 44, 38), Bottom = rgb(82, 16, 18), Lip = rgb(42, 8, 10), Outer = rgb(14, 4, 6), Shadow = rgb(150, 70, 56),
+			Rim = rgb(196, 104, 84), Sheen = { Color = rgb(226, 150, 128), Transparency = 0.82 } },
+		Iron = { Top = rgb(74, 72, 80), Bottom = rgb(28, 27, 32), Lip = rgb(14, 13, 16), Outer = rgb(8, 7, 10), Shadow = rgb(96, 92, 104),
+			Rim = rgb(118, 114, 124), Sheen = { Color = rgb(150, 146, 158), Transparency = 0.86 } },
+		Ember = { Top = rgb(92, 74, 64), Bottom = rgb(36, 28, 28), Lip = rgb(110, 48, 16), Outer = rgb(10, 6, 4), Shadow = rgb(170, 92, 40),
+			Rim = rgb(232, 138, 58), Sheen = { Color = rgb(240, 160, 90), Transparency = 0.84 } },
+		-- Vitals bars (VitalsConfig): health deep rust, stamina dull amber-bone, mana cold steel. Light enough at the top
+		-- to read against the bar's black track on a phone; white value text keeps its black outline.
+		Rust = { Top = rgb(184, 64, 44), Bottom = rgb(104, 26, 22), Lip = rgb(48, 10, 8), Outer = rgb(14, 4, 4), Shadow = rgb(150, 70, 56) },
+		Amber = { Top = rgb(222, 190, 120), Bottom = rgb(150, 108, 50), Lip = rgb(70, 48, 18), Outer = rgb(20, 14, 6), Shadow = rgb(200, 170, 110) },
+		Steel = { Top = rgb(140, 166, 192), Bottom = rgb(56, 80, 112), Lip = rgb(24, 34, 50), Outer = rgb(8, 12, 18), Shadow = rgb(130, 150, 176) },
 		Rainbow = { Stops = { rgb(234, 0, 255), rgb(255, 0, 140), rgb(255, 234, 0), rgb(0, 238, 255), rgb(234, 0, 255) }, Rotation = -160,
 			Lip = rgb(25, 25, 25), Outer = rgb(39, 34, 0), Shadow = rgb(255, 85, 255) },
 	},

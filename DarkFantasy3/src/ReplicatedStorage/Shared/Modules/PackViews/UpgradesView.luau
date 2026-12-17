@@ -15,6 +15,7 @@
 	    (an egg's pets + their odds); built once per row (later calls only re-set the captions).
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 
 local Ui = require(ReplicatedStorage.Shared.Modules.Ui)
 local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
@@ -27,6 +28,7 @@ local STRIP = { ArtSize = 0.72, TextSize = 0.3, Stroke = 2 } -- shares of the st
 
 local BUTTON = UDim2.fromScale(1, 0.55) -- the row's single button (bigger than the pack's two stacked ones)
 local PAIR = UDim2.fromScale(1, 0.42) -- each of two stacked buttons
+local EVEN_MAX = 100 -- EvenText's search ceiling: TextScaled's own largest size
 
 -- The middle's value frames, left to right (pack names vary: "1" / "Frame" / "2"), and its arrow.
 local function middle(row: Frame): (Frame, Frame, Frame)
@@ -177,6 +179,90 @@ end
 
 function UpgradesView:SetVisible(key: string, on: boolean)
 	self.Rows[key].Row.Visible = on
+end
+
+-- The box a label lays out in at UIScale 1: the window pops in through a UIScale and AbsoluteSize includes it.
+local function layoutBox(label: GuiObject): Vector2
+	local size, node = label.AbsoluteSize, label.Parent
+	while node do
+		local scale = node:FindFirstChildOfClass("UIScale")
+		if scale then
+			if scale.Scale <= 0 then
+				return Vector2.zero
+			end
+			size /= scale.Scale
+		end
+		node = node.Parent
+	end
+	return size
+end
+
+-- The size TextScaled picks for this text in this box (the largest that fits, wrapped), found with TextService.
+local function scaledSize(label: TextLabel, box: Vector2): number
+	local params = Instance.new("GetTextBoundsParams")
+	params.Text, params.Font, params.Width = label.ContentText, label.FontFace, box.X
+	local lo, hi = 1, EVEN_MAX
+	while lo < hi do
+		local size = math.ceil((lo + hi) / 2)
+		params.Size = size
+		local bounds = TextService:GetTextBoundsAsync(params)
+		if bounds.X <= box.X and bounds.Y <= box.Y then
+			lo = size
+		else
+			hi = size - 1
+		end
+	end
+	return lo
+end
+
+-- Every single-text row's middle at ONE size: the size the hardest-to-fit visible text gets, applied to all as a
+-- UITextSizeConstraint cap (TextScaled alone sizes each label to its own text, so a short line reads huge beside a
+-- long one: DF3 Settings, run 872). Re-fits when the box changes (resize, rotate) or a text / visible row changes;
+-- call it after SetRow / SetVisible.
+function UpgradesView:EvenText()
+	local labels = {}
+	for _, r in self.Rows do
+		if r.Row.Visible and not r.Strip and not r.After.Visible then
+			table.insert(labels, r.Before.Main.Container.Amount)
+		end
+	end
+	if #labels == 0 then
+		return
+	end
+	if not self.EvenWatch then -- one watcher: the first label's box (all rows share the template's box)
+		self.EvenWatch = labels[1]:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			self:EvenText()
+		end)
+	end
+	local box = layoutBox(labels[1])
+	if box.X < 1 or box.Y < 1 then
+		return
+	end
+	local texts = {}
+	for _, label in labels do
+		table.insert(texts, label.ContentText)
+	end
+	local key = ("%d,%d|%s"):format(math.round(box.X), math.round(box.Y), table.concat(texts, "|"))
+	if key == self.EvenKey then
+		return
+	end
+	self.EvenKey = key
+	task.spawn(function() -- GetTextBoundsAsync yields
+		local size = EVEN_MAX
+		for _, label in labels do
+			size = math.min(size, scaledSize(label, box))
+		end
+		if self.EvenKey ~= key then
+			return -- a newer fit started while this one measured
+		end
+		for _, label in labels do
+			for _, target in { label, label:FindFirstChild("Color") } do
+				local cap = target:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
+				cap.MaxTextSize = size
+				cap.Parent = target
+			end
+		end
+	end)
 end
 
 function UpgradesView:Open()

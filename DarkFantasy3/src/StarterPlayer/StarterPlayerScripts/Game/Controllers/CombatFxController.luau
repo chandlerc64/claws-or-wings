@@ -35,6 +35,9 @@ end
 
 -- An impact burst at position; dir (optional) aims the emitters' Top (their spray direction).
 local function burst(name: string, position: Vector3, dir: Vector3?)
+	if not Config.Blood then
+		name = Config.NoBlood[name] or name -- the one place a burst is chosen: Blood = false swaps the red ones for sparks / dust
+	end
 	local holder = Instance.new("Part") -- taste-ok: blender-not-parts invisible holder for a one-shot particle burst
 	holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch, holder.CastShadow = true, false, false, false, false
 	holder.Transparency = 1
