@@ -35,7 +35,7 @@ return {
 		},
 		{
 			Key = SoundConfig.SettingKey, Kind = "Steps", Steps = VOLUME, Default = 1, Title = "Sounds",
-			Desc = "Combat, footsteps and ambience", Icon = IconPick.Image("SettingsSound"),
+			Desc = "Effects and ambience", Icon = IconPick.Image("SettingsSound"),
 		},
 		{
 			Key = "SkipTutorial", Kind = "SkipTutorial", Title = "Tutorial", Desc = "Skip the tutorial",
@@ -43,8 +43,9 @@ return {
 		},
 	},
 	Labels = { Off = "OFF", Percent = "%d%%", Skip = "SKIP" },
-	-- UiPackConfig palettes: a Choice shows On, a Steps row On above 0 and Off at 0
-	Buttons = { On = "Green", Off = "Gray", Skip = "Red" },
+	-- UiPackConfig palettes: a Choice shows On, a Steps row On above 0 and Off at 0. DF3: iron with an ember rim for a
+	-- live value, plain blackened iron for OFF, oxblood for SKIP (the kit's lime / pink read as a simulator).
+	Buttons = { On = "Ember", Off = "Iron", Skip = "Blood" },
 	-- Settings also mirrored to Player attributes (SettingsService, on load and on every change) for systems that read an
 	-- attribute instead of ClientState. None in Dark Fantasy 3 yet.
 	Attributes = {},

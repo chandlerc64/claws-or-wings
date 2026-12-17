@@ -81,6 +81,7 @@ local function refresh()
 			view:SetVisible(def.Key, player:GetAttribute("Tutorial") ~= nil)
 		end
 	end
+	view:EvenText() -- every description at one size (the longest one's fit)
 end
 
 function SettingsMenu.Start()

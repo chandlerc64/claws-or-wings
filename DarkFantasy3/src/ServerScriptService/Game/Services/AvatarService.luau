@@ -72,8 +72,54 @@ local function armourSet(outfitName: string): Instance?
 	return nil
 end
 
+-- Head + face + head accessories (hair, hats) of a body: what a helm hides.
+local function headThings(character: Model): { BasePart | Decal }
+	local head = character:FindFirstChild("Head")
+	if not head then
+		return {}
+	end
+	local things: { BasePart | Decal } = { head :: BasePart }
+	for _, d in head:GetChildren() do
+		if d:IsA("Decal") then
+			table.insert(things, d)
+		end
+	end
+	for _, accessory in character:GetChildren() do
+		local handle = accessory:IsA("Accessory") and accessory:FindFirstChild("Handle")
+		local attachment = handle and handle:FindFirstChildOfClass("Attachment")
+		if attachment and head:FindFirstChild(attachment.Name) then
+			table.insert(things, handle :: BasePart)
+		end
+	end
+	return things
+end
+
+-- AvatarConfig.HideUnderHelm: hide the head and what sits on it while a worn piece rides the helm part, show it again
+-- otherwise. Each hidden thing keeps its own Transparency in HiddenAttribute, so showing restores exactly. Safe to call
+-- again (accessories that load late are caught by the next call).
+function AvatarService.HideHead(character: Model)
+	local rule = AvatarConfig.HideUnderHelm
+	local helm = false
+	for _, child in character:GetChildren() do
+		if child:GetAttribute(AvatarConfig.ItemAttribute) and child:GetAttribute("Part") == rule.HelmPart then
+			helm = true
+			break
+		end
+	end
+	for _, thing in headThings(character) do
+		local old = thing:GetAttribute(rule.HiddenAttribute)
+		if helm and old == nil then
+			thing:SetAttribute(rule.HiddenAttribute, thing.Transparency)
+			thing.Transparency = 1
+		elseif not helm and old ~= nil then
+			thing.Transparency = old
+			thing:SetAttribute(rule.HiddenAttribute, nil)
+		end
+	end
+end
+
 -- Weld a class's armour pieces onto a body (player character or NPC). Pieces already worn (ItemAttribute) come off
--- first. Returns how many were welded.
+-- first, then the head is hidden or shown for the new set (HideHead). Returns how many were welded.
 function AvatarService.Dress(character: Model, outfitName: string): number
 	for _, child in character:GetChildren() do
 		if child:GetAttribute(AvatarConfig.ItemAttribute) then
@@ -82,6 +128,7 @@ function AvatarService.Dress(character: Model, outfitName: string): number
 	end
 	local set = armourSet(outfitName)
 	if not set then
+		AvatarService.HideHead(character)
 		return 0
 	end
 	local count = 0
@@ -100,6 +147,7 @@ function AvatarService.Dress(character: Model, outfitName: string): number
 		piece.Parent = character
 		count += 1
 	end
+	AvatarService.HideHead(character)
 	return count
 end
 
@@ -155,6 +203,7 @@ function AvatarService.Respawn(player: Player)
 	local character, outfit = player.Character, outfits[player]
 	if character and outfit then
 		AvatarService.ApplyUnderSuit(character, outfit)
+		AvatarService.HideHead(character) -- the hair accessory can land after CharacterAdded's Dress as well
 	end
 end
 
