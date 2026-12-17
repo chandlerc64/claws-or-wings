@@ -768,3 +768,45 @@ Tee, 48 studs down the arrival corridor; its wraith (NoticeRange 45, WalkSpeed 2
   health; no enemy ever left its room (max 0.00 studs). Wraith in the 5151 shrine: fought inside (156 -> 126), gave up
   3.8 s after the player stepped 4 studs out of the doorway, provoked 3 times from outside -> attacked from inside,
   0.00 past the wall, health 52 -> 49 -> 46 (no heal). Placed SunkenCrypt: 6 enemies, no leash, still fight.
+
+## Session 18 (2026-12-17): death anims above the floor + training dummy and class weapons (plan items 4, 14), place **v64**
+Atlas, run 787, piece 1325 (built on run 798's merge, v62).
+- **Death anims:** ghoul + wraith v2 were already published by run 798 (91758928680288 / 70495295221575). Forge's
+  BoneArcher fix (4462d0c, foot no longer 0.26 under at t 0.43) published as Chandler: **102471528444819** (Approved),
+  `art/enemies/BoneArcher/BoneArcher_death_v2.rbxm`, EnemyConfig + `roblox_ids.json` updated.
+  Crypt playtest, one kill of each type with the new ids playing, sampled every 0.05 s for 2.4 s: lowest part CENTRE above
+  the floor ghoul +0.14 (LeftLowerArm), wraith +0.15 (Tatter2), archer +0.09 (RightFoot) (were -0.85 / -1.2). Lowest
+  bounding-box corner -0.23 / -0.25 / -0.05 (boxes overhang the mesh; Forge's vertex replay: -0.031 / +0.023 / -0.054 = soles).
+- **Freeze-and-fade kept on purpose:** limbs are CanCollide false (the root is the only collider), so a broken body can't
+  "settle" on the floor, it falls through it. The death animation IS the collapse; freezing its last pose (now above the
+  floor) is the design, not a workaround any more. EnemyService untouched.
+- **Uploads (Chandler, all Approved), `art/props/combat/roblox_ids.json`:** Models TrainingDummy 116398416254453,
+  IronboundLongsword 77820539697468, WizardStaff 139858070196827, RogueDagger 78610640609644; Image WizardStaff emissive
+  103924906369058; Animations dummy idle 140711749324386, hit 106872838099662.
+- **Gotcha - importer emissive index:** the staff GLB's SurfaceAppearance came in with `EmissiveMaskContent =
+  rbxassetid://6` (a glTF texture index, same bug as the crypt's 27..67 in v46) and fired one "Referenced Asset 6 is NOT
+  found" TexturePack error. Fix: upload `<Name>_emissive.png` as an Image and set EmissiveMaskContent / Tint (133,48,235) /
+  Strength 1 by hand; delete the raw import. Scan after: 0 SA ids < 100000 in the place, no TexturePack errors in playtests.
+- **Dummy:** `Workspace.Training.TrainingDummy` = Forge's GLB rigged with EnemyRigBuilder (half turn detected, motor error
+  0.00000), root anchored at the old spot (8, ground 6.38, 34) and yaw 29.7 deg, Humanoid (same name/display) + Animator,
+  tags Enemy + TrainingDummy, Base and Torso collide. Old block dummy in `ServerStorage.DF3_RemovedForDummy` (its tags
+  removed, attribute WasTags) because GetTagged also finds tagged models in ServerStorage.
+  `CombatConfig.Dummy.Animations` + `CombatService.dummyTracks`: idle loop, `hit` (Action) restarts on every hurt.
+- **Weapons:** new `WeaponConfig` / `WeaponService` / `WeaponController`. Server welds a clone of
+  `ServerStorage.DF3_Weapons.<Mesh>` to the body part per class (Outfit attribute; re-welds on `outfit`), in
+  `character.Weapon`; C1 = Grip offset * Ry(pi) (importer half turn). Client plays Roblox's R15 toolnone (507768375,
+  Action, right arm only: checked its keyframes) so the blade/staff stands up in front, and redraws the weapon parts in
+  first person after the camera step.
+  - **Gotcha:** Roblox's Animate script stops AND destroys every playing track when it starts (after spawn); the hold
+    track is re-played from its Stopped event.
+  - **Rogue off-hand:** a forward dagger on the left hand reached the head at the peak of Roblox's default run (left hand
+    to chin height) and the wrist bend cut it into the forearm; it is now a reverse grip welded to `LeftLowerArm`, flat
+    along the outside of the forearm, tip 7 deg out. Clearance over idle/walk/run in 4 directions: >= 0.018 stud from every
+    body part (only the hilt touches the fist). Staff shaft axis 0.17 from the lower arm; sword/staff/right dagger clear.
+- **Playtest (v64 code, solo, real Attack InputAction, camera aimed):** spawns Ironbound with the sword; Ironbound 3 swings
+  400 -> 316, Wizard 3 bolts 400 -> 322, Rogue 4 swings 400 -> 345; the hit flinch replicated to the client every time
+  (Torso rocks 10.5 deg), idle sway loops; dummy lowest point 6.37 on ground 6.38. No errors, no TexturePack errors.
+- **Not seen:** Studio still minimized: RenderStepped runs 0 frames (Heartbeat 61), so the first-person draw step and
+  every visual (staff glow, flinch, hold pose) are unverified by eye; screenshot capture failed ("no frame in 94 s").
+  First-person framing checked by numbers only: weapon centres 1.4 right / 1.9 ahead of the head, inside the 78 deg view.
+- **TODO:** class attack animations (item 15) will want to drive the arm instead of toolnone (`WeaponConfig.HoldAnimation`).

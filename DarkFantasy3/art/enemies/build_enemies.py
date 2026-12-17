@@ -20,7 +20,9 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 NAME = ARGS[0] if ARGS else "CryptGhoul"
 MODE = ARGS[1] if len(ARGS) > 1 else "full"
 OUT = os.path.join(HERE, NAME)
-os.makedirs(OUT, exist_ok=True)
+LIB = os.environ.get("ENEMY_LIB") == "1"         # imported as a library (art/props/combat/build_combat.py)
+if not LIB:
+    os.makedirs(OUT, exist_ok=True)
 TAU = math.pi * 2
 
 
@@ -977,12 +979,14 @@ def archer_anims(R):
                      (0.4, P(), (0, 0, 0))], priority="Action")
     R.action("death", [(0.0, P(), (0, 0, 0)),
                        (0.2, LR(UpperTorso=(12, 0, -10), Head=(-20, 0, 14), UpperArm=(-12, 24, 0), LowerArm=(14, 0, 0)), (0, -0.1, 0)),
+                       (0.45, LR(UpperTorso=(-6, 0, -12), Head=(4, 0, 17), UpperArm=(9, 32, 0), LowerArm=(22, 0, 0),
+                                 UpperLeg=(40, 0, 0), LowerLeg=(-66, 0, 0), Foot=(22, 0, 0)), (0, 0.03, -0.3)),   # knees go first
                        (0.7, LR(UpperTorso=(-24, 0, -14), Head=(26, 0, 20), UpperArm=(30, 40, 0), LowerArm=(30, 0, 0),
-                                UpperLeg=(75, 0, 0), LowerLeg=(-120, 0, 0), Foot=(40, 0, 0)), (0, 0.15, -1.3)),
+                                UpperLeg=(75, 0, 0), LowerLeg=(-120, 0, 0), Foot=(40, 0, 0)), (0, 0.15, -1.04)),     # lifted: feet stay over y 0
                        (1.2, LR(UpperTorso=(-55, 0, -18), Head=(40, 0, 30), UpperArm=(80, 50, 0), LowerArm=(40, 0, 0),
-                                Hand=(20, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.4, -2.1)),
+                                Hand=(20, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.4, -1.98)),
                        (1.5, LR(UpperTorso=(-60, 0, -20), Head=(46, 0, 34), UpperArm=(84, 54, 0), LowerArm=(44, 0, 0),
-                                Hand=(24, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.42, -2.15))],
+                                Hand=(24, 0, 0), UpperLeg=(88, 0, 0), LowerLeg=(-150, 0, 0), Foot=(50, 0, 0)), (0, 0.42, -1.98))],
              priority="Action")
 
 
@@ -1659,4 +1663,5 @@ def main():
     print(f"DONE {NAME}: {tot} tris")
 
 
-main()
+if not LIB:
+    main()

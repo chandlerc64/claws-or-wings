@@ -131,6 +131,9 @@ return {
 		-- It strikes back: after being hit it winds up (glows), then a spinning strike hits every player in Range.
 		-- Block it (Ironbound) or dodge through it (Rogue); it comes from the dummy, so a block must face it.
 		Counter = { Damage = 14, Range = 9, Windup = 0.9, Cooldown = 2.2 },
+		-- Forge's rigged dummy (art/props/combat/TrainingDummy, Base > Torso > Head on Motor6Ds): a faint idle sway,
+		-- and a flinch (Torso + Head rock back) on every hit. Uploaded as Chandler 2026-12-17.
+		Animations = { idle = 140711749324386, hit = 106872838099662 },
 	},
 
 	-- Client feel.
