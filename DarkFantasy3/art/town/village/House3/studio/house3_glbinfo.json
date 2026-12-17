@@ -1,0 +1,148 @@
+{
+ "meshes": [
+  [
+   "House3_Dirt",
+   12
+  ],
+  [
+   "House3_DoorPlanks",
+   156
+  ],
+  [
+   "House3_Flame",
+   48
+  ],
+  [
+   "House3_GrimeBase",
+   20
+  ],
+  [
+   "House3_GrimeStreak",
+   100
+  ],
+  [
+   "House3_Iron",
+   4016
+  ],
+  [
+   "House3_LampGlass",
+   88
+  ],
+  [
+   "House3_Mortar",
+   778
+  ],
+  [
+   "House3_Moss",
+   2916
+  ],
+  [
+   "House3_Planks",
+   24
+  ],
+  [
+   "House3_SlateAtlas",
+   11180
+  ],
+  [
+   "House3_Soot",
+   212
+  ],
+  [
+   "House3_StoneAtlas_1",
+   19934
+  ],
+  [
+   "House3_StoneAtlas_2",
+   19944
+  ],
+  [
+   "House3_StoneAtlas_3",
+   4348
+  ],
+  [
+   "House3_Timber",
+   140
+  ],
+  [
+   "House3_WindowDark",
+   204
+  ],
+  [
+   "House3_WindowGlow",
+   136
+  ],
+  [
+   "House3_Wood",
+   316
+  ]
+ ],
+ "tris": 64572,
+ "missing": [],
+ "min": [
+  -1.6908280849456787,
+  -2.549999952316284,
+  -23.06999969482422
+ ],
+ "max": [
+  27.716293334960938,
+  34.548736572265625,
+  2.012390613555908
+ ],
+ "materials": [
+  "Dirt",
+  "DoorPlanks",
+  "Flame",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "LampGlass",
+  "Mortar",
+  "Moss",
+  "Planks",
+  "SlateAtlas",
+  "Soot",
+  "StoneAtlas",
+  "Timber",
+  "WindowDark",
+  "WindowGlow",
+  "Wood"
+ ],
+ "files": [
+  {
+   "file": "house3_00.glb",
+   "meshes": [
+    "House3_Dirt",
+    "House3_DoorPlanks",
+    "House3_Flame",
+    "House3_GrimeBase",
+    "House3_GrimeStreak",
+    "House3_Iron",
+    "House3_LampGlass",
+    "House3_Mortar",
+    "House3_Moss",
+    "House3_Planks",
+    "House3_SlateAtlas",
+    "House3_Soot",
+    "House3_StoneAtlas_1",
+    "House3_StoneAtlas_2",
+    "House3_StoneAtlas_3",
+    "House3_Timber",
+    "House3_WindowDark",
+    "House3_WindowGlow",
+    "House3_Wood"
+   ],
+   "min": [
+    -1.6908280849456787,
+    -2.549999952316284,
+    -23.06999969482422
+   ],
+   "max": [
+    27.716293334960938,
+    34.548736572265625,
+    2.012390613555908
+   ],
+   "mb": 8.34
+  }
+ ]
+}

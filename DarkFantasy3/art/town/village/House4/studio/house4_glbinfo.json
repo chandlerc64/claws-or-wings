@@ -1,0 +1,155 @@
+{
+ "meshes": [
+  [
+   "House4_Bark",
+   252
+  ],
+  [
+   "House4_Dirt",
+   12
+  ],
+  [
+   "House4_DoorPlanks",
+   156
+  ],
+  [
+   "House4_Flame",
+   48
+  ],
+  [
+   "House4_GrimeBase",
+   28
+  ],
+  [
+   "House4_GrimeStreak",
+   80
+  ],
+  [
+   "House4_Iron",
+   4292
+  ],
+  [
+   "House4_LampGlass",
+   88
+  ],
+  [
+   "House4_Mortar",
+   588
+  ],
+  [
+   "House4_Moss",
+   2808
+  ],
+  [
+   "House4_Planks",
+   24
+  ],
+  [
+   "House4_Plaster",
+   148
+  ],
+  [
+   "House4_Soot",
+   212
+  ],
+  [
+   "House4_StoneAtlas_1",
+   19938
+  ],
+  [
+   "House4_StoneAtlas_2",
+   11582
+  ],
+  [
+   "House4_TerracottaAtlas",
+   10600
+  ],
+  [
+   "House4_Timber",
+   3360
+  ],
+  [
+   "House4_WindowDark",
+   152
+  ],
+  [
+   "House4_WindowGlow",
+   106
+  ],
+  [
+   "House4_Wood",
+   176
+  ]
+ ],
+ "tris": 54650,
+ "missing": [],
+ "min": [
+  -1.7247569561004639,
+  -2.119999885559082,
+  -23.06999969482422
+ ],
+ "max": [
+  27.739482879638672,
+  33.42493438720703,
+  2.0140464305877686
+ ],
+ "materials": [
+  "Bark",
+  "Dirt",
+  "DoorPlanks",
+  "Flame",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "LampGlass",
+  "Mortar",
+  "Moss",
+  "Planks",
+  "Plaster",
+  "Soot",
+  "StoneAtlas",
+  "TerracottaAtlas",
+  "Timber",
+  "WindowDark",
+  "WindowGlow",
+  "Wood"
+ ],
+ "files": [
+  {
+   "file": "house4_00.glb",
+   "meshes": [
+    "House4_Bark",
+    "House4_Dirt",
+    "House4_DoorPlanks",
+    "House4_Flame",
+    "House4_GrimeBase",
+    "House4_GrimeStreak",
+    "House4_Iron",
+    "House4_LampGlass",
+    "House4_Mortar",
+    "House4_Moss",
+    "House4_Planks",
+    "House4_Plaster",
+    "House4_Soot",
+    "House4_StoneAtlas_1",
+    "House4_StoneAtlas_2",
+    "House4_TerracottaAtlas",
+    "House4_Timber",
+    "House4_WindowDark",
+    "House4_WindowGlow",
+    "House4_Wood"
+   ],
+   "min": [
+    -1.7247569561004639,
+    -2.119999885559082,
+    -23.06999969482422
+   ],
+   "max": [
+    27.739482879638672,
+    33.42493438720703,
+    2.0140464305877686
+   ],
+   "mb": 8.5
+  }
+ ]
+}

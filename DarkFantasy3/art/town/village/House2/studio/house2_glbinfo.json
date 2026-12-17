@@ -1,0 +1,148 @@
+{
+ "meshes": [
+  [
+   "House2_Dirt",
+   12
+  ],
+  [
+   "House2_DoorPlanks",
+   156
+  ],
+  [
+   "House2_Flame",
+   48
+  ],
+  [
+   "House2_GrimeBase",
+   20
+  ],
+  [
+   "House2_GrimeStreak",
+   102
+  ],
+  [
+   "House2_Iron",
+   4016
+  ],
+  [
+   "House2_LampGlass",
+   88
+  ],
+  [
+   "House2_Mortar",
+   780
+  ],
+  [
+   "House2_Moss",
+   2592
+  ],
+  [
+   "House2_Planks",
+   24
+  ],
+  [
+   "House2_Soot",
+   212
+  ],
+  [
+   "House2_StoneAtlas_1",
+   19934
+  ],
+  [
+   "House2_StoneAtlas_2",
+   19944
+  ],
+  [
+   "House2_StoneAtlas_3",
+   4508
+  ],
+  [
+   "House2_TerracottaAtlas",
+   11100
+  ],
+  [
+   "House2_Timber",
+   140
+  ],
+  [
+   "House2_WindowDark",
+   238
+  ],
+  [
+   "House2_WindowGlow",
+   102
+  ],
+  [
+   "House2_Wood",
+   316
+  ]
+ ],
+ "tris": 64332,
+ "missing": [],
+ "min": [
+  -1.5750000476837158,
+  -2.2300000190734863,
+  -23.06999969482422
+ ],
+ "max": [
+  27.679811477661133,
+  35.02485656738281,
+  2.0223214626312256
+ ],
+ "materials": [
+  "Dirt",
+  "DoorPlanks",
+  "Flame",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "LampGlass",
+  "Mortar",
+  "Moss",
+  "Planks",
+  "Soot",
+  "StoneAtlas",
+  "TerracottaAtlas",
+  "Timber",
+  "WindowDark",
+  "WindowGlow",
+  "Wood"
+ ],
+ "files": [
+  {
+   "file": "house2_00.glb",
+   "meshes": [
+    "House2_Dirt",
+    "House2_DoorPlanks",
+    "House2_Flame",
+    "House2_GrimeBase",
+    "House2_GrimeStreak",
+    "House2_Iron",
+    "House2_LampGlass",
+    "House2_Mortar",
+    "House2_Moss",
+    "House2_Planks",
+    "House2_Soot",
+    "House2_StoneAtlas_1",
+    "House2_StoneAtlas_2",
+    "House2_StoneAtlas_3",
+    "House2_TerracottaAtlas",
+    "House2_Timber",
+    "House2_WindowDark",
+    "House2_WindowGlow",
+    "House2_Wood"
+   ],
+   "min": [
+    -1.5750000476837158,
+    -2.2300000190734863,
+    -23.06999969482422
+   ],
+   "max": [
+    27.679811477661133,
+    35.02485656738281,
+    2.0223214626312256
+   ],
+   "mb": 8.1
+  }
+ ]
+}

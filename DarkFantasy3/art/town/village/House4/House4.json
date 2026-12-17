@@ -1,0 +1,935 @@
+{
+ "building": "House4",
+ "tris_total": 54666,
+ "tris_by_material": {
+  "Bark": 252,
+  "Dirt": 12,
+  "DoorPlanks": 156,
+  "Flame": 48,
+  "GrimeBase": 28,
+  "GrimeStreak": 80,
+  "Iron": 4292,
+  "LampGlass": 88,
+  "Mortar": 588,
+  "Moss": 2808,
+  "Planks": 24,
+  "Plaster": 148,
+  "Soot": 212,
+  "StoneAtlas": 31536,
+  "TerracottaAtlas": 10600,
+  "Timber": 3360,
+  "WindowDark": 152,
+  "WindowGlow": 106,
+  "Wood": 176
+ },
+ "meshparts": {
+  "House4_Bark": 252,
+  "House4_Dirt": 12,
+  "House4_DoorPlanks": 156,
+  "House4_Flame": 48,
+  "House4_GrimeBase": 28,
+  "House4_GrimeStreak": 80,
+  "House4_Iron": 4292,
+  "House4_LampGlass": 88,
+  "House4_Mortar": 588,
+  "House4_Moss": 2808,
+  "House4_Planks": 24,
+  "House4_Plaster": 148,
+  "House4_Soot": 212,
+  "House4_StoneAtlas_1": 19938,
+  "House4_StoneAtlas_2": 11582,
+  "House4_TerracottaAtlas": 10600,
+  "House4_Timber": 3360,
+  "House4_WindowDark": 152,
+  "House4_WindowGlow": 106,
+  "House4_Wood": 176
+ },
+ "footprint_studs": [
+  26.0,
+  20.0
+ ],
+ "colliders": [
+  {
+   "pos": [
+    5.25,
+    4.5,
+    -1.0
+   ],
+   "size": [
+    10.5,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.0,
+    1.4,
+    -1.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.0,
+    8.2,
+    -1.0
+   ],
+   "size": [
+    3.0,
+    1.6,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    18.75,
+    4.5,
+    -1.0
+   ],
+   "size": [
+    10.5,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    25.0,
+    4.5,
+    -3.75
+   ],
+   "size": [
+    7.5,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.0,
+    1.4,
+    -9.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.0,
+    8.2,
+    -9.0
+   ],
+   "size": [
+    3.0,
+    1.6,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.0,
+    4.5,
+    -14.25
+   ],
+   "size": [
+    7.5,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    24.75,
+    4.5,
+    -19.0
+   ],
+   "size": [
+    2.5,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    22.0,
+    1.4,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    22.0,
+    8.2,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    1.6,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    17.7,
+    4.5,
+    -19.0
+   ],
+   "size": [
+    5.6,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    12.8,
+    8.3,
+    -19.0
+   ],
+   "size": [
+    4.2,
+    1.4,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    9.35,
+    4.5,
+    -19.0
+   ],
+   "size": [
+    2.7,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    6.5,
+    1.4,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    6.5,
+    8.2,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    1.6,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    3.5,
+    4.5,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    1.0,
+    4.5,
+    -16.25
+   ],
+   "size": [
+    7.5,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    1.0,
+    1.4,
+    -11.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    1.0,
+    8.2,
+    -11.0
+   ],
+   "size": [
+    3.0,
+    1.6,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    1.0,
+    4.5,
+    -5.75
+   ],
+   "size": [
+    7.5,
+    9.0,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    5.5,
+    12.5,
+    -0.6
+   ],
+   "size": [
+    11.0,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.4,
+    9.9,
+    -0.6
+   ],
+   "size": [
+    2.8,
+    1.8,
+    1.2
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.4,
+    15.0,
+    -0.6
+   ],
+   "size": [
+    2.8,
+    2.0,
+    1.2
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    19.3,
+    12.5,
+    -0.6
+   ],
+   "size": [
+    11.0,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    25.4,
+    12.5,
+    -4.0
+   ],
+   "size": [
+    8.0,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.4,
+    9.9,
+    -9.4
+   ],
+   "size": [
+    2.8,
+    1.8,
+    1.2
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.4,
+    15.0,
+    -9.4
+   ],
+   "size": [
+    2.8,
+    2.0,
+    1.2
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.4,
+    12.5,
+    -14.8
+   ],
+   "size": [
+    8.0,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    24.4,
+    12.5,
+    -19.4
+   ],
+   "size": [
+    3.2,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    21.4,
+    9.9,
+    -19.4
+   ],
+   "size": [
+    2.8,
+    1.8,
+    1.2
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    21.4,
+    15.0,
+    -19.4
+   ],
+   "size": [
+    2.8,
+    2.0,
+    1.2
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    13.6,
+    12.5,
+    -19.4
+   ],
+   "size": [
+    12.8,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    5.8,
+    9.9,
+    -19.4
+   ],
+   "size": [
+    2.8,
+    1.8,
+    1.2
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    5.8,
+    15.0,
+    -19.4
+   ],
+   "size": [
+    2.8,
+    2.0,
+    1.2
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    2.8,
+    12.5,
+    -19.4
+   ],
+   "size": [
+    3.2,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    0.6,
+    12.5,
+    -16.0
+   ],
+   "size": [
+    8.0,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    0.6,
+    9.9,
+    -10.6
+   ],
+   "size": [
+    2.8,
+    1.8,
+    1.2
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    0.6,
+    15.0,
+    -10.6
+   ],
+   "size": [
+    2.8,
+    2.0,
+    1.2
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    0.6,
+    12.5,
+    -5.2
+   ],
+   "size": [
+    8.0,
+    7.0,
+    1.2
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    12.8,
+    3.8,
+    -18.74
+   ],
+   "size": [
+    4.2,
+    7.6,
+    0.5
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    18.3,
+    1.0,
+    -22.5
+   ],
+   "size": [
+    2.6,
+    2.0,
+    3.4
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    8.9,
+    1.3,
+    -21.4
+   ],
+   "size": [
+    2.0,
+    2.6,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    8.9,
+    1.3,
+    -21.4
+   ],
+   "size": [
+    2.1,
+    2.6,
+    2.1
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    9.4,
+    7.4,
+    -21.3
+   ],
+   "size": [
+    1.2,
+    2.6,
+    2.6
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    16.2,
+    7.4,
+    -21.3
+   ],
+   "size": [
+    1.2,
+    2.6,
+    2.6
+   ],
+   "yaw_deg": -180.0
+  }
+ ],
+ "lights": [
+  {
+   "pos": [
+    22.0,
+    5.1,
+    -17.4
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.315,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    22.0,
+    4.64,
+    -21.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.18,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    22.0,
+    4.87,
+    -16.8
+   ],
+   "color": [
+    255,
+    153,
+    76
+   ],
+   "range": 10,
+   "brightness": 0.3,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    6.5,
+    5.1,
+    -17.4
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.315,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    6.5,
+    4.64,
+    -21.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.18,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    6.5,
+    4.87,
+    -16.8
+   ],
+   "color": [
+    255,
+    153,
+    76
+   ],
+   "range": 10,
+   "brightness": 0.3,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    2.6,
+    5.1,
+    -11.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.095,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    -1.8,
+    4.64,
+    -11.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.054,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    3.2,
+    4.87,
+    -11.0
+   ],
+   "color": [
+    255,
+    153,
+    76
+   ],
+   "range": 10,
+   "brightness": 0.3,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    21.4,
+    12.4,
+    -17.84
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.315,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    21.4,
+    12.08,
+    -21.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.18,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    9.4,
+    6.2,
+    -22.45
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 18,
+   "brightness": 0.455,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    9.4,
+    6.6,
+    -21.0
+   ],
+   "color": [
+    255,
+    147,
+    71
+   ],
+   "range": 12,
+   "brightness": 0.4,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    16.2,
+    6.2,
+    -22.45
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 18,
+   "brightness": 0.455,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    16.2,
+    6.6,
+    -21.0
+   ],
+   "color": [
+    255,
+    147,
+    71
+   ],
+   "range": 12,
+   "brightness": 0.4,
+   "kind": "spill"
+  }
+ ],
+ "doors": [],
+ "doorways": [
+  {
+   "name": "Approach to the (shut) front door",
+   "probe_min": [
+    10.8,
+    0.1,
+    -24.4
+   ],
+   "probe_max": [
+    14.8,
+    7.1,
+    -20.4
+   ]
+  }
+ ],
+ "info": {
+  "eave": 16.0,
+  "ridge": 27.42,
+  "upper": "timber",
+  "roof": "TerracottaAtlas"
+ },
+ "doors_note": "Each swing door is its own FBX, modelled CLOSED in this building's frame. Import as a Model tagged 'SwingDoor' with OpenYaw, StartOpen and HingeOffset on its DoorPlanks MeshPart (as the tavern).",
+ "placement": {
+  "origin": [
+   -132.0,
+   6.66,
+   48.0
+  ],
+  "yaw_deg": -90,
+  "footprint_local": [
+   26.0,
+   20.0
+  ],
+  "world_aabb": {
+   "min": [
+    -132.0,
+    48.0
+   ],
+   "max": [
+    -112.0,
+    74.0
+   ]
+  },
+  "ground": {
+   "min": 5.56,
+   "max": 6.41
+  },
+  "footing_depth": 2.1,
+  "front_faces_world": [
+   1.0,
+   0,
+   -0.0
+  ],
+  "faces": "east (west of the smithy)"
+ },
+ "frame": "Roblox-local: origin = SW outside corner at floor level, +X along the front, +Y up, +Z to the back; the front faces -Z. World = CFrame.new(origin) * CFrame.Angles(0, rad(yaw_deg), 0) * local."
+}

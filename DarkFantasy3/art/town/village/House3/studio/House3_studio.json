@@ -1,0 +1,764 @@
+{
+ "asset": "Hollowmere village: House3",
+ "frame": "Roblox-local: origin = SW outside corner at floor level, +X along the front, +Y up, +Z to the back; the front faces -Z. World = CFrame.new(origin) * CFrame.Angles(0, rad(yaw_deg), 0) * local. NOT raw Blender coordinates: Roblox (x,y,z) = Blender (x, z, -y).",
+ "placement": {
+  "origin": [
+   84.0,
+   7.13,
+   128.0
+  ],
+  "yaw_deg": 0,
+  "world_aabb_xz": {
+   "min": [
+    84.0,
+    108.0
+   ],
+   "max": [
+    110.0,
+    128.0
+   ]
+  },
+  "faces": "north (east of the tavern)",
+  "note": "World CFrame = CFrame.new(origin) * CFrame.Angles(0, math.rad(yaw_deg), 0). origin.y = local floor level (top of the terrain plus a step); the stone footing reaches footing_depth below it to meet the ground (ground y 5.6..6.88, footing 2.53)."
+ },
+ "fit": "Every GLB's min/max below is in the building's local frame. Fit each inserted GLB with fit_glb.luau so its bbox lands on min/max relative to the placement CFrame; colliders, lights, door hinges and doorways then line up.",
+ "glbs": [
+  {
+   "file": "house3_00.glb",
+   "min": [
+    -1.691,
+    -2.55,
+    -23.07
+   ],
+   "max": [
+    27.716,
+    34.549,
+    2.012
+   ],
+   "mb": 8.34,
+   "meshes": [
+    "House3_Dirt",
+    "House3_DoorPlanks",
+    "House3_Flame",
+    "House3_GrimeBase",
+    "House3_GrimeStreak",
+    "House3_Iron",
+    "House3_LampGlass",
+    "House3_Mortar",
+    "House3_Moss",
+    "House3_Planks",
+    "House3_SlateAtlas",
+    "House3_Soot",
+    "House3_StoneAtlas_1",
+    "House3_StoneAtlas_2",
+    "House3_StoneAtlas_3",
+    "House3_Timber",
+    "House3_WindowDark",
+    "House3_WindowGlow",
+    "House3_Wood"
+   ]
+  }
+ ],
+ "tris": 64594,
+ "footprint_studs": [
+  26.0,
+  20.0
+ ],
+ "info": {
+  "eave": 16.0,
+  "ridge": 28.55,
+  "upper": "stone",
+  "roof": "SlateAtlas"
+ },
+ "doors": [],
+ "doors_note": "Each swing door is its own FBX, modelled CLOSED in this building's frame. Import as a Model tagged 'SwingDoor' with OpenYaw, StartOpen and HingeOffset on its DoorPlanks MeshPart (as the tavern).",
+ "colliders_note": "Invisible, anchored, CanCollide boxes (Transparency 1). pos = centre, yaw_deg about +Y, local frame. Visual MeshParts: CanCollide off.",
+ "colliders": [
+  {
+   "pos": [
+    5.25,
+    8.0,
+    -1.0
+   ],
+   "size": [
+    10.5,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.0,
+    1.4,
+    -1.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.0,
+    11.7,
+    -1.0
+   ],
+   "size": [
+    3.0,
+    8.6,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.0,
+    5.2,
+    -1.0
+   ],
+   "size": [
+    2.8,
+    10.4,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.0,
+    15.3,
+    -1.0
+   ],
+   "size": [
+    2.8,
+    1.4,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    18.7,
+    8.0,
+    -1.0
+   ],
+   "size": [
+    10.6,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    25.0,
+    8.0,
+    -3.75
+   ],
+   "size": [
+    7.5,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.0,
+    1.4,
+    -9.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.0,
+    11.7,
+    -9.0
+   ],
+   "size": [
+    3.0,
+    8.6,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    25.0,
+    8.0,
+    -14.25
+   ],
+   "size": [
+    7.5,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": 90.0
+  },
+  {
+   "pos": [
+    24.75,
+    8.0,
+    -19.0
+   ],
+   "size": [
+    2.5,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    22.0,
+    1.4,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    22.0,
+    11.7,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    8.6,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    21.4,
+    5.2,
+    -19.0
+   ],
+   "size": [
+    2.8,
+    10.4,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    21.4,
+    15.3,
+    -19.0
+   ],
+   "size": [
+    2.8,
+    1.4,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    19.25,
+    8.0,
+    -19.0
+   ],
+   "size": [
+    1.5,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    16.4,
+    11.8,
+    -19.0
+   ],
+   "size": [
+    4.2,
+    8.4,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    11.15,
+    8.0,
+    -19.0
+   ],
+   "size": [
+    6.3,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    6.6,
+    5.2,
+    -19.0
+   ],
+   "size": [
+    2.8,
+    10.4,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    6.6,
+    15.3,
+    -19.0
+   ],
+   "size": [
+    2.8,
+    1.4,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    6.5,
+    1.4,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    6.5,
+    11.7,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    8.6,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    3.5,
+    8.0,
+    -19.0
+   ],
+   "size": [
+    3.0,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    1.0,
+    8.0,
+    -16.25
+   ],
+   "size": [
+    7.5,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    1.0,
+    1.4,
+    -11.0
+   ],
+   "size": [
+    3.0,
+    2.8,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    1.0,
+    11.7,
+    -11.0
+   ],
+   "size": [
+    3.0,
+    8.6,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    1.0,
+    8.0,
+    -5.75
+   ],
+   "size": [
+    7.5,
+    16.0,
+    2.0
+   ],
+   "yaw_deg": -90.0
+  },
+  {
+   "pos": [
+    16.4,
+    3.8,
+    -18.74
+   ],
+   "size": [
+    4.2,
+    7.6,
+    0.5
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    21.9,
+    0.85,
+    -21.4
+   ],
+   "size": [
+    4.0,
+    1.7,
+    1.2
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    21.9,
+    1.0,
+    -21.4
+   ],
+   "size": [
+    4.2,
+    2.0,
+    1.4
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.5,
+    1.3,
+    -21.4
+   ],
+   "size": [
+    2.0,
+    2.6,
+    2.0
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    12.5,
+    1.3,
+    -21.4
+   ],
+   "size": [
+    2.1,
+    2.6,
+    2.1
+   ],
+   "yaw_deg": 0.0
+  },
+  {
+   "pos": [
+    13.0,
+    7.4,
+    -21.3
+   ],
+   "size": [
+    1.2,
+    2.6,
+    2.6
+   ],
+   "yaw_deg": -180.0
+  },
+  {
+   "pos": [
+    19.8,
+    7.4,
+    -21.3
+   ],
+   "size": [
+    1.2,
+    2.6,
+    2.6
+   ],
+   "yaw_deg": -180.0
+  }
+ ],
+ "lights_note": "PointLights, local frame. brightness/range already scaled for Roblox; 'win'/'spill' = window glow and outside spill.",
+ "lights": [
+  {
+   "pos": [
+    22.0,
+    5.1,
+    -17.4
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.315,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    22.0,
+    4.64,
+    -21.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.18,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    22.0,
+    4.87,
+    -16.8
+   ],
+   "color": [
+    255,
+    153,
+    76
+   ],
+   "range": 10,
+   "brightness": 0.3,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    6.5,
+    5.1,
+    -17.4
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.315,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    6.5,
+    4.64,
+    -21.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.18,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    6.5,
+    4.87,
+    -16.8
+   ],
+   "color": [
+    255,
+    153,
+    76
+   ],
+   "range": 10,
+   "brightness": 0.3,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    6.6,
+    12.5,
+    -17.4
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.252,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    6.6,
+    12.08,
+    -21.8
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.144,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    6.6,
+    12.29,
+    -16.8
+   ],
+   "color": [
+    255,
+    153,
+    76
+   ],
+   "range": 10,
+   "brightness": 0.3,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    23.5,
+    21.4,
+    -10.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.105,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    27.8,
+    20.8,
+    -10.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.06,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    13.0,
+    6.2,
+    -22.45
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 18,
+   "brightness": 0.455,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    13.0,
+    6.6,
+    -21.0
+   ],
+   "color": [
+    255,
+    147,
+    71
+   ],
+   "range": 12,
+   "brightness": 0.4,
+   "kind": "spill"
+  },
+  {
+   "pos": [
+    19.8,
+    6.2,
+    -22.45
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 18,
+   "brightness": 0.455,
+   "kind": "int"
+  },
+  {
+   "pos": [
+    19.8,
+    6.6,
+    -21.0
+   ],
+   "color": [
+    255,
+    147,
+    71
+   ],
+   "range": 12,
+   "brightness": 0.4,
+   "kind": "spill"
+  }
+ ],
+ "doorways": [
+  {
+   "name": "Approach to the (shut) front door",
+   "probe_min": [
+    14.4,
+    0.1,
+    -24.4
+   ],
+   "probe_max": [
+    18.4,
+    7.1,
+    -20.4
+   ]
+  }
+ ],
+ "materials_note": "Non-metal materials have the metalness (B) channel zeroed in the GLB (glb_zero_metal.py), Iron/Gold stay metal."
+}
