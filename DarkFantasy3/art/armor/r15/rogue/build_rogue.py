@@ -17,7 +17,7 @@ from garments import hood, panel, strap
 PI = math.pi
 
 # ---------------------------------------------------------------- Rogue palette (sRGB file values: shadow / mid / light)
-palette({HORN: [(0.035, 0.024, 0.017), (0.150, 0.098, 0.064), (0.330, 0.225, 0.148)],         # dark oiled leather
+palette({HORN: [(0.030, 0.022, 0.017), (0.120, 0.082, 0.058), (0.260, 0.185, 0.130)],         # dark oiled leather (median 0.10 lifted it to orange-tan in game)
          CLOTH: [(0.026, 0.029, 0.027), (0.095, 0.102, 0.096), (0.230, 0.240, 0.230)],        # charcoal wool, a breath of green
          PLATE: [(0.040, 0.040, 0.044), (0.190, 0.188, 0.196), (0.460, 0.455, 0.465)],        # dark steel (studs, hilt, chape)
          TRIM: [(0.060, 0.045, 0.025), (0.250, 0.185, 0.100), (0.530, 0.420, 0.250)],         # dull brass buckles
@@ -115,4 +115,4 @@ build_hood(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
 # the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Rogue; the feet are the boots, the hands stay bare)
 under_layer("RG", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS},
             ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
-run("Rogue", RG_DIR, [HEAD, TORSO, ARMS, LEGS], "rg", median=0.10, paint_kw=dict(edge_s=0.5))
+run("Rogue", RG_DIR, [HEAD, TORSO, ARMS, LEGS], "rg", median=0.055, paint_kw=dict(edge_s=0.5))
