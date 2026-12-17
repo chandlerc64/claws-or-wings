@@ -57,6 +57,7 @@ end
 local R = Config.Results
 local results -- { Window, Body }
 local closeToken = 0
+local lost = "The crypt claims you" -- the current run's death toast (DungeonEvent Start sends its kit's Lost)
 
 local function buildResults()
 	local window = UiPack.Window(R.Menu, { OnClose = ClientState.CloseMenu })
@@ -97,7 +98,9 @@ local function card(order: number, label: string, icon: string, value: string, c
 end
 
 local function cleared(payload)
-	NotifyController.Banner(R.Title, Config.BannerMotion)
+	local title = payload.Title or R.Title
+	results.Window:SetTitle(title)
+	NotifyController.Banner(title, Config.BannerMotion)
 	for _, child in results.Body:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -135,8 +138,10 @@ function DungeonController.Start()
 			gather(payload.Seconds, payload.Count)
 		elseif kind == "Start" then
 			dropGather()
+			lost = payload.Lost or lost
+			local name = string.upper(payload.Name or "The Sunken Crypt")
 			task.delay(0.6, function() -- after the fade in
-				NotifyController.Banner("THE SUNKEN CRYPT", Config.BannerMotion)
+				NotifyController.Banner(name, Config.BannerMotion)
 				NotifyController.Toast(`{Em(tostring(payload.Rooms), "Info")} chambers below`, "Info")
 			end)
 		elseif kind == "Boss" then
@@ -146,7 +151,7 @@ function DungeonController.Start()
 		elseif kind == "Left" then
 			dropGather()
 			if payload.Why == "Died" then
-				NotifyController.Toast("The crypt claims you", "Error")
+				NotifyController.Toast(lost, "Error")
 			end
 		end
 	end)

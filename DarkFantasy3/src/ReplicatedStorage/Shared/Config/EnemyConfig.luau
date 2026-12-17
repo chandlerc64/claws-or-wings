@@ -127,6 +127,78 @@ return {
 			},
 			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
 		},
+		-- Drowned Ossuary (DungeonConfig.Kits.DrownedOssuary): the crypt's creatures one level deeper, tougher and
+		-- harder-hitting, wearing the crypt bodies (Body) until Forge's own Ossuary creatures land (piece 1344).
+		DrownedGhoul = {
+			DisplayName = "Drowned Ghoul",
+			Body = "CryptGhoul",
+			Scale = 1.1,
+			Health = 240,
+			WalkSpeed = 11,
+			HipHeight = 2.42, -- 2.2 * 1.1
+			NoticeRange = 40,
+			LeashRange = 90,
+			Attack = { Kind = "Melee", Range = 6.6, Damage = 32, Windup = 0.75, Cooldown = 1.7, Arc = 140 },
+			Placeholder = { Color = Color3.fromRGB(60, 72, 70), Height = 6.8, Width = 2.8, Hunch = 18, Eyes = Color3.fromRGB(150, 170, 190) },
+			Animations = {
+				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
+				attack = 111145059229122, hit = 140318505304831, death = 91758928680288,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
+		},
+		DrownedArcher = {
+			DisplayName = "Drowned Archer",
+			Body = "BoneArcher",
+			Health = 110,
+			WalkSpeed = 12,
+			HipHeight = 2.2,
+			NoticeRange = 58,
+			LeashRange = 90,
+			KeepAway = 14,
+			Attack = { Kind = "Arrow", Range = 50, Damage = 22, Windup = 0.85, Cooldown = 2.0, Speed = 105, Radius = 0.6 },
+			Placeholder = { Color = Color3.fromRGB(170, 170, 160), Height = 5.8, Width = 1.8, Hunch = 0, Eyes = Color3.fromRGB(140, 200, 255) },
+			Animations = {
+				idle = 129848804860439, walk = 95062283945940, windup = 139779917849056,
+				attack = 130981854041266, hit = 123480926354725, death = 102471528444819,
+			},
+			Marker = "release", MarkerAt = 0.067, WalkCycleSpeed = 12, DeathTime = 1.5,
+			ArrowPart = "Arrow",
+		},
+		DrownedWraith = {
+			DisplayName = "Drowned Wraith",
+			Body = "CryptWraith",
+			Health = 85,
+			WalkSpeed = 21,
+			HipHeight = 3.2,
+			NoticeRange = 46,
+			LeashRange = 100,
+			Attack = { Kind = "Lunge", Range = 11, Damage = 17, Windup = 0.42, Cooldown = 1.5, Lunge = 12, HitRadius = 4.5 },
+			Placeholder = { Color = Color3.fromRGB(18, 22, 34), Height = 6.6, Width = 2.2, Hunch = 6, Eyes = Color3.fromRGB(150, 90, 255) },
+			Animations = {
+				idle = 99753005368466, walk = 132150586208087, windup = 133974778110003,
+				attack = 132265618686468, hit = 99447177774623, death = 70495295221575,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 0, DeathTime = 1.4,
+		},
+		-- The Ossuary boss (DungeonConfig.Kits.DrownedOssuary.Boss), in the fallen-bell arena. Forge's Bellwarden body
+		-- replaces the scaled ghoul when it lands.
+		Bellwarden = {
+			DisplayName = "The Bellwarden",
+			Body = "CryptGhoul",
+			Scale = 1.75,
+			Health = 1500,
+			WalkSpeed = 9,
+			HipHeight = 3.85, -- 2.2 * 1.75
+			NoticeRange = 64,
+			LeashRange = 140,
+			Attack = { Kind = "Melee", Range = 10, Damage = 44, Windup = 1.1, Cooldown = 2.0, Arc = 170 },
+			Placeholder = { Color = Color3.fromRGB(52, 60, 62), Height = 10.5, Width = 4.4, Hunch = 20, Eyes = Color3.fromRGB(150, 90, 255) },
+			Animations = {
+				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
+				attack = 111145059229122, hit = 140318505304831, death = 91758928680288,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
+		},
 	},
 
 	Areas = {
