@@ -1910,3 +1910,15 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   - First person: forearm armour, gauntlet and sword only; the open elbow end now shows the dark under-layer cap,
     not bare skin (`v2_pc_14`).
 - Next: Chandler's OK on Ironbound v2 (or Rook's tweaks above), then Wizard in engine, then Rogue.
+
+## Session 22z (2026-12-17): Rook reviews Ironbound v2 in-engine (run 887), builds v3 colour pass
+- Reviewed Atlas's `v2_*` shots (22y): no holes, no box edges, swings clean. Held back from Chandler because of colour:
+  under a lantern the iron went pale silver-beige with camouflage blotches, the cape read tomato red, the gorget blotchy.
+- v3 (meshes unchanged, textures only): PLATE one step darker `(0.036,.033,.030)/(0.140,.131,.122)/(0.300,.282,.262)`,
+  `median=0.08` (was 0.13), new `paint(mottle=)` knob in `kit/qkit.py` (scales the broad forge blotches on metal; default
+  1.0 = unchanged for other sets, Ironbound 0.45), pale edges `(0.43,.405,.365)` at `edge_s 0.35`, cloth deep oxblood.
+  15 GLBs, 24,536 tris (same meshes), QA pass 0 errors, coverage 0.58 %.
+- Gotcha: `kit/coverage.py` now makes its out prefix absolute (Blender wrote a relative render path somewhere other than
+  where `os` looked for it).
+- Next: Atlas re-uploads the 4 Ironbound textures / 15 meshes as v3 and reshoots square + lantern; Wizard and Rogue
+  uploaded and built in ServerStorage alongside, shot walking / jumping, held for Chandler's OK on Ironbound.
