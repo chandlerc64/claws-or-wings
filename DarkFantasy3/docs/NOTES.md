@@ -1,5 +1,15 @@
 # Dark Fantasy 3 - notes
 
+## Blocky R15 for every player (2026-12-16, Rook)
+
+- **Decision (Preston, 2026-12-16):** every player spawns on the default blocky R15 body, so armour is built for ONE
+  body. `AvatarService` + `AvatarConfig` (keeps the player's colours, face, shirt/pants, hats/hair; replaces body
+  parts and scales; default animations). The body to build for: `art/avatar_fit/reference/` (README + measured json).
+- **Gotcha:** the reference = a fresh HumanoidDescription's default scales (BodyTypeScale 0.3, ProportionScale 1).
+  Zeroing them gives a different body (torso 2.0 x 1.6, hip 2.0).
+- **TODO:** push to the place (81079930569057) and playtest a spawn + death respawn. Game Settings > Avatar must be
+  R15 (the service warns at start if not). Not tested in DF3 yet: only the description build was checked in Studio.
+
 ## Avatar fit (2026-12-16, Rook)
 
 - **Decision (Chandler, 2026-12-16):** every piece of clothing and armour is built for real Roblox avatars, so it

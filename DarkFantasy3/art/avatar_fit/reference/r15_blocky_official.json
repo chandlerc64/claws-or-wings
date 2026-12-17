@@ -1,0 +1,18 @@
+{"note":"Official blocky R15 from Players:CreateHumanoidModelFromDescription(HumanoidDescription.new(), R15), measured in Studio 2026-12-15. Roblox axes: X right (+X = the avatar's RIGHT side), Y up, -Z = the way the avatar faces. pos = part centre relative to the floor point under the root (floor y = 0 by HipHeight; the feet's lowest face sits at y 0.186 in this rest pose). size = X,Y,Z. att = attachment positions in the part's own space. The sword grip rides RightHand at RightGripAttachment along the hand's -Z.","hipHeight":2.192,"parts":[
+{"name":"HumanoidRootPart","size":[2,2,1],"pos":[0,3.192,0]},
+{"name":"Head","size":[1.159,1.182,1.161],"pos":[0,4.778,0],"att":{"HatAttachment":[0,0.59,0],"NeckRigAttachment":[0,-0.576,0],"HairAttachment":[0,0.59,0],"FaceFrontAttachment":[0,0,-0.581],"FaceCenterAttachment":[0,-0.092,0]}},
+{"name":"UpperTorso","size":[1.943,1.698,1.004],"pos":[0,3.392,0],"att":{"LeftShoulderRigAttachment":[-0.972,0.598,0],"RightShoulderRigAttachment":[0.972,0.598,0],"BodyBackAttachment":[0,-0.212,0.502],"BodyFrontAttachment":[0,-0.212,-0.502],"NeckRigAttachment":[0,0.849,0],"LeftCollarAttachment":[-0.972,0.849,0],"RightCollarAttachment":[0.972,0.849,0],"WaistRigAttachment":[0,-0.849,0]}},
+{"name":"LowerTorso","size":[1.991,0.401,1.004],"pos":[0,2.392,0],"att":{"WaistCenterAttachment":[0,-0.2,0],"RootRigAttachment":[0,-0.2,0],"RightHipRigAttachment":[0.498,-0.2,0],"LeftHipRigAttachment":[-0.498,-0.2,0],"WaistRigAttachment":[0,0.2,0],"WaistBackAttachment":[0,-0.2,0.502],"WaistFrontAttachment":[0,-0.2,-0.502]}},
+{"name":"LeftUpperArm","size":[1.001,1.242,1.002],"pos":[-1.5,3.561,0],"att":{"LeftElbowRigAttachment":[0,-0.355,0],"LeftShoulderRigAttachment":[0.501,0.419,0],"LeftShoulderAttachment":[0,0.621,0]}},
+{"name":"RightUpperArm","size":[1.001,1.242,1.002],"pos":[1.5,3.561,0],"att":{"RightShoulderRigAttachment":[-0.501,0.419,0],"RightShoulderAttachment":[0,0.621,0],"RightElbowRigAttachment":[0,-0.355,0]}},
+{"name":"LeftLowerArm","size":[1.001,1.118,1.002],"pos":[-1.5,2.968,0],"att":{"LeftElbowRigAttachment":[0,0.275,0],"LeftWristRigAttachment":[0,-0.532,0]}},
+{"name":"RightLowerArm","size":[1.001,1.118,1.002],"pos":[1.5,2.968,0],"att":{"RightWristRigAttachment":[0,-0.532,0],"RightElbowRigAttachment":[0,0.275,0]}},
+{"name":"LeftHand","size":[0.984,0.316,1.028],"pos":[-1.5,2.342,0],"att":{"LeftGripAttachment":[0,-0.158,0],"LeftWristRigAttachment":[0,0.132,0]}},
+{"name":"RightHand","size":[0.984,0.316,1.028],"pos":[1.5,2.342,0],"att":{"RightWristRigAttachment":[0,0.132,0],"RightGripAttachment":[0,-0.158,0]}},
+{"name":"LeftUpperLeg","size":[0.993,1.363,0.973],"pos":[-0.5,1.772,0],"att":{"LeftHipRigAttachment":[0,0.471,0],"LeftKneeRigAttachment":[0,-0.449,0]}},
+{"name":"RightUpperLeg","size":[0.993,1.363,0.973],"pos":[0.5,1.772,0],"att":{"RightKneeRigAttachment":[0,-0.449,0],"RightHipRigAttachment":[0,0.471,0]}},
+{"name":"LeftLowerLeg","size":[0.993,1.301,0.973],"pos":[-0.5,0.992,0],"att":{"LeftAnkleRigAttachment":[0,-0.596,0],"LeftKneeRigAttachment":[0,0.413,0]}},
+{"name":"RightLowerLeg","size":[0.993,1.301,0.973],"pos":[0.5,0.992,0],"att":{"RightKneeRigAttachment":[0,0.413,0],"RightAnkleRigAttachment":[0,-0.596,0]}},
+{"name":"LeftFoot","size":[1.009,0.312,1.001],"pos":[-0.5,0.342,0],"att":{"LeftAnkleRigAttachment":[0,0.106,0],"LeftFootAttachment":[0.018,-0.16,-0.05]}},
+{"name":"RightFoot","size":[1.009,0.312,1.001],"pos":[0.5,0.342,0],"att":{"RightFootAttachment":[-0.018,-0.16,-0.05],"RightAnkleRigAttachment":[0,0.106,0]}}
+]}
