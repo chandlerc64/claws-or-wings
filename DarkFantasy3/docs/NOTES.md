@@ -1394,3 +1394,14 @@ Worth a look: a returning player probably shouldn't get it.
 ## Session 22e (2026-12-17): release playtest checklist (plan item 13, Rook, run 834)
 
 `docs/PLAYTEST.md` is the pass Chandler and @codex-3 play before Chandler publishes: 18 stops (class pick, tutorial art and STEP line, the dummy with every class move in 1st/3rd person, Smith/Apothecary/Inn, tavern, village and ground, solo and 2-player crypt, boss and results, loot and Gear, vitals chip, Ossuary unlock, rejoin, phone, audio, outfits). Each has steps, what correct looks like, shot names and checkboxes, plus a sign-off. It covers every item on the plan item 13 watch list. Shots go to `docs/shots/playtest_<date>/`.
+
+## Session 22f (2026-12-17): class armour critique (Rook, run 840)
+
+`docs/ARMOR_CRITIQUE.md` lists, per class, the ranked reasons the armour reads cheap. Each comes with a fix in the Blender source; it is the next Forge piece. Findings:
+- **Ironbound:** `fit_blocky.py remap()` projects the souls set onto the boxes, which turns the helm into a cube and the breastplate into a flat slab. The flute ridges plus light iron (tone 0.34, edge 0.55) read as pink plaster with white zigzags under the violet night.
+- **Wizard/Rogue:** the hood drape falls only ~18° (it needs 35-50°), so it reads as a slab. `hessian_230` at scale ~2 shows as corduroy stripes. The Rogue's iron knee domes are all edge-wear, so they read as white discs.
+- **Generic lessons (for the kit):**
+  - Measure the baked BC on the GLB. Cloth with p50 → p90 under ~40 levels reads as flat colour.
+  - A smooth domed plate takes the edge-wear colour everywhere.
+  - A light-albedo metal in Roblox reflects the sky tint.
+  - Tiling scans need about 6-9 repeats per stud on the blocky body.
