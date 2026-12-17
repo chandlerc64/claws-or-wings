@@ -1,4 +1,4 @@
-﻿"""The Sunken Crypt. Run from this directory in Blender 5.3."""
+"""The Sunken Crypt. Run from this directory in Blender 5.3."""
 import bpy,bmesh,sys,os,random,json
 from mathutils import Matrix,Vector
 from math import sin,cos,pi,tau,sqrt,atan2
@@ -23,8 +23,22 @@ for ch in ['Color','Normal','Roughness','Metalness']:
         n=t.nodes.new('ShaderNodeNormalMap');n.inputs['Strength'].default_value=.72
         t.links.new(out,n.inputs['Color']);out=n.outputs[0]
     t.links.new(out,bs.inputs[{'Color':'Base Color','Metalness':'Metallic'}.get(ch,ch)])
-fire,b=material('Wick')
-b.inputs['Emission Color'].default_value=(1,.32,.044,1);b.inputs['Emission Strength'].default_value=16
+def sprite(label,energy):
+    mat,b=material(label)
+    nt=mat.node_tree
+    tex=nt.nodes.new('ShaderNodeTexImage')
+    tex.image=bpy.data.images.load(str(Path('maps',label+'.png').absolute()))
+    nt.links.new(tex.outputs['Alpha'],b.inputs['Alpha'])
+    if label=='Smoke':nt.links.new(tex.outputs[0],b.inputs['Base Color'])
+    else:b.inputs['Base Color'].default_value=(.008,.005,.001,1)
+    nt.links.new(tex.outputs[0],b.inputs['Emission Color'])
+    b.inputs['Emission Strength'].default_value=energy
+    return mat
+effects={16:sprite('Flame',1.88),17:sprite('Taper',3.35),18:sprite('Smoke',.16)}
+ember,b=material('Coal')
+b.inputs['Emission Color'].default_value=(1,.11,.012,1)
+b.inputs['Emission Strength'].default_value=3.7
+effects[11]=ember
 scale,b=material('Surveyor');b.inputs[0].default_value=(.84,.43,.12,1)
 parts={};assemblies={};lights={};I=Matrix.Identity(4)
 def T(x=0,y=0,z=0,a=0):
@@ -38,31 +52,43 @@ def flush():
     mesh=bpy.data.meshes.new(origin+str(len(parts[origin])))
     mesh.from_pydata(V,[],F);mesh.update()
     mesh.materials.append(stone)
-    if 11 in K:mesh.materials.append(fire)
+    slots={}
+    for k in sorted(set(K)&effects.keys()):
+        slots[k]=len(mesh.materials);mesh.materials.append(effects[k])
     uv=mesh.uv_layers.new()
     for p,k in zip(mesh.polygons,K):
-        if k==11:p.material_index=1
+        p.material_index=slots.get(k,0)
+        if k>=16:
+            for j,point in zip(p.loop_indices,[(0,0),(1,0),(1,1),(0,1)]):uv.data[j].uv=point
+            continue
+        if (k==7 or (origin in ['Saint','Pillar','Inner','Outer','HighPier','Cresset','Censer'] and k!=5) or k==8) and len(p.vertices)==4:
+            p.use_smooth=True
         ax=max(range(3),key=lambda i:abs(p.normal[i]))
         u,v=[i for i in range(3) if i!=ax]
         coords=[(V[i][u],V[i][v]) for i in p.vertices]
         x,y=map(min,zip(*coords));w,h=map(max,zip(*coords))
         a=min(.96/max(w-x,.01),.32);b=min(.96/max(h-y,.01),.46)
         ox=U(.02,.98-a*(w-x));oy=U(.02,.98-b*(h-y))
+        if k==9 and p.normal.z>.86:
+            # Keep the entire wetting profile continuous across the shallow bowl.
+            cx,cy=wetCenters[min(range(len(wetCenters)),key=lambda i: (p.center.x-wetCenters[i][0])**2+(p.center.y-wetCenters[i][1])**2)]
+            for j,(s,t) in zip(p.loop_indices,coords):
+                uv.data[j].uv=((1.5+(s-cx)/3.34)/4,(1.5+(t-cy)/3.34)/4)
+            continue
+        if origin in ('Wall','Loculus','Ossuary') and p.normal.y>.95 and k in (0,15):
+            oy=.02;b=.96/max(.01,h-y)
         for j,(s,t) in zip(p.loop_indices,coords):
             uv.data[j].uv=((k%4+ox+(s-x)*a)/4,(3-k//4+oy+(t-y)*b)/4)
     if origin=='Ossuary':
-        # Undersides embedded in the shelves
-        bm=bmesh.new();bm.from_mesh(mesh);bm.normal_update()
-        hidden=[f for f in bm.faces if len(f.verts)==7 and f.normal.z<-.99 and
-                any(abs(f.calc_center_median().z-(1.99+i*1.65))<.001 for i in range(4))]
-        bmesh.ops.delete(bm,geom=hidden,context='FACES')
-        bm.to_mesh(mesh);bm.free();mesh.update()
+        # Preserve the sculpted brow and bone contours. Recesses stay dark.
+        for p,k in zip(mesh.polygons,K):
+            if k==14 and p.area<.09:p.use_smooth=True
     mesh.calc_loop_triangles()
     assert len(mesh.loop_triangles)<10000
     parts[origin].append(mesh)
     V=[];F=[];K=[]
 def add(v,f,k):
-    if len(F)+len(f)>3050: flush()
+    if len(F)+len(f)>2380: flush()
     n=len(V);V.extend([tuple(M@Vector(q)) for q in v])
     F.extend([tuple(n+j for j in face) for face in f]);K.extend([k]*len(f))
 def rings(rows,k,closed=False):
@@ -84,13 +110,18 @@ def rod(a,b,r,k=5,n=6,end=None):
     rings([[tuple(q+rot@Vector((s*cos(i*tau/n),s*sin(i*tau/n),0))) for i in range(n)] for q,s in [(a,r),(b,r if end is None else end)]],k)
 def glow(x,y,z,power):
     lights[origin].append((list(M@Vector((x,y,z))),power))
+def card(x,y,z,w,h,k,a):
+    u=.5*w*cos(a);v=.5*w*sin(a)
+    add([(x-u,y-v,z),(x+u,y+v,z),(x+u,y+v,z+h),(x-u,y-v,z+h)],[(0,1,2,3)],k)
 def candles(x,y,z,n=5):
     for i in range(n):
-        a=i*2.4;r=.26*sqrt(i);X=x+r*cos(a);Y=y+r*sin(a);h=U(.28,1.03)
-        lathe(X,Y,z,[(0,.22),(.045,.24),(.07,.13),(h,.118),(h+.03,.08)],8,7)
-        rod((X+.09,Y-.07,z+h),(X+.09,Y-.07,z+h*.46),.028,8,4)
-        rod((X,Y,z+h),(X+.035,Y,z+h+.25),.064,11,5,.006)
-    glow(x,y,z+1.24,92*n)
+        a=i*2.4;r=.26*sqrt(i);X=x+r*cos(a);Y=y+r*sin(a);h=U(.31,.98)
+        lathe(X,Y,z,[(0,.212),(.046,.237),(.072,.128),(h-.03,.117),(h+.02,.095),(h-.018,.074)],8,9)
+        for t in (-.87,-1.86):
+            rod((X+.11*cos(t),Y+.11*sin(t),z+h),(X+.11*cos(t),Y+.11*sin(t),z+h*U(.31,.82)),.026,8,5,.034)
+        rod((X,Y,z+h-.02),(X,Y,z+h+.073),.014,14,4)
+        for t in [0,pi/2]:card(X,Y,z+h+.029,.194,.324,17,t)
+    glow(x,y,z+1.14,64*n)
 def chain(x,y,z,count=13):
     for i in range(count):
         rows=[]
@@ -102,25 +133,40 @@ def chain(x,y,z,count=13):
             rows.append(row)
         rings(rows,5,True)
 def roots(x,y,z):
-    for j in range(6):
-        p=(x,y,z);r=U(.05,.16)
-        for i in range(7):
-            q=(p[0]+U(-.55,.55),p[1]+U(-.4,.4),p[2]-U(.27,1.15))
-            rod(p,q,r,12,5,r*.8);r*=.8;p=q
+    # Main woody strands with forked tendrils, descending from a cracked joint.
+    for j in range(5):
+        p=(x,y,z);r=U(.092,.22)
+        for i in range(8):
+            q=(p[0]+U(-.42,.47),p[1]+U(-.22,.22),p[2]-U(.39,1.16))
+            rod(p,q,r,12,6,r*.77)
+            if i in [2,4,6]:
+                a=(p[0]+U(-.97,.97),p[1]+U(-.43,.43),p[2]-.54)
+                rod(p,a,r*.6,12,4,.044)
+                rod(a,(a[0]+U(-.46,.46),a[1],a[2]-.81),.044,12,4,.008)
+            r*=.79;p=q
 def scatter(x,y,n=14):
     for i in range(n):
-        X=x+U(-1.45,1.45);Y=y+U(-.38,.38);r=U(.055,.32)
-        lathe(X,Y,-.025,[(0,r),(r*.62,r*.82),(r,r*.33)],pick([15,0,4,3]),5,U(.6,1.2))
-    for i in range(2):
-        X=x+U(-1,1);Y=y+U(-.27,.27)
-        rod((X,Y,.1),(X+.64,Y+.25,.1),.057,7)
-        for t in [0,1]:lathe(X+t*.64,Y+t*.25,.015,[(0,.08),(.1,.12),(.18,.06)],7,5)
+        X=x+U(-1.48,1.48);Y=y+U(-.38,.4);r=U(.049,.41)
+        lathe(X,Y,-.04,[(0,r),(r*.57,r*.88),(r,r*.36)],pick([15,0,4,3]),5,U(.46,1.13))
+    for i in range(3):
+        X=x+U(-1.12,.75);Y=y+U(-.21,.19)
+        rod((X,Y,.105),(X+.81,Y+.26,.105),.062,7)
+        for t in [0,1]:lathe(X+t*.81,Y+t*.26,.015,[(0,.08),(.1,.13),(.2,.066)],7,6)
 def skull(x,y,z):
-    lathe(x,y,z,[(0,.17),(.24,.27),(.36,.405),(.65,.415),(.87,.32),(.96,.15)],7,7,1.05)
-    for s in [-1,1]:
-        lathe(x+s*.177,y-.372,z+.45,[(0,.08),(.12,.153),(.24,.073)],14,5,.56)
-    rod((x,y-.36,z+.245),(x,y-.44,z+.43),.082,14,4,.018)
-    for i in range(3):box(x+(i-1)*.115,y-.264,z+.12,.098,.11,.135,7)
+    # The brow and maxilla project past the dark recesses.
+    lathe(x,y+.047,z,[(.21,.227),(.34,.316),(.51,.36),(.695,.416),(.825,.368),(.934,.249),(.996,.085)],7,12,1.07)
+    lathe(x,y-.112,z,[(0,.154),(.045,.216),(.11,.246),(.155,.188)],7,10,1.1)
+    lathe(x,y-.176,z,[(.202,.205),(.325,.245),(.388,.19)],7,9,1.04)
+    for side in [-1,1]:
+        X=x+.179*side
+        lathe(X,y-.315,z+.396,[(0,.059),(.084,.14),(.193,.149),(.243,.082)],14,8,.38)
+        rod((x+side*.024,y-.354,z+.656),(x+side*.313,y-.318,z+.613),.066,7,7,.054)
+        rod((x+side*.303,y-.24,z+.395),(x+side*.158,y-.317,z+.31),.081,7,6,.062)
+        rod((x+side*.259,y-.092,z+.374),(x+side*.184,y-.163,z+.074),.05,7,6)
+    rod((x,y-.431,z+.281),(x,y-.392,z+.454),.063,14,5,.019)
+    for j in range(6):
+        X=x+(j-2.5)*.059
+        rod((X,y-.39+.011*(j-2.5)**2,z+.134),(X,y-.39+.011*(j-2.5)**2,z+.244),.03,7,5,.033)
 def arch(w,base,top,y,k=13,thick=.5,depth=.56):
     for side in (-1,1):
         pts=[(8+side*w*(1-t*t),y,base+(top-base)*t) for t in [j/12 for j in range(13)]]
@@ -128,34 +174,45 @@ def arch(w,base,top,y,k=13,thick=.5,depth=.56):
 def web(x,y,z):
     for i in range(6):
         a=i*pi/10
-        rod((x,y,z),(x+3*cos(a),y,z-3*sin(a)),.009,13,3)
+        rod((x,y,z),(x+3*cos(a),y,z-3*sin(a)),.022,13,3)
         if i:
             for r in [.4,.75,1.24,1.95,2.65]:
-                rod((x+r*cos(a),y,z-r*sin(a)),(x+r*cos(a-pi/10),y,z-r*sin(a-pi/10)),.008,13,3)
+                rod((x+r*cos(a),y,z-r*sin(a)),(x+r*cos(a-pi/10),y,z-r*sin(a-pi/10)),.018,13,3)
 
 def pier(x,y,h,r):
-    lathe(x,y,0,[(0,r*1.3),(.48,r*1.3),(.65,r),(.88,r*1.1),(1.1,r*.79),(h-1.4,r*.79),(h-1.25,r),(h-1,r*.93),(h-.36,r*1.29),(h,r*1.29)],15,12)
+    # Six lobes around a core, each with its own torus mouldings and bell.
+    lathe(x,y,0,[(0,1.28*r),(.35,1.28*r),(.46,1.2*r),(.55,.99*r),(.72,1.05*r),(.9,.65*r),(h-1.8,.65*r),(h-.7,1.18*r),(h-.44,1.24*r),(h-.31,1.14*r),(h-.18,1.29*r),(h,1.29*r)],15,16)
     for i in range(6):
         a=tau*i/6
-        lathe(x+.76*r*cos(a),y+.76*r*sin(a),.75,[(0,r*.27),(.55,r*.225),(h-2.2,r*.225),(h-1.72,r*.34)],13,6)
+        X=x+.82*r*cos(a);Y=y+.82*r*sin(a)
+        profile=[(.48,.342),(.7,.35),(.82,.39),(.97,.335),(1.1,.255),(1.22,.31),(1.31,.26),(h-2.4,.26),(h-2.28,.306),(h-2.16,.27),(h-1.88,.278),(h-1.35,.36),(h-.97,.45),(h-.79,.46),(h-.73,.41)]
+        lathe(X,Y,0,[(z,c*r) for z,c in profile],13,10)
+        for z in [h*.42,h*.72]:
+            lathe(X,Y,z,[(0,r*.267),(.08,r*.31),(.21,r*.31),(.29,r*.267)],15,10)
+    for z in [.22,.68,h-1,h-.51]:
+        lathe(x,y,z,[(0,r*1.19),(.12,r*1.315),(.21,r*1.28)],0,20)
+wetCenters=[]
+def basin(x,y):
+    wetCenters.append((x,y))
+    # Ring radii taper into a 0.048 stud depression on a single continuous stone.
+    rows=[]
+    for r,z in [(1.57,-.41),(1.57,-.073),(1.51,-.008),(1.26,-.011),(.94,-.041),(.6,-.052)]:
+        rows.append([(x+r*u,y+r*v,z) for u,v in [(-.95,-1),(.95,-1),(1,-.95),(1,.95),(.95,1),(-.95,1),(-1,.95),(-1,-.95)]])
+    rings(rows,9)
 def floor(name):
     begin(name)
     box(8,8,-.63,16,16,.76,4)
     for j in range(5):
         for i in range(5):
             x=1.6+3.2*i;y=1.6+3.2*j
-            if i==j==2 and name=='Drain':
+            if (i,j) in [(1,1),(3,3),(2,0),(1,4),(4,1)]:basin(x,y)
+            elif i==j==2 and name=='Drain':
                 box(x,y,-.22,3.19,3.19,.14,14)
                 for l in range(-4,5):box(x+l*.34,y,-.10,.16,3.16,.18,5,.027)
                 for l in [-1,1]:box(x,y+l*1.26,-.115,3.15,.18,.21,5)
             elif name=='Broken' and (i+j)%3==0:
                 for s in [-1,1]:box(x+s*.8,y,-.22+U(-.07,0),1.54,3.13,.42,15,.085)
             else:box(x,y,-.22+U(-.026,0),3.16,3.16,.44,pick([1,1,1,15]),U(.04,.095))
-    for i in range(6):
-        x=pick([2.3,13.7]);y=U(2,14)
-        r=U(.58,1.35)
-        outline=[(x+r*cos(a)*(1+.22*sin(a*5)),y+r*sin(a)*1.16*(1+.21*cos(a*3))) for a in (tau*j/23 for j in range(23))]
-        rings([[(u,v,z) for u,v in outline] for z in [-.035,.005]],9)
     flush()
 def wall(name):
     global M
@@ -213,14 +270,24 @@ def wall(name):
                 for z in [3.47,5.84,8.1]:
                     box(8,.55,z-.32,8.5,.81,1.42,15,.1)
                     box(8,.75,z+.45,8.74,1.29,.26,13,.065)
-                    box(8,1,z-.32,2,.15,.77,6,.046)
-                    for i in range(5):box(7.46+i*.27,1.1,z-.31,.061,.1,U(.19,.52),5)
+                    box(8,1,z-.32,2.53,.15,.83,4,.05)
+                    box(8,1.096,z-.32,2.31,.068,.652,15,.029)
+                    for dx in [-1,1]:rod((8+dx,1.13,z-.32),(8+dx,1.18,z-.32),.064,6,7)
+                    for i in range(5):box(7.46+i*.27,1.133,z-.31,.061,.1,U(.19,.52),5)
         else:
             for x in [4,8,12]:
                 box(x,1.24,6,.39,.38,9,15,.05)
                 box(x,1.3,8,2.5,.42,.45,13,.06)
+    if not door:
+        for j in range(12):
+            X=U(2.4,13.5);Z=pick([1.5,10.5,12,13.5])
+            for l in range(4):
+                r=U(.057,.19)
+                lathe(X+l*.216,1.097,Z-r*.51,[(0,r*.77),(r,r*1.4),(r*1.74,r*.56)],3,6,.72)
+                if l%2==1:rod((X+l*.216,1.113,Z),(X+l*.216-.06,1.115,Z-U(.29,1.07)),r*.48,3,5,.009)
+        for x in [5.7,9.35]:scatter(x,1.62,19)
     for x in ([1,15] if door else [3,12.7]):
-        scatter(x,1.52,8)
+        scatter(x,1.54,17)
         if x<5 and name=='Loculus':
             box(x,1.31,1.05,1.48,1.28,.15,0,.036)
             candles(x,1.26,1.12,3)
@@ -244,11 +311,33 @@ def vault(name,size,rise,base,broken=False):
         for j in [0,12]:
             rod(point(i,j),point(i+1,j),size*.018,15)
             rod(point(j,i),point(j,i+1),size*.018,15)
+    if size==16:
+        roots(1.3,7,23.99);roots(14.54,9.6,23.82)
+        for X,Y in [(1.78,1.43),(1.78,14.56)]:
+            web(X,Y,16.3)
+            for j in range(5):
+                rod((X,Y,16.2),(X+.24+j*.53,Y,13.6+j*.4),.021,13,3)
     if not broken:
         lathe(c,c,base+rise-1.42,[(0,.13),(.42,.53),(.6,.39),(.85,.94),(1.5,1.11)],6,12)
     else:
+        # Broken stones bridge the square ends of the fractured ribs.
+        for i in range(34):
+            a=i*tau/34
+            X=8+3.61*cos(a);Y=8+3.61*sin(a);r=U(.54,1.01)
+            lathe(X,Y,22.62+U(-.55,.35),[(0,.37*r),(.43,r),(.99,.93*r),(1.63,.66*r)],pick([15,4,0]),6)
         roots(4.1,8,base+rise);roots(11.95,8,base+rise)
-        for x in [1.6,14.4]:scatter(x,8,20)
+        for x in [1.2,14.8]:
+            for y in [5.7,8.2,10.6]:scatter(x,y,23)
+            for j in range(20):
+                r=U(.23,.78);Y=U(5.4,10.7)
+                lathe(x+U(-.22,.22),Y,U(-.1,.35),[(0,r),(.68*r,r*.91),(1.43*r,r*.54)],pick([0,15,4]),6)
+        for j in range(25):
+            X=U(1.92,3.68);Y=U(6.3,9.9);r=U(.17,.61)
+            lathe(X,Y,-.045,[(0,r),(.48*r,r*.98),(.91*r,r*.45)],pick([13,15,0]),6)
+        # Loose spalls directly below the hole are below foot height.
+        for j in range(65):
+            r=U(.04,.24)
+            lathe(U(4,11),U(5.5,10.5),-.04,[(0,r),(.45*r,r),(.84*r,.56*r)],15,5)
     flush()
 def assets():
     global M
@@ -278,7 +367,11 @@ def assets():
             for s in [-1,1]:
                 M=T(0,0,0,0 if s==1 else pi/2)
                 box(1 if s==1 else 1.51,.51 if s==1 or name=='Outer' else -.51,.75+i*1.5,2 if s==1 else .98,.99,1.46,15,.06)
-        M=I;pier(.72,.72,24,.93);flush()
+        M=I
+        X=1.12 if name=='Inner' else -.58
+        for j in range(12):
+            box(X,.86,1+2*j,2.38 if j%2 else 1.94,1.85,1.94,15,.096)
+        pier(X,1.57,24,1.08);flush()
     begin('Pillar');pier(8,8,24,1.4);flush()
     begin('HighPier');pier(8,8,27,1.82);flush()
     begin('Flight')
@@ -302,7 +395,17 @@ def assets():
     flush()
     begin('Saint')
     for j,r in enumerate([3,2.73,2.41,2.1]):lathe(8,12,j*.53,[(0,r),(.42,r),(.53,r-.12)],15,12)
-    lathe(8,12,2.1,[(0,1.89),(.37,1.82),(3,1.36),(4.6,1.02),(6.4,1.48),(6.86,1.57),(7.33,.87)],0,32,.79,.145)
+    # Flowing folds tighten at the waist and broaden where the cloth rests.
+    cloak=[]
+    for j in range(29):
+        t=j/28;row=[]
+        for i in range(68):
+            a=i*tau/68
+            fold=sin(11*a+1.6*t+.57*sin(4*a+5*t))+.39*sin(18*a-2*t)
+            r=1.1+.76*(1-t)**2+.34*t**6+.145*fold*(1-.38*t)
+            row.append((8+r*cos(a),12+.83*r*sin(a),2.08+7.12*t+.133*sin(5*a)*sin(pi*t)))
+        cloak.append(row)
+    rings(cloak,0)
     for s in [-1,1]:
         rod((8+s*1.47,12,8.72),(8+s*1.84,11.36,6.51),.64,15,12,.87)
         rod((8+s*1.84,11.36,6.51),(8+s*.32,10.55,7.3),.78,15,18,.41)
@@ -326,9 +429,12 @@ def assets():
             b=(8+s*(1.21+j*.14),10.83-j*.066,8.53-j*.15)
             rod(a,b,.099,13,8,.141)
             rod(b,(8+s*.48,10.64,6.33-j*.23),.132,15,9,.052)
-        for j in range(5):
-            rod((8+s*(1.76-j*.28),10.72-j*.142,6.38+j*.22),
-                (8+s*(1.35-j*.18),11.12,4.37+j*.19),.21,0,7,.033)
+        for j in range(4):
+            p=(8+s*(1.72-j*.26),10.77-j*.102,6.54+j*.18)
+            for l in range(6):
+                t=(l+1)/6
+                q=(8+s*(1.72-j*.26-.59*t),10.77-j*.102+.31*t+.21*sin(t*pi),6.54+j*.18-2.07*t+.13*j*t)
+                rod(p,q,.184-.024*l,15,8,.16-.024*l);p=q
         for j in range(4):
             rod((8+s*(.08+.048*j),10.25,7.46),(8+s*(.05+.061*j),10.33,8.22-.052*j),.057,13,7)
     for i in range(24):
@@ -344,8 +450,16 @@ def assets():
     for i in range(12):
         a=i*tau/12
         rod((8+.63*cos(a),8+.63*sin(a),3),(8+1.28*cos(a),8+1.28*sin(a),4.53),.077,6)
-        lathe(8+.54*cos(a),8+.54*sin(a),4,[(0,.25),(.46,.19),(U(.64,1.51),.012)],11,5)
-    glow(8,8,5.2,1450);flush()
+        lathe(8+.58*cos(a),8+.58*sin(a),3.96,[(0,.33),(.24,.22),(.28,.12)],pick([4,11]),6)
+    for j in range(4):
+        a=j*2.4
+        card(8+.31*cos(a),8+.31*sin(a),4.07,1.43,U(1.19,2.15),16,a)
+    for j in range(18):
+        x=8+U(-.85,.85);y=8+U(-.7,.7);z=U(4.45,6.56)
+        rod((x,y,z),(x+.019,y,z+U(.03,.11)),.018,11,4,.006)
+    card(8,8,5.12,2.54,4.21,18,.3)
+    card(8,8,5.35,2.08,3.61,18,1.67)
+    glow(8,8,5.44,985);flush()
     begin('Surveyor')
     for s in [-1,1]:
         rod((8+s*.29,8,.08),(8+s*.245,8,2.94),.17,6,8,.26)
@@ -456,13 +570,25 @@ def finery():
             rod((8+5*cos(a),8+5*sin(a),z),(8+5*cos(b),8+5*sin(b),z),.14,6,6)
         x=8+5*cos(a);y=8+5*sin(a)
         rod((x,y,16.63),(x,y,18.29),.17,5,6,.05)
+        candles(x,y,17.75,1)
+        if i%4==0:glow(x,y,19.3,1180)
         if i%4==0:rod((x,y,17.5),(8,8,25),.072,5)
+    glow(8,8,21,5900)
     chain(8,8,39,34)
     lathe(8,8,23.7,[(0,.2),(.62,.86),(1.6,.57),(2,.15)],6,12)
     flush()
 assets();finery()
 begin('Crown')
-for z in [24.5,25.5,26.5]:box(8,.66,z,16,1.25,.99,2,.056)
+for j in range(8):
+    x=1+2*j
+    box(x,.66,25.5,1.96,1.24,2.94,0,.072)
+    box(x,1.41,25.31,.96,.37,1.31,4,.059)
+    for side in [-1,1]:
+        rod((x+side*.58,1.59,24.61),(x+side*.58,1.59,25.83),.109,13,8)
+        rod((x+side*.58,1.59,25.83),(x,1.59,26.43),.109,13,8)
+    rod((x,1.58,25.39),(x,1.77,25.39),.23,6,8,.13)
+for z,d in [(24.13,1.72),(24.42,1.49),(26.54,1.63),(26.83,1.87)]:
+    box(8,d/2,z,16,d,.27,13,.042)
 flush()
 compose();setup()
 
@@ -473,7 +599,8 @@ def layout():
 def shot():
     for name,q in layout():instance(name,q,True)
     for y in [24,72]:
-        light((8,y,26),52000,(.38,.68,1),1,(4,y-2,0),.54)
+        light((10.8,y,36),159000,(.56,.74,1),.54,(3.6,y-.58,0),.263)
+        light((8,y,25.7),1350,(.39,.61,1),1.8)
         light((8,y,17),2000,(.25,.45,1))
     for y in range(6,96,16):
         light((7,y,10),700,(.29,.42,.72),4)
@@ -494,9 +621,10 @@ def shot():
     nv.inputs['Emission Strength'].default_value=.00028
     nv.inputs['Emission Color'].default_value=(.24,.32,.52,1)
     nt.links.new(nv.outputs[0],nt.nodes['Material Output'].inputs['Volume'])
-    views=[('corridor',(6,4,5.25),(9,26,7.8),19),('shrine',(11,37,5.25),(28,40,6.25),19),('chamber',(4.8,99,5.25),(10,130,14.9),17)]
+    views=[('corridor',(6,4,5.25),(9,26,7.8),19),('shrine',(11,37,5.25),(28,40,6.25),19),('chamber',(4.8,99,5.25),(10,130,14.9),17),('breach',(7.1,10,5.25),(8.1,24,9.74),11.5)]
     preview='preview' in sys.argv
     for key,p,q,f in views:
+        if 'breachOnly' in sys.argv and key!='breach':continue
         camera(p,q,f)
         if key=='corridor' and not preview:
             bpy.ops.file.pack_all()
@@ -506,17 +634,31 @@ def matrix(m):
     return [round(m[0][3],4),round(m[1][3],4),round(m[2][3],4),round(atan2(m[1][0],m[0][0])*2/pi)%4]
 def export():
     manifest={'parts':{},'recipes':{},'sample':[(k,matrix(q)) for k,q in layout()]}
-    for k,meshes in parts.items():
+    # Keep each file below the importer budget, even for multi-object assemblies.
+    manifest['files']={}
+    for k in list(parts)+list(assemblies):
         if k=='Surveyor':continue
         instance(k)
-        stats=[len(me.loop_triangles) for me in meshes]
-        manifest['parts'][k]={'triangles':stats,'lights':lights[k]}
-        bpy.ops.export_scene.fbx(filepath=str(Path('fbx',k+'.fbx').absolute()),object_types={'MESH'},axis_forward='-Z',axis_up='Y',apply_unit_scale=False,add_leaf_bones=False,bake_anim=False,path_mode='RELATIVE',use_triangles=True)
-        clear()
-    for k,recipe in assemblies.items():manifest['recipes'][k]=[(child,matrix(q)) for child,q in recipe]
-    for k in assemblies:
-        instance(k)
-        bpy.ops.export_scene.fbx(filepath=str(Path('fbx',k+'.fbx').absolute()),object_types={'MESH'},axis_forward='-Z',axis_up='Y',apply_unit_scale=False,bake_anim=False,path_mode='RELATIVE',use_triangles=True)
+        if k in parts:
+            manifest['parts'][k]={'triangles':[len(me.loop_triangles) for me in parts[k]],'lights':lights[k]}
+        else:manifest['recipes'][k]=[(child,matrix(q)) for child,q in assemblies[k]]
+        groups=[]
+        for ob in S.objects:
+            ob.select_set(False)
+            count=len(ob.data.loop_triangles)
+            assert 0<count<10000
+            for bucket in groups:
+                if bucket[0]+count<10000:break
+            else:
+                bucket=[0,[]];groups.append(bucket)
+            bucket[0]+=count;bucket[1].append(ob)
+        manifest['files'][k]={}
+        for index,(total,objects) in enumerate(groups):
+            filename=k+('' if index==0 else f'_{index+1:02}')+'.fbx'
+            manifest['files'][k][filename]=total
+            for ob in objects:ob.select_set(True)
+            bpy.ops.export_scene.fbx(filepath=str(Path('fbx',filename).absolute()),object_types={'MESH'},axis_forward='-Z',axis_up='Y',apply_unit_scale=False,bake_anim=False,path_mode='RELATIVE',use_triangles=True,use_selection=True)
+            for ob in objects:ob.select_set(False)
         clear()
     Path('kit.json').write_text(json.dumps(manifest,indent=2))
 def sheet():
@@ -529,15 +671,25 @@ def sheet():
         clear()
         back=k in ['Wall','Ossuary','Loculus','Lancet','Ruin','Gate','Portcullis','Doors','Grille','Crown','Clerestory','Inner','Outer']
         ceiling=k in ['Vault','HighVault','Breach']
-        instance(k,cut=True)
+        if 'details' in sys.argv and k not in ['Flight','Cresset','Censer','Descent','Saint','Inner','Outer']:continue
+        if k=='Descent':
+            # Section from below, exposing the treads and far wall.
+            for child,q in assemblies[k]:
+                if child!='Wall' or q.translation.x<8:instance(child,q)
+        else:instance(k,cut=True)
         bpy.context.view_layer.update()
         pts=[o.matrix_world@Vector(v) for o in S.objects for v in o.bound_box]
         low,hi=[Vector([f(p[i] for p in pts) for i in range(3)]) for f in [min,max]]
         mid=(low+hi)/2
         ref=(low.x-1.5 if back else hi.x+1.5,mid.y,low.z if ceiling or k in ['Censer','Crown','Clerestory'] else 0)
+        if k in ['Flight','Descent']:ref=(18,15.6,-11.4)
         instance('Surveyor',T(ref[0]-8,ref[1]-8,ref[2]))
         pts.extend([Vector(ref),Vector(ref)+Vector((0,0,5.8))])
         direction=Vector((.53,1 if back else -1,-.68 if ceiling else .36 if back else .66))
+        if k=='Flight':direction=Vector((1.08,1,.52))
+        if k=='Descent':direction=Vector((.88,1,.21))
+        if k in ['Pillar','HighPier','Inner','Outer']:direction=Vector((.36,1,.06))
+        if k=='Breach':direction=Vector((.48,-1,-.97))
         rot=(-direction).to_track_quat('-Z','Y')
         coords=[rot.inverted()@p for p in pts]
         lo,hi=[Vector([f(p[i] for p in coords) for i in range(3)]) for f in [min,max]]
@@ -545,11 +697,12 @@ def sheet():
         camera(ctr+direction*110,ctr,ortho=1.19*max(hi.x-lo.x,(hi.y-lo.y)*1.31))
         light(ctr+Vector((-17,19 if back else -19,13 if not ceiling else -14)),42000,(1,.77,.54),9)
         light(ctr+Vector((22,-11 if back else 11,25)),57000,(.46,.66,1),7)
-        render('proof/'+k,456,352,4)
+        render('proof/'+k,456,352,24 if k in ['Cresset','Censer'] else 6)
     clear();S.render.film_transparent=False
     S.world.node_tree.nodes['Background'].inputs[0].default_value=(.034,.047,.09,1)
 if 'preview' in sys.argv:shot()
 elif 'sheet' in sys.argv:sheet()
+elif 'publish' in sys.argv:export();shot();clear();sheet()
 elif 'export' in sys.argv:export()
 elif 'final' in sys.argv:shot()
 else:
@@ -557,4 +710,3 @@ else:
     import subprocess
     subprocess.run(['py','proofs.py','panel'],check=True)
     subprocess.run(['py','proofs.py'],check=True)
-

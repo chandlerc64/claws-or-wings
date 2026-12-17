@@ -1,7 +1,7 @@
 {
   "Flagstone": {
-    "triangles": 2040,
-    "largestMesh": 2040,
+    "triangles": 1672,
+    "largestMesh": 1672,
     "objects": 1,
     "bounds": [
       [
@@ -12,13 +12,16 @@
       [
         16.0,
         16.0,
-        0.005
+        -0.003
       ]
-    ]
+    ],
+    "files": {
+      "Flagstone.fbx": 1672
+    }
   },
   "Broken": {
-    "triangles": 2520,
-    "largestMesh": 2520,
+    "triangles": 2092,
+    "largestMesh": 2092,
     "objects": 1,
     "bounds": [
       [
@@ -29,13 +32,16 @@
       [
         16.0,
         16.0,
-        0.005
+        -0.0
       ]
-    ]
+    ],
+    "files": {
+      "Broken.fbx": 2092
+    }
   },
   "Drain": {
-    "triangles": 2556,
-    "largestMesh": 2556,
+    "triangles": 2188,
+    "largestMesh": 2188,
     "objects": 1,
     "bounds": [
       [
@@ -46,94 +52,121 @@
       [
         16.0,
         16.0,
-        0.005
+        -0.0
       ]
-    ]
+    ],
+    "files": {
+      "Drain.fbx": 2188
+    }
   },
   "Wall": {
-    "triangles": 7188,
-    "largestMesh": 6666,
-    "objects": 2,
+    "triangles": 17836,
+    "largestMesh": 5620,
+    "objects": 4,
     "bounds": [
       [
         0.0,
-        -0.046,
-        -0.025
+        -0.057,
+        -0.04
       ],
       [
         16.0,
+        2.151,
+        24.0
+      ]
+    ],
+    "files": {
+      "Wall.fbx": 7006,
+      "Wall_02.fbx": 5620,
+      "Wall_03.fbx": 5210
+    }
+  },
+  "Ossuary": {
+    "triangles": 28658,
+    "largestMesh": 5560,
+    "objects": 6,
+    "bounds": [
+      [
+        0.0,
+        -0.057,
+        -0.04
+      ],
+      [
+        16.0,
+        2.231,
+        24.0
+      ]
+    ],
+    "files": {
+      "Ossuary.fbx": 6802,
+      "Ossuary_02.fbx": 5512,
+      "Ossuary_03.fbx": 5342,
+      "Ossuary_04.fbx": 5560,
+      "Ossuary_05.fbx": 5442
+    }
+  },
+  "Loculus": {
+    "triangles": 18928,
+    "largestMesh": 5512,
+    "objects": 4,
+    "bounds": [
+      [
+        0.0,
+        -0.057,
+        -0.04
+      ],
+      [
+        16.173,
+        2.238,
+        24.0
+      ]
+    ],
+    "files": {
+      "Loculus.fbx": 8168,
+      "Loculus_02.fbx": 5512,
+      "Loculus_03.fbx": 5248
+    }
+  },
+  "Ruin": {
+    "triangles": 4480,
+    "largestMesh": 4480,
+    "objects": 1,
+    "bounds": [
+      [
+        0.0,
+        0.01,
+        -0.04
+      ],
+      [
+        15.991,
+        2.222,
+        19.5
+      ]
+    ],
+    "files": {
+      "Ruin.fbx": 4480
+    }
+  },
+  "Lancet": {
+    "triangles": 11592,
+    "largestMesh": 5602,
+    "objects": 3,
+    "bounds": [
+      [
+        -0.541,
+        0.01,
+        -0.04
+      ],
+      [
+        16.594,
         2.138,
         24.0
       ]
-    ]
-  },
-  "Ossuary": {
-    "triangles": 9935,
-    "largestMesh": 6601,
-    "objects": 2,
-    "bounds": [
-      [
-        0.0,
-        -0.387,
-        -0.025
-      ],
-      [
-        16.0,
-        2.221,
-        24.0
-      ]
-    ]
-  },
-  "Loculus": {
-    "triangles": 7782,
-    "largestMesh": 6712,
-    "objects": 2,
-    "bounds": [
-      [
-        0.0,
-        -0.046,
-        -0.025
-      ],
-      [
-        16.0,
-        2.086,
-        24.0
-      ]
-    ]
-  },
-  "Ruin": {
-    "triangles": 3500,
-    "largestMesh": 3500,
-    "objects": 1,
-    "bounds": [
-      [
-        0.0,
-        0.01,
-        -0.025
-      ],
-      [
-        15.895,
-        2.05,
-        19.5
-      ]
-    ]
-  },
-  "Lancet": {
-    "triangles": 4844,
-    "largestMesh": 4844,
-    "objects": 1,
-    "bounds": [
-      [
-        -0.01,
-        0.01,
-        -0.025
-      ],
-      [
-        16.671,
-        2.147,
-        24.0
-      ]
-    ]
+    ],
+    "files": {
+      "Lancet.fbx": 5990,
+      "Lancet_02.fbx": 5602
+    }
   },
   "Doors": {
     "triangles": 3864,
@@ -150,7 +183,10 @@
         0.895,
         17.548
       ]
-    ]
+    ],
+    "files": {
+      "Doors.fbx": 3864
+    }
   },
   "Grille": {
     "triangles": 672,
@@ -167,80 +203,95 @@
         0.757,
         17.548
       ]
-    ]
+    ],
+    "files": {
+      "Grille.fbx": 672
+    }
   },
   "Inner": {
-    "triangles": 2420,
-    "largestMesh": 2420,
-    "objects": 1,
+    "triangles": 6172,
+    "largestMesh": 5260,
+    "objects": 2,
     "bounds": [
       [
-        -0.489,
-        -0.489,
+        -0.3,
+        -0.065,
         -0.0
       ],
       [
-        2.0,
-        2.0,
+        2.54,
+        2.99,
         24.0
       ]
-    ]
+    ],
+    "files": {
+      "Inner.fbx": 6172
+    }
   },
   "Outer": {
-    "triangles": 2420,
-    "largestMesh": 2420,
-    "objects": 1,
+    "triangles": 6172,
+    "largestMesh": 5260,
+    "objects": 2,
     "bounds": [
       [
-        -1.005,
-        -0.489,
+        -2.0,
+        -0.065,
         -0.0
       ],
       [
         2.0,
-        2.0,
+        2.99,
         24.0
       ]
-    ]
+    ],
+    "files": {
+      "Outer.fbx": 6172
+    }
   },
   "Pillar": {
-    "triangles": 500,
-    "largestMesh": 500,
+    "triangles": 3532,
+    "largestMesh": 3532,
     "objects": 1,
     "bounds": [
       [
-        6.18,
-        6.18,
+        6.159,
+        6.159,
         -0.0
       ],
       [
-        9.82,
-        9.82,
+        9.841,
+        9.841,
         24.0
       ]
-    ]
+    ],
+    "files": {
+      "Pillar.fbx": 3532
+    }
   },
   "HighPier": {
-    "triangles": 500,
-    "largestMesh": 500,
+    "triangles": 3532,
+    "largestMesh": 3532,
     "objects": 1,
     "bounds": [
       [
-        5.634,
-        5.634,
+        5.607,
+        5.607,
         -0.0
       ],
       [
-        10.366,
-        10.366,
+        10.393,
+        10.393,
         27.0
       ]
-    ]
+    ],
+    "files": {
+      "HighPier.fbx": 3532
+    }
   },
   "Flight": {
-    "triangles": 4768,
-    "largestMesh": 4768,
-    "objects": 1,
+    "triangles": 5464,
+    "largestMesh": 5312,
+    "objects": 2,
     "bounds": [
       [
         0.0,
@@ -252,41 +303,52 @@
         16.14,
         2.587
       ]
-    ]
+    ],
+    "files": {
+      "Flight.fbx": 5464
+    }
   },
   "Vault": {
-    "triangles": 3572,
-    "largestMesh": 3572,
-    "objects": 1,
+    "triangles": 6468,
+    "largestMesh": 5460,
+    "objects": 2,
     "bounds": [
       [
         -0.353,
         -0.337,
-        15.858
+        13.3
       ],
       [
         16.353,
         16.353,
         24.47
       ]
-    ]
+    ],
+    "files": {
+      "Vault.fbx": 6468
+    }
   },
   "Breach": {
-    "triangles": 5264,
-    "largestMesh": 5264,
-    "objects": 1,
+    "triangles": 18174,
+    "largestMesh": 5300,
+    "objects": 4,
     "bounds": [
       [
-        -0.353,
+        -1.154,
         -0.337,
-        -0.025
+        -0.084
       ],
       [
+        16.537,
         16.353,
-        16.353,
-        24.47
+        24.566
       ]
-    ]
+    ],
+    "files": {
+      "Breach.fbx": 7602,
+      "Breach_02.fbx": 5272,
+      "Breach_03.fbx": 5300
+    }
   },
   "HighVault": {
     "triangles": 3572,
@@ -303,11 +365,14 @@
         48.992,
         41.087
       ]
-    ]
+    ],
+    "files": {
+      "HighVault.fbx": 3572
+    }
   },
   "Dais": {
-    "triangles": 2088,
-    "largestMesh": 2088,
+    "triangles": 2784,
+    "largestMesh": 2784,
     "objects": 1,
     "bounds": [
       [
@@ -320,15 +385,18 @@
         14.95,
         3.9
       ]
-    ]
+    ],
+    "files": {
+      "Dais.fbx": 2784
+    }
   },
   "Saint": {
-    "triangles": 6316,
-    "largestMesh": 6316,
-    "objects": 1,
+    "triangles": 11612,
+    "largestMesh": 5924,
+    "objects": 3,
     "bounds": [
       [
-        4.192,
+        4.186,
         8.7,
         -0.0
       ],
@@ -337,11 +405,15 @@
         15.0,
         12.7
       ]
-    ]
+    ],
+    "files": {
+      "Saint.fbx": 5688,
+      "Saint_02.fbx": 5924
+    }
   },
   "Cresset": {
-    "triangles": 740,
-    "largestMesh": 740,
+    "triangles": 1040,
+    "largestMesh": 1040,
     "objects": 1,
     "bounds": [
       [
@@ -352,65 +424,77 @@
       [
         9.341,
         9.341,
-        5.466
+        9.33
       ]
-    ]
+    ],
+    "files": {
+      "Cresset.fbx": 1040
+    }
   },
   "Clerestory": {
     "triangles": 6472,
-    "largestMesh": 6472,
-    "objects": 1,
+    "largestMesh": 5224,
+    "objects": 2,
     "bounds": [
       [
         0.0,
         0.005,
-        12.332
+        12.228
       ],
       [
         48.0,
         2.69,
         40.394
       ]
-    ]
+    ],
+    "files": {
+      "Clerestory.fbx": 6472
+    }
   },
   "Censer": {
-    "triangles": 2764,
-    "largestMesh": 2764,
+    "triangles": 5196,
+    "largestMesh": 5196,
     "objects": 1,
     "bounds": [
       [
-        2.83,
-        2.853,
+        2.777,
+        2.767,
         16.63
       ],
       [
-        13.17,
-        13.147,
+        13.237,
+        13.233,
         39.306
       ]
-    ]
+    ],
+    "files": {
+      "Censer.fbx": 5196
+    }
   },
   "Crown": {
-    "triangles": 180,
-    "largestMesh": 180,
+    "triangles": 2320,
+    "largestMesh": 2320,
     "objects": 1,
     "bounds": [
       [
         0.0,
-        0.035,
-        24.005
+        0.0,
+        23.995
       ],
       [
         16.0,
-        1.285,
-        26.995
+        1.87,
+        26.97
       ]
-    ]
+    ],
+    "files": {
+      "Crown.fbx": 2320
+    }
   },
   "Straight": {
-    "triangles": 23329,
-    "largestMesh": 6712,
-    "objects": 6,
+    "triangles": 55726,
+    "largestMesh": 5560,
+    "objects": 13,
     "bounds": [
       [
         -0.353,
@@ -418,20 +502,31 @@
         -1.01
       ],
       [
-        16.387,
+        16.353,
         16.353,
         24.47
       ]
-    ]
+    ],
+    "files": {
+      "Straight.fbx": 9858,
+      "Straight_02.fbx": 8168,
+      "Straight_03.fbx": 5512,
+      "Straight_04.fbx": 5342,
+      "Straight_05.fbx": 5560,
+      "Straight_06.fbx": 5442,
+      "Straight_07.fbx": 5084,
+      "Straight_08.fbx": 5512,
+      "Straight_09.fbx": 5248
+    }
   },
   "Turn": {
-    "triangles": 23329,
-    "largestMesh": 6712,
-    "objects": 6,
+    "triangles": 55726,
+    "largestMesh": 5560,
+    "objects": 13,
     "bounds": [
       [
         -0.353,
-        -0.387,
+        -0.337,
         -1.01
       ],
       [
@@ -439,12 +534,23 @@
         16.353,
         24.47
       ]
-    ]
+    ],
+    "files": {
+      "Turn.fbx": 9858,
+      "Turn_02.fbx": 8168,
+      "Turn_03.fbx": 5512,
+      "Turn_04.fbx": 5342,
+      "Turn_05.fbx": 5560,
+      "Turn_06.fbx": 5442,
+      "Turn_07.fbx": 5084,
+      "Turn_08.fbx": 5512,
+      "Turn_09.fbx": 5248
+    }
   },
   "Tee": {
-    "triangles": 12800,
-    "largestMesh": 6666,
-    "objects": 4,
+    "triangles": 25976,
+    "largestMesh": 5620,
+    "objects": 7,
     "bounds": [
       [
         -0.353,
@@ -456,12 +562,18 @@
         16.353,
         24.47
       ]
-    ]
+    ],
+    "files": {
+      "Tee.fbx": 8140,
+      "Tee_02.fbx": 7006,
+      "Tee_03.fbx": 5620,
+      "Tee_04.fbx": 5210
+    }
   },
   "Cross": {
-    "triangles": 6128,
-    "largestMesh": 3572,
-    "objects": 2,
+    "triangles": 8656,
+    "largestMesh": 5460,
+    "objects": 3,
     "bounds": [
       [
         -0.353,
@@ -473,12 +585,15 @@
         16.353,
         24.47
       ]
-    ]
+    ],
+    "files": {
+      "Cross.fbx": 8656
+    }
   },
   "Shrine": {
-    "triangles": 36833,
-    "largestMesh": 6712,
-    "objects": 9,
+    "triangles": 85174,
+    "largestMesh": 5924,
+    "objects": 20,
     "bounds": [
       [
         -0.353,
@@ -486,16 +601,32 @@
         -1.01
       ],
       [
-        16.387,
+        16.353,
         16.353,
         24.47
       ]
-    ]
+    ],
+    "files": {
+      "Shrine.fbx": 9858,
+      "Shrine_02.fbx": 7570,
+      "Shrine_03.fbx": 8596,
+      "Shrine_04.fbx": 5342,
+      "Shrine_05.fbx": 5560,
+      "Shrine_06.fbx": 5442,
+      "Shrine_07.fbx": 4976,
+      "Shrine_08.fbx": 5620,
+      "Shrine_09.fbx": 5210,
+      "Shrine_10.fbx": 5084,
+      "Shrine_11.fbx": 5512,
+      "Shrine_12.fbx": 5248,
+      "Shrine_13.fbx": 5232,
+      "Shrine_14.fbx": 5924
+    }
   },
   "Tomb": {
-    "triangles": 32605,
-    "largestMesh": 6712,
-    "objects": 9,
+    "triangles": 76346,
+    "largestMesh": 5620,
+    "objects": 18,
     "bounds": [
       [
         -0.353,
@@ -503,16 +634,30 @@
         -1.01
       ],
       [
-        16.387,
+        16.353,
         16.353,
         24.47
       ]
-    ]
+    ],
+    "files": {
+      "Tomb.fbx": 9858,
+      "Tomb_02.fbx": 9898,
+      "Tomb_03.fbx": 8596,
+      "Tomb_04.fbx": 5342,
+      "Tomb_05.fbx": 5560,
+      "Tomb_06.fbx": 5442,
+      "Tomb_07.fbx": 4976,
+      "Tomb_08.fbx": 5620,
+      "Tomb_09.fbx": 5210,
+      "Tomb_10.fbx": 5084,
+      "Tomb_11.fbx": 5512,
+      "Tomb_12.fbx": 5248
+    }
   },
   "Sanctum": {
-    "triangles": 155341,
-    "largestMesh": 6666,
-    "objects": 59,
+    "triangles": 341906,
+    "largestMesh": 5620,
+    "objects": 93,
     "bounds": [
       [
         -0.992,
@@ -524,63 +669,131 @@
         48.992,
         41.087
       ]
-    ]
+    ],
+    "files": {
+      "Sanctum.fbx": 9662,
+      "Sanctum_02.fbx": 9620,
+      "Sanctum_03.fbx": 9712,
+      "Sanctum_04.fbx": 9574,
+      "Sanctum_05.fbx": 9326,
+      "Sanctum_06.fbx": 9188,
+      "Sanctum_07.fbx": 9560,
+      "Sanctum_08.fbx": 9134,
+      "Sanctum_09.fbx": 9952,
+      "Sanctum_10.fbx": 9952,
+      "Sanctum_11.fbx": 9938,
+      "Sanctum_12.fbx": 9248,
+      "Sanctum_13.fbx": 9574,
+      "Sanctum_14.fbx": 9188,
+      "Sanctum_15.fbx": 9560,
+      "Sanctum_16.fbx": 9122,
+      "Sanctum_17.fbx": 9862,
+      "Sanctum_18.fbx": 9914,
+      "Sanctum_19.fbx": 9092,
+      "Sanctum_20.fbx": 8974,
+      "Sanctum_21.fbx": 9952,
+      "Sanctum_22.fbx": 9152,
+      "Sanctum_23.fbx": 7290,
+      "Sanctum_24.fbx": 8008,
+      "Sanctum_25.fbx": 5620,
+      "Sanctum_26.fbx": 5210,
+      "Sanctum_27.fbx": 5084,
+      "Sanctum_28.fbx": 5512,
+      "Sanctum_29.fbx": 5342,
+      "Sanctum_30.fbx": 5560,
+      "Sanctum_31.fbx": 5442,
+      "Sanctum_32.fbx": 9952,
+      "Sanctum_33.fbx": 5620,
+      "Sanctum_34.fbx": 5210,
+      "Sanctum_35.fbx": 5224,
+      "Sanctum_36.fbx": 5620,
+      "Sanctum_37.fbx": 5210,
+      "Sanctum_38.fbx": 5084,
+      "Sanctum_39.fbx": 5512,
+      "Sanctum_40.fbx": 5342,
+      "Sanctum_41.fbx": 5560,
+      "Sanctum_42.fbx": 5442,
+      "Sanctum_43.fbx": 4976,
+      "Sanctum_44.fbx": 5620,
+      "Sanctum_45.fbx": 5210
+    }
   },
   "Gate": {
-    "triangles": 8708,
-    "largestMesh": 4844,
-    "objects": 2,
+    "triangles": 15456,
+    "largestMesh": 5602,
+    "objects": 4,
     "bounds": [
       [
-        -0.01,
+        -0.541,
         0.01,
-        -0.025
+        -0.04
       ],
       [
-        16.671,
-        2.147,
+        16.594,
+        2.138,
         24.0
       ]
-    ]
+    ],
+    "files": {
+      "Gate.fbx": 9854,
+      "Gate_02.fbx": 5602
+    }
   },
   "Portcullis": {
-    "triangles": 5516,
-    "largestMesh": 4844,
-    "objects": 2,
+    "triangles": 12264,
+    "largestMesh": 5602,
+    "objects": 4,
     "bounds": [
       [
-        -0.01,
+        -0.541,
         0.01,
-        -0.025
+        -0.04
       ],
       [
-        16.671,
-        2.147,
+        16.594,
+        2.138,
         24.0
       ]
-    ]
+    ],
+    "files": {
+      "Portcullis.fbx": 6662,
+      "Portcullis_02.fbx": 5602
+    }
   },
   "Moonwell": {
-    "triangles": 25501,
-    "largestMesh": 6712,
-    "objects": 6,
+    "triangles": 67852,
+    "largestMesh": 5560,
+    "objects": 15,
     "bounds": [
       [
-        -0.387,
+        -1.154,
         -0.337,
         -1.01
       ],
       [
+        16.537,
         16.353,
-        16.353,
-        24.47
+        24.566
       ]
-    ]
+    ],
+    "files": {
+      "Moonwell.fbx": 9694,
+      "Moonwell_02.fbx": 8356,
+      "Moonwell_03.fbx": 7018,
+      "Moonwell_04.fbx": 5084,
+      "Moonwell_05.fbx": 5512,
+      "Moonwell_06.fbx": 5248,
+      "Moonwell_07.fbx": 5084,
+      "Moonwell_08.fbx": 5512,
+      "Moonwell_09.fbx": 5342,
+      "Moonwell_10.fbx": 5560,
+      "Moonwell_11.fbx": 5442
+    }
   },
   "Descent": {
-    "triangles": 37092,
-    "largestMesh": 6666,
-    "objects": 10,
+    "triangles": 83276,
+    "largestMesh": 5620,
+    "objects": 20,
     "bounds": [
       [
         -0.353,
@@ -592,6 +805,20 @@
         16.353,
         36.47
       ]
-    ]
+    ],
+    "files": {
+      "Descent.fbx": 9524,
+      "Descent_02.fbx": 9952,
+      "Descent_03.fbx": 9680,
+      "Descent_04.fbx": 6218,
+      "Descent_05.fbx": 5620,
+      "Descent_06.fbx": 5210,
+      "Descent_07.fbx": 9952,
+      "Descent_08.fbx": 5620,
+      "Descent_09.fbx": 5210,
+      "Descent_10.fbx": 5620,
+      "Descent_11.fbx": 5210,
+      "Descent_12.fbx": 5460
+    }
   }
 }
