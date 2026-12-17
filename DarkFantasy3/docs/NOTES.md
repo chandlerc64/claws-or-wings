@@ -1966,3 +1966,16 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     mesh). First person: you look straight down the open end of the right bracer, a big dark hollow tube (`rog_pc_10`).
     Hands = default blocky R15 hands (visible by design) read as brown mittens.
 - Next: Chandler's OK on Ironbound v3 (demo); Rook reviews Wizard + Rogue from these shots.
+
+## Session 23b (2026-12-17): Rook reviews Atlas's v3 / Wizard / Rogue shots (23a) and repaints (run 887)
+- Ironbound v3 in game: dark grey-brown iron under the lanterns, no blotch camouflage. Ready for Chandler's OK. Cape still scarlet
+  under a lantern -> CLOTH now wine-black `(0.026,.010,.011)/(0.090,.030,.030)/(0.180,.070,.060)`.
+- Root cause of Wizard "plum" and Rogue "orange-tan": `paint(median=)` LIFTS any atlas darker than the median with a gamma
+  curve, which also saturates it. Dark sets need a low median: Wizard 0.085 -> 0.05, Rogue 0.10 -> 0.055 (Ironbound 0.08 reads right).
+- Wizard: front tabard removed (read as a loincloth; back one kept, `WZ_Tabard2`), bone trim darkened (the cream chest band
+  was the brightest thing on the set), pale edges neutral grey. 15 GLBs, 16,224 tris, QA pass 0 errors, coverage 0.29 %.
+- Rogue: leather darker and cooler. 13 GLBs, 15,428 tris, QA pass 0 errors, coverage 0.55 %. Still weak: the hood reads as
+  a bell helmet (its hem ends flat at the collar like a bucket); needs a draped cowl over the shoulders, next Rogue pass.
+- Open from 23a, not fixed yet: Wizard thigh panel shows its open hem in the walk, sleeve into hood in the Nova wind-up;
+  Rogue coat tails rigid with under-layer gaps, first-person view into the right bracer end.
+- Next: Atlas re-uploads all three (Ironbound textures/cape, Wizard, Rogue) and reshoots lantern front/back per set.
