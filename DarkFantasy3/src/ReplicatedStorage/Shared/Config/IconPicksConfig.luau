@@ -46,6 +46,10 @@ return {
 	PawWhite = { Path = "General/Paw/Paw Flat White 256.png", Id = 123878010594513, Fallback = "Paw" }, -- tint with ImageColor3
 	Moon = { Path = "Nature/Moon/Moon Outline 256.png", Id = 132959437604730, Fallback = "Star" },
 	Potion = { Path = "Tools/Potion 1/Potion 1 Purple Outline 256.png", Id = 116984289001710, Fallback = "Star" },
+	-- Dark Fantasy 3 potions + the inn's rest (PotionConfig.Potions[].Icon, ShopConfig.Rest.Icon)
+	PotionHealth = { Path = "Tools/Potion 1/Potion 1 Outline 256.png", Id = 0, Fallback = "Star" },
+	PotionMana = { Path = "Tools/Potion 1/Potion 1 Blue Outline 256.png", Id = 0, Fallback = "Star" },
+	InnRest = { Path = "General/Bed/Bed Red Outline 256.png", Id = 0, Fallback = "Star" },
 	-- Dark Fantasy 3 gear slots (GearConfig.SlotIcons): drawn in the pack style by art/ui/gear_icons/make_gear_icons.py
 	-- (the pack has no helmet/chest/legs icons on the game owner's PC), uploaded as Chandler.
 	GearHead = { Path = "DF3 art/ui/gear_icons/GearHead.png", Id = 85407755247744, Fallback = "Star" },

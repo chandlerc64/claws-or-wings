@@ -1,6 +1,6 @@
 --[[
 	GearService - the gear a player owns and wears (GearConfig, Shared/Modules/GearItems), saved through DataService:
-	  data.Bag      = { [itemId] = count }   (equipped items stay in the bag)
+	  data.Bag      = { [itemId] = count }   gear and potions (Shared/Modules/Items); equipped items stay in the bag
 	  data.Equipped = { [slot] = itemId }
 	Both are snapshot fields, so the client's gear window reads ClientState.Data.Bag / .Equipped.
 	The equipped totals (GearItems.Totals for the character's class) are mirrored to player attributes GearHealth,
@@ -24,6 +24,7 @@ local Config = require(ReplicatedStorage.Shared.Config.GearConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local DataConfig = require(ReplicatedStorage.Shared.Config.DataConfig)
 local GearItems = require(ReplicatedStorage.Shared.Modules.GearItems)
+local Items = require(ReplicatedStorage.Shared.Modules.Items)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
@@ -81,7 +82,7 @@ end
 function GearService.Give(player: Player, itemId: string, qty: number?): boolean
 	local data = DataService.Get(player)
 	local n = qty or 1
-	if not data or not GearItems.Get(itemId) or n < 1 or n % 1 ~= 0 then
+	if not data or not Items.Get(itemId) or n < 1 or n % 1 ~= 0 then
 		return false
 	end
 	data.Bag[itemId] = (data.Bag[itemId] or 0) + n
@@ -141,7 +142,7 @@ local function prepare(_player: Player, data)
 	data.Bag = if type(data.Bag) == "table" then data.Bag else {}
 	data.Equipped = if type(data.Equipped) == "table" then data.Equipped else {}
 	for id, count in data.Bag do
-		if not GearItems.Get(id) or type(count) ~= "number" or count < 1 then
+		if not Items.Get(id) or type(count) ~= "number" or count < 1 then
 			data.Bag[id] = nil
 		end
 	end
