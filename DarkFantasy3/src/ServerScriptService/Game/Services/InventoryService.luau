@@ -10,6 +10,13 @@
 	Holding an item sets player attribute Config.HeldAttribute = its LayoutKey; Config.LockAttribute puts Tools away.
 	  InventoryService.Key(kindName, id) -> "<Kind>:<id>"
 	  InventoryService.ToolOf(player, layoutKey) -> Tool?
+
+	Dark Fantasy 3's loot and gear (the bag, gold, equipment) live in GearService; these forward to it so other
+	systems (the dungeon's boss rewards, shops) have one inventory API:
+	  InventoryService.Give(player, itemId, qty?) -> bool    a GearItems id, e.g. "Longsword_Fine" (GearConfig Bases x Tiers)
+	  InventoryService.Take(player, itemId, qty?) -> bool    never takes the last equipped copy
+	  InventoryService.Count(player, itemId) -> number
+	  InventoryService.AddGold(player, n) -> bool            whole gold; to charge a price use DataService.Spend(player, cost)
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,8 +25,14 @@ local Config = require(ReplicatedStorage.Shared.Config.InventoryConfig)
 local Kinds = require(ReplicatedStorage.Shared.Modules.InventoryKinds)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local DataService = require(script.Parent.DataService)
+local GearService = require(script.Parent.GearService)
 
 local InventoryService = {}
+
+InventoryService.Give = GearService.Give
+InventoryService.Take = GearService.Take
+InventoryService.Count = GearService.Count
+InventoryService.AddGold = GearService.AddGold
 
 local known: { [Player]: { [string]: boolean } } = {} -- keys already placed once (not "new")
 local byName = {}

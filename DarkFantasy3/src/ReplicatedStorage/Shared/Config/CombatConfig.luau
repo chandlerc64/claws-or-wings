@@ -24,6 +24,9 @@ return {
 	EnemyTag = "Enemy", -- Models with a Humanoid that player attacks can hurt
 	DefaultClass = "Ironbound", -- a character with no Outfit attribute fights as this
 	ClassAttribute = "Outfit", -- set by AvatarService on the character
+	-- Gear bonuses GearService mirrors on the PLAYER (GearConfig.Attributes): flat max health, flat max mana (classes
+	-- with a mana pool only) and a share added to every hit the player lands (0.12 = +12 %).
+	Gear = { Health = "GearHealth", Mana = "GearMana", Damage = "GearDamage" },
 
 	-- Pools regenerate after RegenDelay seconds without spending.
 	RegenDelay = 0.8,

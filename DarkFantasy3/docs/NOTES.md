@@ -436,6 +436,10 @@ Atlas. `CombatConfig` + `CombatService` + `CombatController` live in the place (
   turns it off; run `art/armor/souls/strip_png_meta.py <folder>` on any render folder before a push.
 - **TODO:** bake the armour materials to texture sets before the Studio import; Ironbound helm reads too clean up close.
 
+## Blocky outfits review (Rook, 2026-12-17)
+- Sculpt pass 05748f6 (relay/791) improved hems/braid/knives, but at full-body distance: shoulder drapes read as a flat shelf jutting past the arms, hoods as buckets, Rogue as one dark rectangle. Second pass out to Atlas (piece 1307).
+- Lessons for blocky-body outfits: (1) cloth on the box shoulders must slope 35-50 deg and hug the arm, never overhang flat; (2) taper hoods and give them a tail/peak or they read as a box on a box; (3) silhouette breakers (raised pauldron, long cape, staff above head) are what make Voidcrystal read; (4) keep leather/iron values clearly lighter than cloth or the detail vanishes at game distance. Judge from the full-body sheet, not close-ups.
+
 ## Wizard + Rogue rebuilt on the blocky R15 (2026-12-16, Atlas)
 
 - **Decision (Rook's brief for Preston, "vortex armour quality"):** hard outfits are no longer layered clothing. Each
@@ -569,6 +573,7 @@ In the place: re-baked with `art/armor/blocky/bake_export.py`, 32 GLBs uploaded 
 moderation Approved), `roblox_ids.json` + `tools/studio_import/outfit_data.luau` updated, swapped onto
 `Workspace.ClassOutfitMannequins` (all 32 posErr <= 0.0001, sizeErr 0; run-791 set parked in `ServerStorage.ClassOutfits_Prev`).
 Place saved v54. Studio screenshot skipped: capture times out while Studio is minimized.
+
 ## Session 14 (2026-12-17): Forge's crypt enemy bodies + animations live (plan item 4, Studio half)
 Atlas, run 787, piece 1304. Place saved **v53**.
 - **Bodies:** `ServerStorage.DF3_EnemyBodies/{CryptGhoul, BoneArcher, CryptWraith}` from forge/town-photoreal 1176cc3
@@ -679,3 +684,67 @@ Atlas, run 795, branch `relay/795-dark-fantasy-3-place-81079930569057-plan` (mer
 - **TODO:** a real reward item once Rook's loot lands (`Rewards.Items` id "CryptRelic"); a Turn/Cross/Tomb would need
   those assemblies placed in the crypt (kit.json has them) or uploaded; screenshots of a run once Studio is visible; the
   boss's attack set is the ghoul's (no special moves yet).
+
+## Session 16b (2026-12-17): loot and progression (plan item 6, Rook, run 796)
+
+**Built** (config first, kit house rules):
+- `GearConfig` + `Shared/Modules/GearItems`: 10 gear bases (Head / Chest / Legs, plus one weapon per class) x 4 tiers (Worn 0.6x, Common 1x, Fine 1.6x, Cursed 2.4x with -15 Health). Item ids are `<Base>_<Tier>`, e.g. `Hauberk_Fine`. Each item has a Price, kept for the shops (item 10).
+- `LootConfig` + `LootService`:
+  - Per-enemy drop tables (gold range, gear chance, tier weights).
+  - Rolls happen on `EnemyService.Died`. A weapon drop is for the killer's class 30% of the time.
+  - Drops are Blender models (`ServerStorage.DF3_Loot`: GoldPile / Satchel, with the band tinted by tier), bob client-side, can be picked up by walking within 6 studs, belong to the killer for 15 s and despawn after 60 s.
+- `GearService`:
+  - Saves `Bag {[id]=count}` and `Equipped {[slot]=id}` in the ProfileStore profile.
+  - Gold is DataService's currency, renamed `Cash -> Gold` by DataMigrations v2.
+  - Equip totals are mirrored to the player attributes `GearHealth` / `GearMana` / `GearDamage`.
+- `CombatService`:
+  - MaxHealth = class + GearHealth, MaxMana = class + GearMana (casters only).
+  - `DamageEnemy` multiplies by `1 + GearDamage`.
+  - Changing gear re-applies the class while you're alive.
+- `GearController` + the "Gear" window (UiPack Upgrades view; G key or the topbar "Gear" icon), the Gold HUD stat, and `LootController` (bob, pickup toast in the tier colour, coin sound).
+- Cmdr: `givegear <players> <itemId> [count]`.
+
+**API for Atlas / items 7 and 10** (in `InventoryService`, which forwards to GearService):
+- `InventoryService.Give(player, itemId, qty?) -> bool`
+- `InventoryService.Take(player, itemId, qty?) -> bool`: never takes the last copy of an equipped item.
+- `InventoryService.Count(player, itemId) -> number`
+- `InventoryService.AddGold(player, n) -> bool`: n can be negative for spending; it refuses to go below 0.
+- `GearService.Equip(player, slot, itemId?)` and `GearService.Changed`. For prices, use `GearItems.Get(id).Price` and `GearConfig.SellShare`.
+
+**Checked** (scratch place on Rook's PC, full src push, solo playtest):
+- 1000 Ghoul rolls gave 40.8% gear, split Worn 185 / Common 158 / Fine 52 / Cursed 13.
+- 6 kills gave 10 drops. Walking over them gave 82 gold and 4 items in the Bag.
+- Equipping through the real `GearEquip` bridge took MaxHealth from 140 to 157, and a 100 hit to 107.
+- Equipping an item you don't own is refused.
+- The Gear window renders, and the profile holds Gold / Bag / Equipped.
+- Not checked here: the rejoin test (ProfileStore is mock in an unpublished place) and real crypt kills. Both are left for DF3.
+
+**To do in the DF3 place (AI_PC):**
+- Import `art/loot/GoldPile.glb` and `Satchel.glb` into `ServerStorage.DF3_Loot` as Models. GoldPile's PrimaryPart is `Coins`. Satchel's PrimaryPart is `Body`, with meshes `Flap` / `Band` / `Buckle` / `Handle` named exactly.
+- Upload the 4 slot icons and fill the `IconPicksConfig` `GearHead` / `GearChest` / `GearLegs` / `GearWeapon` ids (they show a Star until then).
+- Gear is stat-only: there are no per-tier wearable models yet.
+
+**Gotchas:**
+- Studio now refuses `http://127.0.0.1` from execute_luau ("Request to private/reserved IP addresses is not allowed"), but `http://localhost` works. When pushing, rewrite the host, including the `ui_import.lua` line inside push.lua (it fetches `127.0.0.1` itself).
+- The robloxstudio connector can't set HttpEnabled (it lacks the LocalUser capability). Set it through the Roblox_Studio connector, then run the push through either.
+- On Rook's PC, port 34991 belongs to another program. Run the servers with `KIT_SERVE_PORT` / `KIT_SYNC_PORT` set (41890 / 41891 this session).
+- `EnemyService.Died` is a BindableEvent's `.Event`, so tests can't `:Fire` it. Test with `LootService.Roll` + `LootService.Drop` instead.
+- Clicks in an open window no longer swing: CombatController.onAttack returns while ClientState.MenuOpen().
+
+### Session 16b, Studio half (Atlas, run 797): loot live in the place, **v59**
+- Merged relay/796 onto main (which has the dungeon runs). Boss reward now real: `DungeonConfig.Rewards.Items = { { Tier = "Fine" } }`
+  = a random Fine piece that fits the player's class, through `InventoryService.Give`; gold through `InventoryService.AddGold`.
+- Pushed the 22 changed scripts (Studio hashes == base before, == HEAD after). `ServerStorage.DF3_Loot`: GoldPile (asset
+  80438663543164, PrimaryPart Coins) and Satchel (91692369598014, PrimaryPart Body; Flap/Band/Buckle/Handle), uploaded as Chandler.
+- Slot icons: the icon pack isn't on Chandler's PC, so `art/ui/gear_icons/make_gear_icons.py` draws them in the pack style
+  (thick black outline, steel fill, shade + white highlight); ids in IconPicksConfig (GearHead 85407755247744,
+  GearChest 130204403328486, GearLegs 101665483214837, GearWeapon 88590727512257).
+- Playtest (crypt runs): 8 kills credited to the player -> 10 drops (7 gold, 3 satchels) on the floor at the corpses; a
+  second run's 8 drops all taken by walking the character (pathfinding) over them: Gold 35 -> 92, 4 items in the Bag
+  with "Picked up <name>" toasts. Boss kill: +220 gold, Robe_Fine given, back at the gate. Equip via GearEquip: Fine Slate
+  Robe MaxHealth 140 -> 156; Worn Longsword a 100 hit -> 107 (100 unequipped). Rejoin (stop + new playtest, real
+  ProfileStore): Gold 312, the 5-item Bag, Equipped Chest+Weapon and MaxHealth 156 all back; Gear window lists them, equipped first.
+- **Minimized Studio = no tweens:** a test tween stays at its start, so the drop bob and the HUD gold count-up (a tween
+  on a NumberValue; the attribute was 92 while the label read 0) can't be seen until the window is visible.
+- **TODO:** a CryptWraith reached the arrival room 4 s into one run (player 140 -> 91): wraiths path through the 2 safe
+  rooms; leash them to their room or give the first rooms a no-aggro zone.

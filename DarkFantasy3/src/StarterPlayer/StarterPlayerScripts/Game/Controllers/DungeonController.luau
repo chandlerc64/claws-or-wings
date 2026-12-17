@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.DungeonConfig)
+local GearItems = require(ReplicatedStorage.Shared.Modules.GearItems)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local NotifyController = require(script.Parent.NotifyController)
 
@@ -47,7 +48,8 @@ local function gather(seconds: number, count: number)
 end
 
 local function itemName(id: string): string
-	return (string.gsub(id, "(%l)(%u)", "%1 %2"))
+	local item = GearItems.Get(id)
+	return if item then item.Name else (string.gsub(id, "(%l)(%u)", "%1 %2"))
 end
 
 local function cleared(payload)
