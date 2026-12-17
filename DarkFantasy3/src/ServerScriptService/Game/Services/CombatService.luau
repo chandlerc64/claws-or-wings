@@ -239,7 +239,7 @@ local function knock(model: Model, direction: Vector3, speed: number)
 end
 
 -- Dummy bookkeeping (CombatConfig.Dummy): never dies, stands back up, strikes back.
-local dummies: { [Model]: { lastHit: number, counterReady: number, broken: boolean } } = {}
+local dummies: { [Model]: { lastHit: number, counterReady: number, broken: boolean, hit: AnimationTrack? } } = {}
 
 local function dummyCounter(model: Model)
 	local d = Config.Dummy.Counter
@@ -273,6 +273,9 @@ local function hurtDummy(model: Model, humanoid: Humanoid, amount: number)
 		return
 	end
 	info.lastHit = time()
+	if info.hit then
+		info.hit:Play(0.05) -- the flinch restarts on every hit
+	end
 	humanoid.Health = math.max(humanoid.Health - amount, 1)
 	if humanoid.Health <= 1 then
 		info.broken = true
@@ -546,6 +549,26 @@ local function tick()
 	end
 end
 
+-- A rigged dummy (Motor6Ds) sways on its idle loop and gets a flinch track; the old block dummy has neither.
+local function dummyTracks(model: Model, humanoid: Humanoid?): AnimationTrack?
+	local ids = Config.Dummy.Animations
+	if not humanoid or not ids or not model:FindFirstChildWhichIsA("Motor6D", true) then
+		return nil
+	end
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local function load(id: number, priority: Enum.AnimationPriority, looped: boolean): AnimationTrack
+		local animation = Instance.new("Animation")
+		animation.AnimationId = "rbxassetid://" .. id
+		local track = animator:LoadAnimation(animation)
+		track.Priority = priority
+		track.Looped = looped
+		return track
+	end
+	load(ids.idle, Enum.AnimationPriority.Idle, true):Play()
+	return load(ids.hit, Enum.AnimationPriority.Action, false)
+end
+
 local function setupDummy(model: Instance)
 	if not model:IsA("Model") then
 		return
@@ -560,7 +583,7 @@ local function setupDummy(model: Instance)
 	if not CollectionService:HasTag(model, Config.EnemyTag) then
 		model:AddTag(Config.EnemyTag)
 	end
-	dummies[model] = { lastHit = 0, counterReady = 0, broken = false }
+	dummies[model] = { lastHit = 0, counterReady = 0, broken = false, hit = dummyTracks(model, humanoid) }
 end
 
 function CombatService.Start()
