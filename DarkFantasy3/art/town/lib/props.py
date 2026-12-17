@@ -198,16 +198,17 @@ def bar_counter(A, L=22.0, ret=8.0, seed=1):
         A.lathe("Wood", [(0.08, 0), (0.08, 0.15)], segs=6, center=(x, -0.1, top + hgt + 0.02))
     candle(A, -L / 2 + 0.9, -0.2, top, rnd)
     candle(A, L / 2 - 1.0, 1.5, top, rnd)
-    # keg with two brass taps on the counter end
+    # keg on the counter end. Its one iron tap is on the BACK head (+Y, the barkeep's side): the head facing the
+    # room is plain wood in an iron rim. Two bright brass taps + upright handles on the room-side head read as a
+    # glowing jack-o'-lantern face in Studio (run 828 shot 9) - dark fantasy, not Halloween.
     A.push(Matrix.Translation((L / 2 - 3.6, 0.35, top - 0.01)))
     A.lathe("Wood", [(0.62, -0.55), (0.7, 0.0), (0.62, 0.55)], segs=16, center=(0, 0, 0.72), rot=(math.pi / 2, 0, 0))
     for yy in (-0.38, 0.32):
         A.lathe("Iron", [(0.68, 0), (0.68, 0.08)], segs=16, center=(0, yy, 0.72), rot=(math.pi / 2, 0, 0), cap_top=False, cap_bot=False)
     for xx in (-0.45, 0.45):
         A.box("Timber", (xx, 0, 0.1), (0.24, 1.2, 0.26), bev=0.04)
-    for xx in (-0.22, 0.22):
-        A.tube("Gold", [(xx, -0.5, 0.72), (xx, -0.8, 0.72), (xx, -0.82, 0.52)], 0.05, segs=6)
-        A.box("Wood", (xx, -0.52, 1.0), (0.12, 0.12, 0.45), bev=0.03)
+    A.tube("Iron", [(0, 0.5, 0.55), (0, 0.74, 0.55), (0, 0.76, 0.38)], 0.05, segs=6)
+    A.box("Iron", (0, 0.62, 0.66), (0.06, 0.06, 0.18), bev=0.0)
     A.pop()
 
 

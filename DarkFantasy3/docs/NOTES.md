@@ -129,3 +129,12 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
 - Gotcha: build_drowned's upward bounce fill sits at z 4. For creature renders it sat inside the bodies and lit the heads
   from a stud away. render_ossuary now puts it at z 0.08. OssuaryCrawler's pass-1 renders still used the old z 4.
 - `strip()` in build_ossuary is shared by the crawler (rweed) and the Bellwarden (mweed). Change it only if you mean to change all three.
+
+## Session 22h (2026-12-17): tavern bar keg (Forge), branch `forge/tavern-keg`
+- The keg on the bar read as a jack-o'-lantern in Studio (run 828 shot 9): two brass taps under upright handles on
+  the room-side head. `art/town/lib/props.py` `bar_counter` now gives it a plain room-side head and one dark iron tap
+  on the barkeep side. The tavern was rebuilt (`build_tavern.py -- norender`) and re-split (`fbx_to_glb.py`).
+- **TODO (Atlas):** re-upload `art/town/tavern/studio/gildedraven_00.glb` and `gildedraven_04.glb` as Chandler, swap
+  them in (same fit numbers), and record the new ids. `_03` needs no re-upload (its only change is the card-table move
+  already in the place). Details: `art/town/tavern/studio/README.md`. Render: `art/town/renders/tavern/KegFix_before_after.png`.
+

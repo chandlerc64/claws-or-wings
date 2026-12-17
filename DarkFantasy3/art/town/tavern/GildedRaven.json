@@ -1,6 +1,6 @@
 {
  "building": "The Gilded Raven",
- "tris_total": 386846,
+ "tris_total": 386770,
  "tris_by_material": {
   "Ale": 2202,
   "Bark": 288,
@@ -12,10 +12,10 @@
   "Felt": 124,
   "Flame": 1848,
   "FlameCard": 68,
-  "Gold": 2296,
+  "Gold": 2232,
   "GrimeBase": 122,
   "GrimeStreak": 586,
-  "Iron": 28606,
+  "Iron": 28650,
   "LampGlass": 176,
   "Mortar": 2576,
   "Moss": 7074,
@@ -30,7 +30,7 @@
   "WindowDark": 646,
   "WindowDarkMatte": 136,
   "WindowGlow": 544,
-  "Wood": 15890
+  "Wood": 15834
  },
  "meshparts": {
   "GildedRaven_Ale": 2202,
@@ -43,11 +43,11 @@
   "GildedRaven_Felt": 124,
   "GildedRaven_Flame": 1848,
   "GildedRaven_FlameCard": 68,
-  "GildedRaven_Gold": 2294,
+  "GildedRaven_Gold": 2230,
   "GildedRaven_GrimeBase": 122,
   "GildedRaven_GrimeStreak": 586,
   "GildedRaven_Iron_1": 19950,
-  "GildedRaven_Iron_2": 8656,
+  "GildedRaven_Iron_2": 8700,
   "GildedRaven_LampGlass": 176,
   "GildedRaven_Mortar": 2568,
   "GildedRaven_Moss": 7074,
@@ -75,7 +75,7 @@
   "GildedRaven_WindowDark": 646,
   "GildedRaven_WindowDarkMatte": 136,
   "GildedRaven_WindowGlow": 544,
-  "GildedRaven_Wood": 15890
+  "GildedRaven_Wood": 15834
  },
  "footprint_studs": [
   64.0,
@@ -2391,9 +2391,9 @@
   },
   {
    "pos": [
-    14.0,
+    31.0,
     1.5,
-    -45.0
+    -29.0
    ],
    "size": [
     5.5,
@@ -2404,9 +2404,9 @@
   },
   {
    "pos": [
-    17.747,
+    34.747,
     0.875,
-    -45.157
+    -29.157
    ],
    "size": [
     1.2,
@@ -2417,9 +2417,9 @@
   },
   {
    "pos": [
-    13.711,
+    30.711,
     0.875,
-    -48.739
+    -32.739
    ],
    "size": [
     1.2,
@@ -2430,9 +2430,9 @@
   },
   {
    "pos": [
-    10.254,
+    27.254,
     0.875,
-    -44.818
+    -28.818
    ],
    "size": [
     1.2,
@@ -2443,9 +2443,9 @@
   },
   {
    "pos": [
-    14.502,
+    31.502,
     0.875,
-    -41.284
+    -25.284
    ],
    "size": [
     1.2,
@@ -3412,9 +3412,9 @@
   },
   {
    "pos": [
-    13.4,
+    30.4,
     4.261,
-    -45.6
+    -29.6
    ],
    "color": [
     255,
