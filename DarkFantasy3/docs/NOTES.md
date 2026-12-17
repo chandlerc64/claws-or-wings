@@ -163,3 +163,17 @@ game, it's a fine line between halloween and dark fantasy". Session 4 hit every 
   `matrix_world`; stale = moon and key light aimed from the wrong direction).
 - Handed off: Forge (gothic town kit + dressing kit), Rook (souls-like armour pass), Codex (gothic photo pack +
   real-world density counts).
+
+## Session 6 (2026-12-17): getting Blender kits into Studio
+Chandler: the class sets wait for Rook's avatar-fit method ("he has extensive training on it"). My job meanwhile is
+getting finished work into the real Studio place.
+- What's in Studio now: `Workspace.Map` is the session-2 valley import (71 terrain chunks, 6,400 pines, 149 rocks, water;
+  6,621 SurfaceAppearances). The later mood/hyper/not-Halloween map passes (castle, hamlet, lanterns, massifs, sky)
+  are NOT in Studio yet.
+- New route, `tools/studio_import/` (README): bundle FBX in Blender -> upload the textures once -> upload the bundle ->
+  insert -> `apply_import.luau` (rescale from the manifest, SurfaceAppearance by material suffix, anchor, pivot).
+  Proved on the crypt corridor: `Workspace.DF3_ImportTest.Crypt_Straight` (at y=600, out of the way).
+- Gotcha: the FBX importer rescaled the bundle by 1/0.0117 (a 24-stud wall came in 2048 tall). Always rescale from
+  the manifest.
+- Queued: the full Sunken Crypt import after Codex's third pass, and the tavern + gothic set after Forge's fix pass is
+  accepted.
