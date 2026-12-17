@@ -16,9 +16,11 @@
 
 	API:
 	  EnemyService.Died:Connect(function(model, typeName, killer: Player?, position) end)   loot hook (plan item 6)
-	  EnemyService.Spawn(typeName, cframe, parent?) -> Model                                 a one-off enemy (tests, bosses)
+	  EnemyService.Spawn(typeName, cframe, parent?) -> Model                                 a one-off enemy (tests, bosses,
+                                                                                         dungeon runs)
 	  EnemyService.All() -> { Model }
 	  EnemyService.SetAreaActive(name, on)                                                  spawning on / off per area
+  EnemyService.Remove(model)                                                             despawn now (no Died)
 ]]
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -132,11 +134,16 @@ end
 local function makeBody(typeName: string): Model
 	local spec = Config.Types[typeName]
 	local folder = ServerStorage:FindFirstChild(Config.BodiesFolder)
-	local template = folder and folder:FindFirstChild(typeName)
+	local bodyName = spec.Body or typeName -- a variant (a boss) can wear another type's body
+	local template = folder and folder:FindFirstChild(bodyName)
 	if not template then
 		warn(`[EnemyService] no body for {typeName} in ServerStorage.{Config.BodiesFolder}: using a PLACEHOLDER`)
 	end
-	local model = if template then template:Clone() else placeholderBody(typeName, spec)
+	local model = if template then template:Clone() else placeholderBody(bodyName, spec)
+	model.Name = typeName
+	if spec.Scale and spec.Scale ~= 1 then
+		model:ScaleTo(spec.Scale) -- joints and animations scale with it; HipHeight is set from the spec below
+	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if not humanoid then
 		humanoid = Instance.new("Humanoid")
@@ -779,6 +786,16 @@ function EnemyService.SetAreaActive(name: string, on: boolean)
 				clearArea(area)
 			end
 		end
+	end
+end
+
+-- Remove an enemy now (no death, no Died, no loot): run cleanup (DungeonService) and admin.
+function EnemyService.Remove(model: Model)
+	local enemy = enemies[model]
+	if enemy then
+		enemy:destroy()
+	elseif model then
+		model:Destroy()
 	end
 end
 
