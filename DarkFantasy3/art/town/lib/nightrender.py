@@ -151,7 +151,7 @@ def add_asset_lights(root, scale=1.0, colour=None, kinds=("int", "spill"), per_k
 def no_card_shadows():
     """flame cards and decals must not shadow the light inside them."""
     for o in bpy.context.scene.objects:
-        if o.type == "MESH" and any(o.name.endswith(s) or ("_" + s + "_") in o.name for s in ("FlameCard", "GrimeStreak", "GrimeBase")):
+        if o.type == "MESH" and any(o.name.endswith(s) or ("_" + s + "_") in o.name for s in ("FlameCard", "GrimeStreak", "GrimeBase", "SootStain")):
             o.visible_shadow = False
 
 

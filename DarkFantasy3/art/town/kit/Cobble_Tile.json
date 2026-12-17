@@ -1,15 +1,15 @@
 {
  "piece": "Cobble_Tile",
  "about": "cobblestone road tile 16 x 16, top at z=0 (tiles edge to edge)",
- "tris_total": 4944,
+ "tris_total": 4710,
  "meshparts": {
-  "Cobble_Tile_CobbleAtlas": 4932,
+  "Cobble_Tile_CobbleAtlas": 4698,
   "Cobble_Tile_Dirt": 12
  },
  "size_studs": [
   16.0,
   16.0,
-  1.15
+  1.12
  ],
  "colliders": [
   {

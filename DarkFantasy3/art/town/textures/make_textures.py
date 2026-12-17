@@ -380,16 +380,33 @@ def atlas_from_scans(name, sids, tones, seed, kind, report, moss_sid="mossy_rock
         if ao is not None:
             c = c * (1 - 0.55 * (1 - ao[..., None]))
         tone = tones[i % len(tones)]
-        base_l = {"stone": 0.21, "cobble": 0.21, "terracotta": 0.27, "slate": 0.15}[kind]
+        base_l = {"stone": 0.26, "cobble": 0.22, "terracotta": 0.27, "slate": 0.15}[kind]     # stone a touch lighter: grime has to read on it
         ml = rr.uniform(0.80, 1.18) * base_l * (0.78 if is_damp else 1.0)
         c = level(c, tone, ml, sat=0.8 if kind in ("stone", "cobble") else (0.45 if kind == "slate" else 0.7), keep=1.15)
         # grime toward the joints: the edges of every stone / shingle hold dirt (no light rim)
         g = 1 - np.clip(edge / 0.09, 0, 1)
         nz = pnoise(C, 8, seed + i * 13)
         c = c * (1 - (g * (0.28 + 0.12 * nz))[..., None])
+        if kind == "stone":
+            # real dirt (fix round 2026-12-17): rain-washed vertical dirt runs, soot / lichen blotches, a dirtier top
+            # lip where water sits, and the odd clean, freshly spalled face - no two stones equally clean
+            runs = np.clip(pnoise(C, 22, seed + i * 7, aniso=(1.0, 9.0)) * 1.5 - 0.15, 0, 1) * rr.uniform(0.25, 0.7)
+            blot = np.clip(fbm(C, 5, seed + i * 11, 4) * 1.6 - 0.25, 0, 1) * rr.uniform(0.15, 0.55)
+            lip = np.clip((0.22 - yy) / 0.22, 0, 1) ** 1.5 * rr.uniform(0.2, 0.5)
+            dirt = np.clip(runs + blot + lip, 0, 0.85)
+            dcol = np.array([0.055, 0.06, 0.06]) * (0.8 + 0.4 * nz[..., None])
+            c = c * (1 - dirt[..., None] * 0.75) + dcol * dirt[..., None] * 0.75
+            r = r + 0.06 * dirt
+            if rr.random() < 0.15:                                                    # a spalled, cleaner face
+                c = c * 1.12
+        if kind == "cobble":
+            # mud packed round every sett, fading onto the face
+            mud = np.clip(1 - edge / 0.16, 0, 1) ** 1.2 * (0.55 + 0.35 * nz)
+            c = c * (1 - mud[..., None] * 0.8) + np.array([0.075, 0.063, 0.05]) * mud[..., None] * 0.8
+            r = r * (1 - mud) + 0.9 * mud
         if kind in ("stone", "cobble"):
             if is_damp:
-                mc = level(cut(moss["col"], "RGB"), "#2f5a50", 0.13, sat=0.8)          # teal moss (gothic pass)
+                mc = level(cut(moss["col"], "RGB"), "#36685a", 0.17, sat=1.0)          # teal moss (gothic pass; lifted so it reads at night)
                 up = np.clip(((yy - 0.45) + nz * 0.25) / 0.55, 0, 1) ** 1.3           # creeps up from the bottom
                 cracks = np.clip((0.42 - (ao if ao is not None else 0.5)) * 4, 0, 1)   # and sits in the scan's cracks
                 mm = np.clip(np.maximum(up, cracks * 0.8) * (0.6 + 0.6 * np.clip(pnoise(C, 14, seed + i) + 0.4, 0, 1)), 0, 0.92)
@@ -397,7 +414,7 @@ def atlas_from_scans(name, sids, tones, seed, kind, report, moss_sid="mossy_rock
                 r = r * (1 - mm) + 0.97 * mm
                 r = r - 0.08 * (1 - mm)                                               # wet stone, slightly glossier
             if kind == "cobble":
-                r = r - 0.10 * np.clip(edge / 0.3, 0, 1)                              # worn tops polished by feet
+                r = r + 0.04 * np.clip(edge / 0.3, 0, 1)                              # dull, gritty tops (no specks)
         else:
             # shingle butt edge (image bottom) darker / sooty, top tucked under the course above
             c = c * (1 - (np.clip((yy - 0.80) / 0.20, 0, 1) * 0.35)[..., None])
@@ -406,7 +423,7 @@ def atlas_from_scans(name, sids, tones, seed, kind, report, moss_sid="mossy_rock
                 mc = level(cut(moss["col"], "RGB"), "#7a7c52" if kind == "terracotta" else "#4f6662", 0.24, sat=0.7)
                 lm = np.clip(pnoise(C, 6, seed + i * 3) * 1.8 - 0.45, 0, 1) * rr.uniform(0.35, 0.75)
                 c = c * (1 - lm[..., None]) + mc * lm[..., None]
-        rmean = {"stone": 0.80, "cobble": 0.70, "terracotta": 0.78, "slate": 0.58}[kind]
+        rmean = {"stone": 0.80, "cobble": 0.82, "terracotta": 0.78, "slate": 0.58}[kind]
         r = rmean + (r - r.mean()) * 1.6
         sl = (slice(cy * C, (cy + 1) * C), slice(cx * C, (cx + 1) * C))
         col[sl] = c; nrm[sl] = n; rgh[sl] = r
@@ -478,16 +495,17 @@ def grime_decals(report):
         if down:
             length = 0.35 + 0.65 * np.clip(cols * 0.9 + 0.45, 0, 1)
             a = np.clip(1 - y / (length + 1e-6), 0, 1) ** 1.6 * np.clip(cols + 0.35, 0, 1) * 1.3
-            a = np.clip((a + (1 - smooth(0.0, 0.08, y)) * 0.55) * 1.7, 0, 1) * (0.7 + 0.3 * n1)
-            c = mix(hexc("#1c1e20")[None, None], hexc("#26443e")[None, None], smooth(0.0, 0.6, n1))
+            a = np.clip((a + (1 - smooth(0.0, 0.08, y)) * 0.6) * 2.1, 0, 1) * (0.78 + 0.22 * n1)
+            c = mix(hexc("#0d0f10")[None, None], hexc("#1d3a33")[None, None], smooth(0.1, 0.7, n1) * 0.7)
         else:
             h = 0.45 + 0.35 * n1 + 0.1 * cols
-            a = smooth(0.0, 1.0, (y - (1 - h)) / (h + 1e-6)) * 0.95
+            a = np.clip(smooth(0.0, 0.7, (y - (1 - h)) / (h + 1e-6)) * 1.15, 0, 1)
             moss = smooth(0.1, 0.6, fbm(N, 14, seed + 2, 3)[:512]) * smooth(0.55, 1.0, y)
-            c = mix(hexc("#22252a")[None, None], hexc("#284a42")[None, None], moss)
-        rgba = np.concatenate([np.broadcast_to(c, (512, N, 3)), np.clip(a, 0, 0.92)[..., None]], -1)
+            c = mix(hexc("#101214")[None, None], hexc("#24503f")[None, None], moss * 0.8)
+        rgba = np.concatenate([np.broadcast_to(c, (512, N, 3)), np.clip(a, 0, 0.95)[..., None]], -1)
         Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(HERE, f"{name}_Color.png"))
-        Image.fromarray((np.full((512, N), 0.93) * 255).astype(np.uint8), "L").save(os.path.join(HERE, f"{name}_Roughness.png"))
+        wet = np.clip(0.9 - 0.5 * np.clip(a, 0, 1) + 0.08 * n1, 0.3, 1.0)               # dense grime is damp: glossier
+        Image.fromarray((wet * 255).astype(np.uint8), "L").save(os.path.join(HERE, f"{name}_Roughness.png"))
         report[name] = dict(size=[N, 512], alpha_mean=round(float(a.mean()), 3))
         print(name, report[name])
 

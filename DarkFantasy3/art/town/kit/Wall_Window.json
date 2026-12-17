@@ -1,19 +1,20 @@
 {
  "piece": "Wall_Window",
  "about": "wall module with a lancet window in a deep reveal: stone tracery (two sub-lancets + oculus), leaded amber glass, hood mould",
- "tris_total": 6810,
+ "tris_total": 7206,
  "meshparts": {
   "Wall_Window_GrimeBase": 4,
-  "Wall_Window_GrimeStreak": 10,
+  "Wall_Window_GrimeStreak": 12,
   "Wall_Window_Iron": 348,
   "Wall_Window_Mortar": 76,
-  "Wall_Window_StoneAtlas": 6298,
+  "Wall_Window_Moss": 594,
+  "Wall_Window_StoneAtlas": 6098,
   "Wall_Window_WindowGlow": 72
  },
  "size_studs": [
   16.32,
-  4.98,
-  16.16
+  5.72,
+  16.25
  ],
  "colliders": [
   {

@@ -1,17 +1,17 @@
 {
  "piece": "Brazier",
  "about": "iron tripod brazier with a heaped coal bed, flame cards and a warm light",
- "tris_total": 2026,
+ "tris_total": 2166,
  "meshparts": {
-  "Brazier_Ember": 448,
-  "Brazier_FlameCard": 28,
+  "Brazier_Ember": 568,
+  "Brazier_FlameCard": 48,
   "Brazier_Iron": 710,
   "Brazier_Soot": 840
  },
  "size_studs": [
   3.94,
   3.85,
-  5.34
+  7.13
  ],
  "colliders": [
   {

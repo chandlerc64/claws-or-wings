@@ -131,14 +131,17 @@ def Window_Square(A):
 
 @piece
 def Tower_Round(A):
-    kit.round_tower(A, r=6.0, h=22.0, seed=115, windows=[dict(a=-math.pi / 2, z=8.0, w=2.2, h=5.6)], lean=(0.3, 0.15))
-    return dict(about="round ashlar tower shell r6 x 22 with a lancet window; Cap_Spire sits on top")
+    kit.round_tower(A, r=6.0, h=22.0, seed=115, windows=[dict(a=-math.pi / 2, z=8.0, w=2.2, h=5.6, glow=0.4)], lean=(0.3, 0.15),
+                    strings=(6.0, 15.0), slits=[dict(a=-math.pi / 2 + 0.9, z=2.8, h=2.6), dict(a=-math.pi / 2 - 0.8, z=16.6, h=2.6)],
+                    parapet=True)
+    return dict(about="round ashlar tower shell r6 x 22: irregular coursing, two string courses, arrow slits, a lancet window, "
+                      "corbelled crenellated parapet; Cap_Spire sits inside the parapet")
 
 
 @piece
 def Cap_Spire(A):
-    kit.cap_spire(A, r=6.4, h=22.0, seed=116)
-    return dict(about="steep gothic slate spire r6.4 x 22 on a stone eaves course, 4 pinnacles, iron finial (fits Tower_Round; replaces the mushroom cap)")
+    kit.cap_spire(A, r=5.1, h=20.4, seed=116)
+    return dict(about="steep gothic slate spire r5.1 x 20.4 on a stone eaves course, 4 pinnacles, iron finial (sits inside Tower_Round's parapet at z 21.3; replaces the mushroom cap)")
 
 
 @piece
@@ -169,4 +172,4 @@ if __name__ == "__main__" or True:
     hm.reset()
     only = [x for x in os.environ.get("KIT_ONLY", "").split(",") if x]
     kitrun.run(PIECES, OUT, REN, "Kit.blend", only=only, render="norender" not in ARGS,
-               samples=int(os.environ.get("KIT_SAMPLES", "160")), stack={"Cap_Spire": ("Tower_Round", 22.0)})
+               samples=int(os.environ.get("KIT_SAMPLES", "160")), stack={"Cap_Spire": ("Tower_Round", 21.3)})

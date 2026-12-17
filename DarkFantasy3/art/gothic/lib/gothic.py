@@ -23,8 +23,8 @@ import kit, props
 from kit import M, stone_cell, decal, face_stone
 
 # materials this set adds (registered at runtime by build_gothic.py / any scene that uses the set)
-STUDS = {"Limestone": 6.0, "Sacking": 2.5, "Hay": 3.0, "Banner": 1.0, "WaxOld": 1.2, "Moss": 2.0}
-ALPHA = {"Banner"}
+STUDS = {"Limestone": 6.0, "Sacking": 2.5, "Hay": 3.0, "Banner": 1.0, "WaxOld": 1.2, "Moss": 2.0, "SootStain": 4.0}
+ALPHA = {"Banner", "SootStain"}
 OPEN = {"Banner"}
 ROBLOX = {
     "Limestone": "SurfaceAppearance (Color/Normal/Roughness), tiling limestone for curved stone",
@@ -32,6 +32,7 @@ ROBLOX = {
     "Banner": "SurfaceAppearance AlphaMode Transparency, MeshPart DoubleSided = true, CastShadow on",
     "WaxOld": "SurfaceAppearance, old tallow wax",
     "Moss": "SurfaceAppearance, cushion moss tufts (CanCollide off)",
+    "SootStain": "decal card: SurfaceAppearance AlphaMode Transparency, CastShadow off, CanCollide off",
 }
 
 
@@ -150,19 +151,39 @@ def ruin_wall_end(A, seed=2, L=12.0, T=4.0, H=14.0):
     rnd = random.Random(seed)
     def xe(z):                                   # how far the wall still stands at height z (ragged, stepping down)
         return max(0.8, L * (1 - (z / H) ** 1.25) + J(rnd, 0.6))
+    def xe_top(x):                               # the height the wall still stands to at x
+        return H * max(0.0, 1 - x / L) ** 0.8
     z = 0.0; ci = 0
     while z < H - 0.4:
         ch = rnd.uniform(1.0, 1.45) if ci else 1.6
         zb, zt = z + kit.GAP_V / 2, z + ch - kit.GAP_V / 2
         e = xe(z + ch * 0.5)
-        A.box("Mortar", (e / 2 - 0.05, T / 2, z + ch / 2), (e - 0.4, T - 0.45, ch + 0.02), bev=0.0)       # rubble core
+        A.box("Mortar", (e / 2 - 0.25, T / 2, z + ch / 2), (e - 0.8, T - 0.9, ch + 0.02), bev=0.0)       # rubble core, set back
+        for k in range(max(1, int(e / 1.6))):                                                              # its broken rubble top
+            sc = rnd.uniform(0.35, 0.7)
+            rough_block(A, rnd, (rnd.uniform(0.3, max(0.4, e - 0.5)), rnd.uniform(0.7, T - 0.7), z + ch - 0.05),
+                        (sc * 1.5, sc, sc * 0.55), yaw=rnd.uniform(0, 3), tilt=(J(rnd, 0.3), J(rnd, 0.3)), mat="Mortar", jag=0.5)
+        for k in range(rnd.randrange(1, 4)):                                                               # moss on the exposed step
+            moss_tuft(A, rnd, e - rnd.uniform(0.2, 1.4), rnd.uniform(0.5, T - 0.5), z + ch + 0.02, rnd.uniform(0.3, 0.6))
         for face in ("out", "in"):
             x = rnd.uniform(-0.2, 0.3) if ci % 2 else 0.0
             ee = e + J(rnd, 0.4)
             while x < ee - 0.3:
                 sl = min(rnd.uniform(1.4, 3.0), ee - x)
-                face_stone(A, x + kit.GAP_H / 2, x + sl - kit.GAP_H / 2, zb, zt, face, T, rnd,
-                           depth=rnd.uniform(0.22, 0.3) if ci == 0 else None)
+                near_break = (x + sl > ee - 1.6) or (z + ch > xe_top(x + sl / 2) - 1.2)
+                if near_break and ci > 0:
+                    # a broken, spalled stone: knocked corners, chipped face, sitting a little out of true
+                    yc = -0.08 if face == "out" else T + 0.08
+                    rough_block(A, rnd, (x + sl / 2 + J(rnd, 0.06), yc, (zb + zt) / 2 + J(rnd, 0.04)),
+                                (sl - 0.12, 0.62, ch - 0.1), yaw=J(rnd, 0.06), tilt=(J(rnd, 0.06), J(rnd, 0.06)), jag=0.42,
+                                cell=stone_cell(A, rnd, x, zb))
+                    for _ in range(rnd.randrange(0, 2)):                        # flakes broken off its edge
+                        sc = rnd.uniform(0.15, 0.35)
+                        rough_block(A, rnd, (x + rnd.uniform(0, sl), yc + (-0.35 if face == "out" else 0.35), zb + sc * 0.4),
+                                    (sc * 1.4, sc, sc * 0.6), yaw=rnd.uniform(0, 3), jag=0.5)
+                else:
+                    face_stone(A, x + kit.GAP_H / 2, x + sl - kit.GAP_H / 2, zb, zt, face, T, rnd,
+                               depth=rnd.uniform(0.22, 0.3) if ci == 0 else None)
                 x += sl
         # the broken end: a few loose, displaced stones on the step of each course
         for k in range(rnd.randrange(1, 3)):
@@ -177,7 +198,7 @@ def ruin_wall_end(A, seed=2, L=12.0, T=4.0, H=14.0):
     for x0 in (1.0, 5.5):
         decal(A, "GrimeStreak", x0, x0 + 3.2, H * 0.8 - x0, H * 0.8 - x0 - rnd.uniform(3, 5), y=-0.335)
     # a stub of a lancet arch springing from the standing end (the wall once carried an arcade)
-    o = dict(x=-6.0, w=6.0, z=4.0, h=10.0, arch=True)
+    o = dict(x=-6.0, w=6.0, z=H * 0.28, h=H * 0.7, arch=True)
     r_, xc, R, rise, zs = kit.arch_geo(o)
     for i in range(3):
         t0, t1 = i / 6 + 0.01, (i + 1) / 6 - 0.01
@@ -337,7 +358,9 @@ def brazier(A, seed=6):
         s = rnd.uniform(0.18, 0.38)
         rough_block(A, rnd, (math.cos(a) * d, math.sin(a) * d, z), (s, s * 0.85, s * 0.6), yaw=rnd.uniform(0, 3),
                     tilt=(J(rnd, 0.5), J(rnd, 0.5)), mat=("Ember" if rnd.random() < 0.42 else "Soot"), jag=0.25)
-    flame_cards(A, rnd, 0, 0, zb + 0.85, 7, w=(0.6, 1.2), hh=(0.9, 1.9), spread=0.55)
+    flame_cards(A, rnd, 0, 0, zb + 0.8, 12, w=(0.35, 0.8), hh=(1.0, 2.5), spread=0.62)      # tongues of flame, not a blob
+    for i in range(10):                              # sparks / embers lifting off
+        A.box("Ember", (J(rnd, 0.7), J(rnd, 0.7), zb + rnd.uniform(2.2, 4.6)), (0.05, 0.05, 0.05), bev=0.0)
     A.light((0, 0, zb + 1.9), colour=(1.0, 0.55, 0.22), power=320, roblox_range=26, brightness=2.2, radius=0.6)
     A.collider((0, 0, zb / 2 + 0.5), (3.2, 3.2, zb + 1.0))
 
@@ -386,13 +409,14 @@ def banner_tattered(A, seed=8, w=3.6, L=8.0, reach=3.2, mount=12.5):
     A.box("Iron", (0, yb, -0.05), (w + 0.6, 0.12, 0.12), bev=0.02, grain=(1, 0, 0))
     for sx in (-1, 1):
         A.lathe("Iron", [(0.12, 0), (0.1, 0.12), (0.02, 0.32)], segs=6, center=(sx * (w / 2 + 0.3), yb, -0.05), rot=(0, sx * math.pi / 2, 0))
-    nx, nz = 12, 22
+    nx, nz = 24, 22
     ph = [rnd.uniform(0, 6.3) for _ in range(4)]
     def P(i, k):
         u, t = i / nx, k / nz
         x = (u - 0.5) * w * (1 - 0.06 * t)
         z = -0.15 - t * L
-        y = yb + 0.08 + 0.22 * math.sin(u * 6.0 + t * 2.5 + ph[0]) * (0.3 + t) + 0.35 * t * t + 0.12 * math.sin(t * 9 + ph[1]) * t
+        y = yb + 0.08 + 0.22 * math.sin(u * 6.0 + t * 2.5 + ph[0]) * (0.3 + t) + 0.35 * t * t + 0.12 * math.sin(t * 9 + ph[1]) * t \
+            + 0.16 * math.sin(u * 2 * math.pi * 3.5 + ph[3]) * (0.35 + 0.65 * t)      # heavy wool hangs in pleats
         x += 0.12 * math.sin(t * 5 + ph[2]) * t
         return (x, y, z)
     G = [[P(i, k) for i in range(nx + 1)] for k in range(nz + 1)]

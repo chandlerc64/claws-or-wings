@@ -1,19 +1,21 @@
 {
  "piece": "Tower_Round",
- "about": "round ashlar tower shell r6 x 22 with a lancet window; Cap_Spire sits on top",
- "tris_total": 9628,
+ "about": "round ashlar tower shell r6 x 22: irregular coursing, two string courses, arrow slits, a lancet window, corbelled crenellated parapet; Cap_Spire sits inside the parapet",
+ "tris_total": 10386,
  "meshparts": {
-  "Tower_Round_GrimeStreak": 4,
+  "Tower_Round_GrimeBase": 68,
+  "Tower_Round_GrimeStreak": 210,
   "Tower_Round_Iron": 220,
   "Tower_Round_Mortar": 48,
   "Tower_Round_Plaster": 48,
-  "Tower_Round_StoneAtlas": 9234,
+  "Tower_Round_Soot": 48,
+  "Tower_Round_StoneAtlas": 9670,
   "Tower_Round_WindowGlow": 72
  },
  "size_studs": [
-  12.75,
-  13.5,
-  22.01
+  14.17,
+  14.32,
+  23.89
  ],
  "colliders": [
   {
@@ -43,7 +45,7 @@
     76
    ],
    "range": 12,
-   "brightness": 0.7,
+   "brightness": 0.27999999999999997,
    "kind": "win"
   },
   {
@@ -58,7 +60,7 @@
     76
    ],
    "range": 8,
-   "brightness": 0.4,
+   "brightness": 0.16000000000000003,
    "kind": "spill"
   }
  ],

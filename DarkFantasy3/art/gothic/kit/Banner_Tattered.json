@@ -1,9 +1,9 @@
 {
  "piece": "Banner_Tattered",
  "about": "torn, faded oxblood wool banner on a wall rod and crossbar (alpha hem); origin on the wall face at ground level",
- "tris_total": 702,
+ "tris_total": 1230,
  "meshparts": {
-  "Banner_Tattered_Banner": 528,
+  "Banner_Tattered_Banner": 1056,
   "Banner_Tattered_Iron": 174
  },
  "size_studs": [

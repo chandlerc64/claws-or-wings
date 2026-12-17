@@ -1,17 +1,18 @@
 {
  "piece": "Wall_Corner",
  "about": "outside corner: two gothic walls at 90 deg, quoins wrap the corner, mouldings return",
- "tris_total": 4824,
+ "tris_total": 5296,
  "meshparts": {
   "Wall_Corner_GrimeBase": 8,
   "Wall_Corner_GrimeStreak": 8,
   "Wall_Corner_Mortar": 24,
-  "Wall_Corner_StoneAtlas": 4784
+  "Wall_Corner_Moss": 432,
+  "Wall_Corner_StoneAtlas": 4824
  },
  "size_studs": [
   11.22,
-  11.18,
-  16.2
+  11.67,
+  16.25
  ],
  "colliders": [
   {

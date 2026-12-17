@@ -1,17 +1,18 @@
 {
  "piece": "Display_Wall",
  "about": "render-only backdrop for the wall-mounted pieces (not part of the set)",
- "tris_total": 1380,
+ "tris_total": 1644,
  "meshparts": {
   "Display_Wall_GrimeBase": 4,
   "Display_Wall_GrimeStreak": 4,
   "Display_Wall_Mortar": 12,
-  "Display_Wall_StoneAtlas": 1360
+  "Display_Wall_Moss": 324,
+  "Display_Wall_StoneAtlas": 1300
  },
  "size_studs": [
   8.32,
-  4.52,
-  16.19
+  5.24,
+  16.2
  ],
  "colliders": [
   {

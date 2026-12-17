@@ -1,17 +1,18 @@
 {
  "piece": "Wall_Plain",
  "about": "gothic ashlar wall module 16 x 16 x 3.5: battered plinth, string course, corbelled cornice, grime and wet base",
- "tris_total": 4180,
+ "tris_total": 4846,
  "meshparts": {
   "Wall_Plain_GrimeBase": 4,
   "Wall_Plain_GrimeStreak": 4,
   "Wall_Plain_Mortar": 12,
-  "Wall_Plain_StoneAtlas": 4160
+  "Wall_Plain_Moss": 486,
+  "Wall_Plain_StoneAtlas": 4340
  },
  "size_studs": [
   16.32,
-  4.9,
-  16.19
+  5.53,
+  16.24
  ],
  "colliders": [
   {

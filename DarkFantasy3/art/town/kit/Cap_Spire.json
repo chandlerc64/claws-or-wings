@@ -1,29 +1,29 @@
 {
  "piece": "Cap_Spire",
- "about": "steep gothic slate spire r6.4 x 22 on a stone eaves course, 4 pinnacles, iron finial (fits Tower_Round; replaces the mushroom cap)",
- "tris_total": 10996,
+ "about": "steep gothic slate spire r5.1 x 20.4 on a stone eaves course, 4 pinnacles, iron finial (sits inside Tower_Round's parapet at z 21.3; replaces the mushroom cap)",
+ "tris_total": 8756,
  "meshparts": {
   "Cap_Spire_Iron": 198,
   "Cap_Spire_Planks": 1258,
-  "Cap_Spire_SlateAtlas": 8880,
-  "Cap_Spire_StoneAtlas": 660
+  "Cap_Spire_SlateAtlas": 6740,
+  "Cap_Spire_StoneAtlas": 560
  },
  "size_studs": [
-  14.44,
-  14.44,
-  24.65
+  11.86,
+  11.86,
+  23.05
  ],
  "colliders": [
   {
    "pos": [
     0.0,
-    6.6,
+    6.12,
     -0.0
    ],
    "size": [
-    10.24,
-    13.2,
-    10.24
+    8.16,
+    12.24,
+    8.16
    ],
    "yaw_deg": 0.0
   }

@@ -28,9 +28,19 @@ Halloween side (ART_DIRECTION v2 sections 2 and 8, plus Atlas's de-Halloween not
 - **The Gilded Raven:**
   - ground storey: ashlar, buttressed bays, lancet windows (8 of 14 dimly lit, the rest dark glass), the 8 x 13 front door standing open
     onto the warm hall;
-  - upper storey: timber, jettied over the cornice;
+  - upper storey: ashlar on the ground storey's cornice, lancet windows, corbelled cornice;
   - roof: slate at 50 deg;
   - tower: a round ashlar tower with the spire on the NE front corner.
+- **Fix round (Atlas's review against section 8 and 7b):**
+  - the upper storey is ashlar too (lancet windows with deep sills; no half-timber, no shutters), and the
+    gables are coursed stone with coping (`kit.gable_stone`);
+  - the tower (`kit.round_tower(strings=, slits=, parapet=True)`) has irregular block sizes, string courses,
+    arrow slits and a corbelled, crenellated parapet with the spire inside it;
+  - the stone atlas carries real dirt (rain runs, soot blotches, dirty top lips); grime decals are darker,
+    denser and glossy where wet, with a wash under every sill; moss cushions sit on the plinth tops and feet
+    (`kit.moss_cushion`);
+  - cobbles are mixed sizes bedded in mud at uneven heights and tilts (some sunk, some missing), with matt tops.
+    Puddles lie only in the mud.
 - **Dressing set:** `../gothic/` (broken pillar, ruined wall end, rubble, iron fence and gate, brazier, lantern
   bracket, tattered banner, stores, candle group, moss tufts). `build_tavern.py` uses it for the eye-level
   street shot.
@@ -45,7 +55,7 @@ blender -b --factory-startup --python-exit-code 1 -P build_kit.py      # kit/*.f
 blender -b --factory-startup --python-exit-code 1 -P build_tavern.py   # tavern/*, renders/tavern  (TAV_SAMPLES, TAV_SHOTS, TAV_RES, TAV_GLOW, TAV_MIST, TAV_MOON_AZ/EL, TAV_EXP_EXT/INT)
 python textures/make_window_dark.py  # WindowDark maps (after make_textures.py)
 python compose_sheets.py [ref.png photo.jpg "credit"]                  # KitSheet.png, TavernSheet.png (+ _compare/, gitignored)
-python check_frame.py renders/tavern/street_eye.png                    # section 8 numbers: shadow %, black %, violet %, warm %, cool shadows
+python check_frame.py renders/tavern/street_eye.png                    # section 8 numbers: shadow %, black %, violet %, moss %, warm %, cool shadows
 ```
 
 `fetch_scans.py` uses only urllib, so plain Python can run it too. Both build scripts run a validation pass
@@ -119,7 +129,7 @@ import:
   tower 44 + spire 29.6 (top about 74).
 - **Tavern interior:** hearth, L-shaped bar with a back bar, 6 long tables with benches, 2 card tables,
   bard stage, 25-stud stair to the gallery, 5 inn rooms off the gallery, 3 candle chandeliers.
-- **Tavern totals:** 309,336 tris in 37 MeshParts (largest 19,950, auto-split under 20,000), 169 colliders, 84 lights.
+- **Tavern totals:** 384,020 tris in 42 MeshParts (largest 19,950, auto-split under 20,000), 218 colliders, 76 lights.
 - **Kit pieces:** sizes are in each `kit/<Piece>.json`.
 
 ## Texture sources (CC0, no attribution required; listed anyway)

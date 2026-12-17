@@ -10,12 +10,15 @@
  },
  "Moss": {
   "src": "scan",
-  "lum_mean": 0.194,
-  "lum_min": 0.016,
-  "lum_max": 0.28,
+  "lum_mean": 0.242,
+  "lum_min": 0.02,
+  "lum_max": 0.351,
   "rough_mean": 0.874,
   "rough_sd": 0.102,
   "nan": false
+ },
+ "SootStain": {
+  "alpha_mean": 0.07
  },
  "Sacking": {
   "lum_mean": 0.343,

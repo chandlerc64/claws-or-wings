@@ -1,16 +1,16 @@
 {
  "piece": "Chimney",
  "about": "stone chimney stack 3.4 x 3 x 9 with cap course and pots; base sinks into the roof",
- "tris_total": 2452,
+ "tris_total": 2432,
  "meshparts": {
   "Chimney_Mortar": 12,
   "Chimney_Soot": 212,
-  "Chimney_StoneAtlas": 2228
+  "Chimney_StoneAtlas": 2208
  },
  "size_studs": [
   4.2,
   3.8,
-  11.0
+  11.04
  ],
  "colliders": [],
  "lights": [

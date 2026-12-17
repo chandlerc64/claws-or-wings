@@ -135,21 +135,23 @@ def decal(A, mat, x0, x1, z_top, z_bot, y=-0.025, tile=8.0):
 
 def face_stone(A, x0, x1, z0, z1, face, T, rnd, depth=None, mat="StoneAtlas"):
     """one irregular dressed fieldstone on a wall face.  face 'out' (y=0, facing -Y) or 'in' (y=T, facing +Y)."""
-    d = depth if depth is not None else rnd.uniform(0.10, 0.22)
+    d = depth if depth is not None else rnd.uniform(0.07, 0.27)
+    if rnd.random() < 0.12:
+        d *= 0.45                                       # weathered back, eroded face
     j = lambda s=0.07: rnd.uniform(-s, s)
     w, h = x1 - x0, z1 - z0
-    js = min(0.16, w * 0.09, h * 0.11)
+    js = min(0.19, w * 0.1, h * 0.13)
     if face == "out":
         yf, yb = -d, SINK
-        A_ = [(x0 + j(js), yf + j(0.04), z0 + j(js)), (x1 + j(js), yf + j(0.04), z0 + j(js)),
-              (x1 + j(js), yf + j(0.04), z1 + j(js)), (x0 + j(js), yf + j(0.04), z1 + j(js))]
+        A_ = [(x0 + j(js), yf + j(0.06), z0 + j(js)), (x1 + j(js), yf + j(0.06), z0 + j(js)),
+              (x1 + j(js), yf + j(0.06), z1 + j(js)), (x0 + j(js), yf + j(0.06), z1 + j(js))]
         B_ = [(x0, yb, z0), (x1, yb, z0), (x1, yb, z1), (x0, yb, z1)]
     else:
         yf, yb = T + d, T - SINK
         A_ = [(x1 + j(js), yf + j(0.04), z0 + j(js)), (x0 + j(js), yf + j(0.04), z0 + j(js)),
               (x0 + j(js), yf + j(0.04), z1 + j(js)), (x1 + j(js), yf + j(0.04), z1 + j(js))]
         B_ = [(x1, yb, z0), (x0, yb, z0), (x0, yb, z1), (x1, yb, z1)]
-    bev = min(0.11, w * 0.12, h * 0.12)
+    bev = min(0.11, w * 0.12, h * 0.12) * rnd.uniform(0.7, 1.6)
     A.slab(mat, A_, B_, bevA=bev, bevB=0.0, cell=stone_cell(A, rnd, (x0 + x1) / 2, z0), capB=True)
 
 
@@ -172,7 +174,7 @@ def wedge_stone(A, pts2d, T, rnd, out_d=0.34, in_d=0.34, mat="StoneAtlas", ext_i
 
 # ------------------------------------------------------------------ the fieldstone wall
 def stone_wall(A, L, H, T=2.0, openings=(), inner="stone", seed=1, frame_m=1.25, ends=(False, False),
-               course=(0.95, 1.5), stone_len=(1.3, 3.1), base_plinth=True, plinth=False, strings=(), cornice=False):
+               course=(0.8, 1.65), stone_len=(1.0, 3.3), base_plinth=True, plinth=False, strings=(), cornice=False):
     """Fieldstone wall: mossy mortar core with holes, irregular coursed stones on the outer face (and inner face if
     inner='stone'; 'plaster' gives a plastered inside, None leaves the core).  Openings get dressed jamb stones,
     voussoir arches or lintels and sills.  ends=(left,right) True -> quoin stones wrapping that end."""
@@ -285,6 +287,7 @@ def frame_opening(A, o, T, rnd, m=1.25, both=True):
     if o.get("sill"):
         A.box("StoneAtlas", ((x0 + x1) / 2, T / 2 - 0.25, z0 - 0.35), (o["w"] + 1.4, T + 1.3, 0.62), bev=0.1,
               cell=stone_cell(A, rnd, x0, z0))
+        decal(A, "GrimeStreak", x0 - 0.5, x1 + 0.5, z0 - 0.7, max(0.3, z0 - 0.7 - rnd.uniform(2.4, 4.4)), y=-0.335)   # wash under the sill
     elif o.get("threshold"):
         A.box("StoneAtlas", ((x0 + x1) / 2, T / 2, 0.08), (o["w"] + 0.6, T + 0.9, 0.3), bev=0.08, cell=stone_cell(A, rnd, x0, 0.0))
 
@@ -813,25 +816,33 @@ def mushroom_cap(A, r=7.5, h=5.5, seed=13, stem_r=5.2, spots=34):
 
 # ------------------------------------------------------------------ cobbles + lanterns
 def cobble_tile(A, size=16.0, seed=17, cob=0.95):
-    """cobblestone road tile (size x size, top at z=0): domed setts in staggered rows on a dirt/moss bed."""
+    """cobblestone road tile (size x size, top about z=0): worn setts of mixed size in uneven rows, each at its own
+    height and tilt (some sunk into the mud, a few missing), on a mud bed that fills the joints (puddles collect in
+    it)."""
     rnd = random.Random(seed)
-    A.box("Dirt", (size / 2, size / 2, -0.4), (size, size, 0.8), bev=0.0, front_axis="z")
+    A.box("Dirt", (size / 2, size / 2, -0.37), (size, size, 0.8), bev=0.0, front_axis="z")      # mud bed, top z=0.03
     y = 0.0; row = 0
     while y < size - 0.2:
-        rh = rnd.uniform(0.8, 1.05) * cob
+        rh = rnd.uniform(0.65, 1.2) * cob
         rh = min(rh, size - y)
-        x = -rnd.uniform(0, cob * 0.6) if row % 2 else 0.0
+        x = -rnd.uniform(0, cob * 0.7) if row % 2 else -rnd.uniform(0, cob * 0.2)
         while x < size - 0.15:
-            w = rnd.uniform(0.85, 1.35) * cob
-            xa, xb = max(0.0, x) + 0.07, min(size, x + w) - 0.07
-            ya, yb = y + 0.07, y + rh - 0.07
-            if xb - xa > 0.3 and yb - ya > 0.3:
-                top = rnd.uniform(0.12, 0.24)
-                j = lambda: rnd.uniform(-0.05, 0.05)
-                At = [(xa + j(), ya + j(), top + j() * 0.5), (xb + j(), ya + j(), top + j() * 0.5),
-                      (xb + j(), yb + j(), top + j() * 0.5), (xa + j(), yb + j(), top + j() * 0.5)]
+            w = rnd.uniform(0.6, 1.55) * cob
+            g = rnd.uniform(0.08, 0.2)                       # joint width varies (mud shows between)
+            xa, xb = max(0.0, x) + g, min(size, x + w) - g
+            ya, yb = y + g + rnd.uniform(-0.05, 0.05), y + rh - g + rnd.uniform(-0.05, 0.05)
+            if xb - xa > 0.3 and yb - ya > 0.3 and rnd.random() > 0.05:          # ~5 % missing: a muddy hole
+                sunk = rnd.random() < 0.14
+                top = rnd.uniform(-0.04, 0.04) if sunk else rnd.uniform(0.06, 0.17)      # bedded in the mud, not standing proud
+                tx, ty = rnd.uniform(-0.07, 0.07), rnd.uniform(-0.07, 0.07)       # tilt: settled unevenly
+                j = lambda: rnd.uniform(-0.06, 0.06)
+                def zt(px, py):
+                    return top + tx * (px - (xa + xb) / 2) + ty * (py - (ya + yb) / 2) + j() * 0.4
+                At = [(xa + j(), ya + j(), zt(xa, ya)), (xb + j(), ya + j(), zt(xb, ya)),
+                      (xb + j(), yb + j(), zt(xb, yb)), (xa + j(), yb + j(), zt(xa, yb))]
                 Bt = [(xa, ya, -0.35), (xb, ya, -0.35), (xb, yb, -0.35), (xa, yb, -0.35)]
-                A.slab("CobbleAtlas", At, Bt, bevA=min(0.16, (xb - xa) * 0.3, (yb - ya) * 0.3), cell=rnd.randrange(16), capB=False)
+                A.slab("CobbleAtlas", At, Bt, bevA=min(0.3, (xb - xa) * 0.4, (yb - ya) * 0.4) * rnd.uniform(0.75, 1.0),
+                       cell=rnd.randrange(16), capB=False)
             x += w
         y += rh; row += 1
     A.collider((size / 2, size / 2, -0.4), (size, size, 0.8))
@@ -869,59 +880,125 @@ def lantern_post(A, h=11.0, seed=19, arm=2.2):
     A.collider((0, 0, h / 2), (0.6, 0.6, h))
 
 
-def round_tower(A, r=6.0, h=18.0, T=1.6, seed=21, windows=(), lean=(0.0, 0.0)):
-    """round fieldstone tower shell (outer radius r, base z=0), coursed stones following the curve, a mortar core
-    cylinder, slit/arched windows given as dict(a=angle_rad, z=, w=, h=).  lean = top offset (crooked towers)."""
+def round_tower(A, r=6.0, h=18.0, T=1.6, seed=21, windows=(), lean=(0.0, 0.0), strings=(), slits=(), parapet=False):
+    """round ashlar tower shell (outer radius r, base z=0): irregular coursed blocks following the curve (course
+    heights, block lengths and face depths all vary; some faces eroded), a mortar core, lancet windows
+    dict(a=angle_rad, z=, w=, h=), arrow slits dict(a=, z=, h=), moulded string-course rings at `strings`, a battered
+    plinth ring, grime under each ring, and (parapet=True) a corbelled, crenellated parapet round the top for a spire
+    to sit inside (spire radius <= r - 0.9).  lean = top offset (crooked towers)."""
     rnd = random.Random(seed)
     def off(z):
         f = (z / h) ** 2
         return Vector((lean[0] * f, lean[1] * f, 0))
+    def P(ang, rr, zz):
+        o = off(zz)
+        return (math.cos(ang) * rr + o.x, math.sin(ang) * rr + o.y, zz)
     segs = max(24, int(2 * math.pi * r / 1.6))
-    core = [(r - 0.05, 0.0), (r - 0.05, h)]
-    A.lathe("Mortar", core, segs=segs, lean=lean, cap_top=False, cap_bot=False)
+    A.lathe("Mortar", [(r - 0.05, 0.0), (r - 0.05, h)], segs=segs, lean=lean, cap_top=False, cap_bot=False)
     A.lathe("Plaster", [(r - T, 0.0), (r - T, h)], segs=segs, lean=lean, cap_top=False, cap_bot=False)
     A.collider((0, 0, h / 2), (r * 1.7, r * 1.7, h))
-    z = 0.0; ci = 0
+    holes = [dict(a=wv["a"], z=wv["z"], w=wv["w"], h=wv["h"] + 0.8) for wv in windows] + \
+            [dict(a=sv["a"], z=sv["z"] - 0.4, w=1.9, h=sv["h"] + 0.8) for sv in slits]
+    bands = [(zs, zs + 1.0) for zs in strings] + [(0.0, 2.0)]
+    circ = 2 * math.pi * r
+    z = 0.0
     while z < h - 0.3:
-        ch = min(rnd.uniform(0.95, 1.45), h - z)
+        ch = min(rnd.uniform(0.7, 1.8), h - z)
+        if h - (z + ch) < 0.5:
+            ch = h - z
         zb, zt = z + GAP_V / 2, z + ch - GAP_V / 2
-        a = rnd.uniform(0, 1)
-        acc = a * 0.5
-        circ = 2 * math.pi * r
-        s = rnd.uniform(0, 1.0)
+        s = rnd.uniform(0, 1.2)
         while s < circ - 0.2:
-            sl = min(rnd.uniform(1.2, 2.4), circ - s)
+            sl = min(rnd.uniform(0.8, 3.4), circ - s)
             a0 = (s + GAP_H / 2) / r; a1 = (s + sl - GAP_H / 2) / r
             amid = (a0 + a1) / 2
-            blocked = False
-            for wv in windows:
-                da = (amid - wv["a"] + math.pi) % (2 * math.pi) - math.pi
-                if abs(da) * r < wv["w"] / 2 + 1.0 and zt > wv["z"] - 0.2 and zb < wv["z"] + wv["h"] + 0.8:
-                    blocked = True
+            blocked = any(abs(((amid - wv["a"] + math.pi) % (2 * math.pi) - math.pi)) * r < wv["w"] / 2 + 1.0
+                          and zt > wv["z"] - 0.2 and zb < wv["z"] + wv["h"] for wv in holes)
+            blocked = blocked or any(zt > b0 and zb < b1 for b0, b1 in bands)
             if not blocked:
-                d = rnd.uniform(0.12, 0.24)
-                j = lambda q=0.06: rnd.uniform(-q, q)
-                def P(ang, rr, zz):
-                    o = off(zz)
-                    return (math.cos(ang) * rr + o.x, math.sin(ang) * rr + o.y, zz)
+                d = rnd.uniform(0.08, 0.3) * (0.45 if rnd.random() < 0.12 else 1.0)
+                j = lambda q=0.08: rnd.uniform(-q, q)
                 ro, ri = r + d, r - SINK
-                # front cap faces outward: bl, br, tr, tl seen from outside (angles increase to the LEFT seen
-                # from outside, so br is a0 and bl is a1)
-                A_ = [P(a1 + j(0.01), ro + j(0.03), zb + j()), P(a0 + j(0.01), ro + j(0.03), zb + j()),
-                      P(a0 + j(0.01), ro + j(0.03), zt + j()), P(a1 + j(0.01), ro + j(0.03), zt + j())]
+                A_ = [P(a1 + j(0.012), ro + j(0.05), zb + j()), P(a0 + j(0.012), ro + j(0.05), zb + j()),
+                      P(a0 + j(0.012), ro + j(0.05), zt + j()), P(a1 + j(0.012), ro + j(0.05), zt + j())]
                 B_ = [P(a1, ri, zb), P(a0, ri, zb), P(a0, ri, zt), P(a1, ri, zt)]
-                A.slab("StoneAtlas", A_, B_, bevA=min(0.1, sl * 0.1), cell=stone_cell(A, rnd, 0.0, zb))
+                A.slab("StoneAtlas", A_, B_, bevA=min(0.14, sl * 0.1) * rnd.uniform(0.6, 1.5), cell=stone_cell(A, rnd, 0.0, zb))
             s += sl
-        z += ch; ci += 1
+        z += ch
+    # rings: battered plinth (wet, mossy cells) and moulded string courses with an undercut drip
+    def ring(z0, z1, out_b, out_t, n_cells, cells):
+        n = int(circ / 1.9)
+        for k in range(n):
+            a0, a1 = 2 * math.pi * (k + 0.03) / n, 2 * math.pi * (k + 0.97) / n
+            A.slab("StoneAtlas", [P(a1, r + out_b, z0), P(a0, r + out_b, z0), P(a0, r + out_t, z1), P(a1, r + out_t, z1)],
+                   [P(a1, r - 0.35, z0), P(a0, r - 0.35, z0), P(a0, r - 0.35, z1 + 0.1), P(a1, r - 0.35, z1 + 0.1)],
+                   bevA=0.07, cell=rnd.randrange(*cells))
+    ring(0.0, 2.0, 0.85, 0.4, 0, (12, 16))
+    for zs in strings:
+        ring(zs, zs + 0.55, 0.55, 0.75, 0, (0, 12))
+        ring(zs + 0.55, zs + 1.0, 0.75, 0.25, 0, (0, 12))
+    # grime streaks below each string course and wet darkening above the plinth: decal strips round the drum
+    n = int(circ / 1.1)                               # short chords: the strips hug the drum
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        for (zt_, zb_, mat) in [(zs - 0.02, zs - rnd.uniform(2.0, 3.8), "GrimeStreak") for zs in strings] + [(2.0 + rnd.uniform(1.0, 1.8), 1.9, "GrimeBase")]:
+            u0 = rnd.random(); rr_ = r + 0.17
+            A.P(mat).add_face([A.T(P(a1, rr_, zb_)), A.T(P(a0, rr_, zb_)), A.T(P(a0, rr_, zt_)), A.T(P(a1, rr_, zt_))],
+                              [(u0, 0.0), (u0 + 0.3, 0.0), (u0 + 0.3, 1.0), (u0, 1.0)])
     for wv in windows:
-        # a small arched window punched through: glowing glass + an arch of voussoirs approximated by jamb stones
         ang = wv["a"]
         c = Vector((math.cos(ang) * r, math.sin(ang) * r, 0))
         A.push(Matrix.Translation(c + off(wv["z"])) @ Matrix.Rotation(ang + math.pi / 2, 4, "Z") @ Matrix.Translation((-wv["w"] / 2, -0.2, 0)))
         o = dict(x=0.0, w=wv["w"], z=wv["z"], h=wv["h"], arch=True, sill=True)
         frame_opening(A, o, 1.0, rnd, m=0.9, both=False)
-        window(A, o, 1.0, seed=seed, depth_in=0.5, lattice=True)
+        window(A, o, 1.0, seed=seed, depth_in=0.5, lattice=True, glow=wv.get("glow", 0.0))
         A.pop()
+    for sv in slits:
+        # arrow slit: a tall, narrow dark slot between long jamb stones, a cross-oillet near the top
+        ang = sv["a"]; w = 0.45
+        c = Vector((math.cos(ang) * r, math.sin(ang) * r, 0))
+        A.push(Matrix.Translation(c + off(sv["z"])) @ Matrix.Rotation(ang + math.pi / 2, 4, "Z"))
+        z0, z1 = sv["z"], sv["z"] + sv["h"]
+        A.box("Soot", (0, 0.55, (z0 + z1) / 2), (w + 0.1, 0.1, sv["h"] + 0.1), bev=0.0)
+        A.box("Soot", (0, 0.5, z1 - 0.8), (1.3, 0.1, 0.32), bev=0.0)
+        zz = z0 - 0.35
+        k = 0
+        while zz < z1 + 0.3:
+            hh = min(rnd.uniform(0.8, 1.3), z1 + 0.7 - zz)
+            for sgn in (-1, 1):
+                ww = rnd.uniform(0.55, 0.85) if k % 2 else rnd.uniform(0.85, 1.15)
+                A.box("StoneAtlas", (sgn * (w / 2 + ww / 2), -0.08, zz + hh / 2), (ww, 0.9, hh - 0.06), bev=0.07,
+                      cell=stone_cell(A, rnd, 0.0, zz))
+            zz += hh; k += 1
+        A.box("StoneAtlas", (0, -0.1, z0 - 0.5), (w + 1.2, 0.95, 0.5), bev=0.07, cell=rnd.randrange(12))
+        A.box("StoneAtlas", (0, -0.1, zz + 0.25), (w + 1.4, 0.95, 0.5), bev=0.07, cell=rnd.randrange(12))
+        A.pop()
+    if parapet:
+        # corbels (three stepped courses) carrying a crenellated parapet proud of the drum
+        nc = int(circ / 1.6)
+        for k in range(nc):
+            a = 2 * math.pi * (k + 0.5) / nc
+            for step in range(3):
+                zc = h - 2.4 + step * 0.55
+                out = 0.35 + step * 0.28
+                cx, cy, _ = P(a, r + out / 2 - 0.2, zc)
+                A.box("StoneAtlas", (cx, cy, zc + 0.25), (out + 0.4, 0.75 - step * 0.05, 0.5), rot=(0, 0, a), bev=0.06,
+                      cell=rnd.randrange(12))
+            # machicolation gap between corbels reads dark: soot strip in the slot
+        ro, ri = r + 1.05, r - 0.05
+        ring_z0 = h - 0.75
+        nm = int(circ / 1.25)
+        for k in range(nm):
+            a0, a1 = 2 * math.pi * (k + 0.04) / nm, 2 * math.pi * (k + 0.96) / nm
+            top = ring_z0 + (2.6 if k % 2 == 0 else 1.6) + rnd.uniform(-0.12, 0.05)
+            A.slab("StoneAtlas", [P(a1, ro, ring_z0), P(a0, ro, ring_z0), P(a0, ro, top), P(a1, ro, top)],
+                   [P(a1, ri, ring_z0), P(a0, ri, ring_z0), P(a0, ri, top), P(a1, ri, top)], bevA=0.08, cell=rnd.randrange(12))
+        for k in range(n):
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            u0 = rnd.random(); rr_ = r + 0.17
+            zt_ = h - 2.45
+            A.P("GrimeStreak").add_face([A.T(P(a1, rr_, zt_ - 3.0)), A.T(P(a0, rr_, zt_ - 3.0)), A.T(P(a0, rr_, zt_)), A.T(P(a1, rr_, zt_))],
+                                        [(u0, 0.0), (u0 + 0.3, 0.0), (u0 + 0.3, 1.0), (u0, 1.0)])
 
 
 # ------------------------------------------------------------------ gothic mouldings: plinth, string courses, cornice
@@ -964,6 +1041,13 @@ def mouldings(A, L, H, ops, rnd, m, plinth=False, strings=(), cornice=False, x_e
         ph = 2.2
         for a, b in free_runs(L, ops, 0.0, ph, 0.05, x_ext):
             moulding_run(A, rnd, a, b, 0.0, ph, 0.85, slope=0.55, seg=(2.0, 3.6))
+            x = a + rnd.uniform(0.2, 1.2)
+            while x < b - 0.4:                         # moss along the shaded, damp top of the plinth and at its foot
+                if rnd.random() < 0.55:
+                    moss_cushion(A, rnd, x, -0.45, ph - 0.12, rnd.uniform(0.25, 0.55))
+                if rnd.random() < 0.45:
+                    moss_cushion(A, rnd, x + 0.5, -1.05, 0.0, rnd.uniform(0.3, 0.7))
+                x += rnd.uniform(0.9, 2.2)
             decal(A, "GrimeBase", a, b, 1.8 + rnd.uniform(0, 0.3), 0.0, y=-0.88)
             decal(A, "GrimeBase", a, b, ph + 1.6 + rnd.uniform(0, 0.8), ph - 0.1, y=face_y)
     for zs in strings:
@@ -975,6 +1059,57 @@ def mouldings(A, L, H, ops, rnd, m, plinth=False, strings=(), cornice=False, x_e
             moulding_run(A, rnd, a, b, H - 1.25, H - 0.6, 0.45, slope=0.05, under=0.0, seg=(1.2, 1.9))     # corbel course
             moulding_run(A, rnd, a - 0.2, b + 0.2, H - 0.62, H + 0.05, 0.95, slope=0.3, under=0.12)       # cornice
             decal(A, "GrimeStreak", a, b, H - 1.25, H - 1.25 - rnd.uniform(2.5, 4.5), y=face_y)
+
+
+def moss_cushion(A, rnd, x, y, z, r):
+    """a low lumpy moss cushion (Moss: scanned cushion moss, maps in art/gothic/textures) - shaded joints and ledges."""
+    h = r * rnd.uniform(0.2, 0.34)
+    A.lathe("Moss", [(r * rnd.uniform(0.95, 1.1), 0.0), (r * 0.88, h * 0.5), (r * 0.55, h * 0.92), (0.02, h)], segs=8,
+            center=(x, y, z - 0.03), rot=(0, 0, rnd.uniform(0, 3)), cap_bot=False)
+
+
+def gable_stone(A, W, eave_z, rz, T=2.0, window_o=None, seed=5, glow=0.4):
+    """gothic stone gable: coursed ashlar clipped to the triangle on a mortar core, coping stones up both rakes,
+    a springer at each foot, an optional lancet window (local XZ: x across 0..W, z from eave to ridge, face -Y)."""
+    rnd = random.Random(seed)
+    holes = [opening_poly(window_o)] if window_o else []
+    A.panel("Mortar", [(0.2, eave_z), (W - 0.2, eave_z), (W / 2, rz - 0.4)], holes, 0.0, T)
+    ops = [window_o] if window_o else []
+    z = eave_z; ci = 0
+    while z < rz - 1.2:
+        ch = rnd.uniform(0.8, 1.5)
+        zb, zt = z + GAP_V / 2, z + ch - GAP_V / 2
+        f = (zt - eave_z) / (rz - eave_z)
+        a, b = 0.3 + f * (W / 2 - 0.3) + 0.4, W - 0.3 - f * (W / 2 - 0.3) - 0.4
+        blocks = [excl_interval(o, zb, zt, 1.0) for o in ops]
+        for xa, xb in free_intervals(b - a, [(bl[0] - a, bl[1] - a) for bl in blocks if bl]):
+            x = xa
+            while x < xb - 0.05:
+                sl = rnd.uniform(1.0, 3.0)
+                if xb - (x + sl) < 0.9:
+                    sl = xb - x
+                face_stone(A, a + x + GAP_H / 2, a + x + sl - GAP_H / 2, zb, zt, "out", T, rnd)
+                x += sl
+        z += ch; ci += 1
+    for o in ops:
+        frame_opening(A, o, T, rnd, 1.0, both=False)
+        window(A, o, T, seed=seed, depth_in=T * 0.5, glow=glow)
+    # coping up the rakes: sloped slabs proud of the face
+    for sgn in (-1, 1):
+        n = 9
+        for k in range(n):
+            t0, t1 = k / n, (k + 1) / n - 0.01
+            pa = (W / 2 + sgn * (W / 2) * (1 - t0), eave_z + (rz - eave_z) * t0)
+            pb = (W / 2 + sgn * (W / 2) * (1 - t1), eave_z + (rz - eave_z) * t1)
+            mid = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
+            ln = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+            ang = math.atan2(pb[1] - pa[1], pb[0] - pa[0])
+            A.box("StoneAtlas", (mid[0], T / 2 - 0.1, mid[1] + 0.3), (ln + 0.05, T + 0.9, 0.7), rot=(0, -ang, 0), bev=0.08,
+                  cell=rnd.randrange(12))
+        decal(A, "GrimeStreak", W / 2 + sgn * W * 0.36 - 1.0, W / 2 + sgn * W * 0.36 + 1.0, eave_z + (rz - eave_z) * 0.22,
+              eave_z + (rz - eave_z) * 0.22 - 4.0, y=-0.335)
+    for xx in (0.6, W - 0.6):
+        A.box("StoneAtlas", (xx, T / 2 - 0.2, eave_z + 0.6), (1.6, T + 1.0, 1.2), bev=0.1, cell=rnd.randrange(12))
 
 
 def buttress(A, x, H, d=3.4, w=2.8, seed=1):

@@ -18,7 +18,7 @@ from mathutils.geometry import tessellate_polygon
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TEX = os.path.join(ROOT, "textures")
-TEX_DIRS = [TEX]          # searched in order; other kits (art/gothic) insert their own texture folder first
+TEX_DIRS = [TEX, os.path.join(ROOT, "..", "gothic", "textures")]   # searched in order (Moss, Limestone live in art/gothic)
 
 ATLAS = {"StoneAtlas", "CobbleAtlas", "TerracottaAtlas", "SlateAtlas"}
 STUDS = {"Mortar": 6.0, "Timber": 5.0, "Wood": 4.0, "Planks": 9.6, "Plaster": 8.0, "Iron": 3.0, "Dirt": 10.0,
@@ -32,7 +32,7 @@ PLAIN = {
     "BottleGlass": ((0.20, 0.45, 0.25), 0.0, "Glass, Transparency 0.35"),
     "Ale": ((0.55, 0.32, 0.08), 0.0, "SmoothPlastic, Color #8C5214"),
 }
-STUDS.update({"WindowGlow": 3.0, "WindowDark": 3.0, "LampGlass": 1.5, "Bark": 4.0})
+STUDS.update({"Moss": 2.0, "Limestone": 6.0, "WindowGlow": 3.0, "WindowDark": 3.0, "LampGlass": 1.5, "Bark": 4.0})
 # textured materials whose maps live under another name
 TEX_ALIAS = {"WindowGlow": "AmberGlass", "LampGlass": "AmberGlass"}
 # textured emissive materials: emission colour = colour map, strength for Cycles (Roblox setup in materials.json)
@@ -539,6 +539,11 @@ def save_blend(path):
             new = os.path.basename(data[start:end].decode("latin-1").replace("\\", "/")).encode()
             data[start:end] = new + b"\0" * (end - start - len(new))
             i = data.find(pre, start + 1)
+    try:                                   # zstd-compress the cleaned file (Blender opens zstd .blend files directly)
+        import zstandard
+        data = zstandard.ZstdCompressor(level=12).compress(bytes(data))
+    except ImportError:
+        pass
     open(path, "wb").write(data)
 
 
