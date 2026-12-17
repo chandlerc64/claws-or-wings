@@ -478,7 +478,7 @@ def stroke_lin(buf, p0, p1, W):
     sub = buf[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1]; np.maximum(sub, np.clip(1 - ds / W, 0, 1), out=sub)
 
 # ---------------------------------------------------------------- the painter
-def paint(s, size, png, bvh, glow_pts=(), ao_dist=0.50, ao_s=0.92, edge_w=0.026, wear_w=0.13, edge_s=0.9, seed=3, ss=2, bleed=12, lift=0.0, median=0.115, level=False, unit=1.0, glow_bvh=None, glow_r=0.11, glow_s=0.45, mottle=1.0):
+def paint(s, size, png, bvh, glow_pts=(), ao_dist=0.50, ao_s=0.92, edge_w=0.026, wear_w=0.13, edge_s=0.9, seed=3, ss=2, bleed=12, lift=0.0, median=0.115, level=False, unit=1.0, glow_bvh=None, glow_r=0.11, glow_s=0.45, mottle=1.0, chroma=1.0):
     # mottle scales the broad forge blotches on metal (1 = the house look; Ironbound 0.45: lantern light turned them to camouflage)
     ob = s.ob; me = ob.data; S = size * ss
     ras = raster(me, S, np.ones(len(me.loops), np.float32))
@@ -591,8 +591,14 @@ def paint(s, size, png, bvh, glow_pts=(), ao_dist=0.50, ao_s=0.92, edge_w=0.026,
         gl_ = np.exp(-(best / glow_r) ** 2) * glow_s
         col = col + (np.array((1.0, 0.42, 0.08)) - col) * (gl_ * (reg != HID))[:, None]
     col = np.where((kind == NONE)[:, None], TONES[HID, 1], col)
-    lum0 = float(np.median(col[reg != HID] @ np.array((0.2126, 0.7152, 0.0722))))
-    if lum0 < median or level: col = np.clip(col, 0, 1) ** (math.log(median) / math.log(max(lum0, 1e-4)))
+    # the median lift reads and moves only the SURFACE: the under-layer / hood void (UNDER) keeps its own dark value. Lifting
+    # it with the rest turned the Rogue's hood void from 0.03 to ~0.08 next to 0.17 cloth, and the face read as a grey bell
+    surf = (reg != HID) & (reg != UNDER)
+    lum0 = float(np.median(col[surf] @ np.array((0.2126, 0.7152, 0.0722))))
+    if lum0 < median or level: col = np.where(surf[:, None], np.clip(col, 0, 1) ** (math.log(median) / math.log(max(lum0, 1e-4))), col)
+    # chroma < 1 pulls every texel toward its own grey. A night place with a saturating grade and coloured lights (DF3: grade
+    # saturation +0.12, warm lanterns, violet ambient) multiplies albedo chroma ~3x: a wine-black cape r/g 2.1 read crimson
+    if chroma != 1.0: L_ = (col @ np.array((0.2126, 0.7152, 0.0722)))[:, None]; col = L_ + (col - L_) * chroma
     buf = np.zeros((S, S, 3), np.float64); buf[ys, xs] = col
     cnt = cov.reshape(size, ss, size, ss).sum((1, 3)); cs = buf.reshape(size, ss, size, ss, 3).sum((1, 3))
     c = np.clip(cs / np.maximum(cnt, 1)[..., None], 0, 1); m_ = cnt > 0

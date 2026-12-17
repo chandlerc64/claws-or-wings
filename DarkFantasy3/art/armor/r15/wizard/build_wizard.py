@@ -110,4 +110,4 @@ def build_leg(S):
 build_hood(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
 # the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Wizard; the feet are the boots, the hands stay bare)
 under_layer("WZ", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS}, ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
-run("Wizard", WZ_DIR, [HEAD, TORSO, ARMS, LEGS], "wz", median=0.05, paint_kw=dict(edge_s=0.45))
+run("Wizard", WZ_DIR, [HEAD, TORSO, ARMS, LEGS], "wz", median=0.05, paint_kw=dict(edge_s=0.45, chroma=0.4))

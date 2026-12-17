@@ -1,7 +1,7 @@
 # build_rogue.py - the Rogue leathers, built on the LOCKED R15 Man body the same way as Ironbound and Wizard (run 887).
 #   blender -b --factory-startup --python-exit-code 1 -P build_rogue.py -- [fast] [export] [shots]
 #   (pipeline: ../kit/armour_set.py; cloth shapes: ../kit/garments.py; plate kit: ../kit/qkit.py)
-# Look: a close hood whose lower face is a cloth mask (only an eye band is dark), a dark leather jerkin with a baldric, ONE
+# Look: a close hood with a deep dark face over a ragged cowl, a dark leather jerkin with a baldric, ONE
 # boiled-leather pauldron on the left shoulder (asymmetric on purpose), bracers, a belt with a dagger sheathed across the
 # small of the back, leather thigh flaps, tall strapped boots. The hands stay bare: the under-suit (dark oiled leather)
 # reads as gloves. The body parts the set replaces are hidden in game (AvatarConfig.HideUnderArmour.Rogue).
@@ -21,7 +21,7 @@ palette({HORN: [(0.030, 0.022, 0.017), (0.120, 0.082, 0.058), (0.260, 0.185, 0.1
          CLOTH: [(0.026, 0.029, 0.027), (0.095, 0.102, 0.096), (0.230, 0.240, 0.230)],        # charcoal wool, a breath of green
          PLATE: [(0.040, 0.040, 0.044), (0.190, 0.188, 0.196), (0.460, 0.455, 0.465)],        # dark steel (studs, hilt, chape)
          TRIM: [(0.060, 0.045, 0.025), (0.250, 0.185, 0.100), (0.530, 0.420, 0.250)],         # dull brass buckles
-         UNDER: [(0.010, 0.009, 0.009), (0.032, 0.029, 0.028), (0.085, 0.078, 0.074)]},       # eye band, linings, trousers: near black so the eye band reads against the hood
+         UNDER: [(0.006, 0.005, 0.005), (0.016, 0.014, 0.014), (0.040, 0.037, 0.035)]},       # eye band, linings, trousers: near black so the eye band reads against the hood
         pale=(0.520, 0.470, 0.410))
 LEATHER_R = HORN
 
@@ -30,12 +30,13 @@ HEAD, TORSO, ARMS, LEGS = suits("RG")
 # ================================================================= hood + mask: close, no peak; only an eye band is deep and dark
 def build_hood(S):
     S.piece("RG_Hood", "Head")
-    # (z, rx, ry, cy, face depth): the mask (shallow 0.05-0.08) covers the lower face, the eye band (0.50, ramped through
-    # 0.30 above and below so it curves in instead of reading as a letterbox) is the dark void
-    hood(S, [(5.02, 1.02, 0.82, 0.04, 0.0), (5.14, 0.86, 0.76, 0.04, 0.03), (5.34, 0.68, 0.71, 0.03, 0.06), (5.56, 0.65, 0.70, 0.03, 0.08),
-             (5.64, 0.65, 0.70, 0.03, 0.30), (5.72, 0.65, 0.70, 0.03, 0.50), (5.88, 0.65, 0.70, 0.05, 0.50), (5.97, 0.64, 0.69, 0.06, 0.30), (6.08, 0.61, 0.67, 0.08, 0.14), (6.24, 0.52, 0.58, 0.12, 0.0),
+    # (z, rx, ry, cy, face depth): a close hood (no peak) with a deep, dark face opening. v1-v4 had a shallow cloth mask over the
+    # lower face and only an eye band dark: in game that read as a bell helmet / welding mask (Atlas 23a, 23c). Now the whole
+    # face is a recess, ramped in over 0.10 so it curves, under a brow that juts 0.06 forward to shade it; it sits on a ragged cowl (build_torso) so the hem is not a bucket rim
+    hood(S, [(5.02, 1.02, 0.82, 0.04, 0.0), (5.14, 0.86, 0.76, 0.04, 0.10), (5.34, 0.68, 0.71, 0.03, 0.40), (5.56, 0.65, 0.70, 0.03, 0.54),
+             (5.80, 0.65, 0.72, 0.02, 0.56), (5.97, 0.65, 0.76, -0.02, 0.44), (6.08, 0.62, 0.72, 0.03, 0.22), (6.24, 0.52, 0.58, 0.12, 0.0),
              (6.36, 0.38, 0.44, 0.17, 0.0), (6.44, 0.22, 0.26, 0.22, 0.0), (6.48, 0.06, 0.07, 0.26, 0.0)],
-         th=0.045, open_w=0.85, N=32, sq=1.95, reg=CLOTH, void_at=0.5, void_min=0.2, label="hood")
+         th=0.045, open_w=0.80, N=32, sq=1.95, reg=CLOTH, void_at=0.45, label="hood")
 
 # ================================================================= torso: jerkin + baldric, belt with a dagger across the back
 def build_torso(S):
@@ -43,8 +44,11 @@ def build_torso(S):
     zs = [5.04, 4.70, 4.30, 3.90, 3.55, 3.36]
     rings = [fr("UpperTorso", min(z, 4.95), 0.09, g) for z, g in zip(zs, (0.0, 0.03, 0.09, 0.05, 0.0, 0.0))]   # broad chest under the pauldron, drawn-in waist
     S.band((0, 0), rings, N=32, sq=2.15, reg=LEATHER_R, inner_reg=HID, th=0.05, label="jerkin")   # no keel: the straps lie on its plain surface
-    # a high leather collar under the hood's drape
-    S.band((0, 0.04), [(5.22, .58, .46), (5.12, .74, .56), (5.02, .90, .64)], N=32, sq=2.15, reg=LEATHER_R, inner_reg=UNDER, th=0.04, label="collar")
+    # a short cloth cowl the hood falls onto: torn points front, back and at the right shoulder (the left one carries the pauldron)
+    S.piece("RG_Cowl", "UpperTorso")
+    S.band((0, 0.04), [(5.22, .58, .46), (5.12, .80, .58), (5.00, 1.00, .68), (4.90, 1.08, .73)], N=40, sq=2.15,
+           hem=hems(vhem(0.20, 0.0, 0.34), vhem(0.22, PI, 0.36), vhem(0.14, -PI / 2, 0.30)),
+           hemw=[0, .2, .7, 1], th=0.045, reg=CLOTH, inner_reg=UNDER, label="cowl")
     # the baldric: right shoulder to left hip across the chest, a brass buckle on it
     strap(S, rings, (-0.62, 4.86), (0.58, 3.52), w=0.15, off=0.015, reg=LEATHER_R, label="baldric")
     S.stud((0.0, -0.70, 4.20), (0, -1, 0.1), r=0.07, h=0.04, reg=TRIM, label="baldric buckle")
@@ -115,4 +119,4 @@ build_hood(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
 # the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Rogue; the feet are the boots, the hands stay bare)
 under_layer("RG", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS},
             ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
-run("Rogue", RG_DIR, [HEAD, TORSO, ARMS, LEGS], "rg", median=0.055, paint_kw=dict(edge_s=0.5))
+run("Rogue", RG_DIR, [HEAD, TORSO, ARMS, LEGS], "rg", median=0.055, paint_kw=dict(edge_s=0.5, chroma=0.45))

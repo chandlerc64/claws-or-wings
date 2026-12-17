@@ -207,4 +207,4 @@ def build_leg(S):
 build_helm(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
 # the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Ironbound; hands and feet are the gauntlets / boots)
 under_layer("IB", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS}, ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
-run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib", median=0.08, paint_kw=dict(edge_s=0.35, mottle=0.45))
+run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib", median=0.08, paint_kw=dict(edge_s=0.35, mottle=0.45, chroma=0.5))

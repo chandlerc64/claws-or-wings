@@ -2006,3 +2006,19 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
     vs `rog_pc_04`). Hood unchanged: grey-green bell helm with box slot + black specks (`v4_pc_rog_04`). Square: near-black.
   - Clipping (unchanged meshes): Ironbound swing 1 cape tongues stand straight out (`v4_pc_ib_06`); Wizard walk thigh panel kicks
     up showing its open hem (`v4_pc_wiz_05`); Rogue walk shows the glossy black under-layer thighs (`v4_pc_rog_05`).
+
+## Session 23d (2026-12-17): Rook reviews v4 in-engine (Atlas 23c) and repaints v5 (run 887)
+- v4 in game, lantern: Ironbound cape still crimson, Wizard still plum, Rogue coat/boots one orange-brown, Rogue hood a
+  grey bell with a box slot. The atlases themselves were already dark (cape texels 0.149/0.071/0.067, r/g 2.1).
+- Lesson (generic): DF3 multiplies albedo chroma ~3x at night: `DF3_Grade` saturation +0.12 / exposure +0.25, warm lanterns
+  push anything warm to orange, violet ambient pushes anything cool to plum. Author dark-fantasy albedo near-neutral and let
+  the lights add the colour. New `paint(chroma=)` knob in `kit/qkit.py` pulls every texel toward its own grey after the
+  median step: Ironbound 0.5 (cape r/g 2.1 -> 1.57), Wizard 0.4, Rogue 0.45.
+- Fix (generic): the `median` lift now reads and moves only the surface (not HID, not UNDER). It used to lift the hood
+  void / under-layer with the rest (Rogue void 0.03 -> ~0.08 next to 0.17 cloth = no contrast).
+- Rogue hood rebuilt: the shallow cloth mask is gone; the whole face is a deep recess (0.54-0.56) under a brow that juts
+  forward, void texels 0.010-0.019 (sampled from `RG_Head.png`); the leather collar is replaced by a short ragged cloth cowl
+  (`RG_Cowl`, points front, back, right shoulder) so the hood's hem is no longer a bucket rim. UNDER darkened.
+- Builds: Ironbound 15 GLBs 24,536 tris, QA 0 errors, coverage 0.58 %; Wizard 15 / 16,224 / 0 / 0.29 %; Rogue 13 / 15,428 /
+  0 / 0.55 %.
+- Next: Atlas uploads v5 (all 43) and reshoots lantern + square per set; then Chandler's OK.

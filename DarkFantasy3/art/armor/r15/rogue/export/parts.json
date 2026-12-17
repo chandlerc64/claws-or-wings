@@ -5,7 +5,7 @@
  "meshes": {
   "Rogue_Head": {
    "part": "Head",
-   "tris": 1660,
+   "tris": 1404,
    "c": [
     0.0,
     -0.0129,
@@ -236,20 +236,21 @@
   },
   "Rogue_UpperTorso": {
    "part": "UpperTorso",
-   "tris": 2296,
+   "tris": 2552,
    "c": [
     0.0,
     0.1622,
-    -0.0029
+    0.0119
    ],
    "s": [
     2.1648,
     2.04,
-    1.5282
+    1.5579
    ],
    "texture": "RG_Torso.png",
    "pieces": [
     "RG_Jerkin",
+    "RG_Cowl",
     "RG_UnderUpperTorso"
    ]
   }
