@@ -30,6 +30,9 @@ return {
 	BarGap = 0.03, -- share of the group width between two bars on one row
 	IconSize = 1.25, -- icon side as a multiple of its row's height (it overhangs the bar's left end)
 	TextShare = 0.82, -- the value text's height as a share of its bar
+	-- The value text: the pack stat label ships a pink top gradient on a dark-red base (read magenta on the steel bar,
+	-- run 885 shots). Bone top layer (UiPackConfig.Text) over a near-black base and outline, on every bar.
+	Text = { Gradient = "Bone", Ink = Color3.fromRGB(20, 16, 20) },
 
 	Chip = { Color = Color3.fromRGB(255, 244, 214), Transparency = 0.25, Hold = 0.35, Time = 0.4 },
 	Number = "%d / %d", -- the value text

@@ -45,6 +45,58 @@ local function title(top: Instance): TextLabel
 	error("[UiPack] header without a title")
 end
 
+-- Windows.Chrome (Dark Fantasy 3): the header becomes one 9-sliced iron strip under the title (the pack's gradient face,
+-- stud tile, shine stripes, white rim, faint header art and lip hidden) and the X an iron plate image that swaps to its
+-- Pressed art on hover / press. The title, the corner icon and Top's ink stroke stay.
+local function chrome(top: Frame)
+	local C = W.Chrome
+	local face = top.Container
+	local strip = Ui.Make("ImageLabel", { Name = "IronStrip", Image = C.Header, BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Slice, SliceCenter = C.Slice,
+		ZIndex = face.ZIndex - 1, Parent = top })
+	local function slice()
+		strip.SliceScale = math.max(top.AbsoluteSize.Y / C.Height, 0.01)
+	end
+	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(slice)
+	slice()
+	top.BackgroundTransparency, face.BackgroundTransparency = 1, 1
+	for _, name in { "Effect", "ImageBg" } do
+		local piece = face:FindFirstChild(name)
+		if piece then
+			piece.Visible = false
+		end
+	end
+	local textures = face:FindFirstChild("Textures")
+	if textures then
+		for _, tile in textures:GetChildren() do
+			if tile:IsA("GuiObject") then
+				tile.Visible = false
+			end
+		end
+	end
+	local rim = face:FindFirstChild("Inner")
+	if rim and rim:IsA("UIStroke") then
+		rim.Enabled = false
+	end
+	local close = top.Close
+	close.Container.Visible, close.BackgroundTransparency = false, 1
+	local outer = close:FindFirstChild("Outer")
+	if outer and outer:IsA("UIStroke") then
+		outer.Enabled = false
+	end
+	local plate = Ui.Make("ImageLabel", { Name = "Plate", Image = C.Close, BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Fit, ZIndex = close.ZIndex, Parent = close })
+	local hover, down = false, false
+	local function show()
+		plate.Image = if hover or down then C.Pressed else C.Close
+	end
+	close.MouseEnter:Connect(function() hover = true show() end)
+	close.MouseLeave:Connect(function() hover, down = false, false show() end)
+	close.MouseButton1Down:Connect(function() down = true show() end)
+	close.MouseButton1Up:Connect(function() down = false show() end)
+	close.Activated:Connect(function() hover, down = false, false show() end) -- touch: no MouseLeave after a tap
+end
+
 -- Puts a window without a tab column into a wrapper beside a clone of the pack Index's column.
 local function wrap(frame: Frame): Frame
 	local aspect = (frame:FindFirstChildOfClass("UIAspectRatioConstraint") :: UIAspectRatioConstraint).AspectRatio
@@ -83,7 +135,10 @@ function Window.new(name: string, opts)
 	self.Icon.Image = def.Icon
 	local art = top.Container:FindFirstChild("ImageBg")
 	if art then
-		art.Image, art.Visible = def.Icon, true
+		art.Image, art.Visible = def.Icon, W.Chrome == nil -- the faint header art stays off under the iron strip
+	end
+	if W.Chrome then
+		chrome(top)
 	end
 	for _, extra in EXTRAS do
 		local button = top:FindFirstChild(extra)
