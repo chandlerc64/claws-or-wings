@@ -1,0 +1,39 @@
+{
+ "Limestone": {
+  "src": "scan",
+  "lum_mean": 0.187,
+  "lum_min": 0.053,
+  "lum_max": 0.264,
+  "rough_mean": 0.82,
+  "rough_sd": 0.071,
+  "nan": false
+ },
+ "Sacking": {
+  "lum_mean": 0.343,
+  "lum_min": 0.213,
+  "lum_max": 0.435,
+  "rough_mean": 0.761,
+  "rough_sd": 0.056,
+  "nan": false
+ },
+ "Hay": {
+  "lum_mean": 0.358,
+  "lum_min": 0.257,
+  "lum_max": 0.497,
+  "rough_mean": 0.855,
+  "rough_sd": 0.036,
+  "nan": false
+ },
+ "Banner": {
+  "alpha_mean": 0.749,
+  "rough_sd": 0.037
+ },
+ "WaxOld": {
+  "lum_mean": 0.442,
+  "lum_min": 0.32,
+  "lum_max": 0.491,
+  "rough_mean": 0.37,
+  "rough_sd": 0.08,
+  "nan": false
+ }
+}

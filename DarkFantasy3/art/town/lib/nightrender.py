@@ -16,7 +16,7 @@ HDRI = os.path.join(os.path.dirname(HERE), "textures", "src", "qwantani_night_pu
 
 
 def setup(samples=96, res=(1600, 1000), exposure=0.6, moon_strength=2.6, moon_elev=32, moon_az=-55, ground=True,
-          sky_strength=1.1, hdri_rot=0.0):
+          sky_strength=1.1, hdri_rot=0.0, grade_rgb=(0.55, 0.68, 1.0)):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     try:
@@ -55,7 +55,7 @@ def setup(samples=96, res=(1600, 1000), exposure=0.6, moon_strength=2.6, moon_el
     except Exception:
         sc.view_settings.view_transform = "Filmic"
     sc.view_settings.exposure = exposure
-    # sky: photographed night sky, graded violet
+    # sky: photographed night sky, graded cold night-blue
     w = bpy.data.worlds.new("Night"); sc.world = w; w.use_nodes = True
     nt = w.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputWorld")
@@ -69,7 +69,7 @@ def setup(samples=96, res=(1600, 1000), exposure=0.6, moon_strength=2.6, moon_el
         nt.links.new(env.outputs["Color"], hs.inputs["Color"])
         grade = nt.nodes.new("ShaderNodeMix"); grade.data_type = "RGBA"; grade.blend_type = "MULTIPLY"
         grade.inputs["Factor"].default_value = 1.0
-        grade.inputs[7].default_value = (0.75, 0.42, 1.30, 1)          # violet grade (the references' sky)
+        grade.inputs[7].default_value = (*grade_rgb, 1)          # cold night-blue grade (ART_DIRECTION v2 7b: not purple)
         nt.links.new(hs.outputs["Color"], grade.inputs[6])
         sky = grade.outputs[2]
     else:                                                             # fallback: gradient (scans not fetched)

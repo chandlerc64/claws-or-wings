@@ -1,30 +1,31 @@
 {
  "piece": "Wall_Window",
- "about": "wall module with an arched mullioned window (WindowGlow glass is its own MeshPart)",
- "tris_total": 3696,
+ "about": "wall module with a lancet window in a deep reveal: stone tracery (two sub-lancets + oculus), leaded amber glass, hood mould",
+ "tris_total": 6810,
  "meshparts": {
-  "Wall_Window_Iron": 240,
+  "Wall_Window_GrimeBase": 4,
+  "Wall_Window_GrimeStreak": 10,
+  "Wall_Window_Iron": 348,
   "Wall_Window_Mortar": 76,
-  "Wall_Window_StoneAtlas": 2784,
-  "Wall_Window_Timber": 532,
-  "Wall_Window_WindowGlow": 64
+  "Wall_Window_StoneAtlas": 6298,
+  "Wall_Window_WindowGlow": 72
  },
  "size_studs": [
-  16.15,
-  3.42,
-  14.17
+  16.32,
+  4.98,
+  16.16
  ],
  "colliders": [
   {
    "pos": [
     8.0,
-    7.0,
-    -1.0
+    8.0,
+    -1.75
    ],
    "size": [
     16.0,
-    14.0,
-    2.0
+    16.0,
+    3.5
    ],
    "yaw_deg": 0.0
   }
@@ -33,22 +34,22 @@
   {
    "pos": [
     8.0,
-    6.7,
-    -2.4
+    8.4,
+    -3.425
    ],
    "color": [
     255,
     158,
     76
    ],
-   "range": 14,
-   "brightness": 0.9,
+   "range": 12,
+   "brightness": 0.48999999999999994,
    "kind": "win"
   },
   {
    "pos": [
     8.0,
-    6.0,
+    7.44,
     1.8
    ],
    "color": [
@@ -56,10 +57,10 @@
     158,
     76
    ],
-   "range": 9,
-   "brightness": 0.5,
+   "range": 8,
+   "brightness": 0.27999999999999997,
    "kind": "spill"
   }
  ],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

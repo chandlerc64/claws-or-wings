@@ -1,0 +1,32 @@
+{
+ "piece": "Buttress",
+ "about": "stepped gothic buttress 2.8 wide x 3.4 deep x 16: two set-back stages, sloped weatherings; sink its back 0.3 into a wall face",
+ "tris_total": 522,
+ "meshparts": {
+  "Buttress_GrimeBase": 2,
+  "Buttress_GrimeStreak": 4,
+  "Buttress_StoneAtlas": 516
+ },
+ "size_studs": [
+  3.5,
+  4.34,
+  15.43
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    6.88,
+    1.7
+   ],
+   "size": [
+    2.8,
+    13.76,
+    3.4
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

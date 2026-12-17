@@ -19,16 +19,59 @@ def M(loc=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, s=1.0):
 
 
 # ------------------------------------------------------------------ openings helpers
+def arch_geo(o):
+    """pointed (lancet) arch of an opening: every arched opening is gothic two-centred unless o['round'].
+    Returns (r, xc, R, rise, zs): half width, centre x, arc radius, rise above the spring line, spring z."""
+    x0, w, z1 = o["x"], o["w"], o["z"] + o["h"]
+    r = w / 2
+    if o.get("round"):
+        return r, x0 + r, r, r, z1 - r
+    R = w * o.get("lancet", 1.0)                      # 1.0 = equilateral arch; >1 = sharper lancet
+    rise = math.sqrt(R * R - (R - r) ** 2)
+    return r, x0 + r, R, rise, z1 - rise
+
+
+def arch_left(o, t, off=0.0):
+    """point on the LEFT half of the arch at parameter t (0 = spring, 1 = apex), offset outward by off."""
+    r, xc, R, rise, zs = arch_geo(o)
+    cx = o["x"] + R if not o.get("round") else xc
+    Ro = R + off
+    if o.get("round"):
+        a = math.pi - t * math.pi / 2
+    else:
+        a_ap = math.acos(max(-1.0, min(1.0, -(R - r) / Ro)))
+        a = math.pi + t * (a_ap - math.pi)
+    return (cx + Ro * math.cos(a), zs + Ro * math.sin(a))
+
+
+def arch_right(o, t, off=0.0):
+    x, z = arch_left(o, t, off)
+    xc = o["x"] + o["w"] / 2
+    return (2 * xc - x, z)
+
+
+def intrados_z(o, x):
+    """top of the opening at x (arched openings), or z1."""
+    z1 = o["z"] + o["h"]
+    if not o.get("arch"):
+        return z1
+    r, xc, R, rise, zs = arch_geo(o)
+    if o.get("round"):
+        return zs + math.sqrt(max(0.0, r * r - (x - xc) ** 2))
+    cx = o["x"] + R if x <= xc else o["x"] + o["w"] - R
+    return zs + math.sqrt(max(0.0, R * R - (x - cx) ** 2))
+
+
 def opening_poly(o, n_arch=12):
     x0, x1, z0, z1 = o["x"], o["x"] + o["w"], o["z"], o["z"] + o["h"]
     if not o.get("arch"):
         return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-    r = o["w"] / 2; xc = x0 + r; zs = z1 - r
-    pts = [(x0, z0), (x1, z0), (x1, zs)]
-    for k in range(1, n_arch):
-        a = math.pi * k / n_arch
-        pts.append((xc + r * math.cos(a), zs + r * math.sin(a)))
-    pts.append((x0, zs))
+    r, xc, R, rise, zs = arch_geo(o)
+    m = max(3, n_arch // 2)
+    pts = [(x0, z0), (x1, z0)]
+    pts += [arch_right(o, k / m) for k in range(0, m)]          # right spring -> just below apex
+    pts.append((xc, z1))
+    pts += [arch_left(o, k / m) for k in range(m - 1, -1, -1)]  # just below apex -> left spring
     return pts
 
 
@@ -36,21 +79,27 @@ def excl_interval(o, zb, zt, m):
     """x-interval an opening (plus margin m for its dressed frame) blocks between heights zb..zt, or None."""
     x0, x1, z0, z1 = o["x"], o["x"] + o["w"], o["z"], o["z"] + o["h"]
     bottom = z0 - (m * 0.75 if o.get("sill") else 0.0)
-    if zt < bottom or zb > z1 + m:
+    if zt < bottom or zb > z1 + m * 1.3:
         return None
     if not o.get("arch"):
         if zb > z1 + m:
             return None
         return (x0 - m, x1 + m)
-    r = o["w"] / 2; xc = x0 + r; zs = z1 - r
+    r, xc, R, rise, zs = arch_geo(o)
     if zb <= zs:
         return (x0 - m, x1 + m)
     dz = zb - zs
-    R = r + m
-    if dz >= R:
+    Ro = R + m
+    if o.get("round"):
+        if dz >= Ro:
+            return None
+        half = math.sqrt(Ro * Ro - dz * dz)
+        return (xc - half, xc + half)
+    cx = x0 + R
+    if dz >= math.sqrt(max(0.0, Ro * Ro - (R - r) ** 2)):
         return None
-    half = math.sqrt(R * R - dz * dz)
-    return (xc - half, xc + half)
+    xl = cx - math.sqrt(Ro * Ro - dz * dz)
+    return (xl, 2 * xc - xl)
 
 
 def free_intervals(L, blocks):
@@ -123,7 +172,7 @@ def wedge_stone(A, pts2d, T, rnd, out_d=0.34, in_d=0.34, mat="StoneAtlas", ext_i
 
 # ------------------------------------------------------------------ the fieldstone wall
 def stone_wall(A, L, H, T=2.0, openings=(), inner="stone", seed=1, frame_m=1.25, ends=(False, False),
-               course=(0.95, 1.5), stone_len=(1.3, 3.1), base_plinth=True):
+               course=(0.95, 1.5), stone_len=(1.3, 3.1), base_plinth=True, plinth=False, strings=(), cornice=False):
     """Fieldstone wall: mossy mortar core with holes, irregular coursed stones on the outer face (and inner face if
     inner='stone'; 'plaster' gives a plastered inside, None leaves the core).  Openings get dressed jamb stones,
     voussoir arches or lintels and sills.  ends=(left,right) True -> quoin stones wrapping that end."""
@@ -168,6 +217,8 @@ def stone_wall(A, L, H, T=2.0, openings=(), inner="stone", seed=1, frame_m=1.25,
     # dressed frames around openings
     for o in ops:
         frame_opening(A, o, T, rnd, frame_m, both=(inner == "stone"))
+    mouldings(A, L, H, ops, rnd, frame_m, plinth=plinth, strings=strings, cornice=cornice,
+              x_ext=(-0.9 if ends[0] else 0.0, L + (0.9 if ends[1] else 0.0)))
     # quoins at the ends (alternate long / short, wrap the corner by T so the next wall butts into them)
     for side, on in enumerate(ends):
         if not on:
@@ -189,8 +240,10 @@ def stone_wall(A, L, H, T=2.0, openings=(), inner="stone", seed=1, frame_m=1.25,
 def frame_opening(A, o, T, rnd, m=1.25, both=True):
     x0, x1, z0, z1 = o["x"], o["x"] + o["w"], o["z"], o["z"] + o["h"]
     arch = o.get("arch")
-    r = o["w"] / 2; xc = x0 + r
-    zs = z1 - r if arch else z1
+    if arch:
+        r, xc, R, rise, zs = arch_geo(o)
+    else:
+        zs = z1
     # jambs: alternating long/short blocks from the bottom to the spring line
     z = z0; k = 0
     while z < zs - 0.2:
@@ -203,14 +256,30 @@ def frame_opening(A, o, T, rnd, m=1.25, both=True):
                 through_stone(A, x1, x1 + w, z + GAP_V / 2, z + h - GAP_V / 2, T, rnd, ext_in=both)
         z += h; k += 1
     if arch:
-        n = max(7, int(math.pi * (r + m / 2) / 1.05)) | 1        # odd -> a keystone in the middle
-        for i in range(n):
-            a0 = math.pi * (1 - i / n); a1 = math.pi * (1 - (i + 1) / n)
-            g = 0.018
-            ro = r + m * (1.25 if i == n // 2 else 1.0)
-            pts = [(xc + r * math.cos(a0 - g), zs + r * math.sin(a0 - g)), (xc + r * math.cos(a1 + g), zs + r * math.sin(a1 + g)),
-                   (xc + ro * math.cos(a1 + g), zs + ro * math.sin(a1 + g)), (xc + ro * math.cos(a0 - g), zs + ro * math.sin(a0 - g))]
-            wedge_stone(A, pts, T, rnd, out_d=0.42 if i == n // 2 else 0.36, ext_in=both)
+        # voussoirs radial to each arc centre, meeting in an apex joint (gothic two-centred arch), plus a
+        # projecting hood moulding (drip mould) over the arch that throws the rain off - grime runs below its ends
+        n = max(4, int(rise * 1.15 / 1.05) + 2)
+        g = 0.012
+        for half in (arch_left, arch_right):
+            for i in range(n):
+                t0, t1 = i / n + (g if i else 0), (i + 1) / n - (g if i < n - 1 else 0)
+                pi0, pi1 = half(o, t0), half(o, t1)
+                po0, po1 = half(o, t0, m), half(o, t1, m * (1.12 if i == n - 1 else 1.0))
+                pts = [pi0, pi1, po1, po0]
+                if half is arch_right:
+                    pts = [pts[1], pts[0], pts[3], pts[2]]
+                wedge_stone(A, pts, T, rnd, out_d=0.38, ext_in=both)
+        hood = [arch_left(o, k / 10, m + 0.25) for k in range(0, 11)] + [arch_right(o, k / 10, m + 0.25) for k in range(10, -1, -1)]
+        for i in range(len(hood) - 1):
+            p, q = Vector(hood[i]), Vector(hood[i + 1])
+            if (q - p).length < 0.05:
+                continue
+            mid = (p + q) / 2; dv = q - p
+            A.box("StoneAtlas", (mid.x, -0.55, mid.y), (dv.length + 0.12, 0.55, 0.42), rot=(0, -math.atan2(dv.y, dv.x), 0),
+                  bev=0.08, cell=stone_cell(A, rnd, mid.x, mid.y))
+        for side, xx in ((0, x0 - m - 0.25), (1, x1 + m + 0.25)):          # hood stops (label stops)
+            A.box("StoneAtlas", (xx, -0.55, zs - 0.25), (0.7, 0.6, 0.8), bev=0.1, cell=stone_cell(A, rnd, xx, zs))
+            decal(A, "GrimeStreak", xx - 0.6, xx + 0.6, zs - 0.65, zs - 0.65 - rnd.uniform(1.8, 3.0), y=-0.36)
     else:
         through_stone(A, x0 - m * 0.9, x1 + m * 0.9, z1 + GAP_V / 2, z1 + 1.25, T, rnd, out_d=0.4, ext_in=both)   # lintel
     if o.get("sill"):
@@ -238,69 +307,93 @@ def wall_colliders(L, H, T, openings):
 
 
 # ------------------------------------------------------------------ windows and doors
-def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False):
-    """mullioned window set in an opening: oak frame, stone-coloured iron came lattice, amber emissive glass
-    (WindowGlow, its own MeshPart so Studio lights it), a warm light just inside."""
+def _bar_chain(A, mat, pts, yy, wd, dp, closed=False, cellrnd=None):
+    """a chain of straight bars along a 2D (x, z) polyline at depth yy: tracery ribs, window frames."""
+    n = len(pts) if closed else len(pts) - 1
+    for i in range(n):
+        p, q = Vector(pts[i]), Vector(pts[(i + 1) % len(pts)])
+        dv = q - p
+        if dv.length < 0.03:
+            continue
+        mid = (p + q) / 2
+        kw = dict(cell=stone_cell(A, cellrnd, mid.x, mid.y)) if (mat == "StoneAtlas" and cellrnd) else {}
+        A.box(mat, (mid.x, yy, mid.y), (dv.length + wd * 0.9, dp, wd), rot=(0, -math.atan2(dv.y, dv.x), 0), bev=min(0.06, wd * 0.25), **kw)
+
+
+def window(A, o, T, seed=1, depth_in=0.9, lattice=True, shutters=False, glow=1.0):
+    """window set deep in its reveal.  Arched (gothic) windows: a stone frame, a stone mullion and simple
+    tracery (two sub-lancets + an oculus) for openings 3+ studs wide, leaded diamond came, amber glass
+    (WindowGlow, its own MeshPart).  Square windows keep an oak frame.  A dim warm light just inside."""
     rnd = random.Random(seed)
     x0, x1, z0, z1 = o["x"], o["x"] + o["w"], o["z"], o["z"] + o["h"]
-    yg = depth_in                                 # glass plane, set back into the reveal
-    poly = opening_poly(o, 14)
-    # glass (slightly inside the frame so frame sinks over its edge)
-    gp = [(x, z) for x, z in poly]
-    A.panel("WindowGlow", gp, [], yg, yg + 0.06, faces=(True, True))
-    # frame: 4 members (arch top approximated by short straight members along the curve)
-    fw = 0.32
-    for i in range(len(poly)):
-        p, q = Vector((poly[i][0], poly[i][1])), Vector((poly[(i + 1) % len(poly)][0], poly[(i + 1) % len(poly)][1]))
-        mid = (p + q) / 2; dv = q - p; ln = dv.length
-        ang = math.atan2(dv.y, dv.x)
-        A.box("Timber", (mid.x, yg - 0.1, mid.y), (ln + fw, 0.42, fw), rot=(0, -ang, 0), bev=0.05)
-    # mullion + transom
+    yg = depth_in
+    arch = o.get("arch")
+    poly = opening_poly(o, 16)
+    A.panel("WindowGlow", poly, [], yg, yg + 0.06, faces=(True, True))
+    fmat = "StoneAtlas" if arch else "Timber"
+    fw = 0.34 if arch else 0.32
+    _bar_chain(A, fmat, poly, yg - 0.12, fw, 0.5, closed=True, cellrnd=rnd)
     xm = (x0 + x1) / 2
-    zt = z0 + (z1 - z0) * (0.55 if not o.get("arch") else 0.5)
-    A.box("Timber", (xm, yg - 0.08, (z0 + (z1 if not o.get("arch") else z1 - 0.3)) / 2), (0.26, 0.36, (z1 - z0) - 0.3), bev=0.04)
-    A.box("Timber", (xm, yg - 0.08, zt), (o["w"] - 0.2, 0.34, 0.24), bev=0.04)
-    if lattice:   # leaded diamond came (thin iron strips) - real content on the glass, not a blank glowing pane
-        step = 0.95
-        top = z1 if not o.get("arch") else z1 - 0.15
-        for k in range(-12, 12):
+    if arch:
+        r, xc, R, rise, zs = arch_geo(o)
+        if o["w"] >= 2.8:                                # simple tracery
+            mw = 0.36
+            A.box("StoneAtlas", (xm, yg - 0.12, (z0 + zs) / 2 + 0.05), (mw, 0.55, zs - z0), bev=0.06, cell=stone_cell(A, rnd, xm, z0))
+            for sub in (dict(x=x0, w=o["w"] / 2, z=z0, h=0), dict(x=xm, w=o["w"] / 2, z=z0, h=0)):
+                sr = sub["w"] / 2
+                sub_rise = math.sqrt(sub["w"] ** 2 - sr ** 2)
+                sub["h"] = (zs - z0) + sub_rise; sub["arch"] = True
+                pts = [arch_left(sub, k / 6) for k in range(7)] + [arch_right(sub, k / 6) for k in range(6, -1, -1)]
+                _bar_chain(A, "StoneAtlas", pts, yg - 0.12, 0.26, 0.5, cellrnd=rnd)
+            top_sub = zs + math.sqrt((o["w"] / 2) ** 2 - (o["w"] / 4) ** 2)
+            oc_r = min(o["w"] * 0.17, (z1 - top_sub) * 0.42)
+            if oc_r > 0.25:
+                oz = (top_sub + z1) / 2 - oc_r * 0.1
+                ring = [(xm + oc_r * math.cos(2 * math.pi * k / 12), oz + oc_r * math.sin(2 * math.pi * k / 12)) for k in range(12)]
+                _bar_chain(A, "StoneAtlas", ring, yg - 0.12, 0.22, 0.5, closed=True, cellrnd=rnd)
+                for k in range(4):                     # quatrefoil cusps
+                    a = math.pi / 4 + k * math.pi / 2
+                    A.box("StoneAtlas", (xm + oc_r * 0.55 * math.cos(a), yg - 0.12, oz + oc_r * 0.55 * math.sin(a)),
+                          (oc_r * 0.75, 0.45, 0.16), rot=(0, -a, 0), bev=0.03)
+        else:
+            A.box("Iron", (xm, yg - 0.08, (z0 + zs) / 2), (0.12, 0.2, zs - z0), bev=0.02)
+    else:
+        zt = z0 + (z1 - z0) * 0.55
+        A.box("Timber", (xm, yg - 0.08, (z0 + z1) / 2), (0.26, 0.36, (z1 - z0) - 0.3), bev=0.04)
+        A.box("Timber", (xm, yg - 0.08, zt), (o["w"] - 0.2, 0.34, 0.24), bev=0.04)
+    if lattice:   # leaded diamond came (thin lead strips) - real content on the glass, not a blank glowing pane
+        step = 0.8
+        for k in range(-16, 16):
             for sgn in (1, -1):
-                # line x = x0 + k*step + sgn*(z - z0)
-                pts = []
-                zz = z0
                 xa = x0 + k * step
-                za, zb_ = z0, top
-                # clip to rectangle [x0,x1]x[z0,top]
-                t0 = max(za, z0 + (x0 - xa) * sgn if sgn > 0 else z0 - (x1 - xa))
-                t_lo, t_hi = z0, top
+                t_lo, t_hi = z0, z1
                 if sgn > 0:
                     t_lo = max(t_lo, z0 + (x0 - xa)); t_hi = min(t_hi, z0 + (x1 - xa))
                 else:
                     t_lo = max(t_lo, z0 - (x1 - xa)); t_hi = min(t_hi, z0 - (x0 - xa))
                 if t_hi - t_lo < 0.3:
                     continue
-                if o.get("arch"):
-                    r = o["w"] / 2; xc = x0 + r; zs = z1 - r
-                    def inside(t):
-                        x = xa + sgn * (t - z0)
-                        return t <= zs or (x - xc) ** 2 + (t - zs) ** 2 <= (r - 0.12) ** 2
-                    while t_hi > t_lo and not inside(t_hi):
-                        t_hi -= 0.05
-                    if t_hi - t_lo < 0.3:
-                        continue
+                def inside(t):
+                    x = xa + sgn * (t - z0)
+                    return t <= intrados_z(o, x) - 0.12
+                while t_hi > t_lo and not inside(t_hi):
+                    t_hi -= 0.05
+                if t_hi - t_lo < 0.3:
+                    continue
                 pa = (xa + sgn * (t_lo - z0), t_lo); pb = (xa + sgn * (t_hi - z0), t_hi)
                 mid = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
                 ln = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
                 ang = math.atan2(pb[1] - pa[1], pb[0] - pa[0])
-                A.box("Iron", (mid[0], yg - 0.025, mid[1]), (ln, 0.07, 0.06), rot=(0, -ang, 0), grain=None)
-    if shutters and not o.get("arch"):
+                A.box("Iron", (mid[0], yg - 0.025, mid[1]), (ln, 0.06, 0.05), rot=(0, -ang, 0), grain=None)
+    if shutters and not arch:
         for side in (0, 1):
             w = o["w"] / 2
             xs = x0 - w / 2 - 0.15 if side == 0 else x1 + w / 2 + 0.15
             shutter(A, xs, z0, z1, w, rnd)
-    A.light(((x0 + x1) / 2, yg + 1.5, (z0 + z1) / 2), power=40, roblox_range=14, brightness=0.9, kind="win")
-    # warm spill outside the window (the amber pools on the stone in the references); Roblox: shadowless, short range
-    A.light(((x0 + x1) / 2, -1.8, z0 + (z1 - z0) * 0.4), power=22, roblox_range=9, brightness=0.5, kind="spill")
+    if glow > 0:
+        A.light(((x0 + x1) / 2, yg + 1.5, (z0 + z1) / 2), power=30 * glow, roblox_range=12, brightness=0.7 * glow, kind="win")
+        # warm spill outside the window; Roblox: shadowless, short range
+        A.light(((x0 + x1) / 2, -1.8, z0 + (z1 - z0) * 0.4), power=14 * glow, roblox_range=8, brightness=0.4 * glow, kind="spill")
 
 
 def shutter(A, xc, z0, z1, w, rnd):
@@ -322,17 +415,15 @@ def door_leaf(A, x0, w, z0, h, arch=True, y=0.6, seed=1, open_deg=0.0, hinge="le
     sgn = 1 if hinge == "left" else -1
     rot = Matrix.Translation((hx, y, 0)) @ Matrix.Rotation(math.radians(open_deg) * sgn, 4, "Z") @ Matrix.Translation((-hx, -y, 0))
     A.push(rot)
-    r = w / 2; xc = x0 + r; zs = z0 + h - r
+    od = dict(x=x0, w=w, z=z0, h=h, arch=arch)
+    zs = arch_geo(od)[4] if arch else z0 + h
     nb = max(4, int(round(w / 0.85)))
     bw = w / nb
     t = 0.32
     for i in range(nb):
         bx0 = x0 + i * bw + 0.03; bx1 = x0 + (i + 1) * bw - 0.03
         mx = (bx0 + bx1) / 2
-        if arch:
-            top = zs + math.sqrt(max(0.0, r * r - (mx - xc) ** 2)) - 0.05
-        else:
-            top = z0 + h
+        top = min(intrados_z(od, bx0 + 0.02), intrados_z(od, bx1 - 0.02)) - 0.05 if arch else z0 + h
         A.box("DoorPlanks", (mx, y + t / 2, (z0 + top) / 2), (bx1 - bx0, t, top - z0), bev=0.04, grain=(0, 0, 1))
     for k, zz in enumerate((z0 + 1.2, z0 + h * 0.5, zs - 0.4 if arch else z0 + h - 1.2)):
         L = w * 0.86
@@ -831,3 +922,114 @@ def round_tower(A, r=6.0, h=18.0, T=1.6, seed=21, windows=(), lean=(0.0, 0.0)):
         frame_opening(A, o, 1.0, rnd, m=0.9, both=False)
         window(A, o, 1.0, seed=seed, depth_in=0.5, lattice=True)
         A.pop()
+
+
+# ------------------------------------------------------------------ gothic mouldings: plinth, string courses, cornice
+def moulding_run(A, rnd, xa, xb, z0, z1, d_front, d_back=0.25, slope=0.25, under=0.0, seg=(1.8, 3.2)):
+    """a projecting moulded course along the outer face (y=0), cut into separate dressed blocks: front face at
+    y=-d_front from z0+under to z1-slope, lofted to the back (sunk in the wall) from z0 to z1 -> a weathered,
+    sloping top that throws the rain off (and an undercut drip when under > 0)."""
+    x = xa
+    while x < xb - 0.2:
+        sl = min(rnd.uniform(*seg), xb - x)
+        if xb - (x + sl) < 0.8:
+            sl = xb - x
+        a, b = x + 0.04, x + sl - 0.04
+        j = lambda q=0.03: rnd.uniform(-q, q)
+        Af = [(a, -d_front + j(), z0 + under), (b, -d_front + j(), z0 + under), (b, -d_front + j(), z1 - slope + j()), (a, -d_front + j(), z1 - slope + j())]
+        Bb = [(a, d_back, z0), (b, d_back, z0), (b, d_back, z1), (a, d_back, z1)]
+        A.slab("StoneAtlas", Af, Bb, bevA=0.08, cell=stone_cell(A, rnd, (a + b) / 2, z0))
+        x += sl
+
+
+def free_runs(L, ops, z0, z1, m, x_ext=None):
+    xa, xb = x_ext if x_ext else (0.0, L)
+    blocks = [excl_interval(o, z0, z1, m) for o in ops]
+    out = []
+    cur = xa
+    for a, b in sorted(bl for bl in blocks if bl):
+        if a > cur:
+            out.append((cur, a))
+        cur = max(cur, b)
+    if cur < xb:
+        out.append((cur, xb))
+    return [(a, b) for a, b in out if b - a > 0.6]
+
+
+def mouldings(A, L, H, ops, rnd, m, plinth=False, strings=(), cornice=False, x_ext=None):
+    """gothic wall mouldings + the weathering they cause: a battered plinth with wet, mossy darkening at its foot,
+    moulded string courses with grime streaks running down from them, a corbelled cornice with streaks below."""
+    face_y = -0.335                                  # decal plane: just proud of nearly every face stone
+    if plinth:
+        ph = 2.2
+        for a, b in free_runs(L, ops, 0.0, ph, 0.05, x_ext):
+            moulding_run(A, rnd, a, b, 0.0, ph, 0.85, slope=0.55, seg=(2.0, 3.6))
+            decal(A, "GrimeBase", a, b, 1.8 + rnd.uniform(0, 0.3), 0.0, y=-0.88)
+            decal(A, "GrimeBase", a, b, ph + 1.6 + rnd.uniform(0, 0.8), ph - 0.1, y=face_y)
+    for zs in strings:
+        for a, b in free_runs(L, ops, zs - 0.1, zs + 0.8, m + 0.25, x_ext):
+            moulding_run(A, rnd, a, b, zs, zs + 0.95, 0.85, slope=0.3, under=0.18)
+            decal(A, "GrimeStreak", a, b, zs + 0.05, zs - rnd.uniform(2.2, 3.6), y=face_y)
+    if cornice:
+        for a, b in free_runs(L, ops, H - 1.3, H, 0.0, x_ext):
+            moulding_run(A, rnd, a, b, H - 1.25, H - 0.6, 0.45, slope=0.05, under=0.0, seg=(1.2, 1.9))     # corbel course
+            moulding_run(A, rnd, a - 0.2, b + 0.2, H - 0.62, H + 0.05, 0.95, slope=0.3, under=0.12)       # cornice
+            decal(A, "GrimeStreak", a, b, H - 1.25, H - 1.25 - rnd.uniform(2.5, 4.5), y=face_y)
+
+
+def buttress(A, x, H, d=3.4, w=2.8, seed=1):
+    """stepped gothic buttress against the outer face (y=0) centred on x: two set-back stages of coursed ashlar,
+    sloping weatherings at each set-back, a gabled cap, a plinth at the foot; wet base and streaks."""
+    rnd = random.Random(seed)
+    stages = [(0.0, H * 0.52, d), (H * 0.52, H * 0.86, d * 0.62)]
+    for i, (za, zb, dd) in enumerate(stages):
+        z = za
+        k = 0
+        while z < zb - 0.2:
+            ch = min(rnd.uniform(1.05, 1.45), zb - z)
+            if zb - (z + ch) < 0.5:
+                ch = zb - z
+            # each course: one or two blocks (joints alternate course to course)
+            splits = [0.0, 1.0] if k % 2 == 0 else [0.0, rnd.uniform(0.4, 0.6), 1.0]
+            for s0, s1 in zip(splits[:-1], splits[1:]):
+                y0, y1 = -dd + (dd + 0.3) * s0, -dd + (dd + 0.3) * s1
+                A.box("StoneAtlas", (x + rnd.uniform(-0.03, 0.03), (y0 + y1) / 2, z + ch / 2),
+                      (w - (0.0 if i == 0 else 0.3), (y1 - y0) - 0.07, ch - 0.08), bev=0.09, cell=stone_cell(A, rnd, x, z))
+            z += ch; k += 1
+        # weathering: sloped slab from the stage front back to the next stage's face
+        nd = stages[i + 1][2] if i + 1 < len(stages) else 0.25
+        top = zb + (dd - nd) * 0.9
+        Af = [(x - w / 2 - 0.12, -dd - 0.12, zb - 0.05), (x + w / 2 + 0.12, -dd - 0.12, zb - 0.05),
+              (x + w / 2 + 0.05, -nd + 0.1, top), (x - w / 2 - 0.05, -nd + 0.1, top)]
+        Bb = [(x - w / 2 - 0.12, -dd - 0.12, zb - 0.55), (x + w / 2 + 0.12, -dd - 0.12, zb - 0.55),
+              (x + w / 2 + 0.05, -nd + 0.1, top - 0.55), (x - w / 2 - 0.05, -nd + 0.1, top - 0.55)]
+        A.slab("StoneAtlas", Bb, Af, bevA=0.06, cell=rnd.randrange(12))
+        decal(A, "GrimeStreak", x - w / 2, x + w / 2, zb - 0.6, zb - 0.6 - rnd.uniform(2.0, 3.5), y=-dd - 0.04)
+    decal(A, "GrimeBase", x - w / 2, x + w / 2, 2.6 + rnd.uniform(0, 0.6), 0.0, y=-d - 0.04)
+    # plinth at the foot
+    A.box("StoneAtlas", (x, -d / 2 + 0.05, 0.6), (w + 0.7, d + 0.8, 1.2), bev=0.12, cell=rnd.randrange(12, 16))
+    A.collider((x, -d / 2, H * 0.43), (w, d, H * 0.86))
+
+
+def cap_spire(A, r=6.4, h=None, seed=31, pinnacles=4):
+    """steep gothic slate spire for a round tower (replaces the storybook mushroom cap): a tall straight-sided
+    shingled cone with a slight sprocket flare, an iron finial, and small stone pinnacles round its foot."""
+    rnd = random.Random(seed)
+    h = h or r * 3.4
+    witch_hat(A, r=r, h=h, mat="SlateAtlas", seed=seed, flare=0.55, bend=(0.0, 0.0))
+    # stone eaves course the spire sits on: a ring of dressed blocks
+    n = int(2 * math.pi * r / 1.6)
+    for k in range(n):
+        a0, a1 = 2 * math.pi * (k + 0.03) / n, 2 * math.pi * (k + 0.97) / n
+        ro, ri = r + 0.75, r - 0.9
+        P = lambda a, rr, z: (math.cos(a) * rr, math.sin(a) * rr, z)
+        A.slab("StoneAtlas", [P(a1, ro, -0.65), P(a0, ro, -0.65), P(a0, ro, 0.05), P(a1, ro, 0.05)],
+               [P(a1, ri, -0.65), P(a0, ri, -0.65), P(a0, ri, 0.15), P(a1, ri, 0.15)], bevA=0.07, cell=rnd.randrange(12))
+    for k in range(pinnacles):
+        a = 2 * math.pi * (k + 0.5) / pinnacles
+        px, py = math.cos(a) * (r + 0.15), math.sin(a) * (r + 0.15)
+        A.box("StoneAtlas", (px, py, 1.6), (1.1, 1.1, 3.2), rot=(0, 0, a), bev=0.08, cell=rnd.randrange(12))
+        q = [(px + 0.62 * math.cos(a + math.pi / 4 + i * math.pi / 2), py + 0.62 * math.sin(a + math.pi / 4 + i * math.pi / 2)) for i in range(4)]
+        A.slab("StoneAtlas", [(px + (x - px) * 0.08, py + (y - py) * 0.08, 6.0) for x, y in q], [(x, y, 3.15) for x, y in q],
+               cell=rnd.randrange(12))
+        A.lathe("Iron", [(0.08, 0.0), (0.03, 0.6), (0.01, 0.7)], segs=6, center=(px, py, 5.9))

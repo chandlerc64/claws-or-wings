@@ -1,17 +1,17 @@
 {
  "piece": "Door_Arched",
- "about": "arched plank door leaf 5.5 x 9.5, three scrolled iron strap hinges, studs, ring pull",
- "tris_total": 1004,
+ "about": "lancet plank door leaf 7 x 13, three scrolled iron strap hinges, studs, ring pull (fits Wall_Door)",
+ "tris_total": 1060,
  "meshparts": {
-  "Door_Arched_DoorPlanks": 168,
+  "Door_Arched_DoorPlanks": 224,
   "Door_Arched_Iron": 836
  },
  "size_studs": [
-  5.44,
+  6.94,
   0.55,
-  9.41
+  12.39
  ],
  "colliders": [],
  "lights": [],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

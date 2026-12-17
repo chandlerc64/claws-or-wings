@@ -1,6 +1,6 @@
 {
  "piece": "Chimney",
- "about": "fieldstone chimney stack 3.4 x 3 x 9 with cap course and pots; base sinks into the roof",
+ "about": "stone chimney stack 3.4 x 3 x 9 with cap course and pots; base sinks into the roof",
  "tris_total": 2452,
  "meshparts": {
   "Chimney_Mortar": 12,
@@ -30,5 +30,5 @@
    "kind": "int"
   }
  ],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

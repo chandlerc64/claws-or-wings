@@ -1,0 +1,33 @@
+{
+ "piece": "Cap_Spire",
+ "about": "steep gothic slate spire r6.4 x 22 on a stone eaves course, 4 pinnacles, iron finial (fits Tower_Round; replaces the mushroom cap)",
+ "tris_total": 10996,
+ "meshparts": {
+  "Cap_Spire_Iron": 198,
+  "Cap_Spire_Planks": 1258,
+  "Cap_Spire_SlateAtlas": 8880,
+  "Cap_Spire_StoneAtlas": 660
+ },
+ "size_studs": [
+  14.44,
+  14.44,
+  24.65
+ ],
+ "colliders": [
+  {
+   "pos": [
+    0.0,
+    6.6,
+    -0.0
+   ],
+   "size": [
+    10.24,
+    13.2,
+    10.24
+   ],
+   "yaw_deg": 0.0
+  }
+ ],
+ "lights": [],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
+}

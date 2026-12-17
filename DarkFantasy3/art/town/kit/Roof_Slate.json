@@ -1,19 +1,53 @@
 {
  "piece": "Roof_Slate",
- "about": "steep slate gable roof module 16 x 16",
- "tris_total": 7700,
+ "about": "steep (58 deg) slate gable roof module 16 x 16 with a lancet gable window",
+ "tris_total": 10192,
  "meshparts": {
+  "Roof_Slate_Iron": 216,
   "Roof_Slate_Planks": 24,
-  "Roof_Slate_Plaster": 16,
-  "Roof_Slate_SlateAtlas": 7324,
-  "Roof_Slate_Timber": 336
+  "Roof_Slate_Plaster": 80,
+  "Roof_Slate_SlateAtlas": 7784,
+  "Roof_Slate_StoneAtlas": 1680,
+  "Roof_Slate_Timber": 336,
+  "Roof_Slate_WindowGlow": 72
  },
  "size_studs": [
   19.15,
-  19.64,
-  15.87
+  19.66,
+  17.05
  ],
  "colliders": [],
- "lights": [],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "lights": [
+  {
+   "pos": [
+    1.95,
+    5.5,
+    -8.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 12,
+   "brightness": 0.7,
+   "kind": "win"
+  },
+  {
+   "pos": [
+    -1.8,
+    4.9,
+    -8.0
+   ],
+   "color": [
+    255,
+    158,
+    76
+   ],
+   "range": 8,
+   "brightness": 0.4,
+   "kind": "spill"
+  }
+ ],
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

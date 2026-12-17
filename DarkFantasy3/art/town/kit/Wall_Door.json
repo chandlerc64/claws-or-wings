@@ -1,31 +1,35 @@
 {
  "piece": "Wall_Door",
- "about": "wall module with an arched doorway 5.5 wide x 9.5 high (door leaf is Door_Arched)",
- "tris_total": 2984,
+ "about": "wall module with an oversized lancet doorway 7 x 13 and its iron-strapped plank door (ajar)",
+ "tris_total": 5218,
  "meshparts": {
+  "Wall_Door_DoorPlanks": 224,
+  "Wall_Door_GrimeBase": 8,
+  "Wall_Door_GrimeStreak": 10,
+  "Wall_Door_Iron": 836,
   "Wall_Door_Mortar": 72,
-  "Wall_Door_StoneAtlas": 2912
+  "Wall_Door_StoneAtlas": 4066
  },
  "size_studs": [
-  16.16,
-  3.0,
-  14.13
+  16.32,
+  5.26,
+  16.14
  ],
  "colliders": [
   {
    "pos": [
     8.0,
-    7.0,
-    -1.0
+    8.0,
+    -1.75
    ],
    "size": [
     16.0,
-    14.0,
-    2.0
+    16.0,
+    3.5
    ],
    "yaw_deg": 0.0
   }
  ],
  "lights": [],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

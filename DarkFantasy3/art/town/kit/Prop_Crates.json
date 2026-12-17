@@ -1,6 +1,6 @@
 {
  "piece": "Prop_Crates",
- "about": "street clutter: stacked plank crates with battens and braces, a standing and a lying barrel",
+ "about": "street clutter: stacked plank crates with battens and braces, barrels",
  "tris_total": 2084,
  "meshparts": {
   "Prop_Crates_DoorPlanks": 100,
@@ -80,5 +80,5 @@
   }
  ],
  "lights": [],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

@@ -1,6 +1,6 @@
 {
  "piece": "Timber_Storey",
- "about": "timber-frame upper storey module 16 x 12: oak frame proud of plaster infill, braces",
+ "about": "timber-frame upper storey module 16 x 12 (hub: half-timber over heavy stone ground floors)",
  "tris_total": 520,
  "meshparts": {
   "Timber_Storey_GrimeBase": 2,
@@ -29,5 +29,5 @@
   }
  ],
  "lights": [],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

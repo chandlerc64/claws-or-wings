@@ -1,23 +1,23 @@
 {
  "piece": "Window_Arched",
- "about": "arched mullioned window fitting 5 x 7: oak frame, iron diamond came, amber glass",
- "tris_total": 836,
+ "about": "lancet window fitting 4.4 x 9.6: stone tracery, iron diamond came, amber glass",
+ "tris_total": 2100,
  "meshparts": {
-  "Window_Arched_Iron": 240,
-  "Window_Arched_Timber": 532,
-  "Window_Arched_WindowGlow": 64
+  "Window_Arched_Iron": 348,
+  "Window_Arched_StoneAtlas": 1680,
+  "Window_Arched_WindowGlow": 72
  },
  "size_studs": [
-  5.35,
-  0.48,
-  7.34
+  4.76,
+  0.62,
+  10.0
  ],
  "colliders": [],
  "lights": [
   {
    "pos": [
-    2.5,
-    3.5,
+    2.2,
+    4.8,
     -1.5
    ],
    "color": [
@@ -25,14 +25,14 @@
     158,
     76
    ],
-   "range": 14,
-   "brightness": 0.9,
+   "range": 12,
+   "brightness": 0.7,
    "kind": "win"
   },
   {
    "pos": [
-    2.5,
-    2.8,
+    2.2,
+    3.84,
     1.8
    ],
    "color": [
@@ -40,10 +40,10 @@
     158,
     76
    ],
-   "range": 9,
-   "brightness": 0.5,
+   "range": 8,
+   "brightness": 0.4,
    "kind": "spill"
   }
  ],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

@@ -1,15 +1,15 @@
 {
  "piece": "Window_Square",
- "about": "square mullioned window fitting 5 x 5.5",
- "tris_total": 420,
+ "about": "square mullioned window fitting 5 x 5.5 (timber storeys)",
+ "tris_total": 468,
  "meshparts": {
-  "Window_Square_Iron": 240,
+  "Window_Square_Iron": 288,
   "Window_Square_Timber": 168,
   "Window_Square_WindowGlow": 12
  },
  "size_studs": [
   5.32,
-  0.48,
+  0.57,
   5.82
  ],
  "colliders": [],
@@ -25,8 +25,8 @@
     158,
     76
    ],
-   "range": 14,
-   "brightness": 0.9,
+   "range": 12,
+   "brightness": 0.7,
    "kind": "win"
   },
   {
@@ -40,10 +40,10 @@
     158,
     76
    ],
-   "range": 9,
-   "brightness": 0.5,
+   "range": 8,
+   "brightness": 0.4,
    "kind": "spill"
   }
  ],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

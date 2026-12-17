@@ -1,44 +1,46 @@
 {
  "piece": "Wall_Corner",
- "about": "outside corner: two walls at 90 deg, quoin stones wrap the corner",
- "tris_total": 3880,
+ "about": "outside corner: two gothic walls at 90 deg, quoins wrap the corner, mouldings return",
+ "tris_total": 4824,
  "meshparts": {
+  "Wall_Corner_GrimeBase": 8,
+  "Wall_Corner_GrimeStreak": 8,
   "Wall_Corner_Mortar": 24,
-  "Wall_Corner_StoneAtlas": 3856
+  "Wall_Corner_StoneAtlas": 4784
  },
  "size_studs": [
-  10.48,
-  10.56,
-  14.19
+  11.22,
+  11.18,
+  16.2
  ],
  "colliders": [
   {
    "pos": [
     5.0,
-    7.0,
-    -1.0
+    8.0,
+    -1.75
    ],
    "size": [
     10.0,
-    14.0,
-    2.0
+    16.0,
+    3.5
    ],
    "yaw_deg": 0.0
   },
   {
    "pos": [
-    1.0,
-    7.0,
-    -6.0
+    1.75,
+    8.0,
+    -6.75
    ],
    "size": [
-    8.0,
-    14.0,
-    2.0
+    6.5,
+    16.0,
+    3.5
    ],
    "yaw_deg": -90.0
   }
  ],
  "lights": [],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

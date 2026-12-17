@@ -1,12 +1,12 @@
 {
  "piece": "Timber_Storey_Window",
  "about": "timber storey with a square mullioned window and plank shutters",
- "tris_total": 1242,
+ "tris_total": 1290,
  "meshparts": {
   "Timber_Storey_Window_DoorPlanks": 280,
   "Timber_Storey_Window_GrimeBase": 2,
   "Timber_Storey_Window_GrimeStreak": 4,
-  "Timber_Storey_Window_Iron": 240,
+  "Timber_Storey_Window_Iron": 288,
   "Timber_Storey_Window_Plaster": 32,
   "Timber_Storey_Window_Timber": 672,
   "Timber_Storey_Window_WindowGlow": 12
@@ -43,8 +43,8 @@
     158,
     76
    ],
-   "range": 14,
-   "brightness": 0.9,
+   "range": 12,
+   "brightness": 0.42,
    "kind": "win"
   },
   {
@@ -58,10 +58,10 @@
     158,
     76
    ],
-   "range": 9,
-   "brightness": 0.5,
+   "range": 8,
+   "brightness": 0.24,
    "kind": "spill"
   }
  ],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }

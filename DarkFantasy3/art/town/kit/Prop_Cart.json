@@ -1,6 +1,6 @@
 {
  "piece": "Prop_Cart",
- "about": "two-wheeled hand cart resting on its shafts: plank bed, spoked iron-tyred wheels, a crate load",
+ "about": "two-wheeled hand cart resting on its shafts, crate load",
  "tris_total": 2836,
  "meshparts": {
   "Prop_Cart_DoorPlanks": 280,
@@ -41,5 +41,5 @@
   }
  ],
  "lights": [],
- "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see ../materials.json); WindowGlow/Flame/MagicGlow = Neon parts; set CanCollide off on visual meshes and add the collider boxes."
+ "roblox": "Import FBX with units = studs; each MeshPart gets the SurfaceAppearance named by its material suffix (see materials.json); set CanCollide off on visual meshes and add the collider boxes; lights -> PointLights."
 }
