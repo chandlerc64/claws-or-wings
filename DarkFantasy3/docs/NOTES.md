@@ -135,3 +135,15 @@ knight, wizard, ect." Knight = Rook's Ironbound / Voidcrystal (`art/armor/`, Roo
 - **Codex** (now a builder) has the first dungeon tile kit: "The Sunken Crypt", `art/dungeon/crypt/` (16-stud grid).
 - TODO: cloth -> Layered Clothing (WrapLayer + cages) so it fits any R15 avatar; bake SurfaceAppearance maps; staff and
   knives as Tools; Rogue knuckle plates are mis-oriented; materials still read CG next to the valley renders.
+
+## Session 6 (2026-12-16): class outfits in Studio
+- Rook's AO fix merged (the 0.5+0.5*AO fold halved every colour map); Wizard and Rogue re-packaged, all 12 pass
+  `validate`, re-rendered on Rthro/Slender/Classic (`art/avatar_fit/renders/Wizard_Rogue_bake_before_after.jpg`).
+- All 18 class items (Ironbound, Wizard, Rogue) uploaded as Chandler (place owner) and built as Accessories in
+  `ServerStorage.ClassOutfits`; ids in `art/avatar_fit/export/roblox_ids.json`; mannequins at spawn
+  (`Workspace.ClassOutfitMannequins`). Method in `art/avatar_fit/README.md` "Studio import". Place saved v26.
+- Gotcha: Open Cloud FBX `Model` upload keeps the cages (WrapLayer comes back ready), so no 3D Importer UI is needed.
+- Gotcha: this PC's Studio viewport drew no 3D at all this session (UI only, edit and play), so the in-game look is
+  still unchecked by eye.
+- TODO: a class-pick system that puts the outfit on the player (no code wears them yet); Voidcrystal; sabatons toe
+  check; Wizard hood peak.

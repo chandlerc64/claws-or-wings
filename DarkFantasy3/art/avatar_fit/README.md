@@ -103,7 +103,7 @@ survive.
 works on a PC without that skill. Metalness is baked by routing each material's Metallic input into an Emission
 shader (Cycles has no metalness bake).
 
-Known issues: the baked colour reads much darker than the Blender originals (same as Ironbound); the Wizard hood
+Known issues: the Wizard hood
 loses its tall peak on the template head; small parts (fingers, vials, knives) leave noisy patches in the normal
 maps.
 
@@ -124,14 +124,24 @@ blender -b --factory-startup --python-exit-code 1 -P package.py -- bodies Ironbo
   The source is any collection on a skinned R15 body. Atlas's Wizard and Rogue use the same body as Ironbound and
   plug straight in.
 
-## Studio import (not done yet)
+## Studio import (done 2026-12-16, place v26)
 
-1. Use the 3D Importer on each FBX, with Scale Unit Studs and Uses Cage on. Each FBX becomes a MeshPart with a
-   WrapLayer.
-2. Add a SurfaceAppearance using the `T_<Item>_{BC,N,R,M}.png` maps.
-3. Put the MeshPart in an `Accessory` and set `WrapLayer.Order` to the layer order above.
-4. Wear it through `Humanoid:AddAccessory` or a `HumanoidDescription`.
-5. Check it with the Accessory Fitting Tool.
+All 18 items are in `ServerStorage.ClassOutfits.<Ironbound|Wizard|Rogue>` as Accessories. Every asset id is in
+`export/roblox_ids.json`. Three dressed R15 mannequins stand next to the spawn (`Workspace.ClassOutfitMannequins`).
+How it was done, without the 3D Importer UI:
+
+1. **Mesh:** Open Cloud `POST /assets/v1/assets` with each FBX as `assetType: "Model"`, creator = the place owner.
+   `InsertService:LoadAsset(id)` in Edit gives a Model whose MeshPart already has the WrapLayer with inner and outer
+   cage ids, a SurfaceAppearance, a Motor6D and the template's attachment on `RootPart` (e.g. `BodyFront`).
+2. **Maps:** Studio `upload_image` from a local `http.server` in `export/` (identical all-black metal maps dedupe to
+   one id).
+3. **Accessory:** MeshPart renamed `Handle` (Motor6D removed, unanchored, massless, no collide), `WrapLayer.Order`
+   from `items.json`, SurfaceAppearance Color/Normal/Roughness/Metalness set, and an attachment named
+   `BodyFrontAttachment` / `WaistCenterAttachment` / `HatAttachment` at the RootPart attachment's offset.
+4. **AccessoryType:** there is no `Shoes` enum (Roblox shoes are LeftShoe/RightShoe), so the one-piece boots are
+   `Unknown` with a `ClothingType = "Shoes"` attribute.
+5. **Wear:** `Humanoid:AddAccessory(acc:Clone())`. Tested on a blocky R15 player in a playtest and on three
+   `CreateHumanoidModelFromDescription` R15 rigs: 6 of 6 attach per class, no layered-clothing errors.
 
 This step uploads meshes and images to Roblox, so it waits for a person's go-ahead.
 

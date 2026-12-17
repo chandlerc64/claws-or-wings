@@ -1,0 +1,229 @@
+{
+ "place": 81079930569057,
+ "owner": 10093357044,
+ "uploaded": "2026-12-16",
+ "sets": {
+  "Ironbound": {
+   "IB_Gambeson": {
+    "type": "Shirt",
+    "order": 2,
+    "attachment": "BodyFront_Att",
+    "model": 139301560700406,
+    "maps": {
+     "ColorMap": 74121124936371,
+     "NormalMap": 79315871344152,
+     "RoughnessMap": 114061486484382,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "IB_LegPlate": {
+    "type": "Pants",
+    "order": 5,
+    "attachment": "WaistCenter_Att",
+    "model": 110555015153144,
+    "maps": {
+     "ColorMap": 74606713946394,
+     "NormalMap": 104840729543517,
+     "RoughnessMap": 118750282484218,
+     "MetalnessMap": 113040824706436
+    }
+   },
+   "IB_Cuirass": {
+    "type": "Jacket",
+    "order": 8,
+    "attachment": "BodyFront_Att",
+    "model": 101569628678181,
+    "maps": {
+     "ColorMap": 99652227395436,
+     "NormalMap": 131501491640218,
+     "RoughnessMap": 89689764216626,
+     "MetalnessMap": 72091102426183
+    }
+   },
+   "IB_Arms": {
+    "type": "Sweater",
+    "order": 9,
+    "attachment": "BodyFront_Att",
+    "model": 133847502881217,
+    "maps": {
+     "ColorMap": 118447391045651,
+     "NormalMap": 92949649271173,
+     "RoughnessMap": 108404214631043,
+     "MetalnessMap": 136760264661677
+    }
+   },
+   "IB_Sabatons": {
+    "type": "Shoes",
+    "order": 10,
+    "attachment": "WaistCenter_Att",
+    "model": 87237451320473,
+    "maps": {
+     "ColorMap": 115497132631532,
+     "NormalMap": 78624280823948,
+     "RoughnessMap": 117540755659228,
+     "MetalnessMap": 93714778841597
+    }
+   },
+   "IB_Helm": {
+    "type": "Hat",
+    "order": 12,
+    "attachment": "Hat_Att",
+    "model": 122094823344714,
+    "maps": {
+     "ColorMap": 113192412173282,
+     "NormalMap": 108506032848934,
+     "RoughnessMap": 80465902543183,
+     "MetalnessMap": 87529626686507
+    }
+   }
+  },
+  "Wizard": {
+   "WZ_Robe": {
+    "type": "Shirt",
+    "order": 3,
+    "attachment": "BodyFront_Att",
+    "model": 130017186037839,
+    "maps": {
+     "ColorMap": 80147918450690,
+     "NormalMap": 102226674609567,
+     "RoughnessMap": 71186305780714,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "WZ_BeltKit": {
+    "type": "Pants",
+    "order": 6,
+    "attachment": "WaistCenter_Att",
+    "model": 102111794396036,
+    "maps": {
+     "ColorMap": 119641604598867,
+     "NormalMap": 121743372248352,
+     "RoughnessMap": 104355255612995,
+     "MetalnessMap": 108842370622221
+    }
+   },
+   "WZ_Mantle": {
+    "type": "Jacket",
+    "order": 8,
+    "attachment": "BodyFront_Att",
+    "model": 78439785967485,
+    "maps": {
+     "ColorMap": 122579139685976,
+     "NormalMap": 75474050112263,
+     "RoughnessMap": 91536278859123,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "WZ_Gloves": {
+    "type": "Sweater",
+    "order": 9,
+    "attachment": "BodyFront_Att",
+    "model": 137219493623908,
+    "maps": {
+     "ColorMap": 102960256826590,
+     "NormalMap": 105160202317337,
+     "RoughnessMap": 92114112051701,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "WZ_Boots": {
+    "type": "Shoes",
+    "order": 10,
+    "attachment": "WaistCenter_Att",
+    "model": 74914975020382,
+    "maps": {
+     "ColorMap": 109156838349971,
+     "NormalMap": 120905737104688,
+     "RoughnessMap": 84254400086645,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "WZ_Hood": {
+    "type": "Hat",
+    "order": 12,
+    "attachment": "Hat_Att",
+    "model": 115731837329346,
+    "maps": {
+     "ColorMap": 132334803027937,
+     "NormalMap": 92485298138426,
+     "RoughnessMap": 133636591963837,
+     "MetalnessMap": 91264988950285
+    }
+   }
+  },
+  "Rogue": {
+   "RG_Underlayer": {
+    "type": "Shirt",
+    "order": 2,
+    "attachment": "BodyFront_Att",
+    "model": 133658056568572,
+    "maps": {
+     "ColorMap": 71621169004549,
+     "NormalMap": 94680261482085,
+     "RoughnessMap": 123858902463466,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "RG_Jerkin": {
+    "type": "Jacket",
+    "order": 7,
+    "attachment": "BodyFront_Att",
+    "model": 118889262095132,
+    "maps": {
+     "ColorMap": 116360192433231,
+     "NormalMap": 76720012291441,
+     "RoughnessMap": 139667854742343,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "RG_Gear": {
+    "type": "Jacket",
+    "order": 8,
+    "attachment": "BodyFront_Att",
+    "model": 83725690336804,
+    "maps": {
+     "ColorMap": 114829257429480,
+     "NormalMap": 111777156894690,
+     "RoughnessMap": 100512244518263,
+     "MetalnessMap": 128560717274385
+    }
+   },
+   "RG_Arms": {
+    "type": "Sweater",
+    "order": 9,
+    "attachment": "BodyFront_Att",
+    "model": 132956960641227,
+    "maps": {
+     "ColorMap": 120919228718813,
+     "NormalMap": 73761687747430,
+     "RoughnessMap": 90328042477600,
+     "MetalnessMap": 103711829065024
+    }
+   },
+   "RG_Boots": {
+    "type": "Shoes",
+    "order": 10,
+    "attachment": "WaistCenter_Att",
+    "model": 86826257586326,
+    "maps": {
+     "ColorMap": 103957689855298,
+     "NormalMap": 108122721008279,
+     "RoughnessMap": 116695199833313,
+     "MetalnessMap": 91264988950285
+    }
+   },
+   "RG_Hood": {
+    "type": "Hat",
+    "order": 12,
+    "attachment": "Hat_Att",
+    "model": 104897734572915,
+    "maps": {
+     "ColorMap": 93881921979689,
+     "NormalMap": 86152539965535,
+     "RoughnessMap": 108681392644146,
+     "MetalnessMap": 91264988950285
+    }
+   }
+  }
+ }
+}
