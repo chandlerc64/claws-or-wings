@@ -127,25 +127,41 @@ return {
 			},
 			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
 		},
-		-- Drowned Ossuary (DungeonConfig.Kits.DrownedOssuary): the crypt's creatures one level deeper, tougher and
-		-- harder-hitting, wearing the crypt bodies (Body) until Forge's own Ossuary creatures land (piece 1344).
-		DrownedGhoul = {
-			DisplayName = "Drowned Ghoul",
-			Body = "CryptGhoul",
-			Scale = 1.1,
-			Health = 240,
-			WalkSpeed = 11,
-			HipHeight = 2.42, -- 2.2 * 1.1
+		-- Drowned Ossuary (DungeonConfig.Kits.DrownedOssuary): Forge's Ossuary creatures (forge/town-photoreal c0da918 /
+		-- 76f7354, art/enemies/<Name>/, ids in art/enemies/roblox_ids.json), a step up from the crypt.
+		-- Slow and hits hardest: a two-hand grab after a long, readable wind-up.
+		DrownedThrall = {
+			DisplayName = "Drowned Thrall",
+			Health = 280,
+			WalkSpeed = 7,
+			HipHeight = 2.3,
 			NoticeRange = 40,
 			LeashRange = 90,
-			Attack = { Kind = "Melee", Range = 6.6, Damage = 32, Windup = 0.75, Cooldown = 1.7, Arc = 140 },
-			Placeholder = { Color = Color3.fromRGB(60, 72, 70), Height = 6.8, Width = 2.8, Hunch = 18, Eyes = Color3.fromRGB(150, 170, 190) },
+			Attack = { Kind = "Melee", Range = 6, Damage = 36, Windup = 1.0, Cooldown = 1.9, Arc = 120 },
+			Placeholder = { Color = Color3.fromRGB(60, 72, 70), Height = 6.5, Width = 2.8, Hunch = 12, Eyes = Color3.fromRGB(150, 170, 190) },
 			Animations = {
-				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
-				attack = 111145059229122, hit = 140318505304831, death = 91758928680288,
+				idle = 72387755504345, walk = 125301789438796, windup = 96192229418792,
+				attack = 109231574830407, hit = 79166701506249, death = 105801920027979,
 			},
-			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
+			Marker = "strike", MarkerAt = 0.167, WalkCycleSpeed = 6, DeathTime = 1.6,
 		},
+		-- Fast, low and frail: skitters in and lunges with a bite.
+		OssuaryCrawler = {
+			DisplayName = "Ossuary Crawler",
+			Health = 95,
+			WalkSpeed = 18,
+			HipHeight = 0.55, -- low and long (6.8 studs nose to tail)
+			NoticeRange = 46,
+			LeashRange = 100,
+			Attack = { Kind = "Lunge", Range = 12, Damage = 18, Windup = 0.5, Cooldown = 1.5, Lunge = 10, HitRadius = 4.5 },
+			Placeholder = { Color = Color3.fromRGB(150, 145, 135), Height = 2.9, Width = 2.4, Hunch = 0, Eyes = Color3.fromRGB(150, 170, 190) },
+			Animations = {
+				idle = 86214272390275, walk = 136710961080117, windup = 103189900593127,
+				attack = 86663842355201, hit = 109370650914984, death = 100917323837487,
+			},
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 18, DeathTime = 1.4,
+		},
+		-- The one ranged type (still the crypt archer's body).
 		DrownedArcher = {
 			DisplayName = "Drowned Archer",
 			Body = "BoneArcher",
@@ -164,40 +180,23 @@ return {
 			Marker = "release", MarkerAt = 0.067, WalkCycleSpeed = 12, DeathTime = 1.5,
 			ArrowPart = "Arrow",
 		},
-		DrownedWraith = {
-			DisplayName = "Drowned Wraith",
-			Body = "CryptWraith",
-			Health = 85,
-			WalkSpeed = 21,
-			HipHeight = 3.2,
-			NoticeRange = 46,
-			LeashRange = 100,
-			Attack = { Kind = "Lunge", Range = 11, Damage = 17, Windup = 0.42, Cooldown = 1.5, Lunge = 12, HitRadius = 4.5 },
-			Placeholder = { Color = Color3.fromRGB(18, 22, 34), Height = 6.6, Width = 2.2, Hunch = 6, Eyes = Color3.fromRGB(150, 90, 255) },
-			Animations = {
-				idle = 99753005368466, walk = 132150586208087, windup = 133974778110003,
-				attack = 132265618686468, hit = 99447177774623, death = 70495295221575,
-			},
-			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 0, DeathTime = 1.4,
-		},
-		-- The Ossuary boss (DungeonConfig.Kits.DrownedOssuary.Boss), in the fallen-bell arena. Forge's Bellwarden body
-		-- replaces the scaled ghoul when it lands.
+		-- The Ossuary boss (DungeonConfig.Kits.DrownedOssuary.Boss), in the fallen-bell arena: an overhead flail slam.
+		-- Slam = area damage where the flail's Part (the bell clapper) is at the strike marker (about 5.7 studs in
+		-- front, on the floor), not the boss's front arc. Offset (root-relative) is the fallback if the part is missing.
 		Bellwarden = {
 			DisplayName = "The Bellwarden",
-			Body = "CryptGhoul",
-			Scale = 1.75,
-			Health = 1500,
+			Health = 1600,
 			WalkSpeed = 9,
-			HipHeight = 3.85, -- 2.2 * 1.75
+			HipHeight = 3.7,
 			NoticeRange = 64,
 			LeashRange = 140,
-			Attack = { Kind = "Melee", Range = 10, Damage = 44, Windup = 1.1, Cooldown = 2.0, Arc = 170 },
-			Placeholder = { Color = Color3.fromRGB(52, 60, 62), Height = 10.5, Width = 4.4, Hunch = 20, Eyes = Color3.fromRGB(150, 90, 255) },
+			Attack = { Kind = "Slam", Range = 8.5, Damage = 48, Windup = 1.2, Cooldown = 2.2, Radius = 6, Part = "Clapper", Offset = Vector3.new(1.2, -3.5, -5.7) },
+			Placeholder = { Color = Color3.fromRGB(52, 60, 62), Height = 10.3, Width = 4.4, Hunch = 10, Eyes = Color3.fromRGB(150, 90, 255) },
 			Animations = {
-				idle = 96754673837225, walk = 130138868233445, windup = 86585677808539,
-				attack = 111145059229122, hit = 140318505304831, death = 91758928680288,
+				idle = 97137148418878, walk = 85567265085858, windup = 123849987386338,
+				attack = 92613118476137, hit = 137388808558905, death = 70467435777039,
 			},
-			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 10, DeathTime = 1.6,
+			Marker = "strike", MarkerAt = 0.133, WalkCycleSpeed = 9, DeathTime = 1.8,
 		},
 	},
 

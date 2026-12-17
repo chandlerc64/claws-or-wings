@@ -13,6 +13,7 @@
 	arrows and deaths go out on EnemyEvent (EnemyController):
 	  { Kind = "Arrow", Id, Origin, Dir, Speed, Range }   { Kind = "ArrowEnd", Id, Position }
 	  { Kind = "Lunge", Target }                          { Kind = "Death", Target, Position, Delay }
+	  { Kind = "Slam", Target, Position, Radius }        (the Bellwarden: area hit where its clapper lands)
 
 	API:
 	  EnemyService.Died:Connect(function(model, typeName, killer: Player?, position) end)   loot hook (plan item 6)
@@ -575,6 +576,9 @@ function Enemy:attack(targetRoot: BasePart)
 				self:recover(0.4)
 			elseif attack.Kind == "Lunge" then
 				self:lunge(aimAt)
+			elseif attack.Kind == "Slam" then
+				self:slam()
+				self:recover(0.6)
 			end
 		end)
 	end)
@@ -608,6 +612,33 @@ function Enemy:strike(range: number, arc: number, damage: number)
 			if offset.Magnitude <= range and angle <= arc / 2 and math.abs(root.Position.Y - at.Y) < 6 then
 				CombatService.DamagePlayer(p, damage, at)
 			end
+		end
+	end
+end
+
+-- Where the slam lands: the floor under the weapon part (the Bellwarden's bell clapper) at the strike marker. The
+-- server can read the part a frame late on a track's first play (playtest: still overhead, 10 studs up and 1.3 off),
+-- so a part that isn't down near the floor yet falls back to Offset, the clapper's root-relative spot at the marker
+-- from the animation itself.
+function Enemy:slamPoint(): Vector3
+	local attack = self.spec.Attack
+	local floorY = self.root.Position.Y - self.spec.HipHeight - self.root.Size.Y / 2
+	local part = attack.Part and self.model:FindFirstChild(attack.Part)
+	local at = if part and part:IsA("BasePart") and part.Position.Y - floorY < 3
+		then part.Position
+		else self.root.CFrame:PointToWorldSpace(attack.Offset or Vector3.new(0, 0, -attack.Range))
+	return Vector3.new(at.X, floorY, at.Z)
+end
+
+-- Area hit around the slam point: every player within Radius (flat) and near the floor's height.
+function Enemy:slam()
+	local attack = self.spec.Attack
+	local at = self:slamPoint()
+	send({ Kind = "Slam", Target = self.model, Position = at, Radius = attack.Radius })
+	for _, p in Players:GetPlayers() do
+		local root = livingRoot(p)
+		if root and flat(root.Position - at).Magnitude <= attack.Radius and math.abs(root.Position.Y - at.Y) < 7 then
+			CombatService.DamagePlayer(p, attack.Damage, at)
 		end
 	end
 end

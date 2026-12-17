@@ -31,6 +31,11 @@ return {
 		CryptGhoulBrute = { Hit = { "FleshThud" }, HitFx = "Ichor", Windup = { "BruteGrowl" }, Strike = { "EnemySwipe" }, Death = { "BodyFall", "BruteDeath" } },
 		BoneArcher = { Hit = { "BoneHit" }, HitFx = "BoneChips", Windup = {}, Strike = {}, Death = { "BoneClatter" }, DeathFx = "BoneBurst" },
 		CryptWraith = { Hit = { "GhostHit" }, HitFx = "GhostWisp", Windup = { "WraithShriek" }, Strike = {}, Lunge = { "WraithLunge" }, Death = { "WraithFade" }, DeathFx = "WraithBurst" },
+		DrownedThrall = { Hit = { "FleshThud" }, HitFx = "Ichor", Windup = { "GhoulGrowl" }, Strike = { "EnemySwipe" }, Death = { "BodyFall" } },
+		OssuaryCrawler = { Hit = { "BoneHit" }, HitFx = "BoneChips", Windup = {}, Strike = {}, Lunge = { "WraithLunge" }, Death = { "BoneClatter" }, DeathFx = "BoneBurst" },
+		DrownedArcher = { Hit = { "BoneHit" }, HitFx = "BoneChips", Windup = {}, Strike = {}, Death = { "BoneClatter" }, DeathFx = "BoneBurst" },
+		Bellwarden = { Hit = { "FleshThud" }, HitFx = "Ichor", Windup = { "BruteGrowl" }, Strike = {}, Slam = { "GuardBreak", "NovaBoom" }, SlamFx = "SlamDust",
+			Death = { "BodyFall", "BruteDeath" } },
 		TrainingDummy = { Hit = { "DummyHit" }, HitFx = "WoodChips", Windup = {}, Strike = { "EnemySwipe" }, Death = {} },
 	},
 
@@ -134,6 +139,14 @@ return {
 		BoneBurst = {
 			{ Name = "Chips", Tex = "streakDiamond", Emit = { 18 }, Life = { 0.5, 0.8 }, Size = { { 0, 0.4, 0.1 }, { 1, 0 } }, LE = 0, Color = rgb(222, 212, 186),
 				Speed = { 8, 16 }, Drag = 2, Spread = 180, Orient = "VelocityParallel", Accel = Vector3.new(0, -40, 0) },
+		},
+		SlamDust = { -- the Bellwarden's clapper hits the floor: a flat dust ring, stone chips, no glow
+			{ Name = "Ring", Tex = "ring", Emit = { 1 }, Life = 0.5, Size = easeOut(14), Fade = "out", Color = rgb(120, 112, 128), LE = 0, Bright = 1,
+				Orient = "VelocityPerpendicular", Speed = 0.001 },
+			{ Name = "Dust", Tex = "smoke", Emit = { 10, 0.03 }, Life = { 0.9, 1.4 }, Size = easeOut(5), Spin = { -40, 40 }, Fade = { { 0, 1 }, { 0.15, 0.55 }, { 1, 1 } },
+				Color = rgb(90, 84, 92), LE = 0, Speed = { 8, 16 }, Drag = 4, Spread = 180 },
+			{ Name = "Chips", Tex = "streakDiamond", Emit = { 14 }, Life = { 0.45, 0.7 }, Size = { { 0, 0.5, 0.2 }, { 1, 0 } }, LE = 0, Color = rgb(150, 140, 130),
+				Speed = { 14, 26 }, Drag = 5, Spread = 70, Orient = "VelocityParallel", Accel = Vector3.new(0, -40, 0) },
 		},
 		WraithBurst = {
 			{ Name = "Wisp", Tex = "wisp", Emit = { 14, 0.05 }, Life = { 0.9, 1.4 }, Size = easeOut(4), Spin = { -90, 90 }, Fade = { { 0, 1 }, { 0.2, 0.35 }, { 1, 1 } },
