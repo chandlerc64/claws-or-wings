@@ -52,7 +52,7 @@ map is imported (both were made by Atlas).
   - Sky: 6 faces cut from the HDRI by `art/map/sky_cut.py` (gain 0.42).
 - Asset ids (all on Chandler's account):
   - Terrain hero `94991652589298` `82100909387540` `128424860538390` `113651059447508` `74673856418700` `121380328159505`.
-  - Far v2: see the Far Terrain 00-02 uploads. Pines `128665253639565`, rocks `82112861734795`, water v2 `97853602024338`.
+  - Far v2 `112025316756298` `71026286921842` `97837653767548`. Pines `128665253639565`, rocks `82112861734795`, water v2 `97853602024338`.
   - Sky Ft `125311048371321`, Bk `78936207433809`, Lf `138819948927665`, Rt `92465550592220`, Up `95107981179900`,
     Dn `105344665596558`.
 - Studio layout: `Map/Terrain` (PreciseConvexDecomposition collision), `Map/Water` (Glass river, alpha falls),
