@@ -119,3 +119,19 @@ forest trail to a dolomite spire.
 - Forge: town kit + Gilded Raven tavern (`art/town/`). Rook: Voidcrystal Knight + Ironbound armor (`art/armor/`).
 - Next: replace the blockouts with Forge's models; sky textures (violet nebula + big moon); falls mist / fireflies / chimney
   embers; ambience audio; then gameplay (dungeon generator, classes/attributes, loot, parties, trading).
+
+## Session 5 (2026-12-17): class armour for R15 (Wizard, Rogue) + Codex on the dungeon kit
+Chandler: "need some armor done for the roblox r15 models as well so players fit into the world probably something like
+knight, wizard, ect." Knight = Rook's Ironbound / Voidcrystal (`art/armor/`, Rook's branch). New here: `art/classes/`.
+- **Ashen Magus (Wizard)** and **Gravewarden (Rogue)**, built by script on Rook's body + R15 rig (his `armor_lib.py`,
+  `body.py`, `studio.py` copied unchanged, so all classes share one skeleton). README there has the layer lists.
+- Cloth method: rows down the garment, rays from outside in, a 2D convex hull per row so cloth spans armpits and the
+  gap between the legs, then folds / hem tears / thin solidify; arc-length UVs in studs; Poly Haven scans with cavity
+  grime, mud from the ground, scorched hems, streaks (`classlib.mat_scan`).
+- Gloves have separate fingers (the body's hands are fused mittens and read badly in first person).
+- Skirts (robe, jerkin tassets) blend LowerTorso into the upper legs; hard kit is rigid to one bone.
+- Gotchas: a back-view camera must sit in front of the stage wall; strong back rims flatten cloth to grey plastic;
+  wear masks on thin straps / lamellar rows turn into tiger stripes (keep wear < 0.15 there).
+- **Codex** (now a builder) has the first dungeon tile kit: "The Sunken Crypt", `art/dungeon/crypt/` (16-stud grid).
+- TODO: cloth -> Layered Clothing (WrapLayer + cages) so it fits any R15 avatar; bake SurfaceAppearance maps; staff and
+  knives as Tools; Rogue knuckle plates are mis-oriented; materials still read CG next to the valley renders.
