@@ -1,0 +1,206 @@
+[
+ {
+  "Name": "IronboundSwing1",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "Sword_Regular_A",
+   "Sword_Regular_A_Rec"
+  ],
+  "Start": 0.04,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "End": 0.45,
+  "HitWindow": [
+   0.1,
+   0.3
+  ],
+  "ArmOut": 20
+ },
+ {
+  "Name": "IronboundSwing2",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "Sword_Regular_B",
+   "Sword_Regular_B_Rec"
+  ],
+  "Start": 0.2,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "End": 0.45,
+  "HitWindow": [
+   0.0,
+   0.25
+  ],
+  "ArmOut": 20
+ },
+ {
+  "Name": "IronboundSwing3",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "Sword_Regular_C"
+  ],
+  "Start": 0.4,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "End": 1.3,
+  "HitWindow": [
+   0.1,
+   0.4
+  ],
+  "ArmOut": 20
+ },
+ {
+  "Name": "IronboundBlock",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "Sword_Block"
+  ],
+  "Start": 0.0,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "End": 0.3,
+  "HitWindow": [
+   0,
+   0.3
+  ]
+ },
+ {
+  "Name": "WizardBolt",
+  "Glb": "UAL1_UAL1_Standard.glb",
+  "Clips": [
+   "Punch_Jab"
+  ],
+  "Start": 0.05,
+  "HitHand": "LeftHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "End": 0.6,
+  "HitWindow": [
+   0.0,
+   0.3
+  ]
+ },
+ {
+  "Name": "WizardNova",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "OverhandThrow"
+  ],
+  "Start": 0.1,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 1,
+  "Ground": "feet",
+  "End": 1.1,
+  "HitWindow": [
+   0.1,
+   0.4
+  ]
+ },
+ {
+  "Name": "RogueStab1",
+  "Glb": "UAL1_UAL1_Standard.glb",
+  "Clips": [
+   "Punch_Cross"
+  ],
+  "Start": 0.08,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 1,
+  "Ground": "feet",
+  "End": 0.6,
+  "HitWindow": [
+   0.0,
+   0.3
+  ]
+ },
+ {
+  "Name": "RogueStab2",
+  "Glb": "UAL1_UAL1_Standard.glb",
+  "Clips": [
+   "Punch_Jab"
+  ],
+  "Start": 0.05,
+  "HitHand": "LeftHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 1,
+  "Ground": "feet",
+  "End": 0.55,
+  "HitWindow": [
+   0.0,
+   0.3
+  ]
+ },
+ {
+  "Name": "RogueStab3",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "Sword_Regular_A"
+  ],
+  "Start": 0.04,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "HitWindow": [
+   0.1,
+   0.3
+  ],
+  "End": 0.45,
+  "ArmOut": 20
+ },
+ {
+  "Name": "RogueStab4",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "Sword_Regular_C"
+  ],
+  "Start": 0.4,
+  "HitHand": "RightHand",
+  "Upper": true,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "End": 1.3,
+  "HitWindow": [
+   0.1,
+   0.4
+  ],
+  "ArmOut": 20
+ },
+ {
+  "Name": "RogueDash",
+  "Glb": "UAL2_UAL2_Standard.glb",
+  "Clips": [
+   "Shield_Dash"
+  ],
+  "Start": 0.0,
+  "HitHand": "RightHand",
+  "Upper": false,
+  "Travel": 0,
+  "Wrist": 0,
+  "Ground": "feet",
+  "HitWindow": [
+   0.0,
+   0.2
+  ]
+ }
+]
