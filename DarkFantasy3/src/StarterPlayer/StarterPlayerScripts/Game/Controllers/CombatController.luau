@@ -9,7 +9,8 @@
 	Feedback from CombatEvent: slashes for other players' swings, wizard bolts, the nova ring, damage numbers, a white
 	hit flash on what was hit, a crimson telegraph on enemies winding up, camera shake, a red screen edge when you are
 	hurt (steel blue when the block took it). Every sound and impact burst is CombatFxController's (CombatFxConfig):
-	each payload is handed to CombatFx.OnCombat, and your own presses to CombatFx.Predict.
+	each payload is handed to CombatFx.OnCombat, and your own presses to CombatFx.Predict. Your own presses also play
+	the class attack animation (CombatAnimController, CombatAnimConfig).
 	The health / mana / stamina bars are VitalsController's (VitalsConfig).
 ]]
 local Debris = game:GetService("Debris")
@@ -24,6 +25,7 @@ local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
 local Scheduler = require(ReplicatedStorage.Shared.Modules.Scheduler)
 local CombatFx = require(script.Parent.CombatFxController)
+local CombatAnim = require(script.Parent.CombatAnimController)
 local ClientState = require(script.Parent.Parent.State.ClientState)
 
 local CombatController = {}
@@ -279,8 +281,10 @@ local function onAttack()
 			end
 		end)
 		CombatFx.Predict("Swing", { Class = classOf(character), Combo = combo })
+		CombatAnim.Attack(classOf(character), combo)
 	else
 		CombatFx.Predict("Swing", { Class = classOf(character) })
+		CombatAnim.Attack(classOf(character))
 	end
 	action:Fire({ Action = "Attack", Aim = look })
 end
@@ -307,6 +311,7 @@ local function onAbility(pressed: boolean)
 		return
 	end
 	abilityReady = now + ability.Cooldown
+	CombatAnim.Ability(classOf(character))
 	if ability.Kind == "Dodge" then
 		dash(character, ability)
 		CombatFx.Predict("Dodge")

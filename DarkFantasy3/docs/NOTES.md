@@ -972,3 +972,98 @@ Gotchas:
 - `new.js --add X --dest <dir>` treats --dest as the GAME folder: run it with the DF3 folder, not the repo root.
 
 TODO (Atlas, DF3 push): push the item 12 scripts, set tavern/house floor colliders to WoodPlanks, playtest listening.
+
+## Session 21 (2026-12-17): class attack animations (plan item 15, Rook, run 803 branch)
+
+**State:** built and tested in a scratch place; **not in DF3 yet**. Every `CombatAnimConfig.Clips[*].Id` is 0 until
+Atlas uploads the 21 clips as the place owner (handoff below). With Id 0 a move plays no clip and warns once.
+
+**What plays:**
+
+| Class | Move | Clip (Quaternius UAL, CC0, retargeted to blocky R15) |
+|---|---|---|
+| Ironbound | chain 1 / 2 / 3 | Sword_Regular_A rising cut / Sword_Regular_B lunging horizontal / Sword_Regular_C crouching heavy |
+| Ironbound | block (held) | Sword_Block, frozen on its last frame while the character's `Blocking` attribute is set |
+| Wizard | bolt | Punch_Jab: a left-palm thrust (staff stays in the right hand) |
+| Wizard | nova | OverhandThrow: a crouch slam |
+| Rogue | chain 1-4 | Punch_Cross stab, Punch_Jab off-hand jab, Sword_Regular_A slash, Sword_Regular_C heavy 4th |
+| Rogue | dash | Shield_Dash, full body (the dash moves the legs) |
+
+- **How it is wired:** one Animator track on the real character, priority Action3. That one track covers both views:
+  AvatarController draws the first-person arms, the same track gives third person, and it replicates to other players.
+  CombatController calls `CombatAnimController.Attack(class, combo)` / `.Ability(class)` right next to `CombatFx.Predict`.
+  Block is driven by the `Blocking` attribute.
+- **Timing:** each clip plays at speed `Hit / CombatConfig Windup` (clamped to 0.5-2.5), so the blade lands on the
+  server's damage tick and on CombatFx's sound and burst.
+  - IronboundSwing2 hits early in its clip (0.05 s) and clamps to speed 0.5, so it lands about 0.06 s before the tick.
+  - RogueStab4 clamps at 2.5 (0.087 s against a 0.08 s windup).
+- **Walking:** each move except the dash also has an `_Upper` clip with no legs (LowerTorso weight 0). It plays while
+  moving faster than `Moving` (0.5 studs/s), so the walk keeps the legs (taste: "moving while busy = legs only").
+
+**Pipeline (art/animations/):**
+1. `attacks_spec.json` lists the source clip, trims and the per-clip `Wrist` / `ArmOut` / `HitWindow` for each move.
+2. `py -I build_attacks.py` turns it into `attacks.json`. It uses the kit's retarget_r15.py plus `r15_rig.json`, which
+   was measured in Studio.
+3. In Studio Edit, `build_keyframes.luau` (fed the JSON text) builds `ServerStorage.DF3_AttackAnims`: 21 KeyframeSequences, each with a "Hit" marker.
+4. `bench.luau`, using the kit's `anim_sheet` FK and the WeaponConfig welds, measures every clip at 120 Hz. Final bench results:
+
+| Clip | Edge (mean) | Blade through body | Note |
+|---|---|---|---|
+| IronboundSwing1 | 0.26 | none | |
+| IronboundSwing2 | 0.08 | none | |
+| IronboundSwing3 | 0.11 | none | |
+| RogueStab3 | 0.36 | none | |
+| RogueStab4 | 0.07 | none | |
+| RogueStab1 | n/a | none | thrust: the point leads |
+| RogueStab2 | n/a | none | thrust: the point leads |
+| WizardBolt | n/a | none | no blade |
+| WizardNova | n/a | none | no blade |
+| IronboundBlock | n/a | none | not a cut |
+| RogueDash | n/a | none | |
+
+  Edge: 0 = the edge leads, 1 = the flat leads. No hand or forearm passes through the chest in any clip.
+
+**Grip fix: `WeaponConfig.HandC0` gained a quarter roll about the blade.**
+- **Problem:** the old C0 put the blade's flat normal along the forearm, so every swing led with the FLAT (edge 0.89-0.99)
+  and the crossguard crossed the palm.
+- **Now:** the crossguard lies along the knuckles and the edge faces the punch. Third-person weapon holds and the
+  first-person sword now show the edge rather than the flat.
+- **Scope:** only items without their own C0 change; the rogue's reverse-grip off-hand dagger keeps its C0.
+- **Check:** Atlas should look at the toolnone hold once in DF3.
+
+**How the clip choices were made:**
+- Sword_Regular_B's wind-up passed the blade through the head, so Swing2 starts at its swing (Start 0.20).
+- Melee_Hook (the first rogue 4th) and Sword_Dash put the dagger through the head and torso, so they were replaced.
+- `ArmOut` turned out positive = away from the chest after the sign was fixed. 20 degrees on the sword clips gives the
+  arms more air.
+- Wrists:
+  - locked to the forearm on the rogue jabs and the nova (cleaner there)
+  - left as in the source on the sword cuts (locking made the flat lead)
+
+**Scratch playtest results:**
+- **Third person:** every move played on the real character; the tracks, speeds and held block were read from the Animator.
+- **First person:** the weapon sweeps through view on each stab, slash and the dash.
+- **Real input:**
+  - A real left click went through CombatController and played RogueStab1_Upper while walking.
+  - Phone (iPhone 13 landscape, Device Simulator): STRIKE played RogueStab1, SKILL played RogueDash, and holding SKILL as
+    Ironbound set Blocking on the server and held IronboundBlock.
+- **Errors:** none.
+- **Not covered:** the scratch place used test stand-in weapons, because the real meshes are owned by the place owner.
+  The real weapons were not seen animating.
+
+**Handoff to Atlas (DF3 Studio, as the place owner):**
+1. Run a local file server in `art/animations`. In Edit, run `loadstring(build_keyframes.luau)()(HttpService:GetAsync(".../attacks.json"))`. This gives 21 sequences.
+2. Upload each one: `AssetService:CreateAssetAsync(seq, Enum.AssetType.Animation, { Name = "DF3_" .. seq.Name, ... })`.
+3. Put the ids into `CombatAnimConfig.Clips`: `Id` from `<Name>` and `Upper` from `<Name>_Upper`.
+4. Diff, then push `CombatAnimConfig`, `CombatAnimController`, `CombatController` and `WeaponConfig`.
+5. Playtest with Studio visible: each class in first and third person, plus the toolnone hold with the rolled grip.
+6. Save.
+
+**Gotchas:**
+- `KeyframeSequenceProvider:RegisterKeyframeSequence` returns a bare content string (not a number). It can be used
+  directly as AnimationId to preview an unpublished clip in a playtest, and the controller accepts a string Id for this.
+- DF3 locks the camera to first person, so a Scriptable review camera still hides the body. Force
+  `LocalTransparencyModifier = 0` in a RenderStep to review third person.
+- `ClientState.MenuOpen()` swallows attack clicks, and the class picker opens on spawn. Call `CloseMenu()` before
+  click-testing.
+- For motion review, use `capture_video` start/stop plus a storyboard span; a screenshot grid is too coarse at about 0.7 s per frame.
