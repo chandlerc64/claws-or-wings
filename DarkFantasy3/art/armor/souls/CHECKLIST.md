@@ -1,19 +1,53 @@
-# Souls-like armour review: 8-point check (2026-12-16)
+# Souls-like armour review: ART_DIRECTION section 8 + 7b (2026-12-17)
 
-The art bible `ART_DIRECTION.md` (relay/699, commit 95b78cc) lives on Chandler's PC, and that branch isn't pushed, so
-I couldn't read sections 6 and 8 from here. These 8 points are the armour rules in Atlas's brief, which summarises
-section 6 for armour, plus the review items the brief names (palette, light, wear close-ups, Roblox limits). Each one
-was checked against the final renders in `renders/`.
+Checked against the real `DarkFantasy3/docs/ART_DIRECTION.md` on `main` (sections 6, 7b and 8). It replaces the
+2026-12-16 checklist, which was rebuilt from Atlas's brief because the bible wasn't reachable then.
+
+**What the real 7b failed in the first pass (370d89e), and what changed.** The Voidcrystal Knight read as neon
+violet: a flat violet visor bar, bright rune bands on every limb, seven crystal wounds with saturated violet spikes,
+and glowing violet studs. In the close-ups violet covered 8.5 % of the helm shot and 8.2 % of the shoulder shot, over
+the ~5 % limit. 7b says magic is "rare and restrained (a faint rune, one crystal), never glowing dots and neon
+everywhere". Fixes:
+- Seven eruptions are now three: one hero wound on the chest and two small ones on the sword side (right pauldron and
+  gauntlet). The helm crown, left pauldron, vambrace and greave eruptions are gone.
+- The shoulder crystal fans are cut to stubs (22 % right, 12 % left, was 42 %).
+- All glow is one desaturated violet (0.30, 0.15, 0.52) at low strength: crystal 0.14, crack fissures 0.16,
+  runes 0.03, and the visor and chest gem 0.025 (dark slots).
+- Crystal albedo is smoky near-black and rougher, so it reads old, not gem-bright.
+- The lantern was burning white under AgX (emission 14). At 1.1 it reads amber.
+- The night reflection fill went up a little, and the Voidcrystal close-ups get a dim cool camera fill, because the
+  blackened plate crushed to pure black.
+
+Numbers are from `check_frame.py` (copied from Forge's crypt pass, same thresholds) on the final renders.
+
+## Section 7b: dark fantasy, NOT Halloween
+
+| Line | Voidcrystal | Ironbound |
+|---|---|---|
+| Colour: cold blue-grey night, violet only faint | PASS: violet 0.03-0.09 % of the full-body frames, 0.02-1.03 % in the close-ups (was up to 8.5 %) | PASS: 0 % violet |
+| Moon small and pale | n/a: no sky in the turnaround; the moon is a cool key light | n/a |
+| Props grim and lived-in, not spooky | PASS: no skulls or spooky trim; mud, rust, torn cloth | PASS |
+| Shapes heavy and believable | PASS: fluted plate, pointed cops. The horned helm is the one fantasy trait | PASS |
+| Magic rare and restrained | PASS: one hero crystal on the chest, two small ones, runes barely there | n/a: no magic |
+| Test: grim film still, not a Halloween poster | PASS: purple + orange are never the main colours | PASS |
+
+## Section 8 checklist
 
 | # | Check | Voidcrystal Knight | Ironbound | Evidence |
 |---|---|---|---|---|
-| 1 | **Layered kit**: gambeson -> mail -> plate -> tabard/surcoat with torn hems -> belts, straps, buckles, pouches, scabbard (+ optional cape) | PASS: quilted gambeson, mail skirt, plate, torn tabard front and back, sword belt with a buckle, 2 pouches, scabbard and sword, 8 limb straps with buckles, heavy cape with clasps | PASS: quilted gambeson, mail skirt, plate, torn tabard front and back, rope belt with a sack pouch, 4 limb straps | `*_turnaround.png`, `Voidcrystal_close_belt_hem.png`, `Ironbound_close_rope_belt.png` |
-| 2 | **Worn, never shiny**: dents, edge scratches, rust bleed, mud on greaves, scorched/frayed cloth | PASS: pitted blackened steel scan, bright scratched edges from convexity, rust bleeding down from cavities, mud splashed up the legs, scorch patches and wet grime on the cloth, frayed V-torn hems | PASS: heavier rust and mud, beaten-in helm and breastplate (7 + 6 dents) | `*_wear.png` |
-| 3 | **Gothic forms**: fluted plate, pointed couters/poleyns, cusped edges | PASS: fan fluting on the breastplate and pauldrons, axial fluting on the greaves, cuisses, vambraces and helm. Pointed cops, with cusped and ribbed fan wings on the couters and poleyns | PASS (munition grade): broad fluting on the breastplate, plain pointed couters (wing on one side only) | `Voidcrystal_close_knee_mud.png`, `*_side.png` |
-| 4 | **Ironbound poor and real**: patched gambeson, dented helm, rope/plain belt, mismatched pieces | n/a | PASS: patches on both arms, a thigh and the tabard. Dented helm. Rope belt. Right pauldron and left greave come from an older, blackened harness | `Ironbound_wear.png` |
-| 5 | **Voidcrystal ancient and cursed, not sci-fi**: crystal erupting from cracks, runes carved and dim, halo/shards toned down | PASS: 7 split-plate eruptions (chest, both pauldrons, helm, gauntlet, vambrace, greave) with fissures and scorched metal. Runes are dark grooves that smoulder. Halo, shards and back fan are moved to the hidden `Voidcrystal_RaidBoss` variant. Shoulder crystals cut to 42 % | n/a | `Voidcrystal_wear.png`, `Voidcrystal_front.png` |
-| 6 | **Palette**: dark slate/blackened iron, cool moonlight, magenta/violet only as small accents | PASS: iron 0.11-0.15 albedo, glow at 0.12-0.45 emission (visor, runes, fissures, crystal cores). Violet covers well under 5 % of the frame | PASS: no violet at all | `*_front.png` |
-| 7 | **Light**: night, cool moonlight + one warm amber practical | PASS: moon sun, rim and fill, one amber lantern, low mist | PASS | all renders |
-| 8 | **Roblox limits**: rigged to R15, every MeshPart < 20k tris | PASS: 36 pieces, max 19,300 (chest decimated), all skinned | PASS: 30 pieces, all skinned | `export/parts.json`, `parts_tris.json` |
+| 1 | Reads gothic at thumbnail size (pointed, vertical, heavy) | PASS: fluted helm with a crest spike, pointed couters and poleyns, long cape | PASS (munition grade): plain pointed bascinet-style helm, broad fluting | `*_turnaround.png` |
+| 2 | Five density layers | n/a: this is for shots and scenes. The armour has its own layering (section 6) instead: gambeson, mail, plate, torn tabard, belts and straps, cape | n/a (same: gambeson, mail, plate, tabard, rope belt) | `*_wear.png` |
+| 3 | Decay on every surface | PASS: rust bleed, edge scratches, pitting, mud up the legs, scorched and torn cloth | PARTIAL: rust, mud, dents and torn cloth, but the helm dome still reads fairly clean and bright in the close-up | `*_wear.png` |
+| 4 | Warm light to walk toward; 60 %+ in shadow; never pure black | PASS: shadow 78-84 % (full body), 77-99 % (close-ups). Black 0.1-0.7 % (full body). The amber lantern is now amber (was white) but small: 0.02 % of the frame. PARTIAL: the chest close-up is 4.75 % pure black in the deep plate recesses | PASS: shadow 77-84 %, black 0.03-0.1 % (full body), 0-4 % (close-ups) | `check_frame.py renders/*.png` |
+| 5 | Violet/magenta under ~5 %, teal moss present, moonlight cool | PASS: violet <= 1.03 % in every frame, cool shadows (B - R > 0 in every frame). Teal moss: n/a for armour | PASS: 0 % violet, cool | same |
+| 6 | Photoreal materials (scans, varied roughness, AO, no flat colours, no plastic) | PASS: Poly Haven CC0 scans (rusty_metal_04, rust_coarse_01, rough_linen, brown_leather, brown_mud), roughness driven by the scans and wear masks | PARTIAL: the scans are in, but the patched gambeson shows low-poly facets in the arm close-up | `README.md`, `*_wear.png` |
+| 7 | It is ours (no copied design from a shipped game) | PASS: built by script from our own base sets; no copied helm or crest | PASS | `souls.py` |
+| 8 | Survives Roblox import (tri budget, MeshPart <= 2048 studs, baked maps) | PARTIAL: 36 pieces, max 19,300 tris (< 20k), all R15-skinned, 5.8 studs tall. **Maps not baked yet**: the materials are procedural over scans | PARTIAL: 30 pieces, max 19,152 tris, all skinned; same bake still owed | `export/parts.json` |
 
-Open (not part of this check): the materials are procedural over scans and still need a texture bake before the Studio import.
+## Open
+
+- Texture bake before the Studio import (point 8). The GLBs carry the shapes, the R15 skin and the material slots only.
+- Ironbound: the helm dome reads too clean in the close-up, and the gambeson patch shows facets (points 3 and 6).
+- Voidcrystal chest close-up: 4.75 % pure black in the deepest recesses.
+- The lantern is the only warm light, and it is small. That is right for a model turnaround. In a scene, the scene's
+  own practicals cover point 4.

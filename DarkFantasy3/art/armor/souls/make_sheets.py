@@ -8,8 +8,8 @@ R = os.path.join(HERE, "renders")
 BG = (10, 11, 16)
 VIEWS = [("front", "FRONT"), ("side", "SIDE"), ("back", "BACK"), ("3q", "3/4")]
 CLOSE = {
-    "Voidcrystal": [("chest_crack", "crystal erupting from the split breastplate"), ("back_eruption", "shoulder rupture above the cape"),
-                    ("helm", "fluted helm, dim ember visor, cracked crown"), ("gauntlet", "gauntlet rupture, scratched edges"),
+    "Voidcrystal": [("chest_crack", "crystal erupting from the split breastplate"), ("back_eruption", "small shoulder rupture above the cape"),
+                    ("helm", "fluted helm, dark visor slot"), ("gauntlet", "gauntlet rupture, scratched edges"),
                     ("belt_hem", "sword belt, pouches, torn tabard hem"), ("knee_mud", "pointed poleyn, mud on the greave"),
                     ("cape", "heavy cape, torn and frayed hem")],
     "Ironbound": [("helm_dents", "dented helm, rust bleed"), ("arm_patch", "patched gambeson, plain couter"),

@@ -30,3 +30,13 @@
   - Studio import test: needs an upload go-ahead.
   - Cap the Gambeson's openings.
   - Material pass: the bakes read darker and flatter than the Blender originals.
+
+## Souls-like armour vs 7b (2026-12-17, Rook)
+
+- The first souls pass (370d89e) failed ART_DIRECTION 7b: the Voidcrystal Knight read as neon violet (seven crystal
+  wounds, violet rune bands everywhere, a flat violet visor). Now there are three wounds (chest hero, right pauldron,
+  gauntlet), one desaturated violet at low emission, and a dark visor slot. Violet is under 1.1 % of every render.
+  Check: `art/armor/souls/CHECKLIST.md`.
+- **Gotcha:** Blender stamps the local `.blend` path into every PNG's text chunk by default. `souls_stage.render()`
+  turns it off; run `art/armor/souls/strip_png_meta.py <folder>` on any render folder before a push.
+- **TODO:** bake the armour materials to texture sets before the Studio import; Ironbound helm reads too clean up close.

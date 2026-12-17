@@ -27,7 +27,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 STAGE = ARGS[0] if ARGS else "build"
 RENDERS = os.path.join(HERE, "renders")
 os.makedirs(RENDERS, exist_ok=True)
-VIOLET = (0.50, 0.18, 1.0)
+VIOLET = (0.30, 0.15, 0.52)  # 7b: a desaturated, smouldering violet, never neon
 
 
 def bone(rig, name):
@@ -203,9 +203,9 @@ def straps(prefix, bvh, coll, leather, metal, rig, specs):
 def voidcrystal(rig, body):
     coll = bpy.data.collections["Voidcrystal"]
     raid_variant(["VC_HaloA", "VC_HaloB", "VC_Shards", "VC_BackCrystals"])
-    plate = SL.mat_plate("S_VC_Plate", (0.15, 0.15, 0.17), edge_col=(0.40, 0.40, 0.43), rough=(0.40, 0.66), rust=0.45,
+    plate = SL.mat_plate("S_VC_Plate", (0.19, 0.19, 0.21), edge_col=(0.40, 0.40, 0.43), rough=(0.40, 0.66), rust=0.45,
                          mud=0.55, crack_glow=VIOLET, seed=0.2)
-    trim = SL.mat_plate("S_VC_Trim", (0.11, 0.10, 0.10), edge_col=(0.42, 0.38, 0.33), rough=(0.38, 0.60), rust=0.6,
+    trim = SL.mat_plate("S_VC_Trim", (0.14, 0.13, 0.13), edge_col=(0.42, 0.38, 0.33), rough=(0.38, 0.60), rust=0.6,
                         mud=0.5, crack_glow=VIOLET, seed=0.9)
     crystal = SL.mat_crystal_cursed("S_VC_Crystal")
     leather = SL.mat_leather("S_VC_Leather", (0.30, 0.25, 0.23), mud=0.5)
@@ -215,8 +215,8 @@ def voidcrystal(rig, body):
     gamb = SL.mat_cloth("S_VC_Gambeson", (0.07, 0.06, 0.06), grime=0.5, scorch=0.2, sat=0.4, seed=2.4, quilt=0.6)
     mail = mat_mail("S_VC_Mail", tone=0.10, rust=0.45)
     rune_img = next(n.image for n in bpy.data.materials["VC_Rune"].node_tree.nodes if n.type == "TEX_IMAGE")
-    rune = SL.mat_rune_carved("S_VC_RuneCarved", rune_img, 16)
-    ember = SL.mat_ember("S_VC_Ember", (0.55, 0.10, 0.75), 0.15)
+    rune = SL.mat_rune_carved("S_VC_RuneCarved", rune_img, 16, glow=VIOLET, strength=0.03)
+    ember = SL.mat_ember("S_VC_Ember", VIOLET, 0.025)
     remap_materials(set_objs("Voidcrystal"), {"VC_Metal": plate, "VC_Trim": trim, "VC_Crystal": crystal,
                                               "VC_Leather": leather, "VC_Rune": rune, "VC_Glow": ember,
                                               "VC_Cloth": gamb})
@@ -225,7 +225,7 @@ def voidcrystal(rig, body):
     # crystal claws become stubs under the tabard
     for s in ("L", "R"):
         a, _ = bone(rig, ("Left" if s == "L" else "Right") + "UpperArm")
-        SL.shrink_islands(O["VC_Pauldron" + s], "Crystal", 0.42, a)
+        SL.shrink_islands(O["VC_Pauldron" + s], "Crystal", 0.22 if s == "R" else 0.12, a)
     SL.shrink_islands(O["VC_Belt"], "Crystal", 0.3, V((0, 0, 3.5)))
     # --- gothic fluting + dents
     ut, _ = bone(rig, "UpperTorso")
@@ -245,14 +245,11 @@ def voidcrystal(rig, body):
     SL.flute(O["VC_Helm"], b, a, 18, 0.010, front=(0, -1, 0), fade=0.25)
     for k, n in enumerate(("VC_Chest", "VC_Helm", "VC_PauldronL", "VC_PauldronR", "VC_GreaveL", "VC_GreaveR", "VC_CuisseR")):
         SL.dents(O[n], 3, (0.05, 0.10), (0.008, 0.016), seed=40 + k)
-    # --- cursed: crystal erupting out of split plate
-    sites = [("VC_Chest", (0.30, -0.5, 4.35), (0.35, -1, 0.15), 1.0, 8),
-             ("VC_PauldronR", (-0.85, 0.35, 4.85), (-0.4, 0.8, 0.6), 0.9, 7),
-             ("VC_PauldronL", (0.95, 0.15, 4.75), (0.7, 0.2, 1), 0.8, 6),
-             ("VC_GauntletR", (-0.92, -0.12, 2.72), (-0.6, -0.8, 0), 0.45, 5),
-             ("VC_GreaveL", (0.38, -0.35, 1.05), (0.25, -1, 0), 0.6, 5),
-             ("VC_VambraceR", (-0.86, -0.1, 3.35), (-0.5, -0.8, 0), 0.42, 4),
-             ("VC_Helm", (0.22, -0.25, 5.78), (0.5, -0.5, 0.75), 0.42, 4)]
+    # --- cursed: crystal erupting out of split plate. ART_DIRECTION 7b: magic is rare and restrained ("a faint rune,
+    # one crystal"), so one hero wound on the chest and two small ones on the sword side, not seven
+    sites = [("VC_Chest", (0.30, -0.5, 4.35), (0.35, -1, 0.15), 1.15, 8),
+             ("VC_PauldronR", (-0.85, 0.35, 4.85), (-0.4, 0.8, 0.6), 0.7, 5),
+             ("VC_GauntletR", (-0.92, -0.12, 2.72), (-0.6, -0.8, 0), 0.4, 4)]
     for i, (n, hint, out, size, count) in enumerate(sites):
         cob = SL.crack_eruption(O[n], V(hint), V(out), coll, crystal, seed=7 + i * 13, size=size, count=count)
         SL.join_into(O[n], [cob])
@@ -499,8 +496,13 @@ def close_stage(quick):
             if only and k not in only:
                 continue
             cam = ST.camera("Cam_" + k, loc, aim, 85, dof=4.0)
+            # a dim cool fill from the camera side: close-ups sit inside the pauldron/cape shadow and crush to pure
+            # black otherwise (section 8 point 4: "never pure black")
+            fill = ST.light(bpy.data.collections["Stage"], "CloseFill", "AREA", V(loc) + V((0, 0, 0.6)), aim,
+                            ST.MOON, 40.0 if s == "Voidcrystal" else 0.0, size=3.0)  # only the blackened plate needs it
             ST.render(cam, os.path.join(RENDERS, f"{s}_close_{k}{'_q' if quick else ''}.png"), w, h, spp)
             bpy.data.objects.remove(cam)
+            bpy.data.objects.remove(fill)
 
 
 def export_stage():
