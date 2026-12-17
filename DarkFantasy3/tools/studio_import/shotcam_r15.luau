@@ -6,7 +6,8 @@
 		_G.SC.set(eyeOffset, lookOffset, fov)              -- camera in HumanoidRootPart space (-Z = in front)
 		_G.SC.fixedBase = someCFrame                       -- frame an NPC instead (nil = the player)
 		_G.SC.walk = true ... _G.SC.freeze(true)           -- mid-stride: walk ~0.95 s, then freeze tracks + anchor
-		_G.SC.pose(i, t)                                   -- swing i (CombatAnimConfig Ironbound Swing1..3) frozen at t s
+		_G.SC.loadSwings(class)                            -- attack clips of that class (Ironbound / Wizard / Rogue)
+		_G.SC.pose(i, t)                                   -- attack i of the loaded class frozen at t s
 		_G.SC.off()                                        -- back to the game camera (first person)
 	Spots used in run 890: open square (-8, 74, yaw 200), lantern (-37, 26, yaw 160), walk from (-60, 45, yaw -90),
 	Smith = workspace.ShopKeepers.Smith.HumanoidRootPart.CFrame with eye (-3, 0.8, -10.5).
@@ -97,15 +98,27 @@ function S.freeze(on: boolean)
 	character.HumanoidRootPart.Anchored = on
 end
 
-local SWINGS = { 107662033124819, 88135627870163, 105735540472199 } -- CombatAnimConfig IronboundSwing1..3 Id
-S.tracks = {}
-for i, id in SWINGS do
-	local animation = Instance.new("Animation")
-	animation.AnimationId = "rbxassetid://" .. id
-	local track = player.Character.Humanoid.Animator:LoadAnimation(animation)
-	track.Priority = Enum.AnimationPriority.Action4
-	S.tracks[i] = track
+-- Attack clips per class (CombatAnimConfig ids); S.loadSwings(class) reloads them on the current character (call it
+-- after a class switch or a respawn: the tracks belong to the old Animator).
+S.SWINGS = {
+	Ironbound = { 107662033124819, 88135627870163, 105735540472199 }, -- IronboundSwing1..3
+	Wizard = { 77945582103702, 122274047316383 }, -- WizardBolt, WizardNova
+	Rogue = { 72277678106552, 108515515355282, 126755458018469, 97797085500019 }, -- RogueStab1..4
+}
+function S.loadSwings(class: string?)
+	for _, track in S.tracks or {} do
+		track:Stop(0)
+	end
+	S.tracks = {}
+	for i, id in S.SWINGS[class or "Ironbound"] do
+		local animation = Instance.new("Animation")
+		animation.AnimationId = "rbxassetid://" .. id
+		local track = player.Character.Humanoid.Animator:LoadAnimation(animation)
+		track.Priority = Enum.AnimationPriority.Action4
+		S.tracks[i] = track
+	end
 end
+S.loadSwings(player.Character:GetAttribute("Outfit"))
 
 function S.pose(i: number, t: number)
 	local animator = player.Character.Humanoid.Animator

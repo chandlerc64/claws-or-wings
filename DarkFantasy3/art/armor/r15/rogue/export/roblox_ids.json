@@ -1,0 +1,287 @@
+{
+ "creator": {
+  "userId": 10093357044
+ },
+ "uploaded": "2026-12-17 (v1)",
+ "frame": "each GLB is in its body part's space, Roblox axes (+X avatar right, +Y up, -Z forward), origin = part centre; c / s = the mesh's bbox centre / size in that space; the Roblox importer turns each mesh half a turn about Y, build_armour_r15 checks it per piece",
+ "sets": {
+  "Rogue": {
+   "Rogue_Head": {
+    "assetId": 130196866838217,
+    "displayName": "DF3 RogueR15 Head",
+    "moderation": "Approved",
+    "part": "Head",
+    "tris": 1660,
+    "pieces": [
+     "RG_Hood"
+    ],
+    "c": [
+     0.0,
+     -0.0129,
+     0.0453
+    ],
+    "s": [
+     2.0299,
+     1.46,
+     1.6319
+    ]
+   },
+   "Rogue_LeftFoot": {
+    "assetId": 112428793144550,
+    "displayName": "DF3 RogueR15 LeftFoot",
+    "moderation": "Approved",
+    "part": "LeftFoot",
+    "tris": 236,
+    "pieces": [
+     "RG_L_Boot"
+    ],
+    "c": [
+     -0.0307,
+     -0.1536,
+     0.0045
+    ],
+    "s": [
+     0.7585,
+     0.64,
+     1.4019
+    ]
+   },
+   "Rogue_LeftLowerArm": {
+    "assetId": 132579683678128,
+    "displayName": "DF3 RogueR15 LeftLowerArm",
+    "moderation": "Approved",
+    "part": "LeftLowerArm",
+    "tris": 1220,
+    "pieces": [
+     "RG_L_Bracer",
+     "RG_L_UnderLowerArm"
+    ],
+    "c": [
+     -0.0081,
+     -0.0146,
+     0.0009
+    ],
+    "s": [
+     1.0133,
+     1.24,
+     1.1109
+    ]
+   },
+   "Rogue_LeftLowerLeg": {
+    "assetId": 138256322029244,
+    "displayName": "DF3 RogueR15 LeftLowerLeg",
+    "moderation": "Approved",
+    "part": "LeftLowerLeg",
+    "tris": 1180,
+    "pieces": [
+     "RG_L_BootShaft",
+     "RG_L_UnderLowerLeg"
+    ],
+    "c": [
+     -0.0323,
+     0.0852,
+     0.0
+    ],
+    "s": [
+     0.7965,
+     1.08,
+     0.9896
+    ]
+   },
+   "Rogue_LeftUpperArm": {
+    "assetId": 121015154482815,
+    "displayName": "DF3 RogueR15 LeftUpperArm",
+    "moderation": "Approved",
+    "part": "LeftUpperArm",
+    "tris": 1836,
+    "pieces": [
+     "RG_L_Pauldron",
+     "RG_L_ArmStrap",
+     "RG_L_UnderUpperArm"
+    ],
+    "c": [
+     -0.1095,
+     0.254,
+     -0.0303
+    ],
+    "s": [
+     1.2062,
+     1.5,
+     1.32
+    ]
+   },
+   "Rogue_LeftUpperLeg": {
+    "assetId": 101449661467210,
+    "displayName": "DF3 RogueR15 LeftUpperLeg",
+    "moderation": "Approved",
+    "part": "LeftUpperLeg",
+    "tris": 852,
+    "pieces": [
+     "RG_L_Flap1",
+     "RG_L_Flap2",
+     "RG_L_UnderUpperLeg"
+    ],
+    "c": [
+     -0.131,
+     0.0817,
+     -0.1352
+    ],
+    "s": [
+     1.0124,
+     2.02,
+     1.0905
+    ]
+   },
+   "Rogue_LowerTorso": {
+    "assetId": 129065766301638,
+    "displayName": "DF3 RogueR15 LowerTorso",
+    "moderation": "Approved",
+    "part": "LowerTorso",
+    "tris": 2016,
+    "pieces": [
+     "RG_Belt",
+     "RG_Skirt",
+     "RG_Tail1",
+     "RG_Tail2",
+     "RG_UnderLowerTorso"
+    ],
+    "c": [
+     0.0,
+     -0.5125,
+     0.1215
+    ],
+    "s": [
+     2.04,
+     1.7857,
+     1.8065
+    ]
+   },
+   "Rogue_RightFoot": {
+    "assetId": 93236593654105,
+    "displayName": "DF3 RogueR15 RightFoot",
+    "moderation": "Approved",
+    "part": "RightFoot",
+    "tris": 236,
+    "pieces": [
+     "RG_R_Boot"
+    ],
+    "c": [
+     0.0307,
+     -0.1535,
+     0.0046
+    ],
+    "s": [
+     0.7585,
+     0.64,
+     1.4019
+    ]
+   },
+   "Rogue_RightLowerArm": {
+    "assetId": 89845513065519,
+    "displayName": "DF3 RogueR15 RightLowerArm",
+    "moderation": "Approved",
+    "part": "RightLowerArm",
+    "tris": 1220,
+    "pieces": [
+     "RG_R_Bracer",
+     "RG_R_UnderLowerArm"
+    ],
+    "c": [
+     0.0081,
+     -0.0146,
+     0.0009
+    ],
+    "s": [
+     1.0133,
+     1.24,
+     1.1109
+    ]
+   },
+   "Rogue_RightLowerLeg": {
+    "assetId": 119516804858635,
+    "displayName": "DF3 RogueR15 RightLowerLeg",
+    "moderation": "Approved",
+    "part": "RightLowerLeg",
+    "tris": 1180,
+    "pieces": [
+     "RG_R_BootShaft",
+     "RG_R_UnderLowerLeg"
+    ],
+    "c": [
+     0.0323,
+     0.0852,
+     0.0001
+    ],
+    "s": [
+     0.7965,
+     1.08,
+     0.9896
+    ]
+   },
+   "Rogue_RightUpperArm": {
+    "assetId": 135902178380848,
+    "displayName": "DF3 RogueR15 RightUpperArm",
+    "moderation": "Approved",
+    "part": "RightUpperArm",
+    "tris": 644,
+    "pieces": [
+     "RG_R_ArmStrap",
+     "RG_R_UnderUpperArm"
+    ],
+    "c": [
+     0.0034,
+     0.104,
+     0.0097
+    ],
+    "s": [
+     0.9942,
+     1.2,
+     0.8245
+    ]
+   },
+   "Rogue_RightUpperLeg": {
+    "assetId": 89352433276170,
+    "displayName": "DF3 RogueR15 RightUpperLeg",
+    "moderation": "Approved",
+    "part": "RightUpperLeg",
+    "tris": 852,
+    "pieces": [
+     "RG_R_Flap1",
+     "RG_R_Flap2",
+     "RG_R_UnderUpperLeg"
+    ],
+    "c": [
+     0.131,
+     0.0817,
+     -0.1352
+    ],
+    "s": [
+     1.0124,
+     2.02,
+     1.0905
+    ]
+   },
+   "Rogue_UpperTorso": {
+    "assetId": 118616191702092,
+    "displayName": "DF3 RogueR15 UpperTorso",
+    "moderation": "Approved",
+    "part": "UpperTorso",
+    "tris": 2296,
+    "pieces": [
+     "RG_Jerkin",
+     "RG_UnderUpperTorso"
+    ],
+    "c": [
+     0.0,
+     0.1622,
+     -0.0029
+    ],
+    "s": [
+     2.1648,
+     2.04,
+     1.5282
+    ]
+   }
+  }
+ }
+}

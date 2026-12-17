@@ -43,16 +43,17 @@ def shell(S, L, th, reg=CLOTH, inner_reg=UNDER, rim_reg=None, label="shell", sof
     return dict(part=part, O=O, I=I)
 
 
-def hood(S, rings, th=0.05, open_w=0.95, N=32, sq=2.1, reg=CLOTH, void=UNDER, void_at=0.45, label="hood"):
+def hood(S, rings, th=0.05, open_w=0.95, N=32, sq=2.1, reg=CLOTH, void=UNDER, void_at=0.45, void_min=0.0, label="hood"):
     """rings = [(z, rx, ry, cy, depth)] from the drape (bottom) to the tip. The front sector (|angle| < open_w) is pushed back by
-    depth (the face opening); where the push is deeper than void_at of a ring's depth the cloth is painted as the dark void"""
+    depth (the face opening); where the push is deeper than void_at of a ring's depth (on rings at least void_min deep: a
+    shallow ring is a cloth mask, not void) the cloth is painted as the dark void"""
     L, deep = [], []
     for z, rx, ry, cy, d in rings:
         r, m = [], []
         for i in range(N):
             a = 2 * PI * (i + 0.5) / N; p = ring_pt((0.0, cy), rx, ry, a, sq, 1.0, z)
             f = math.sin(0.5 * PI * max(0.0, 1 - abs(wrap(a)) / open_w)) ** 0.8 if d > 0 else 0.0   # a rounded cavity, not a flat recess
-            p.y += d * f; r.append(p); m.append(f > void_at)
+            p.y += d * f; r.append(p); m.append(f > void_at and d >= void_min)
         L.append(r); deep.append(m)
     h = shell(S, L, th, reg=reg, inner_reg=UNDER, label=label)
     O = h["O"]; dv = {O[k][i] for k in range(len(L)) for i in range(N) if deep[k][i]}
@@ -83,3 +84,27 @@ def ragged(seed, teeth=3, depth=0.22, start=0.80):
         g = (f - start) / (1 - start)
         return max(0.10, 1.0 - depth * abs(((g * teeth + seed) % 1.0) * 2 - 1) - 0.55 * g ** 2)
     return prof
+
+
+def _ring_at(rings, z):
+    """(rx, ry, cx, cy) of a band's rings [(z, rx, ry, cx, cy)] (top -> bottom) at height z, linearly between rings"""
+    for (z0, *a), (z1, *b) in zip(rings, rings[1:]):
+        if z1 <= z <= z0:
+            t = (z0 - z) / max(z0 - z1, 1e-9); return [p + (q - p) * t for p, q in zip(a, b)]
+    return list((rings[0] if z > rings[0][0] else rings[-1])[1:])
+
+
+def strap(S, rings, p0, p1, w=0.14, off=0.012, back=False, sq=2.15, n=10, th=0.03, reg=CLOTH, label="strap"):
+    """a flat strap lying ON a band (rings as for S.band): from p0 = (x, z) to p1 across its front (or back), w wide,
+    off clear of the surface. Every point sits on the band's own superellipse, so the strap touches it all the way"""
+    sgn = 1.0 if back else -1.0
+    def on(x, z):
+        rx, ry, cx, cy = _ring_at(rings, z); u = min(abs(x - cx) / rx, 0.999)
+        return V((x, cy + sgn * (ry * (1 - u ** sq) ** (1 / sq) + off), z))
+    dx, dz = p1[0] - p0[0], p1[1] - p0[1]; ln = math.hypot(dx, dz); px, pz = -dz / ln * w / 2, dx / ln * w / 2
+    P = []
+    for k in range(n + 1):
+        t = k / n; x, z = p0[0] + dx * t, p0[1] + dz * t
+        P.append([on(x + px * s, z + pz * s) for s in (-1.0, -0.5, 0.0, 0.5, 1.0)])
+    rx, ry, cx, cy = _ring_at(rings, (p0[1] + p1[1]) / 2)
+    return S.plate(P, th, reg=reg, rim=reg, root_rim=reg, under=reg, label=label, away=V((cx, cy, (p0[1] + p1[1]) / 2)), soft=70)
