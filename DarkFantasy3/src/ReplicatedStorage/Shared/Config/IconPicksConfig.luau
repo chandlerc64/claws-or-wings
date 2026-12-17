@@ -57,5 +57,15 @@ return {
 	GearChest = { Path = "DF3 art/ui/gear_icons/GearChest.png", Id = 130204403328486, Fallback = "Star" },
 	GearLegs = { Path = "DF3 art/ui/gear_icons/GearLegs.png", Id = 101665483214837, Fallback = "Star" },
 	GearWeapon = { Path = "DF3 art/ui/gear_icons/GearWeapon.png", Id = 88590727512257, Fallback = "Star" },
+	-- Dark Fantasy 3 HUD (plan item 7): vitals (VitalsConfig), class pick (ClassConfig), party panel, dungeon results.
+	-- Icon-pack art, uploaded 2026-12-17 (Rook, plan item 7).
+	VitalHealth = { Path = "General/Heart/Heart Outline 256.png", Id = 82719082491491, Fallback = "Star" },
+	VitalMana = { Path = "General/Lightning Bolt/Lightning Bolt Outline 256.png", Id = 96232610634406, Fallback = "Star" },
+	VitalStamina = { Path = "Player/Run/Run Outline 256.png", Id = 112586927978137, Fallback = "Star" },
+	ClassIronbound = { Path = "Weapons/Shield/Shield Silver Outline 256.png", Id = 113713604650252, Fallback = "Star" },
+	ClassWizard = { Path = "Weapons/Wizard Staff/Wizard Staff Outline 256.png", Id = 98044796493359, Fallback = "Star" },
+	ClassRogue = { Path = "Weapons/Dagger 2/Dagger 2 Bone Outline 256.png", Id = 107293557739241, Fallback = "Star" },
+	Party = { Path = "Player/Multiplayer/Multiplayer Outline 256.png", Id = 102035523944851, Fallback = "Star" },
+	Skull = { Path = "General/Skull/Skull Outline 256.png", Id = 124300528683043, Fallback = "Star" },
 	TrophyOutline = { Path = "General/Trophy/Trophy Outline 256.png", Id = 92719124304779, Fallback = "Trophy" }, -- leaderboard headers
 }

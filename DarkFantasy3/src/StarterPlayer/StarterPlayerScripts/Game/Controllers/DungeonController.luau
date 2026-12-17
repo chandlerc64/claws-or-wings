@@ -2,13 +2,19 @@
 	DungeonController - the client side of a dungeon run (DungeonService decides everything; DungeonConfig).
 	Turns DungeonEvent into the game's one notification look (NotifyController): a live "Descending in N" toast while
 	the party gathers at the gate, a banner on landing, the boss's name as you step into the Sanctum, and the results
-	(gold, items, kills, time) with the count back up to the village.
+	window (DungeonConfig.Results: the pack's Daily window, one day card each for the gold, every item, the kills and the
+	time), which closes itself as everyone climbs back up to the village.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.DungeonConfig)
-local GearItems = require(ReplicatedStorage.Shared.Modules.GearItems)
+local GearConfig = require(ReplicatedStorage.Shared.Config.GearConfig)
+local IconPick = require(ReplicatedStorage.Shared.Modules.IconPick)
+local Items = require(ReplicatedStorage.Shared.Modules.Items)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
+local NumberFormat = require(ReplicatedStorage.Shared.Modules.NumberFormat)
+local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
+local ClientState = require(script.Parent.Parent.State.ClientState)
 local NotifyController = require(script.Parent.NotifyController)
 
 local DungeonController = {}
@@ -47,25 +53,80 @@ local function gather(seconds: number, count: number)
 	end)
 end
 
-local function itemName(id: string): string
-	local item = GearItems.Get(id)
-	return if item then item.Name else (string.gsub(id, "(%l)(%u)", "%1 %2"))
+-- Results window ----------------------------------------------------------------------------------------------
+local R = Config.Results
+local results -- { Window, Body }
+local closeToken = 0
+
+local function buildResults()
+	local window = UiPack.Window(R.Menu, { OnClose = ClientState.CloseMenu })
+	window:SetTitle(R.Title)
+	local body = window.Panel.Main
+	for _, child in body:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+	local layout = body:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+	layout.FillDirection, layout.Wraps = Enum.FillDirection.Horizontal, true
+	layout.HorizontalAlignment, layout.VerticalAlignment = Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	results = { Window = window, Body = body }
+	ClientState.RegisterMenu(R.Menu, function()
+		window:Open()
+	end, function()
+		window:Close()
+	end)
+end
+
+local function card(order: number, label: string, icon: string, value: string, color: Color3?)
+	local c = UiPack.DayCard(false, { Name = "Card" .. order, Size = R.CardSize, LayoutOrder = order, Parent = results.Body })
+	UiPack.Text(c.Day, label)
+	c.Icon.Image = icon
+	UiPack.Text(c.ItemName, value)
+	if color then
+		c.ItemName.TextColor3 = color
+		local top = c.ItemName:FindFirstChild("Color")
+		if top then
+			top.TextColor3 = color
+		end
+	end
+	c.Claim.Visible = false
 end
 
 local function cleared(payload)
-	NotifyController.Banner("CRYPT CLEARED", Config.BannerMotion)
-	NotifyController.Toast(`+{Em(tostring(payload.Gold), "Success")} gold`, "Success")
-	for _, item in payload.Items or {} do
-		NotifyController.Toast(`{Em(itemName(item.Id), "Success")} x{item.Qty}`, "Success")
+	NotifyController.Banner(R.Title, Config.BannerMotion)
+	for _, child in results.Body:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
 	end
-	local minutes, seconds = payload.Seconds // 60, payload.Seconds % 60
-	NotifyController.Toast(`{payload.Kills} slain in {minutes}:{string.format("%02d", seconds)}`, "Info")
+	local C = R.Cards
+	card(1, C.Gold.Label, IconPick.Image(C.Gold.Icon), string.format(C.Gold.Value, NumberFormat.Commas(payload.Gold)))
+	for i, entry in payload.Items or {} do
+		local item = Items.Get(entry.Id)
+		local name = if entry.Qty > 1 then `{item.Name} x{entry.Qty}` else item.Name
+		local icon = IconPick.Image(if item.Kind == "Potion" then item.Icon else GearConfig.SlotIcons[item.Slot])
+		card(1 + i, C.Item.Label, icon, string.format(C.Item.Value, name), item.Color)
+	end
+	local n = 2 + #(payload.Items or {})
+	card(n, C.Kills.Label, IconPick.Image(C.Kills.Icon), string.format(C.Kills.Value, payload.Kills))
+	card(n + 1, C.Time.Label, IconPick.Image(C.Time.Icon), string.format(C.Time.Value, payload.Seconds // 60, payload.Seconds % 60))
+	task.delay(Config.BannerMotion.In + Config.BannerMotion.Hold, function()
+		ClientState.OpenMenu(R.Menu)
+	end)
+	closeToken += 1
+	local token = closeToken
 	task.delay(math.max(0, (payload.ReturnIn or 0) - 3), function()
 		NotifyController.Toast("Climbing out", "Info")
+		if token == closeToken and ClientState.MenuOpen() == R.Menu then
+			ClientState.CloseMenu()
+		end
 	end)
 end
 
 function DungeonController.Start()
+	buildResults()
 	Net.Get("DungeonEvent"):Connect(function(payload)
 		local kind = payload.Kind
 		if kind == "Gather" then

@@ -65,6 +65,12 @@ return {
 		-- Right edge: the Tracker system's squares fill it (TrackerConfig.Slots); a game's Right buttons share it (grow it).
 		-- Sized for two trackers (SAHE 0.079 x 0.192, 2026-10-11 Preston: "buttons ~20% smaller" -> 0.061 x 0.148).
 		Right = { Size = UDim2.fromScale(0.061, 0.148), Position = UDim2.fromScale(0.99, 0.45), Anchor = Vector2.new(1, 0.5) },
+		-- Dark Fantasy 3, bottom centre: the health / mana / stamina bars (VitalsController) and the potion squares above
+		-- them (PotionController). Width = 0.62 screen heights (a ~470 px health bar on a 764 px screen).
+		Vitals = { Size = UDim2.fromScale(0.62, 0.075), Position = UDim2.fromScale(0.5, 0.982), Anchor = Vector2.new(0.5, 1), MaxWidth = 0.6 },
+		Potions = { Size = UDim2.fromScale(0.15, 0.067), Position = UDim2.fromScale(0.5, 0.89), Anchor = Vector2.new(0.5, 1) },
+		-- Dark Fantasy 3, left edge: the party in your dungeon run (PartyController), one row per other member.
+		Party = { Size = UDim2.fromScale(0.3, 0.34), Position = UDim2.fromScale(0.012, 0.42), Anchor = Vector2.new(0, 0.5) },
 		-- Any group may take MaxWidth = a cap as a share of the screen WIDTH (RelativeYY sizes follow the height, so on
 		-- squarish screens a wide group runs into the middle; Log Rolling capped Stats at 0.19 under its level bar).
 	},

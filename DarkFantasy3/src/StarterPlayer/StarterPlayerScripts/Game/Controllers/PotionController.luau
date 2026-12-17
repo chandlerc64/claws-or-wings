@@ -14,6 +14,7 @@ local Items = require(ReplicatedStorage.Shared.Modules.Items)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
 local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
 local ClientState = require(script.Parent.Parent.State.ClientState)
+local HudController = require(script.Parent.HudController)
 local SoundController = require(script.Parent.SoundController)
 
 local PotionController = {}
@@ -42,19 +43,13 @@ end
 
 function PotionController.Start()
 	local hotbar = Config.Hotbar
-	local screen = UiPack.Screen("Potions", 5)
 	local potions = Items.Potions()
-	local holder = Instance.new("Frame")
-	holder.Name = "PotionBar"
-	holder.BackgroundTransparency = 1
-	holder.AnchorPoint = Vector2.new(0.5, 1)
-	holder.Position = UDim2.new(0.5, 0, 1, -hotbar.Lift)
-	holder.Size = UDim2.fromOffset(#potions * (hotbar.Size + hotbar.Gap), hotbar.Size)
-	holder.Parent = screen
+	local holder = HudController.Group(hotbar.Group)
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Horizontal
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	list.Padding = UDim.new(0, hotbar.Gap)
+	list.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	list.Padding = UDim.new(hotbar.Gap, 0)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = holder
 
@@ -62,7 +57,8 @@ function PotionController.Start()
 	context.Name = "PotionContext"
 	for _, potion in potions do
 		local square = UiPack.Square({ Color = hotbar.Color, Icon = IconPick.Image(potion.Icon), Text = "" }, {
-			Name = potion.Id, Size = UDim2.fromOffset(hotbar.Size, hotbar.Size), LayoutOrder = potion.Order, Parent = holder,
+			Name = potion.Id, Size = UDim2.fromScale(1, 1), SizeConstraint = Enum.SizeConstraint.RelativeYY,
+			LayoutOrder = potion.Order, Parent = holder,
 		})
 		square.Active = true
 		squares[potion.Id] = square
