@@ -199,6 +199,7 @@ local function build(key: string, def, folder: Folder): Model
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { folder }
+	params.RespectCanCollide = true -- the buildings' visual meshes are non-colliding but queryable by their box: land on the floor collider
 	local hit = workspace:Raycast(def.Stand + Vector3.yAxis * Config.Drop.Above, -Vector3.yAxis * Config.Drop.Depth, params)
 	local floor = if hit then hit.Position else def.Stand
 	local height = humanoid.HipHeight + root.Size.Y / 2
