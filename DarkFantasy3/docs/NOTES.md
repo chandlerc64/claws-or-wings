@@ -256,3 +256,35 @@ Chandler: "lets start getting stuff into the studio so we can start play testing
   (UI lane). Harmless. Studio's 3D viewport on this PC renders blank in every capture (UI only), so no screenshots.
 - Out: Rook = outfits (Ironbound default, Wizard/Rogue swap) as layered accessories, he's in Team Create (SwickV2).
   Forge = Studio exports of the fixed tavern and the final crypt; Atlas imports them on the Studio PC.
+
+## Session 10b (2026-12-16): Sunken Crypt + entrance in the place, town -> tavern -> crypt playtest
+Atlas, run 751. Forge's hand-offs: tavern `forge/town-photoreal` @ 7eddab3, crypt `forge/crypt-pass3` @ 7ea3743.
+- **Gilded Raven v2** is live as `Workspace.Town.GildedRaven` (swap + doors done in the tavern-import run; the old
+  one is parked in `ServerStorage.GildedRaven_v1`). Asset ids: `GildedRaven_v2_00` 93566950533089,
+  `_01` 74561986833951, `_02` 101628167829745, `_03` 85731518635036, `GildedRaven_FrontDoor` 75945712622023,
+  `GildedRaven_InnDoor` (x4) 129447620715293.
+- **Sunken Crypt** = `Workspace.SunkenCrypt` (Geometry sc_00..09, 81 Colliders incl. the entrance seal, 57 Lights,
+  CryptArrival, CryptExit). Origin (crypt-local 0,0,0) at world **(400, -200, 800)**, yaw 0, under the far terrain
+  (ground there is y 240): reachable only through the portal. Route: `tools/studio_import/crypt_data.py` (JSON ->
+  Luau data) + `crypt_import.luau` (fit_glb on all 10: err <= 0.001, scale 1.0; suffix fix-ups; colliders; lights;
+  portals; 29 doorway probes = 28 clear + the entrance, which is sealed on purpose).
+  Asset ids sc_00..sc_09: 126719897915964, 73595898417231, 73686265428416, 130468888925629, 106150155401138,
+  136933006186995, 91372585132665, 105204802034602, 122712313472443, 85691967270660.
+- **Crypt lights:** Forge's Cycles-derived values flooded the crypt solid blue in Studio (57 lights stack). Cool fills
+  x0.2 (range x0.6), cool spots x0.35, warm practicals x0.8. Source values kept as `B0`/`R0` attributes on each holder.
+- **Entrance:** `Workspace.Town.CryptGate` at (-90, 6.75, 120), west edge of the village, arch facing east toward the
+  square. Built from clones of the crypt's Sanctum lancet arch (Lancet_01/02/03 + Crown_02), its jamb/lintel colliders,
+  a black `Darkness` plate in the opening, and 2 lane lanterns. Placeholder: **Forge to model a proper crypt mouth**
+  (stair going down into a mound/ruin) - a freestanding arch reads as a gate, not a hole.
+- **PortalService + PortalConfig** (new): BasePart tagged `Portal` with `PortalId` / `Target` (+ `Prompt`, `Place`)
+  gets a 0.4 s hold ProximityPrompt and moves the player to the target's top face. Gate "Descend" -> CryptArrival
+  (stair foot, facing down the gallery); CryptExit at the stair top "Climb out" -> back in front of the gate.
+- **Push route that works:** write the script as a one-ModuleScript `.rbxmx` and load it with robloxstudio
+  `import_rbxm` (`source.path`), then strip `\r\n` (Python text mode on Windows adds CR). No pasting, exact source.
+  Also good for running big Luau data jobs: import a ModuleScript and `require` it from execute_luau.
+- **Playtest (blocky R15, place saved v29):** pathfinding walk spawn -> tavern front door -> hall -> up the stairs ->
+  InnDoor2 opened by its prompt -> into the room (all ARRIVED, no stuck waypoints) -> out -> crypt gate -> prompt ->
+  crypt stair foot -> galleries to the Sanctum -> back up -> exit prompt -> valley. No script errors.
+- Open: the tavern interior renders near-white in the playtest (same stacking-lights problem as the crypt; the lighting
+  thread owns it). Lantern template has no textures (flat orange). The "Failed to upload TexturePack ... Referenced
+  Asset NN" errors on play are not from the crypt (all 236 of its SurfaceAppearances are rbxassetid).
