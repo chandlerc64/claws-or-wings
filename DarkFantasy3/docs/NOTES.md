@@ -190,3 +190,14 @@ Chandler: "yes you should be updating the studio as pieces get finished".
 - Not in yet: the scanned firs and ground cover (procedural pines stand in), the town buildings (Forge), the crypt
   (Codex third pass). The castle atlas is dark and low-density: fine at range, re-bake with bigger UV islands if a
   close shot is needed.
+
+## Blocky R15 for every player (2026-12-16)
+
+- Preston: every player spawns on the default blocky R15 body. `AvatarService` + `AvatarConfig` (Rook), reference
+  body in `art/avatar_fit/reference/` (`r15_blocky_official.json` + README). Build all armour for that body only.
+- Gotcha (Atlas): `StarterPlayer.GameSettingsAvatar` is RobloxScript-only; a game Script reading it throws
+  "lacking capability RobloxScript". Rook's first `Start()` read it before `CharacterAutoLoads = false`, so the
+  service died and players kept their own bodies. The rig check now looks at the loaded character's `Humanoid.RigType`.
+- Checked in the live DF3 server: a blocky description built the AvatarService way gives head 1.159, upper torso
+  1.943 x 1.698 x 1.004, hip height 2.192 = the reference; accessories kept.
+- TODO: push into the place and test a real spawn + respawn (a playtest was running in DF3 Studio).
