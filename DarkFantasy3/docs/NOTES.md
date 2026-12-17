@@ -1508,3 +1508,61 @@ Worth a look: a returning player probably shouldn't get it.
   - A smooth domed plate takes the edge-wear colour everywhere.
   - A light-albedo metal in Roblox reflects the sky tint.
   - Tiling scans need about 6-9 repeats per stud on the blocky body.
+
+## Session 22j (2026-12-17): release playtest, publish captures, mouse-free audit (Atlas, run 828, place v87)
+
+Played `docs/PLAYTEST.md` in a Studio solo playtest with real input (keys + viewport clicks). Shots are in
+`docs/shots/release_run828/` (named by stop). Studio == branch for every pushed script (hashes below); place saved as **v87**.
+
+**Per stop**
+| # | Stop | Result | Notes / owner |
+|---|---|---|---|
+| 1 | Class pick | PASS | New save: window after ~1.5 s, Wizard pick sets staff/outfit/90 HP/mana; veteran save gets no window. Topbar Class in 1st person now works with Left Alt held (fix below). |
+| 2 | Tutorial | PASS (2 checks open) | Line, beam, dummy tally, steps 3-5, crypt clear pays +50 once (554 -> 604), line gone after. SKIP -> red "SKIP?" verified with Alt. **Open:** full skip on a fresh save and "tutorial me refused in a run": Chandler's hand pass. |
+| 3 | Dummy, all moves | PARTIAL | Wizard bolt, Rogue and Ironbound swings hit (dummy + enemies). Block / dash / nova per class in both views not each checked: Chandler's hand pass. |
+| 4 | Smith | PASS | Buy 30, sell 12, upgrade 45 exact; upgraded piece stays equipped. Minor: keeper bubble behind window; Wool Cowl uses the helm icon. |
+| 5 | Apothecary | PASS | Draught 25, Z heals, full-health refusal keeps it. |
+| 6 | Inn | PASS + fixed | Rest heals for exactly 10, 2nd refused free. **Fixed:** Old Gideon drew a bare red default body; now wears the Rogue set (`fix_inn_gideon_rogue_outfit`). |
+| 7 | Tavern | PASS | Dark stone/wood interior (`07_tavern_bar_interior`). |
+| 8 | Village | PASS | See `docs/publish/thumb_01_hollowmere_1920x1080.jpg`. |
+| 9 | Crypt solo | PASS | Countdown, landing, title; 3 runs built 3 different layouts. Death -> village respawn keeps gold. Climb-out pad not stepped on (the clear auto-returns): Chandler's hand pass. |
+| 10 | Crypt, 2 players | NOT RUN | Owner: Chandler + a 2nd account (or multiplayer_playtest next round). |
+| 11 | Boss / Results | PASS | Brute killed with real clicks: banner, Results cards (Gold +200, loot, Slain, Time), gold 354 -> 554, back at the gate in 8 s. Minor: the fading banner text overlaps the Results window for ~1 s. |
+| 12 | Loot + Gear | PASS | Gold drop walked over: +7 pop (347 -> 354). Robe_Fine and IronHelm_Cursed landed in the Bag; Gear equip raises MaxHealth. |
+| 13 | Vitals chip | PASS | Pale chip holds then slides. |
+| 14 | Ossuary | PASS | With 0 crypt clears, E-hold says "Clear the Sunken Crypt first"; with 1 it descends ("10 chambers below"). Bellwarden killed: Gold +390, Cursed Iron Helm, 604 -> 994. The gate prompt is a 0.4 s hold (a 0.3 s tap does nothing; by design). |
+| 15 | Rejoin | PASS | Stop -> start reloads the identical save (checked against the JSON snapshot). |
+| 16 | Phone | PASS (notes) | iPhone 13 landscape: Gear window fits, STRIKE/SKILL/joystick/jump show. Minor: window bottom crowds the vitals bars; STRIKE/SKILL stay visible while a menu is open. |
+| 17 | Audio by ear | NOT RUN | Owner: Preston / Chandler (needs ears). |
+| 18 | Outfits | ISSUES | All 3 sets render. **Issues:** in 1st person the armour fills the view (Wizard sleeve takes the right third; Ironbound shoulder plates fill both bottom corners); the Rogue back plate is large and bright red; Ironbound iron reads pale/blown out under fires. Owner: Forge pass 3 (`forge/armor-pass3` 27ad149, darker iron) -> Rook upload -> Atlas import; 1st-person hide of shoulder/sleeve pieces (LocalTransparencyModifier on own character in 1st person) is the next Atlas code piece. |
+
+**Fixes this run (pushed to Studio, hash-verified)**
+- **Toasts over the STEP line:** every toast drew over the tutorial line. `TutorialController` now emits an "Objective" event with the line's frame and hides the line while a menu window is open (`TutorialConfig.Ui.HideInMenus`); `NotifyController.restack` keeps toasts under the line (`NotifyConfig.ObjectiveGap`).
+- **Gideon's body:** `ShopConfig` Inn keeper `Look.Outfit = "Rogue"`.
+- **Mouse-free audit (@claude-code patch, 1423, applied with `git apply`):** `CameraController.RequestMouse(owner, on)` / `MouseFree()` behind the one Modal button; hold **Left Alt** (`CameraConfig.FreeMouseKey`) to click SKIP and topbar icons in 1st person (a click then isn't a swing); `ClientState.OpenMenu` refuses unregistered names (the old Settings icon jammed every window and every swing); `TopbarController` deselects such icons.
+- **Settings icon removed** from `TopbarConfig` until a Settings window exists (it did nothing). TODO: a real Settings window, then put the line back.
+- `docs/PLAYTEST.md` stops 1/2 now mention Alt; `docs/PUBLISH.md` has the blood answer and the capture notes.
+
+**Blood (PUBLISH.md row):** light, unrealistic, repeated; no gore. Frozen-frame evidence: `blood_01_*`, `blood_02_*`.
+
+**Publish captures:** `docs/publish/icon_512.png` (+150 px check) and 3 thumbnails at 1920x1080. Drafts: retake after
+the armour pass 3 import (pale iron) and a dungeon grade pass (crypt/ossuary read magenta-pink, not the brief's
+blue-grey: the village Atmosphere colour 0.38/0.16/0.38 stays on underground). Owner for the grade: next Forge/Atlas piece.
+
+**Test aids used (all undone):** server teleports, Cmdr `givecash`, a heal loop (`_G.HealOn`, now false), boss HP
+lowered server-side before the kill clicks, `Dungeons.SunkenCrypt` set to 0 then back to 1 for the lock check, class
+set to Ironbound server-side for the captures, cloned/anchored party members in `workspace._ThumbStage` (destroyed),
+frozen particle emitters (TimeScale 0) for the blood shots. Chandler's real save was snapshotted before and restored
+exactly after (Wizard, 836 gold, both dungeons cleared, verified after a rejoin).
+
+**Hashes (Studio == branch, CRLF->LF, a=(a*31+b)%2147483647):** CameraConfig 1177:1767939977, NotifyConfig
+3525:1686685754, ShopConfig 5463:2908791, TopbarConfig 1601:2058603537, TutorialConfig 4517:1190984030, CameraController
+4642:1402558171, CombatController 20105:895807854, NotifyController 10679:1097799394, TopbarController 1969:104039106,
+TutorialController 6929:1871271763, ClientState 4106:1358253422. `node tools/check.js` passes.
+
+**Pre-existing warnings:** "No asset content representation found" for ids 128543133430883, 83957065212430,
+81451687871604, 81817458613274 (warnings, not errors; seen before this run).
+
+**Testing tips:** the 0.4 s prompt hold needs `simulate_keyboard_input` duration >= 0.5. Device Simulator screenshots
+use device coordinates directly. Effects shorter than the ~1.8 s capture gap: rebuild the burst and set
+`ParticleEmitter.TimeScale = 0` to freeze it.

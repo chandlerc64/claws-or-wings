@@ -15,6 +15,8 @@ return {
 		-- Dark Fantasy 3 class pick (ClassController): the Ironbound shield icon (IconPicksConfig.ClassIronbound).
 		{ Menu = "Class", Label = "Class", Image = "rbxassetid://113713604650252", Right = true },
 		{ Menu = "Gear", Label = "Gear", Image = "rbxassetid://98286148870880", Right = true },
-		{ Menu = "Settings", Label = "Settings", Image = "rbxassetid://95985042841987", Right = true }, -- plain white gear
+		-- Settings is off until a Settings window registers a "Settings" menu: nothing builds one yet, so the icon did
+		-- nothing (release playtest, run 828). Put this line back with that window:
+		-- { Menu = "Settings", Label = "Settings", Image = "rbxassetid://95985042841987", Right = true }, -- plain white gear
 	},
 }
