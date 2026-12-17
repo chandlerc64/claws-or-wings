@@ -16,14 +16,16 @@ from armour_set import fr, side, smooth1, palette, suits, run, under_layer, cove
 PI = math.pi
 
 # ---------------------------------------------------------------- Ironbound palette (sRGB file values: shadow / mid / light)
-# Blackened iron, NOT lilac: a neutral, faintly warm charcoal, matte (the game gives it metalness 0, so the night sky can't
-# tint it). Aged brass trim, oxblood cloth, dark leather straps (HORN is painted as leather). Every worn edge chips to pale steel.
-palette({PLATE: [(0.040, 0.038, 0.042), (0.180, 0.172, 0.176), (0.440, 0.420, 0.410)],
+# Blackened iron, NOT lilac: matte (metalness 0). In DF3's open square the violet ambient turned the first, neutral
+# charcoal violet-black (Atlas's shots, run 889), so the iron is a WARM brown-grey that the violet light pulls back to
+# neutral. Aged brass trim, oxblood cloth, dark leather straps (HORN is painted as leather). Worn edges chip to a warm,
+# soft pale (edge_s 0.5: at 0.75 every plate wore a lilac outline at full-body distance).
+palette({PLATE: [(0.045, 0.040, 0.036), (0.192, 0.178, 0.165), (0.455, 0.420, 0.385)],
          TRIM: [(0.070, 0.048, 0.026), (0.300, 0.215, 0.110), (0.640, 0.500, 0.280)],
          HORN: [(0.040, 0.026, 0.018), (0.150, 0.090, 0.058), (0.330, 0.215, 0.140)],
          CLOTH: [(0.050, 0.012, 0.014), (0.230, 0.045, 0.040), (0.470, 0.120, 0.090)],        # oxblood
-         UNDER: [(0.022, 0.020, 0.022), (0.075, 0.068, 0.066), (0.160, 0.145, 0.135)]},       # black mail / padding
-        pale=(0.700, 0.680, 0.640))
+         UNDER: [(0.028, 0.022, 0.018), (0.085, 0.072, 0.062), (0.170, 0.150, 0.128)]},       # black mail / padding
+        pale=(0.620, 0.580, 0.500))
 LEATHER_R = HORN
 
 HEAD, TORSO, ARMS, LEGS = suits("IB")
@@ -43,8 +45,9 @@ def build_helm(S):
     # the brow: a riveted band that overhangs the slit
     S.band(c, [(6.06, .675, .725), (6.00, .700, .760), (5.94, .715, .785)], N=28, sq=2.1, reg=TRIM, prow=0.05, pw=0.8,
            rivets=(0.35, -0.35, 0.80, -0.80, 1.30, -1.30), rivet_up=0.04, label="brow band")
-    # the visor: a sparrow-beak prow, its top edge 0.085 under the brow (the slit) across the front, closed at the back
-    vis = S.band(c, [(5.855, .690, .740), (5.70, .700, .770), (5.52, .680, .760), (5.36, .640, .720), (5.27, .610, .690)], N=28, sq=2.15,
+    # the visor: a sparrow-beak prow, its top edge 0.14 under the brow (the slit: 0.085 vanished at full-body distance in
+    # game), closed at the back
+    vis = S.band(c, [(5.80, .690, .740), (5.70, .700, .770), (5.52, .680, .760), (5.36, .640, .720), (5.27, .610, .690)], N=28, sq=2.15,
                  top=lambda a: 0.10 * max(0.0, 1 - abs(wrap(a - PI)) / 1.9) ** 0.6, hem=hems(vhem(0.10, 0, 1.0, 1.0)), hemw=[0, 0, .3, .7, 1],
                  prow=0.24, pw=1.35, spine=0.04, rivets=(1.25, -1.25, 2.2, -2.2), label="visor")
     # breaths: two rows of slots each side of the beak (dark strips on the visor face)
@@ -54,11 +57,11 @@ def build_helm(S):
             for z in (5.56, 5.45):
                 p, n = surf(vis, a, z)
                 S.ribbon([(p + V((0, 0, 0.035)), n), (p, n), (p - V((0, 0, 0.035)), n)], w=0.032, th=0.02, lift=0.004, reg=UNDER, label="breath", taper=False)
-    # the bevor: two lames under the visor, flaring onto the collar
+    # the bevor: ONE short lame under the visor, ending at the neck pivot (5.24) over the gorget's top. Two lames flaring
+    # down to 5.02 hit the right pauldron when the sword arm rose and the breastplate when the head tipped (run 889)
     S.piece("IB_Bevor", "Head")
-    for k, (z0, r0, h) in enumerate(((5.30, .60, .16), (5.18, .64, .16))):
-        S.band(c, [(z0, r0, r0 + .05), (z0 - h * .5, r0 + .04, r0 + .09), (z0 - h, r0 + .08, r0 + .13)], N=28, sq=2.15, hem=hems(vhem(0.05, 0, 0.9)), hemw=[0, 0, 1],
-               prow=0.12, pw=0.9, rivets=(0.9, -0.9), label="bevor%d" % (k + 1))
+    S.band(c, [(5.32, .600, .650), (5.28, .615, .665), (5.24, .625, .675)], N=28, sq=2.15, hem=hems(vhem(0.03, 0, 0.9)), hemw=[0, 0, 1],
+           prow=0.12, pw=0.9, rivets=(0.9, -0.9), rivet_up=0.03, label="bevor")
 
 # ================================================================= torso: gorget, peascod breastplate with a keel, plackart, faulds, belt, cape
 def build_torso(S):
@@ -94,13 +97,14 @@ def build_torso(S):
         S.band((0, 0.02), [(z0, .86 + g, .62 + g), (z0 - .08, .89 + g, .65 + g), (z0 - .16, .93 + g, .69 + g)], N=32, sq=2.1,
                hem=hems(vhem(-0.06, 0, 0.8), vhem(0.10, PI / 2, 0.7), vhem(0.10, -PI / 2, 0.7), vhem(0.06, PI, 0.8)), hemw=[0, 0, 1],
                spine=0.04, rivets=(0.0, 1.0, -1.0, 2.2, -2.2), label="fauld%d" % (k + 1))
-    # the cape: oxblood, from under the pauldrons to the backs of the knees, cut into five torn tongues, rigid on the back
+    # the cape: oxblood, from under the pauldrons to the hips, cut into five torn tongues. Rigid on the back, so it stays
+    # short: knee-long, it stood out behind like a board whenever the body leaned into a swing (run 889)
     rnd = random.Random(5)
     S.piece("IB_Cape", "UpperTorso")
     S.plate(leaf((0, 0.66, 5.02), (0, 0.18, -1), (0, 1, 0.12), L=0.40, W=1.80, R=3, C=9, wprof=lambda f: 1 + 0.08 * f, bow=-0.04, keel=0.0, curl=8), 0.05,
             reg=CLOTH, rim=CLOTH, root_rim=CLOTH, under=CLOTH, label="cape yoke", away=(0, 0, 4.8))
     for k in range(5):
-        u = (k - 2) / 2.0; x = u * 0.70; L = (2.10 - 0.25 * abs(u)) * (0.92 + 0.10 * rnd.random()); W = 0.46 + 0.06 * rnd.random()
+        u = (k - 2) / 2.0; x = u * 0.70; L = (1.40 - 0.18 * abs(u)) * (0.92 + 0.10 * rnd.random()); W = 0.46 + 0.06 * rnd.random()
         root = V((x, 0.72 + 0.02 * abs(u) + 0.035 * (k % 2), 4.70)); fwd = V((u * 0.10, 0.17, -1)).normalized(); out = V((u * 0.20, 1, 0.15)).normalized()
         sd = rnd.random() * 10; teeth = 2 + rnd.randrange(2)
         def prof(f, sd=sd, teeth=teeth):
@@ -201,4 +205,4 @@ def build_leg(S):
 build_helm(HEAD); build_torso(TORSO); build_arm(ARMS); build_leg(LEGS)
 # the under-layer replaces the hidden box body parts (AvatarConfig.HideUnderArmour.Ironbound; hands and feet are the gauntlets / boots)
 under_layer("IB", {"UpperTorso": TORSO, "LowerTorso": TORSO, "LeftUpperArm": ARMS, "LeftLowerArm": ARMS, "LeftUpperLeg": LEGS, "LeftLowerLeg": LEGS}, ["UpperTorso", "LowerTorso", "LeftUpperArm", "LeftLowerArm", "LeftUpperLeg", "LeftLowerLeg"])
-run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib")
+run("Ironbound", IB_DIR, [HEAD, TORSO, ARMS, LEGS], "ib", paint_kw=dict(edge_s=0.5))

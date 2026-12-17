@@ -1857,7 +1857,9 @@ stripes), so the "after" panels are a fair prediction. Atlas re-shoots in DF3 af
   gauntlets / boots. The preview renders read the hidden list straight from AvatarConfig.luau (one source).
 - New checks: `kit/coverage.py` (renders the hidden body against the set: interior see-through holes, gate 1 %; Ironbound
   0.54 %, Wizard 0.29 %, junction margins only) and `kit/qa.sh <Set> <prefix>` (shared QA; ironbound/qa.sh removed).
-- Ironbound v2 export: same plates + under-layer, 15 GLBs, 24,872 tris, QA pass 0 errors. Needs re-uploading (Atlas).
+- Ironbound v2 export (needs re-uploading): under-layer + hidden body, and Atlas's in-engine findings (22w) fixed:
+  iron warmed a touch against the violet ambient, worn edges softer (edge_s 0.5), eye slit 0.14 tall, cape to the hips,
+  one short bevor lame ending at the neck pivot. 15 GLBs, 24,536 tris, QA pass 0 errors, coverage 0.58 %.
 - Wizard (`art/armor/r15/wizard/`): hood with dark face void and a peak, mantle, robe + bone stole + brass amulet, sash,
   back pouch, hip skirt, tabards, upper + bell sleeves, hand wraps, split skirt (4 thigh + 4 ragged shin panels per leg,
   open inside), boots. 15 GLBs, 16,472 tris, QA pass 0 errors. Held until Chandler OKs Ironbound in engine.

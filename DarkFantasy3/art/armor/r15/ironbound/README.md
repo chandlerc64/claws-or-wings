@@ -24,6 +24,11 @@ blender -b Ironbound.blend -P ../kit/coverage.py -- Ironbound <out>   # no see-t
   part, past each joint so the tubes overlap) and the game hides every body part while Ironbound is worn
   (`AvatarConfig.HideUnderArmour.Ironbound`: all 15; hands and feet are the gauntlets and sabatons).
   `../kit/coverage.py` renders the hidden body against the set to prove nothing is see-through.
+- **v2 (after Atlas's in-engine pass, run 889):** iron warmed slightly (the violet ambient read the neutral charcoal as
+  violet-black in the open square) and softer worn edges (edge_s 0.5; at 0.75 they were lilac outlines), eye slit 0.14
+  tall (0.085 vanished at full-body distance), cape to the hips (knee-long it stood out like a board in swings), ONE
+  short bevor lame ending at the neck pivot (two flaring lames hit the pauldron and the breastplate), plus the
+  under-layer and hidden body.
 - **Look:**
   - The iron is blackened and matte: a neutral, faintly warm charcoal, never lilac. Trim is aged brass, the cape is
     oxblood, and the belt is dark leather.
@@ -35,7 +40,7 @@ blender -b Ironbound.blend -P ../kit/coverage.py -- Ironbound <out>   # no see-t
 
 ## Export (`export/`)
 
-- `Ironbound_<Part>.glb`: 15 files, ONE MeshPart per body part, 24,872 tris in all with the under-layer. The biggest is UpperTorso at 3,968,
+- `Ironbound_<Part>.glb`: 15 files, ONE MeshPart per body part, 24,536 tris in all with the under-layer (v2). The biggest is UpperTorso,
   far under the 19,500 cap.
   - Each file is in its body part's space, in Roblox axes (+X right, +Y up, -Z forward), with the origin at the part
     centre.
