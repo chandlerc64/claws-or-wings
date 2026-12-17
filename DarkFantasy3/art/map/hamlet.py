@@ -41,7 +41,7 @@ def cap_material(NT, fog_out):
     wn.noise_dimensions = "1D"
     nt.link(tid, wn.inputs["W"])
     tone = wn.outputs["Value"]
-    base = nt.mix_rgb(tone, (0.022, 0.016, 0.03), (0.06, 0.042, 0.07))
+    base = nt.mix_rgb(tone, (0.018, 0.019, 0.024), (0.050, 0.052, 0.060))  # session 5: weathered grey slate
     base = nt.mix_rgb(nt.maprange(fv, 0.75, 1.0, 0.0, 0.9), base, (0.004, 0.003, 0.006))  # dark gap under each course
     # moss / lichen towards the rim
     moss = nt.math("MULTIPLY", nt.maprange(v, 0.35, 0.0), nt.maprange(nt.noise(6.0, 5.0, uv.outputs[0]), 0.45, 0.7))
@@ -60,7 +60,8 @@ def cap_material(NT, fog_out):
     dcol = nt.mix_rgb(vsep.outputs[1], (1.0, 0.30, 0.75), (1.0, 0.55, 0.25))
     em = nt.node("ShaderNodeEmission")
     nt.link(dcol, em.inputs["Color"])
-    nt.link(nt.math("MULTIPLY", dot, float(os.environ.get("DF3_CAPGLOW", "30"))), em.inputs["Strength"])
+    # session 5: no glowing dots by default (they read as candy / Halloween)
+    nt.link(nt.math("MULTIPLY", dot, float(os.environ.get("DF3_CAPGLOW", "0"))), em.inputs["Strength"])
     bump = nt.node("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.8
     bump.inputs["Distance"].default_value = 0.35
@@ -111,8 +112,8 @@ def build_hamlet(NT, texset, fog_out):
     win = bpy.data.materials.new("HamletWindow")
     nt = NT(win)
     em = nt.node("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (1.0, 0.45, 0.14, 1)
-    em.inputs["Strength"].default_value = float(os.environ.get("DF3_HAMLETWIN", "9"))
+    em.inputs["Color"].default_value = (1.0, 0.60, 0.28, 1)
+    em.inputs["Strength"].default_value = float(os.environ.get("DF3_HAMLETWIN", "5"))
     o = nt.node("ShaderNodeOutputMaterial")
     nt.link(em.outputs[0], o.inputs["Surface"])
     wood = bpy.data.materials.new("HamletWood")
@@ -139,19 +140,20 @@ def build_hamlet(NT, texset, fog_out):
                 (r * 0.95, h, 0.95), (r * 1.08, h + 1.2, 0.97), (r * 1.08, h + 2.6, 1.0)]
         lathe(bm, prof, 28, c, uvl, 0)
         # mushroom cap: broad overhang, a soft dome then a pointed bell (ref 1)
-        cr = r * rng.uniform(1.75, 2.05)
-        ch = r * rng.uniform(1.25, 1.55)
+        # session 5: a bell-cast conical slate roof (flared eaves, steep tip) - the broad mushroom caps read as toys
+        cr = r * rng.uniform(1.22, 1.32)
+        ch = r * rng.uniform(1.9, 2.3)
         base_z = h + 2.6
         cp = []
         n = 14
         for k in range(n + 1):
             t = k / n
             # rim rolls under, dome swells, tip draws to a point
-            rr = cr * (1 - t) ** 0.62 * (1 + 0.08 * math.sin(t * math.pi))
-            zz = ch * (1 - (1 - t) ** 1.8) - 1.2 * (1 - t) ** 6
+            rr = cr * (1 - t)
+            zz = ch * t ** 1.25
             cp.append((max(rr, 0.05), base_z + zz, t))
         cp.insert(0, (r * 1.02, base_z - 0.6, 0.0))
-        cp.insert(1, (cr * 0.98, base_z - 2.2, 0.0))
+        cp.insert(1, (cr * 0.99, base_z - 0.8, 0.0))
         lathe(bm, cp, 40, c, uvl, 1)
         # windows: lancets, warm, a few dark
         rows = max(2, int(h / 13))
@@ -163,7 +165,7 @@ def build_hamlet(NT, texset, fog_out):
                 res = bmesh.ops.create_cube(bm, size=1.0)
                 M = Matrix.Translation(p) @ Matrix.Rotation(a + math.pi / 2, 4, "Z") @ Matrix.Diagonal((1.4, 0.9, 3.4, 1))
                 bmesh.ops.transform(bm, matrix=M, verts=res["verts"])
-                lit = rng.random() < 0.7
+                lit = rng.random() < 0.35
                 for f in {f for v in res["verts"] for f in v.link_faces}:
                     f.material_index = 2 if lit else 3
                 if lit and k == 0:
@@ -198,7 +200,7 @@ def build_hamlet(NT, texset, fog_out):
     bpy.context.scene.collection.objects.link(ob)
     for i, p in enumerate(lights):
         lt = bpy.data.lights.new(f"HamletWin_{i}", "POINT")
-        lt.energy = float(os.environ.get("DF3_HAMLETLIGHT", "220"))
+        lt.energy = float(os.environ.get("DF3_HAMLETLIGHT", "150"))
         lt.color = (1.0, 0.52, 0.2)
         lt.shadow_soft_size = 0.6
         lo = bpy.data.objects.new(f"HamletWin_{i}", lt)

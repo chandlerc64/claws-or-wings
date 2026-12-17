@@ -13,7 +13,7 @@ import valley_core as V
 
 MODELS = os.environ.get("DF3_MODELS", "C:/Users/Chandler/df3_dl/models")
 M2S = 3.3
-FOG = (0.028, 0.018, 0.062)
+FOG = (0.020, 0.022, 0.034)
 
 
 # ------------------------------------------------------------------ material helpers
@@ -246,7 +246,7 @@ def cover_attributes(me, X, Z, H, spacing, cams):
         "d_grass": open_ground * near * (0.55 + 0.45 * (1 - forest)) * (1 - m["bank"] * 0.6),
         "d_fern": open_ground * near * forest * V._smooth(0.0, 0.3, V.fbm(X, Z, 22, 2, 9)),
         "d_glow": open_ground * near * np.maximum(np.maximum(drift * (1 - forest * 0.4), m["bank"] * 0.6 * drift2),
-                                                  field * (0.55 + 0.45 * drift2)),
+                                                  field * drift2 * 0.7),  # session 5: patches, not a wall-to-wall carpet
         "d_peri": open_ground * near * drift * 0.8,
         "d_rock": (1 - m["path"]) * (1 - sq) * near * (m["slope"] < 1.1) * np.clip(m["rock"] * 0.6 + forest * 0.15 + m["bank"] * 0.3, 0, 1),
     }
@@ -266,17 +266,17 @@ def glow_bell_collection():
     info = nt.nodes.new("ShaderNodeObjectInfo")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     cr = ramp.color_ramp
-    cr.elements[0].color = (0.02, 0.10, 1.0, 1)      # electric blue (ref 3), saturated so it never blooms white
-    cr.elements[1].color = (0.45, 0.06, 1.0, 1)      # violet (#B04CFF)
+    cr.elements[0].color = (0.10, 0.42, 1.0, 1)      # electric blue (ref 3), saturated so it never blooms white
+    cr.elements[1].color = (0.22, 0.30, 1.0, 1)      # violet (#B04CFF)
     e = cr.elements.new(0.6)
-    e.color = (0.05, 0.22, 1.0, 1)
+    e.color = (0.12, 0.62, 0.95, 1)
     nt.links.new(info.outputs["Random"], ramp.inputs[0])
     em = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(ramp.outputs[0], em.inputs["Color"])
     mr = nt.nodes.new("ShaderNodeMapRange")
     nt.links.new(info.outputs["Random"], mr.inputs[0])
-    mr.inputs[3].default_value = float(os.environ.get("DF3_GLOW_MIN", "0.8"))
-    mr.inputs[4].default_value = float(os.environ.get("DF3_GLOW_MAX", "4.5"))
+    mr.inputs[3].default_value = float(os.environ.get("DF3_GLOW_MIN", "0.25"))
+    mr.inputs[4].default_value = float(os.environ.get("DF3_GLOW_MAX", "1.1"))
     nt.links.new(mr.outputs[0], em.inputs["Strength"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(em.outputs[0], out.inputs["Surface"])
@@ -315,7 +315,7 @@ def setup_vegetation():
     for m in materials_of(jac):
         if "leaves" in m.name:
             # lavender blossom -> deep violet / plum with a magenta edge (the references' purple canopies)
-            grade_material(m, mul=(0.62, 0.30, 0.95), hue=0.47, sat=1.6, val=0.7)
+            grade_material(m, mul=(0.40, 0.34, 0.52), hue=0.48, sat=0.75, val=0.5)
         else:
             grade_material(m, mul=(0.55, 0.5, 0.6), val=0.8)
         add_fog(m)
@@ -354,7 +354,7 @@ def ground_cover(veg, hero_ob, X, Z, H, spacing, cams):
     cp = source_collection("SRC_peri", veg["periwinkle_plant"])
     scatter_gn("GC_Peri", me, cp, "d_peri", 0.18, 0.9, 1.6, 13)
     cb = source_collection("SRC_glow", glow_bell_collection())
-    scatter_gn("GC_Glow", me, cb, "d_glow", float(os.environ.get("DF3_GLOW_D", "1.0")), 0.6, 1.5, 14, tilt=0.25)
+    scatter_gn("GC_Glow", me, cb, "d_glow", float(os.environ.get("DF3_GLOW_D", "0.3")), 0.6, 1.5, 14, tilt=0.25)
     cr = source_collection("SRC_rock", veg["rock_moss_set_01"] + veg["rock_moss_set_02"] + veg["boulder_01"])
     scatter_gn("GC_Rock", me, cr, "d_rock", 0.004, 0.5, 2.2, 15, tilt=0.3, z_off=-0.4)
 
@@ -410,18 +410,24 @@ def hamlet_cliffs(seed=8):
     col = bpy.data.collections.new("HamletCliffs")
     bpy.context.scene.collection.children.link(col)
     n = 0
-    for k in range(26):
-        a = -0.2 * math.pi + 1.4 * math.pi * (k + rng.uniform(-0.4, 0.4)) / 25
-        rr = rad + rng.uniform(1, 6)
+    # session 5: the scans were floating as loose slabs in front of the wall. Now each one is pushed into the wall
+    # (centre inside the cliff line), rooted well below the foot and topped just under the rim, on the cliff arc only.
+    for k in range(34):
+        a = 0.05 * math.pi + 0.9 * math.pi * (k + rng.uniform(-0.35, 0.35)) / 33
+        g = float(V.height(np.array([hx + math.cos(a) * (rad + 18)]), np.array([hz + math.sin(a) * (rad + 18) / 1.35]))[0])
+        if top - g < 12:
+            continue
+        hgt = (top - g) * rng.uniform(0.85, 1.0) + 12
+        sxy = min(hgt * rng.uniform(0.45, 0.6), 30.0)
+        # the scans are open shells whose scanned face looks down local -Y: turn that face outward, and sink the
+        # open back into the cliff so it is never seen
+        rr = rad + 5 - 0.15 * sxy + rng.uniform(-2, 2)
         x, z = hx + math.cos(a) * rr, hz + math.sin(a) * rr / 1.35
-        g = float(V.height(np.array([x + math.cos(a) * 14]), np.array([z + math.sin(a) * 10]))[0])
-        hgt = max(20.0, (top - g) * rng.uniform(0.55, 1.0))
         me = pool[rng.randrange(len(pool))]
         ob = bpy.data.objects.new("HamletCliff", me)
-        ob.location = (x, -z, g - 4 + rng.uniform(0, 1) * max(0.0, top - g - hgt))
+        ob.location = (x, -z, g - 12)
         out = math.atan2(-math.sin(a) / 1.35, math.cos(a))  # outward direction in Blender XY
-        ob.rotation_euler = (rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08), rng.uniform(0, 6.283))
-        sxy = hgt * rng.uniform(0.45, 0.7)
+        ob.rotation_euler = (rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), out + math.pi / 2 + rng.uniform(-0.25, 0.25))
         ob.scale = (sxy, sxy, hgt)
         col.objects.link(ob)
         n += 1

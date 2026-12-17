@@ -105,6 +105,31 @@ forest trail to a dolomite spire.
 - Roblox reality check: fir_tree_01 is 2.3M tris per variant and the jacaranda is 3.9M. These are the look target;
   the Studio versions need decimated LODs (about 5-20k tris, alpha-card canopies baked from these scans).
 
+## Session 5 (2026-12-17): dark fantasy, not Halloween + glitch pass
+Chandler: "there are a lot of visual glitches and issues with this new art direction ... feels too much like a halloween
+game, it's a fine line between halloween and dark fantasy". Session 4 hit every Halloween cue at once. Fixed in place
+(same scene, same scans), lined up with `docs/ART_DIRECTION.md` (violet under ~5% of a frame, cool moonlight key):
+- **Palette:** the sky is cold slate-indigo (no magenta horizon), the nebula is faint, there are fewer and fainter stars,
+  and torn cloud sits in every shot (`DF3_CLOUDS`, default 0.75). Haze, mist, fill light and the post shadow lift went
+  from violet to cold blue-grey. Post saturation 1.25 -> 0.92, bloom 0.35 -> 0.22.
+- **Moon:** about 4 deg (was 6.5-9: a sticker moon is the loudest Halloween cue), cold and less blotchy (gamma 1.9 ->
+  1.25). The blood moon is a dim wine red in a dark red-brown sky (it was pumpkin orange on magenta: purple + orange
+  = Halloween).
+- **Ravencrest:** heavy, not witch-hat. Spires x0.95 (were x1.55 needles), 2 of 3 curtain towers end in battlements,
+  stepped buttresses on the curtain wall, flying buttresses on the hall, fewer and stouter stair turrets. About 22% of
+  the windows are lit (was 45%), at a fifth of the brightness and warmer candle colour. Windows now sit proud of the
+  battered tower wall (some were buried, so the lit ones floated in the dark with no wall around them).
+- **Peaks:** broad eroded massifs with sharp ridgelines (`rid**2.4`, was `rid**4.5` fang needles that looked crumpled).
+- **Hamlet:** bell-cast conical slate roofs instead of broad mushroom caps, no glowing pink/amber dots
+  (`DF3_CAPGLOW`=0), 35% of the windows lit. The cliff scans are seated into the wall on the cliff arc only
+  (34 of them, rooted 12 studs below the foot, no random lift): in session 4 they floated as loose slabs.
+- **Lanterns:** a small flame instead of a glowing cube (the cube made the blown-out square), flame 28 -> 6, light
+  2200 -> 1100 W.
+- **Flowers:** sparse cold-blue bioluminescence (density x0.4, strength 0.25-1.6): no more snow carpet.
+  **Jacaranda canopies:** dark desaturated plum instead of party purple. **Wisps:** 110, pale cyan.
+- Rule for this game: check every shot against the Halloween cues (orange on purple, big moon, needles, candy glow,
+  everything lit) and for floating or intersecting geometry before showing it.
+
 ## Gotchas
 - The script push needs Game Settings > Security > **Allow HTTP Requests** ON. Neither MCP plugin can toggle HttpEnabled,
   and the built-in Assistant MCP blocks localhost entirely. After it is on, run the PUSH.md snippet through the
