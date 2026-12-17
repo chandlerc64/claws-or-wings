@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.ShopConfig)
+local TutorialConfig = require(ReplicatedStorage.Shared.Config.TutorialConfig)
 local AvatarConfig = require(ReplicatedStorage.Shared.Config.AvatarConfig)
 local DataConfig = require(ReplicatedStorage.Shared.Config.DataConfig)
 local Emphasis = require(ReplicatedStorage.Shared.Modules.Emphasis)
@@ -29,6 +30,7 @@ local DataService = require(script.Parent.DataService)
 local GearService = require(script.Parent.GearService)
 local InventoryService = require(script.Parent.InventoryService)
 local NotifyService = require(script.Parent.NotifyService)
+local TutorialService = require(script.Parent.TutorialService)
 
 local ShopService = {}
 
@@ -214,6 +216,9 @@ local function build(key: string, def, folder: Folder): Model
 	prompt.Parent = root
 	prompt.Triggered:Connect(function(player: Player)
 		Net.Get("ShopOpen"):Fire(player, { Shop = key })
+		if table.find(TutorialConfig.Shops, key) then
+			TutorialService.Advance(player, "Shop")
+		end
 	end)
 
 	model.Parent = folder

@@ -71,6 +71,8 @@ return {
 		Potions = { Size = UDim2.fromScale(0.15, 0.067), Position = UDim2.fromScale(0.5, 0.89), Anchor = Vector2.new(0.5, 1) },
 		-- Dark Fantasy 3, left edge: the party in your dungeon run (PartyController), one row per other member.
 		Party = { Size = UDim2.fromScale(0.5, 0.64), Position = UDim2.fromScale(0.012, 0.18), Anchor = Vector2.new(0, 0) }, -- top-anchored: rows grow down from under the topbar
+		-- Dark Fantasy 3, top centre: the tutorial's one objective line (TutorialController): STEP n / N, the step, SKIP.
+		Tutorial = { Size = UDim2.fromScale(1.1, 0.105), Position = UDim2.fromScale(0.5, 0.07), Anchor = Vector2.new(0.5, 0), MaxWidth = 0.62 },
 		-- Any group may take MaxWidth = a cap as a share of the screen WIDTH (RelativeYY sizes follow the height, so on
 		-- squarish screens a wide group runs into the middle; Log Rolling capped Stats at 0.19 under its level bar).
 	},

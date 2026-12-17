@@ -8,6 +8,7 @@
 	                                          take a UIGradient on one word, so it's coloured per letter)
 	  Emphasis.Colors(text, { c1, c2, ... }) -> the same across any number of colours
 	  Emphasis.Escape(text)                -> & < > escaped for rich text
+	  Emphasis.Marked(text, color)         -> every **word** in text painted (bold, in color); the rest escaped
 ]]
 local Config = require(script.Parent.Parent.Config.NotifyConfig)
 
@@ -50,6 +51,18 @@ function Emphasis.Colors(text: string, colors: { Color3 }): string
 		table.insert(out, ('<font color="#%s">%s</font>'):format(color:ToHex(), escape(letter)))
 	end
 	return "<b>" .. table.concat(out) .. "</b>"
+end
+
+-- Config text with **marked** words (TutorialConfig steps): each marked run painted, everything else escaped.
+function Emphasis.Marked(text: string, color: Color3): string
+	local out, at = {}, 1
+	for first, word, last in text:gmatch("()%*%*(.-)%*%*()") do
+		table.insert(out, escape(text:sub(at, first - 1)))
+		table.insert(out, Emphasis.Paint(word, color))
+		at = last
+	end
+	table.insert(out, escape(text:sub(at)))
+	return table.concat(out)
 end
 
 return Emphasis
