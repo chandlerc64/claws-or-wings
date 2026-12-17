@@ -15,6 +15,15 @@ local function easeOut(k)
 end
 
 return {
+	-- THE blood switch (the Roblox content-maturity questionnaire answer depends on it, see docs/PUBLISH.md "Blood / gore").
+	-- true  = Rogue hits and crits and the player-hurt spray show red blood bursts (BloodSlash, BloodSlashBig, BloodSpray).
+	-- false = no red anywhere in the hit effects: CombatFxController swaps each of those bursts for its entry in NoBlood
+	--         below (grey-white iron sparks / grey dust, short life). Sounds, damage numbers and enemy bursts are unchanged
+	--         (the undead's Ichor is dark green-black bile, not blood).
+	Blood = true,
+	-- Burst name -> the burst used instead while Blood is false. Any new red burst must be listed here.
+	NoBlood = { BloodSlash = "DullSparks", BloodSlashBig = "DullSparksBig", BloodSpray = "DustPuff" },
+
 	-- Per class: the attack sound, what a landed hit adds, and its impact burst. Combo = the last swing of a chain
 	-- plays HeavyPitch (a lower, heavier whoosh).
 	Classes = {
@@ -80,6 +89,21 @@ return {
 				Spread = 50, Orient = "VelocityParallel", Fade = "out" },
 			{ Name = "Drops", Tex = "dot", Emit = { 18 }, Life = { 0.35, 0.6 }, Size = { { 0, 0.28, 0.1 }, { 1, 0.05 } }, LE = 0, Color = rgb(90, 0, 18),
 				Speed = { 10, 20 }, Drag = 2, Spread = 80, Accel = Vector3.new(0, -45, 0), Fade = "late" },
+		},
+		-- Blood = false stand-ins (NoBlood): dull iron sparks, short life, nothing red.
+		DullSparks = {
+			{ Name = "Sparks", Tex = "spark", Emit = { 8 }, Life = { 0.1, 0.2 }, Size = { { 0, 0.4, 0.15 }, { 1, 0 } }, Squash = { { 0, 1 }, { 1, 0.3 } },
+				Color = rgb(205, 208, 214), Bright = 2, Speed = { 10, 22 }, Drag = 9, Spread = 60, Orient = "VelocityParallel", Fade = "late", Accel = Vector3.new(0, -30, 0) },
+		},
+		DullSparksBig = {
+			{ Name = "Sparks", Tex = "spark", Emit = { 16 }, Life = { 0.12, 0.25 }, Size = { { 0, 0.5, 0.2 }, { 1, 0 } }, Squash = { { 0, 1 }, { 1, 0.3 } },
+				Color = rgb(215, 218, 224), Bright = 2.5, Speed = { 14, 30 }, Drag = 9, Spread = 80, Orient = "VelocityParallel", Fade = "late", Accel = Vector3.new(0, -30, 0) },
+			{ Name = "Streak", Tex = "streak", Emit = { 3 }, Life = 0.1, Size = { { 0, 1.8 }, { 1, 0.3 } }, Color = rgb(200, 204, 212), Bright = 1.2, Speed = { 6, 10 },
+				Spread = 40, Orient = "VelocityParallel", Fade = "out" },
+		},
+		DustPuff = {
+			{ Name = "Dust", Tex = "smoke", Emit = { 3 }, Life = { 0.3, 0.5 }, Size = easeOut(1.6), Fade = { { 0, 1 }, { 0.15, 0.7 }, { 1, 1 } }, LE = 0,
+				Color = rgb(140, 136, 130), Speed = { 2, 5 }, Drag = 3, Spread = 180 },
 		},
 		VoidSpark = {
 			{ Name = "Sparks", Tex = "spark", Emit = { 8 }, Life = { 0.15, 0.3 }, Size = { { 0, 0.45 }, { 1, 0 } }, Color = rgb(200, 140, 255), Bright = 4,

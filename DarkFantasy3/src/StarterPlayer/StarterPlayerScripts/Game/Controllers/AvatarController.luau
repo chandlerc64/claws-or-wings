@@ -68,7 +68,11 @@ local function step()
 		rebuild(character)
 	end
 	local camera = workspace.CurrentCamera
-	if (camera.CFrame.Position - head.Position).Magnitude > AvatarConfig.FirstPersonDistance then
+	-- LockFirstPerson counts as first person even when the camera drifts past FirstPersonDistance from the Head
+	-- (it orbits camera.Focus, not the Head, so looking hard up/down or a scaled avatar can pass 0.6 and flash the
+	-- shoulder plates). A Scriptable camera (cutscenes, staged shots) only counts by distance.
+	local locked = player.CameraMode == Enum.CameraMode.LockFirstPerson and camera.CameraType ~= Enum.CameraType.Scriptable
+	if not locked and (camera.CFrame.Position - head.Position).Magnitude > AvatarConfig.FirstPersonDistance then
 		if hiddenApplied then
 			hiddenApplied = false
 			for _, part in hidden do

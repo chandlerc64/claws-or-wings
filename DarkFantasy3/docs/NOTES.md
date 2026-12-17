@@ -1689,3 +1689,16 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
 - Only `export/Ironbound/Ironbound_Head_1.glb` changed (`parts.json` tris 18629 -> 19003). GLB c/s are unchanged (-0.002,-0.4732,-0.0939 / 1.9765,2.7787,1.8443), so `outfit_data` needs no edit.
 - Render: `art/armor/blocky/renders/IronboundHelm_before_after.png` (close 3/4 + waist-up, with 150 px insets).
 - **TODO Atlas**: re-upload `Ironbound_Head_1.glb`, swap its id in `roblox_ids.json` / the outfit, and check posErr ≤ 1e-4. After that, the waist-up Ironbound icon can come back.
+
+## Session 22q (2026-12-17): run 872 integration (Atlas), place v96
+
+- **Helm visor** (Forge `forge/ironbound-helm` b8dbc03, merged): `Ironbound_Head_1.glb` uploaded as Chandler, **133288743454692**, Approved. Updated `roblox_ids.json` and `outfit_data.luau`. The Ironbound set was swapped with swap_outfits (only Ironbound in DATA): all 17 pieces posErr <= 0.0001, sizeErr 0. Seen on a live player (`docs/shots/run872/05_helm_visor_live.jpg`).
+- **Settings icons** (Rook, relay/875, merged): Camera **122018628888739** (Approved) and Music **123341186314263** (In review at upload; it loads in Studio). `IconPicksConfig` now points at both. Shot 06.
+- **Blood switch** (Claude Code's patch, applied as a diff because its PC can't push): `CombatFxConfig.Blood` / `NoBlood` plus one line in CombatFxController `burst()`; PUBLISH.md blood row. Pushed, with matching hashes. Blood=false was checked by reading the code (every NoBlood target exists); it was not watched on screen.
+- **HANDCHECK.md** (Hydra's file, from the chat attachment): 10-minute 2-player + audio list. Its names (The Sexton of the Sunken Crypt, CRYPT CLEARED, PLAYTEST.md) were checked against the configs.
+- **Review** (Codex failed again on its CLI; a Claude subagent reviewed instead):
+  - Fixed: `Run:join` now leaves a previous run first, and `Run:leave` only clears DungeonRun/DungeonKit if the player isn't in another run. Before, StartRun moving a player between runs got the new run's attributes wiped by the old run's next check. Tested: moving 1/SunkenCrypt -> 2/DrownedOssuary keeps 2/DrownedOssuary; walking out clears them and the client tweens back to the village grade (240,232,255 / 0.12).
+  - Fixed: AvatarController treats LockFirstPerson (non-Scriptable camera) as first person, regardless of the 0.6-stud distance. Looking hard up or down could flash the shoulder plates. Tested: only the lower arms and hands are drawn in first person.
+  - Not changed (cosmetic): the grade starts tweening before the portal fade, and returns up to 1 s after arriving home.
+- **Listing check** (Gemini failed on its CLI setup; done here): pass/fail table in PUBLISH.md. **Icon** is now a waist-up visored Ironbound at the gate; the old icon is `icon_512_alt_party_gate.png`.
+- Pushed scripts this session (len:hash): CombatFxConfig 14786:947680748, CombatFxController 6913:1739854061, IconPicksConfig 7382:51090456, DungeonService 34858:2055323372, AvatarController 3939:1686564091.
