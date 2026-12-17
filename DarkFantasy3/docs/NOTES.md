@@ -1455,3 +1455,18 @@ Worth a look: a returning player probably shouldn't get it.
   5 Smith keeper.
 - Seen in passing, already there before this change (for item 13): `Infinite yield possible on
   PlayerGui:WaitForChild("CustomInventory")` from InventoryController line 150, about 5 s after the client starts.
+## Session 22h (2026-12-17): `outfitcheck` admin command (Atlas, run 828), place v84
+- @hydra's command came as a patch file (parent bbe96a3; its PC gets a 403 on push). Applied as commit bc6bbfa, with
+  two changes: `Group = "Game"` like the other commands, and a warning when the outfit has no ClassOutfits set (it
+  used to pass silently with an expected count of 0). Every command is already admin-only through CmdrService's
+  BeforeRun hook.
+- Usage (F2): `outfitcheck [players]` prints `[name] Outfit=X | pieces=n/expected`. It warns about pieces with no
+  Weld, a piece count that doesn't match `ServerStorage.ClassOutfits/<X>`, or a missing set.
+- Push: Studio's Commands folder matched main (14 scripts) before the push. After it, the new files match the branch:
+  outfitcheck 287:1843322112, outfitcheckServer 1793:601808290. check.js passes.
+- Playtest, through `Cmdr.Dispatcher:EvaluateAndRun`: Ironbound, Wizard and Rogue each report 17/17 with no
+  warnings. Destroying one Weld and one piece gave 16/17 plus both warnings, and SetOutfit brought it back to 17/17.
+- Outfit-data consistency (the check codex-3 couldn't run): for Wizard and Rogue, `roblox_ids.json` and
+  `outfit_data.luau` agree on every name, assetId, part, c and s, Head_2 included. The place's
+  `ServerStorage.ClassOutfits` has exactly the json's 17 pieces per set (Ironbound too), with matching AssetId
+  attributes.
