@@ -1,0 +1,102 @@
+{
+ "meshes": [
+  [
+   "P03Tee_Ember",
+   252
+  ],
+  [
+   "P03Tee_FlameCard",
+   24
+  ],
+  [
+   "P03Tee_GrimeBase",
+   10
+  ],
+  [
+   "P03Tee_GrimeStreak",
+   18
+  ],
+  [
+   "P03Tee_Iron",
+   438
+  ],
+  [
+   "P03Tee_Limestone",
+   7120
+  ],
+  [
+   "P03Tee_Mortar",
+   134
+  ],
+  [
+   "P03Tee_Moss",
+   1168
+  ],
+  [
+   "P03Tee_Soot",
+   152
+  ],
+  [
+   "P03Tee_StoneAtlas",
+   3902
+  ],
+  [
+   "P03Tee_Water",
+   36
+  ]
+ ],
+ "tris": 13254,
+ "missing": [],
+ "min": [
+  -2.2000010013580322,
+  -1.100000023841858,
+  -48.290000915527344
+ ],
+ "max": [
+  16.10840606689453,
+  20.297536849975586,
+  -31.71000099182129
+ ],
+ "materials": [
+  "Ember",
+  "FlameCard",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P03Tee_00.glb",
+   "meshes": [
+    "P03Tee_Ember",
+    "P03Tee_FlameCard",
+    "P03Tee_GrimeBase",
+    "P03Tee_GrimeStreak",
+    "P03Tee_Iron",
+    "P03Tee_Limestone",
+    "P03Tee_Mortar",
+    "P03Tee_Moss",
+    "P03Tee_Soot",
+    "P03Tee_StoneAtlas",
+    "P03Tee_Water"
+   ],
+   "min": [
+    -2.2000010013580322,
+    -1.100000023841858,
+    -48.290000915527344
+   ],
+   "max": [
+    16.10840606689453,
+    20.297536849975586,
+    -31.71000099182129
+   ],
+   "mb": 3.63
+  }
+ ]
+}

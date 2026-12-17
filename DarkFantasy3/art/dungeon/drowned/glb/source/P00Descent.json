@@ -1,0 +1,102 @@
+{
+ "meshes": [
+  [
+   "P00Descent_Ember",
+   420
+  ],
+  [
+   "P00Descent_FlameCard",
+   48
+  ],
+  [
+   "P00Descent_GrimeBase",
+   12
+  ],
+  [
+   "P00Descent_GrimeStreak",
+   4
+  ],
+  [
+   "P00Descent_Iron",
+   1288
+  ],
+  [
+   "P00Descent_Limestone",
+   4226
+  ],
+  [
+   "P00Descent_Mortar",
+   240
+  ],
+  [
+   "P00Descent_Moss",
+   1504
+  ],
+  [
+   "P00Descent_Soot",
+   364
+  ],
+  [
+   "P00Descent_StoneAtlas",
+   8570
+  ],
+  [
+   "P00Descent_Water",
+   12
+  ]
+ ],
+ "tris": 16688,
+ "missing": [],
+ "min": [
+  -0.35000041127204895,
+  -1.1000003814697266,
+  -0.2900000214576721
+ ],
+ "max": [
+  16.350000381469727,
+  31.111797332763672,
+  16.290000915527344
+ ],
+ "materials": [
+  "Ember",
+  "FlameCard",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P00Descent_00.glb",
+   "meshes": [
+    "P00Descent_Ember",
+    "P00Descent_FlameCard",
+    "P00Descent_GrimeBase",
+    "P00Descent_GrimeStreak",
+    "P00Descent_Iron",
+    "P00Descent_Limestone",
+    "P00Descent_Mortar",
+    "P00Descent_Moss",
+    "P00Descent_Soot",
+    "P00Descent_StoneAtlas",
+    "P00Descent_Water"
+   ],
+   "min": [
+    -0.35000041127204895,
+    -1.1000003814697266,
+    -0.2900000214576721
+   ],
+   "max": [
+    16.350000381469727,
+    31.111797332763672,
+    16.290000915527344
+   ],
+   "mb": 3.89
+  }
+ ]
+}

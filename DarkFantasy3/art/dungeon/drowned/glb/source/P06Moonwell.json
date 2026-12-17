@@ -1,0 +1,96 @@
+{
+ "meshes": [
+  [
+   "P06Moonwell_Bark",
+   400
+  ],
+  [
+   "P06Moonwell_Bone",
+   14330
+  ],
+  [
+   "P06Moonwell_GrimeBase",
+   18
+  ],
+  [
+   "P06Moonwell_GrimeStreak",
+   16
+  ],
+  [
+   "P06Moonwell_Limestone",
+   6374
+  ],
+  [
+   "P06Moonwell_Mortar",
+   188
+  ],
+  [
+   "P06Moonwell_Moss",
+   1722
+  ],
+  [
+   "P06Moonwell_Soot",
+   3048
+  ],
+  [
+   "P06Moonwell_StoneAtlas",
+   19832
+  ],
+  [
+   "P06Moonwell_Water",
+   12
+  ]
+ ],
+ "tris": 45940,
+ "missing": [],
+ "min": [
+  -0.28999999165534973,
+  -1.399999976158142,
+  -81.04878234863281
+ ],
+ "max": [
+  19.43168067932129,
+  32.781795501708984,
+  -60.974151611328125
+ ],
+ "materials": [
+  "Bark",
+  "Bone",
+  "GrimeBase",
+  "GrimeStreak",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P06Moonwell_00.glb",
+   "meshes": [
+    "P06Moonwell_Bark",
+    "P06Moonwell_Bone",
+    "P06Moonwell_GrimeBase",
+    "P06Moonwell_GrimeStreak",
+    "P06Moonwell_Limestone",
+    "P06Moonwell_Mortar",
+    "P06Moonwell_Moss",
+    "P06Moonwell_Soot",
+    "P06Moonwell_StoneAtlas",
+    "P06Moonwell_Water"
+   ],
+   "min": [
+    -0.28999999165534973,
+    -1.399999976158142,
+    -81.04878234863281
+   ],
+   "max": [
+    19.43168067932129,
+    32.781795501708984,
+    -60.974151611328125
+   ],
+   "mb": 5.78
+  }
+ ]
+}

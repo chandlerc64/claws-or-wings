@@ -1,0 +1,108 @@
+{
+ "meshes": [
+  [
+   "P04Shrine_Bone",
+   14250
+  ],
+  [
+   "P04Shrine_Flame",
+   192
+  ],
+  [
+   "P04Shrine_GrimeBase",
+   26
+  ],
+  [
+   "P04Shrine_GrimeStreak",
+   40
+  ],
+  [
+   "P04Shrine_Iron",
+   1260
+  ],
+  [
+   "P04Shrine_Limestone",
+   9518
+  ],
+  [
+   "P04Shrine_Mortar",
+   212
+  ],
+  [
+   "P04Shrine_Moss",
+   3378
+  ],
+  [
+   "P04Shrine_Soot",
+   3172
+  ],
+  [
+   "P04Shrine_StoneAtlas",
+   9486
+  ],
+  [
+   "P04Shrine_Water",
+   36
+  ],
+  [
+   "P04Shrine_WaxOld",
+   2004
+  ]
+ ],
+ "tris": 43574,
+ "missing": [],
+ "min": [
+  15.710000038146973,
+  -1.100000023841858,
+  -48.35000228881836
+ ],
+ "max": [
+  32.290000915527344,
+  20.297536849975586,
+  -31.649999618530273
+ ],
+ "materials": [
+  "Bone",
+  "Flame",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water",
+  "WaxOld"
+ ],
+ "files": [
+  {
+   "file": "P04Shrine_00.glb",
+   "meshes": [
+    "P04Shrine_Bone",
+    "P04Shrine_Flame",
+    "P04Shrine_GrimeBase",
+    "P04Shrine_GrimeStreak",
+    "P04Shrine_Iron",
+    "P04Shrine_Limestone",
+    "P04Shrine_Mortar",
+    "P04Shrine_Moss",
+    "P04Shrine_Soot",
+    "P04Shrine_StoneAtlas",
+    "P04Shrine_Water",
+    "P04Shrine_WaxOld"
+   ],
+   "min": [
+    15.710000038146973,
+    -1.100000023841858,
+    -48.35000228881836
+   ],
+   "max": [
+    32.290000915527344,
+    20.297536849975586,
+    -31.649999618530273
+   ],
+   "mb": 5.63
+  }
+ ]
+}

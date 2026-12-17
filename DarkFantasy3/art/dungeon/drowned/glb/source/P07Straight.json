@@ -1,0 +1,96 @@
+{
+ "meshes": [
+  [
+   "P07Straight_Bone",
+   14330
+  ],
+  [
+   "P07Straight_GrimeBase",
+   20
+  ],
+  [
+   "P07Straight_GrimeStreak",
+   26
+  ],
+  [
+   "P07Straight_Iron",
+   588
+  ],
+  [
+   "P07Straight_Limestone",
+   7774
+  ],
+  [
+   "P07Straight_Mortar",
+   188
+  ],
+  [
+   "P07Straight_Moss",
+   1654
+  ],
+  [
+   "P07Straight_Soot",
+   3048
+  ],
+  [
+   "P07Straight_StoneAtlas",
+   7274
+  ],
+  [
+   "P07Straight_Water",
+   12
+  ]
+ ],
+ "tris": 34914,
+ "missing": [],
+ "min": [
+  -0.35000041127204895,
+  -1.399999976158142,
+  -96.29000091552734
+ ],
+ "max": [
+  16.350000381469727,
+  20.297536849975586,
+  -79.70999908447266
+ ],
+ "materials": [
+  "Bone",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P07Straight_00.glb",
+   "meshes": [
+    "P07Straight_Bone",
+    "P07Straight_GrimeBase",
+    "P07Straight_GrimeStreak",
+    "P07Straight_Iron",
+    "P07Straight_Limestone",
+    "P07Straight_Mortar",
+    "P07Straight_Moss",
+    "P07Straight_Soot",
+    "P07Straight_StoneAtlas",
+    "P07Straight_Water"
+   ],
+   "min": [
+    -0.35000041127204895,
+    -1.399999976158142,
+    -96.29000091552734
+   ],
+   "max": [
+    16.350000381469727,
+    20.297536849975586,
+    -79.70999908447266
+   ],
+   "mb": 5.11
+  }
+ ]
+}

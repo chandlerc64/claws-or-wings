@@ -1,0 +1,114 @@
+{
+ "meshes": [
+  [
+   "P02Moonwell_Bark",
+   400
+  ],
+  [
+   "P02Moonwell_Bone",
+   80
+  ],
+  [
+   "P02Moonwell_Ember",
+   252
+  ],
+  [
+   "P02Moonwell_FlameCard",
+   24
+  ],
+  [
+   "P02Moonwell_GrimeBase",
+   14
+  ],
+  [
+   "P02Moonwell_GrimeStreak",
+   18
+  ],
+  [
+   "P02Moonwell_Iron",
+   438
+  ],
+  [
+   "P02Moonwell_Limestone",
+   6430
+  ],
+  [
+   "P02Moonwell_Mortar",
+   148
+  ],
+  [
+   "P02Moonwell_Moss",
+   1668
+  ],
+  [
+   "P02Moonwell_Soot",
+   152
+  ],
+  [
+   "P02Moonwell_StoneAtlas",
+   19238
+  ],
+  [
+   "P02Moonwell_Water",
+   24
+  ]
+ ],
+ "tris": 28886,
+ "missing": [],
+ "min": [
+  -3.4316823482513428,
+  -1.399999976158142,
+  -35.025848388671875
+ ],
+ "max": [
+  18.200000762939453,
+  32.781795501708984,
+  -14.95121955871582
+ ],
+ "materials": [
+  "Bark",
+  "Bone",
+  "Ember",
+  "FlameCard",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P02Moonwell_00.glb",
+   "meshes": [
+    "P02Moonwell_Bark",
+    "P02Moonwell_Bone",
+    "P02Moonwell_Ember",
+    "P02Moonwell_FlameCard",
+    "P02Moonwell_GrimeBase",
+    "P02Moonwell_GrimeStreak",
+    "P02Moonwell_Iron",
+    "P02Moonwell_Limestone",
+    "P02Moonwell_Mortar",
+    "P02Moonwell_Moss",
+    "P02Moonwell_Soot",
+    "P02Moonwell_StoneAtlas",
+    "P02Moonwell_Water"
+   ],
+   "min": [
+    -3.4316823482513428,
+    -1.399999976158142,
+    -35.025848388671875
+   ],
+   "max": [
+    18.200000762939453,
+    32.781795501708984,
+    -14.95121955871582
+   ],
+   "mb": 5.23
+  }
+ ]
+}

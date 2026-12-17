@@ -1,0 +1,96 @@
+{
+ "meshes": [
+  [
+   "P11Turn_Bone",
+   14250
+  ],
+  [
+   "P11Turn_GrimeBase",
+   20
+  ],
+  [
+   "P11Turn_GrimeStreak",
+   26
+  ],
+  [
+   "P11Turn_Iron",
+   588
+  ],
+  [
+   "P11Turn_Limestone",
+   7716
+  ],
+  [
+   "P11Turn_Mortar",
+   188
+  ],
+  [
+   "P11Turn_Moss",
+   2062
+  ],
+  [
+   "P11Turn_Soot",
+   3048
+  ],
+  [
+   "P11Turn_StoneAtlas",
+   6596
+  ],
+  [
+   "P11Turn_Water",
+   24
+  ]
+ ],
+ "tris": 34518,
+ "missing": [],
+ "min": [
+  79.70999908447266,
+  -1.100000023841858,
+  -48.290000915527344
+ ],
+ "max": [
+  96.29000091552734,
+  20.297536849975586,
+  -31.709999084472656
+ ],
+ "materials": [
+  "Bone",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P11Turn_00.glb",
+   "meshes": [
+    "P11Turn_Bone",
+    "P11Turn_GrimeBase",
+    "P11Turn_GrimeStreak",
+    "P11Turn_Iron",
+    "P11Turn_Limestone",
+    "P11Turn_Mortar",
+    "P11Turn_Moss",
+    "P11Turn_Soot",
+    "P11Turn_StoneAtlas",
+    "P11Turn_Water"
+   ],
+   "min": [
+    79.70999908447266,
+    -1.100000023841858,
+    -48.290000915527344
+   ],
+   "max": [
+    96.29000091552734,
+    20.297536849975586,
+    -31.709999084472656
+   ],
+   "mb": 5.07
+  }
+ ]
+}

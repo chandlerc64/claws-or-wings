@@ -1,0 +1,299 @@
+{
+ "_about": "Drowned Ossuary kit materials (paths relative to this file). Metal only on Iron (glb_zero_metal).",
+ "materials": {
+  "Bark": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Bark_Color.png",
+   "NormalMap": "../../town/textures/Bark_Normal.png",
+   "RoughnessMap": "../../town/textures/Bark_Roughness.png",
+   "studs_per_tile": 4.0
+  },
+  "Cloth": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Cloth_Color.png",
+   "NormalMap": "../../town/textures/Cloth_Normal.png",
+   "RoughnessMap": "../../town/textures/Cloth_Roughness.png",
+   "studs_per_tile": 5.0
+  },
+  "CobbleAtlas": {
+   "kind": "atlas",
+   "ColorMap": "../../town/textures/CobbleAtlas_Color.png",
+   "NormalMap": "../../town/textures/CobbleAtlas_Normal.png",
+   "RoughnessMap": "../../town/textures/CobbleAtlas_Roughness.png"
+  },
+  "Dirt": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Dirt_Color.png",
+   "NormalMap": "../../town/textures/Dirt_Normal.png",
+   "RoughnessMap": "../../town/textures/Dirt_Roughness.png",
+   "studs_per_tile": 10.0
+  },
+  "DoorPlanks": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/DoorPlanks_Color.png",
+   "NormalMap": "../../town/textures/DoorPlanks_Normal.png",
+   "RoughnessMap": "../../town/textures/DoorPlanks_Roughness.png",
+   "studs_per_tile": 4.0
+  },
+  "Felt": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Felt_Color.png",
+   "NormalMap": "../../town/textures/Felt_Normal.png",
+   "RoughnessMap": "../../town/textures/Felt_Roughness.png",
+   "studs_per_tile": 4.0
+  },
+  "FlameCard": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/FlameCard_Color.png",
+   "emissive": true,
+   "alpha": true,
+   "roblox": "fire cards: SurfaceAppearance AlphaMode Transparency + a Fire/ParticleEmitter using FlameCard_Color.png"
+  },
+  "GrimeBase": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/GrimeBase_Color.png",
+   "RoughnessMap": "../../town/textures/GrimeBase_Roughness.png",
+   "alpha": true,
+   "roblox": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off"
+  },
+  "GrimeStreak": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/GrimeStreak_Color.png",
+   "RoughnessMap": "../../town/textures/GrimeStreak_Roughness.png",
+   "alpha": true,
+   "roblox": "decal card: SurfaceAppearance AlphaMode Overlay (or Transparency), CastShadow off, CanCollide off"
+  },
+  "Iron": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Iron_Color.png",
+   "MetalnessMap": "../../town/textures/Iron_Metalness.png",
+   "NormalMap": "../../town/textures/Iron_Normal.png",
+   "RoughnessMap": "../../town/textures/Iron_Roughness.png",
+   "studs_per_tile": 3.0
+  },
+  "LampGlass": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/AmberGlass_Color.png",
+   "NormalMap": "../../town/textures/AmberGlass_Normal.png",
+   "RoughnessMap": "../../town/textures/AmberGlass_Roughness.png",
+   "maps_from": "AmberGlass",
+   "studs_per_tile": 1.5,
+   "emissive": true,
+   "roblox": "lantern glass: AmberGlass maps, Material Neon or emissive SurfaceAppearance, PointLight at the lamp"
+  },
+  "Limestone": {
+   "kind": "tiling",
+   "ColorMap": "textures/Limestone_Color.png",
+   "NormalMap": "textures/Limestone_Normal.png",
+   "RoughnessMap": "textures/Limestone_Roughness.png",
+   "studs_per_tile": 4.0
+  },
+  "Mortar": {
+   "kind": "tiling",
+   "ColorMap": "textures/Mortar_Color.png",
+   "NormalMap": "textures/Mortar_Normal.png",
+   "RoughnessMap": "textures/Mortar_Roughness.png",
+   "studs_per_tile": 6.0
+  },
+  "MoundDirt": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Dirt_Color.png",
+   "NormalMap": "../../town/textures/Dirt_Normal.png",
+   "RoughnessMap": "../../town/textures/Dirt_Roughness.png",
+   "maps_from": "Dirt",
+   "studs_per_tile": 10.0
+  },
+  "MushroomGill": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/MushroomGill_Color.png",
+   "NormalMap": "../../town/textures/MushroomGill_Normal.png",
+   "RoughnessMap": "../../town/textures/MushroomGill_Roughness.png",
+   "studs_per_tile": 3.0
+  },
+  "MushroomSkin": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/MushroomSkin_Color.png",
+   "NormalMap": "../../town/textures/MushroomSkin_Normal.png",
+   "RoughnessMap": "../../town/textures/MushroomSkin_Roughness.png",
+   "studs_per_tile": 6.0
+  },
+  "Planks": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Planks_Color.png",
+   "NormalMap": "../../town/textures/Planks_Normal.png",
+   "RoughnessMap": "../../town/textures/Planks_Roughness.png",
+   "studs_per_tile": 9.6
+  },
+  "Plaster": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Plaster_Color.png",
+   "NormalMap": "../../town/textures/Plaster_Normal.png",
+   "RoughnessMap": "../../town/textures/Plaster_Roughness.png",
+   "studs_per_tile": 8.0
+  },
+  "Sign": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Sign_Color.png",
+   "studs_per_tile": 1.0
+  },
+  "SlateAtlas": {
+   "kind": "atlas",
+   "ColorMap": "../../town/textures/SlateAtlas_Color.png",
+   "NormalMap": "../../town/textures/SlateAtlas_Normal.png",
+   "RoughnessMap": "../../town/textures/SlateAtlas_Roughness.png"
+  },
+  "Soot": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Soot_Color.png",
+   "NormalMap": "../../town/textures/Soot_Normal.png",
+   "RoughnessMap": "../../town/textures/Soot_Roughness.png",
+   "studs_per_tile": 6.0
+  },
+  "StoneAtlas": {
+   "kind": "atlas",
+   "ColorMap": "textures/StoneAtlas_Color.png",
+   "NormalMap": "textures/StoneAtlas_Normal.png",
+   "RoughnessMap": "textures/StoneAtlas_Roughness.png"
+  },
+  "TerracottaAtlas": {
+   "kind": "atlas",
+   "ColorMap": "../../town/textures/TerracottaAtlas_Color.png",
+   "NormalMap": "../../town/textures/TerracottaAtlas_Normal.png",
+   "RoughnessMap": "../../town/textures/TerracottaAtlas_Roughness.png"
+  },
+  "Timber": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Timber_Color.png",
+   "NormalMap": "../../town/textures/Timber_Normal.png",
+   "RoughnessMap": "../../town/textures/Timber_Roughness.png",
+   "studs_per_tile": 5.0
+  },
+  "Wax": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Wax_Color.png",
+   "NormalMap": "../../town/textures/Wax_Normal.png",
+   "RoughnessMap": "../../town/textures/Wax_Roughness.png",
+   "studs_per_tile": 2.0
+  },
+  "WindowDark": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/WindowDark_Color.png",
+   "NormalMap": "../../town/textures/WindowDark_Normal.png",
+   "RoughnessMap": "../../town/textures/WindowDark_Roughness.png",
+   "studs_per_tile": 3.0,
+   "roblox": "unlit leaded glass (a dark room): SurfaceAppearance with WindowDark maps, no emission, no light"
+  },
+  "WindowDarkMatte": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/WindowDarkMatte_Color.png",
+   "NormalMap": "../../town/textures/WindowDarkMatte_Normal.png",
+   "RoughnessMap": "../../town/textures/WindowDarkMatte_Roughness.png",
+   "studs_per_tile": 3.0,
+   "roblox": "unlit dusty leaded glass (dormers): SurfaceAppearance with WindowDarkMatte maps (rough, no moon highlight), no emission"
+  },
+  "WindowGlow": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/AmberGlass_Color.png",
+   "NormalMap": "../../town/textures/AmberGlass_Normal.png",
+   "RoughnessMap": "../../town/textures/AmberGlass_Roughness.png",
+   "maps_from": "AmberGlass",
+   "studs_per_tile": 3.0,
+   "emissive": true,
+   "roblox": "leaded amber glass: SurfaceAppearance with AmberGlass maps (ColorMap also as emissive), PointLight inside"
+  },
+  "Wood": {
+   "kind": "tiling",
+   "ColorMap": "../../town/textures/Wood_Color.png",
+   "NormalMap": "../../town/textures/Wood_Normal.png",
+   "RoughnessMap": "../../town/textures/Wood_Roughness.png",
+   "studs_per_tile": 4.0
+  },
+  "Flame": {
+   "kind": "plain",
+   "roblox": "Neon, Color #FF8C26 + PointLight",
+   "rgb": [
+    1.0,
+    0.42,
+    0.08
+   ],
+   "blender_emission": 2.4
+  },
+  "Ember": {
+   "kind": "plain",
+   "roblox": "Neon, Color #FF4D0D",
+   "rgb": [
+    1.0,
+    0.3,
+    0.05
+   ],
+   "blender_emission": 3.5
+  },
+  "MagicGlow": {
+   "kind": "plain",
+   "roblox": "Neon, Color #B04CFF",
+   "rgb": [
+    0.75,
+    0.3,
+    1.0
+   ],
+   "blender_emission": 8.0
+  },
+  "Gold": {
+   "kind": "plain",
+   "roblox": "Metal, Color #D49E40",
+   "rgb": [
+    0.83,
+    0.62,
+    0.25
+   ],
+   "blender_emission": 0.0
+  },
+  "BottleGlass": {
+   "kind": "plain",
+   "roblox": "Glass, Transparency 0.35",
+   "rgb": [
+    0.2,
+    0.45,
+    0.25
+   ],
+   "blender_emission": 0.0
+  },
+  "Ale": {
+   "kind": "plain",
+   "roblox": "SmoothPlastic, Color #8C5214",
+   "rgb": [
+    0.55,
+    0.32,
+    0.08
+   ],
+   "blender_emission": 0.0
+  },
+  "Moss": {
+   "kind": "tiling",
+   "ColorMap": "../../gothic/textures/Moss_Color.png",
+   "NormalMap": "../../gothic/textures/Moss_Normal.png",
+   "RoughnessMap": "../../gothic/textures/Moss_Roughness.png"
+  },
+  "WaxOld": {
+   "kind": "tiling",
+   "ColorMap": "../../gothic/textures/WaxOld_Color.png",
+   "NormalMap": "../../gothic/textures/WaxOld_Normal.png",
+   "RoughnessMap": "../../gothic/textures/WaxOld_Roughness.png"
+  },
+  "Bone": {
+   "kind": "tiling",
+   "ColorMap": "textures/Bone_Color.png",
+   "NormalMap": "textures/Bone_Normal.png",
+   "RoughnessMap": "textures/Bone_Roughness.png",
+   "studs_per_tile": 3.0
+  },
+  "Water": {
+   "kind": "tiling",
+   "ColorMap": "textures/Water_Color.png",
+   "NormalMap": "textures/Water_Normal.png",
+   "RoughnessMap": "textures/Water_Roughness.png",
+   "studs_per_tile": 12.0,
+   "roblox": "still black water: SurfaceAppearance as is (roughness 0.05-0.11), no Terrain water needed"
+  }
+ }
+}

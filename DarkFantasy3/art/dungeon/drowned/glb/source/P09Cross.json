@@ -1,0 +1,66 @@
+{
+ "meshes": [
+  [
+   "P09Cross_Iron",
+   672
+  ],
+  [
+   "P09Cross_Limestone",
+   6612
+  ],
+  [
+   "P09Cross_Mortar",
+   60
+  ],
+  [
+   "P09Cross_StoneAtlas",
+   952
+  ],
+  [
+   "P09Cross_Water",
+   12
+  ]
+ ],
+ "tris": 8308,
+ "missing": [],
+ "min": [
+  63.89159393310547,
+  -2.5999999046325684,
+  -48.10840606689453
+ ],
+ "max": [
+  80.10840606689453,
+  20.297536849975586,
+  -31.89159393310547
+ ],
+ "materials": [
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "StoneAtlas",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P09Cross_00.glb",
+   "meshes": [
+    "P09Cross_Iron",
+    "P09Cross_Limestone",
+    "P09Cross_Mortar",
+    "P09Cross_StoneAtlas",
+    "P09Cross_Water"
+   ],
+   "min": [
+    63.89159393310547,
+    -2.5999999046325684,
+    -48.10840606689453
+   ],
+   "max": [
+    80.10840606689453,
+    20.297536849975586,
+    -31.89159393310547
+   ],
+   "mb": 2.23
+  }
+ ]
+}

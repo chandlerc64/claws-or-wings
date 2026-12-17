@@ -1,0 +1,165 @@
+{
+ "meshes": [
+  [
+   "P08Sanctum_Bone",
+   160
+  ],
+  [
+   "P08Sanctum_Ember",
+   3056
+  ],
+  [
+   "P08Sanctum_FlameCard",
+   240
+  ],
+  [
+   "P08Sanctum_GrimeBase",
+   76
+  ],
+  [
+   "P08Sanctum_GrimeStreak",
+   280
+  ],
+  [
+   "P08Sanctum_Iron",
+   8768
+  ],
+  [
+   "P08Sanctum_Limestone_1",
+   19494
+  ],
+  [
+   "P08Sanctum_Limestone_2",
+   19710
+  ],
+  [
+   "P08Sanctum_Limestone_3",
+   19950
+  ],
+  [
+   "P08Sanctum_Limestone_4",
+   3942
+  ],
+  [
+   "P08Sanctum_Mortar",
+   2800
+  ],
+  [
+   "P08Sanctum_Moss",
+   16024
+  ],
+  [
+   "P08Sanctum_Soot",
+   3520
+  ],
+  [
+   "P08Sanctum_StoneAtlas_1",
+   19938
+  ],
+  [
+   "P08Sanctum_StoneAtlas_2",
+   19928
+  ],
+  [
+   "P08Sanctum_StoneAtlas_3",
+   19928
+  ],
+  [
+   "P08Sanctum_StoneAtlas_4",
+   19938
+  ],
+  [
+   "P08Sanctum_StoneAtlas_5",
+   120
+  ],
+  [
+   "P08Sanctum_Timber",
+   56
+  ],
+  [
+   "P08Sanctum_Water",
+   180
+  ]
+ ],
+ "tris": 178108,
+ "missing": [],
+ "min": [
+  -16.290000915527344,
+  -2.922776222229004,
+  -144.2899932861328
+ ],
+ "max": [
+  32.290000915527344,
+  29.29753875732422,
+  -95.70999908447266
+ ],
+ "materials": [
+  "Bone",
+  "Ember",
+  "FlameCard",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Timber",
+  "Water"
+ ],
+ "files": [
+  {
+   "file": "P08Sanctum_00.glb",
+   "meshes": [
+    "P08Sanctum_Bone",
+    "P08Sanctum_Ember",
+    "P08Sanctum_FlameCard",
+    "P08Sanctum_GrimeBase",
+    "P08Sanctum_GrimeStreak",
+    "P08Sanctum_Iron",
+    "P08Sanctum_Limestone_1",
+    "P08Sanctum_Limestone_2",
+    "P08Sanctum_Limestone_3",
+    "P08Sanctum_Limestone_4",
+    "P08Sanctum_Mortar",
+    "P08Sanctum_Moss",
+    "P08Sanctum_Soot"
+   ],
+   "min": [
+    -16.290000915527344,
+    -2.922776222229004,
+    -144.2899932861328
+   ],
+   "max": [
+    32.290000915527344,
+    29.29753875732422,
+    -95.70999908447266
+   ],
+   "mb": 7.08
+  },
+  {
+   "file": "P08Sanctum_01.glb",
+   "meshes": [
+    "P08Sanctum_StoneAtlas_1",
+    "P08Sanctum_StoneAtlas_2",
+    "P08Sanctum_StoneAtlas_3",
+    "P08Sanctum_StoneAtlas_4",
+    "P08Sanctum_StoneAtlas_5",
+    "P08Sanctum_Timber",
+    "P08Sanctum_Water"
+   ],
+   "min": [
+    -16.15999984741211,
+    -1.2000000476837158,
+    -144.16000366210938
+   ],
+   "max": [
+    32.15999984741211,
+    20.900001525878906,
+    -95.83999633789062
+   ],
+   "mb": 5.77
+  }
+ ]
+}

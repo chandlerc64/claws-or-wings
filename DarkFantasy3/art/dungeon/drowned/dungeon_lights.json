@@ -1,0 +1,481 @@
+{
+ "frame": "Roblox-local to the source Origin",
+ "lights": [
+  {
+   "pos": [
+    8.0,
+    3.0,
+    1.5
+   ],
+   "color": [
+    142,
+    112,
+    255
+   ],
+   "range": 26,
+   "brightness": 1.0,
+   "kind": "cold",
+   "asset": "P00Descent",
+   "room": "Descent"
+  },
+  {
+   "pos": [
+    2.15,
+    20.525,
+    11.4
+   ],
+   "color": [
+    255,
+    102,
+    25
+   ],
+   "range": 22,
+   "brightness": 1.4,
+   "kind": "warm",
+   "asset": "P00Descent",
+   "room": "Descent"
+  },
+  {
+   "pos": [
+    13.85,
+    12.025,
+    4.6
+   ],
+   "color": [
+    255,
+    102,
+    25
+   ],
+   "range": 22,
+   "brightness": 1.4,
+   "kind": "warm",
+   "asset": "P00Descent",
+   "room": "Descent"
+  },
+  {
+   "pos": [
+    10.5,
+    28.382,
+    -26.5
+   ],
+   "color": [
+    142,
+    112,
+    255
+   ],
+   "range": 40,
+   "brightness": 1.6,
+   "kind": "cold",
+   "asset": "P02Moonwell",
+   "room": "Moonwell"
+  },
+  {
+   "pos": [
+    13.75,
+    9.8,
+    -19.0
+   ],
+   "color": [
+    255,
+    102,
+    25
+   ],
+   "range": 22,
+   "brightness": 1.4,
+   "kind": "warm",
+   "asset": "P02Moonwell",
+   "room": "Moonwell"
+  },
+  {
+   "pos": [
+    2.25,
+    9.8,
+    -45.0
+   ],
+   "color": [
+    255,
+    102,
+    25
+   ],
+   "range": 22,
+   "brightness": 1.4,
+   "kind": "warm",
+   "asset": "P03Tee",
+   "room": "Tee"
+  },
+  {
+   "pos": [
+    25.65,
+    2.242,
+    -44.75
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P04Shrine",
+   "room": "Shrine"
+  },
+  {
+   "pos": [
+    25.7,
+    2.998,
+    -43.65
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P04Shrine",
+   "room": "Shrine"
+  },
+  {
+   "pos": [
+    25.65,
+    3.251,
+    -36.75
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P04Shrine",
+   "room": "Shrine"
+  },
+  {
+   "pos": [
+    25.7,
+    2.8,
+    -35.65
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P04Shrine",
+   "room": "Shrine"
+  },
+  {
+   "pos": [
+    25.4,
+    9.5,
+    -40.0
+   ],
+   "color": [
+    142,
+    112,
+    255
+   ],
+   "range": 20,
+   "brightness": 0.8,
+   "kind": "cold",
+   "asset": "P04Shrine",
+   "room": "Shrine"
+  },
+  {
+   "pos": [
+    13.75,
+    9.8,
+    -51.0
+   ],
+   "color": [
+    255,
+    102,
+    25
+   ],
+   "range": 22,
+   "brightness": 1.4,
+   "kind": "warm",
+   "asset": "P05Straight",
+   "room": "Straight"
+  },
+  {
+   "pos": [
+    10.5,
+    28.382,
+    -74.5
+   ],
+   "color": [
+    142,
+    112,
+    255
+   ],
+   "range": 40,
+   "brightness": 1.6,
+   "kind": "cold",
+   "asset": "P06Moonwell",
+   "room": "Moonwell"
+  },
+  {
+   "pos": [
+    29.75,
+    9.5,
+    -120.0
+   ],
+   "color": [
+    255,
+    102,
+    25
+   ],
+   "range": 22,
+   "brightness": 1.4,
+   "kind": "warm",
+   "asset": "P08Sanctum",
+   "room": "Sanctum"
+  },
+  {
+   "pos": [
+    -13.75,
+    9.5,
+    -120.0
+   ],
+   "color": [
+    255,
+    102,
+    25
+   ],
+   "range": 22,
+   "brightness": 1.4,
+   "kind": "warm",
+   "asset": "P08Sanctum",
+   "room": "Sanctum"
+  },
+  {
+   "pos": [
+    8.0,
+    25.382,
+    -136.0
+   ],
+   "color": [
+    142,
+    112,
+    255
+   ],
+   "range": 40,
+   "brightness": 1.4,
+   "kind": "cold",
+   "asset": "P08Sanctum",
+   "room": "Sanctum"
+  },
+  {
+   "pos": [
+    -10.5,
+    5.2,
+    -101.5
+   ],
+   "color": [
+    255,
+    140,
+    56
+   ],
+   "range": 26,
+   "brightness": 2.2,
+   "kind": "int",
+   "asset": "P08Sanctum",
+   "room": "Sanctum"
+  },
+  {
+   "pos": [
+    26.5,
+    5.2,
+    -101.5
+   ],
+   "color": [
+    255,
+    140,
+    56
+   ],
+   "range": 26,
+   "brightness": 2.2,
+   "kind": "int",
+   "asset": "P08Sanctum",
+   "room": "Sanctum"
+  },
+  {
+   "pos": [
+    -5.0,
+    5.2,
+    -132.0
+   ],
+   "color": [
+    255,
+    140,
+    56
+   ],
+   "range": 26,
+   "brightness": 2.2,
+   "kind": "int",
+   "asset": "P08Sanctum",
+   "room": "Sanctum"
+  },
+  {
+   "pos": [
+    21.0,
+    5.2,
+    -132.0
+   ],
+   "color": [
+    255,
+    140,
+    56
+   ],
+   "range": 26,
+   "brightness": 2.2,
+   "kind": "int",
+   "asset": "P08Sanctum",
+   "room": "Sanctum"
+  },
+  {
+   "pos": [
+    66.55,
+    2.86,
+    -58.75
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P10Tomb",
+   "room": "Tomb"
+  },
+  {
+   "pos": [
+    67.65,
+    3.366,
+    -58.8
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P10Tomb",
+   "room": "Tomb"
+  },
+  {
+   "pos": [
+    75.95,
+    3.328,
+    -58.75
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P10Tomb",
+   "room": "Tomb"
+  },
+  {
+   "pos": [
+    77.05,
+    3.661,
+    -58.8
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P10Tomb",
+   "room": "Tomb"
+  },
+  {
+   "pos": [
+    93.45,
+    2.86,
+    -21.25
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P12Tomb",
+   "room": "Tomb"
+  },
+  {
+   "pos": [
+    92.35,
+    3.366,
+    -21.2
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P12Tomb",
+   "room": "Tomb"
+  },
+  {
+   "pos": [
+    84.05,
+    3.328,
+    -21.25
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P12Tomb",
+   "room": "Tomb"
+  },
+  {
+   "pos": [
+    82.95,
+    3.661,
+    -21.2
+   ],
+   "color": [
+    255,
+    153,
+    71
+   ],
+   "range": 9,
+   "brightness": 0.7,
+   "kind": "int",
+   "asset": "P12Tomb",
+   "room": "Tomb"
+  }
+ ]
+}

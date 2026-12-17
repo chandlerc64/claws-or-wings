@@ -85,3 +85,21 @@ the claws-or-wings repo (that old game is shelved). Design: `docs/WORLD.md`.
   and weld the weapons per class.
 - Gotcha: `blender --factory-startup` scenes still hold the default Cube. Scripted render scenes must clear it.
 - Gotcha: AgX washes a bright violet emission to near-white. A dim crystal needs a look-dev strength of ~0.2.
+
+## 2026-12-17 (Forge): second dungeon kit, the Drowned Ossuary (plan item 9)
+- `art/dungeon/drowned/`: 28 parts, 11 assemblies, a placed proof source (`glb/source`, 13 models) and kit.json.
+  It uses the crypt kit's contract: 16-stud cells, edge-midpoint ports, south-edge authoring, Descent S high / N low,
+  a 3x3 Sanctum with its port S at X=24.
+- The proof repeats the crypt sample cell for cell, so DungeonConfig.Rooms, Arrival, ClimbOut, Spawns and Boss.At all
+  carry over. Only Source changes (`dungeon_config.luau`: Folder DrownedOssuary, Origin 100 studs under the crypt).
+- Checks: `layout.py` covers port pairing, cell ownership of every centre and the lane result. The build runs the
+  12-stud lane test. `package.sh` runs verify_glbs (0 bbox mismatches), and check_frame passes on all three eye-level
+  renders.
+- TODO (Atlas): import glb/source into Workspace.DrownedOssuary at the Origin, add colliders from
+  `dungeon_colliders.json` and lights from `dungeon_lights.json`, then add the kit entry.
+- Gotcha: the lane test caught the shared stone_wall plinth and cornice standing 0.9 proud of a T=1.6 wall. Walls are
+  now T=1.0 so every face stays inside the 2-stud edge band.
+- Gotcha: a south-edge "dressing" part reused on the opposite wall by a q=2 turn flips its y. Anything that follows
+  the stair height (cressets) has to be authored per wall.
+- Gotcha (renders): under AgX, flame cards above an emission of ~0.3 blow out to white. In interiors, check_frame's
+  black share comes from crevices, which Cycles fast GI (ADD, 6-stud AO) lifts the way Studio's Ambient does.

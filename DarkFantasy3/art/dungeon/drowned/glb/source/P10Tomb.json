@@ -1,0 +1,113 @@
+{
+ "meshes": [
+  [
+   "P10Tomb_Bone_1",
+   19946
+  ],
+  [
+   "P10Tomb_Bone_2",
+   8554
+  ],
+  [
+   "P10Tomb_Flame",
+   144
+  ],
+  [
+   "P10Tomb_GrimeBase",
+   34
+  ],
+  [
+   "P10Tomb_GrimeStreak",
+   46
+  ],
+  [
+   "P10Tomb_Iron",
+   3232
+  ],
+  [
+   "P10Tomb_Limestone",
+   8994
+  ],
+  [
+   "P10Tomb_Mortar",
+   412
+  ],
+  [
+   "P10Tomb_Moss",
+   2740
+  ],
+  [
+   "P10Tomb_Soot",
+   6168
+  ],
+  [
+   "P10Tomb_StoneAtlas",
+   10510
+  ],
+  [
+   "P10Tomb_Water",
+   24
+  ],
+  [
+   "P10Tomb_WaxOld",
+   1660
+  ]
+ ],
+ "tris": 62464,
+ "missing": [],
+ "min": [
+  63.64999771118164,
+  -1.100000023841858,
+  -64.29000091552734
+ ],
+ "max": [
+  80.3499984741211,
+  20.297536849975586,
+  -47.709999084472656
+ ],
+ "materials": [
+  "Bone",
+  "Flame",
+  "GrimeBase",
+  "GrimeStreak",
+  "Iron",
+  "Limestone",
+  "Mortar",
+  "Moss",
+  "Soot",
+  "StoneAtlas",
+  "Water",
+  "WaxOld"
+ ],
+ "files": [
+  {
+   "file": "P10Tomb_00.glb",
+   "meshes": [
+    "P10Tomb_Bone_1",
+    "P10Tomb_Bone_2",
+    "P10Tomb_Flame",
+    "P10Tomb_GrimeBase",
+    "P10Tomb_GrimeStreak",
+    "P10Tomb_Iron",
+    "P10Tomb_Limestone",
+    "P10Tomb_Mortar",
+    "P10Tomb_Moss",
+    "P10Tomb_Soot",
+    "P10Tomb_StoneAtlas",
+    "P10Tomb_Water",
+    "P10Tomb_WaxOld"
+   ],
+   "min": [
+    63.64999771118164,
+    -1.100000023841858,
+    -64.29000091552734
+   ],
+   "max": [
+    80.3499984741211,
+    20.297536849975586,
+    -47.709999084472656
+   ],
+   "mb": 6.73
+  }
+ ]
+}

@@ -1,0 +1,3184 @@
+{
+"frame": "Roblox-local to the source Origin",
+"colliders": [
+{
+"pos": [
+8.0,
+11.5,
+14.25
+],
+"size": [
+16.0,
+1.0,
+3.5
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+10.75,
+12.2
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+10.0,
+11.6
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+9.25,
+11.0
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+8.5,
+10.4
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+7.75,
+9.8
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+7.0,
+9.2
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+6.25,
+8.6
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+5.5,
+8.0
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+4.75,
+7.4
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+4.0,
+6.8
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+3.25,
+6.2
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+2.5,
+5.6
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+1.75,
+5.0
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+1.0,
+4.4
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+0.25,
+3.8
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+-0.5,
+3.2
+],
+"size": [
+16.0,
+1.0,
+0.6
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+-0.5,
+1.45
+],
+"size": [
+16.0,
+1.0,
+2.9
+],
+"yaw_deg": 0.0,
+"part": "Flight",
+"walk": true,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+15.5,
+11.5,
+8.0
+],
+"size": [
+16.0,
+23.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "DescentWall",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+15.5,
+11.5,
+8.0
+],
+"size": [
+16.0,
+23.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "DescentWall",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+0.5,
+11.5,
+8.0
+],
+"size": [
+16.0,
+23.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "DescentWall",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+0.5,
+11.5,
+8.0
+],
+"size": [
+16.0,
+23.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "DescentWall",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+15.0,
+17.5,
+15.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+1.0,
+17.5,
+15.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+20.0,
+15.85
+],
+"size": [
+12.0,
+16.0,
+0.5
+],
+"yaw_deg": -180.0,
+"part": "Grille",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+0.95,
+17.5,
+15.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+15.05,
+17.5,
+15.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+15.05,
+5.5,
+0.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+0.95,
+5.5,
+0.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P00Descent",
+"room": "Descent"
+},
+{
+"pos": [
+8.0,
+-0.5,
+-8.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.5,
+5.5,
+-8.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.5,
+5.5,
+-8.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Wall",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.0,
+5.5,
+-0.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+1.0,
+5.5,
+-0.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.95,
+5.5,
+-0.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.05,
+5.5,
+-0.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.05,
+5.5,
+-15.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.95,
+5.5,
+-15.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P01Straight",
+"room": "Straight"
+},
+{
+"pos": [
+8.0,
+-0.55,
+-24.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flooded",
+"walk": true,
+"asset": "P02Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+15.5,
+5.5,
+-24.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Sluice",
+"walk": false,
+"asset": "P02Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+0.5,
+5.5,
+-24.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Ruin",
+"walk": false,
+"asset": "P02Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+0.95,
+5.5,
+-16.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P02Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+15.05,
+5.5,
+-16.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P02Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+15.05,
+5.5,
+-31.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P02Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+0.95,
+5.5,
+-31.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P02Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+8.0,
+-0.5,
+-40.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 90.0,
+"part": "Flags",
+"walk": true,
+"asset": "P03Tee",
+"room": "Tee"
+},
+{
+"pos": [
+0.5,
+5.5,
+-40.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Sluice",
+"walk": false,
+"asset": "P03Tee",
+"room": "Tee"
+},
+{
+"pos": [
+15.05,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Outer",
+"walk": false,
+"asset": "P03Tee",
+"room": "Tee"
+},
+{
+"pos": [
+15.05,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Outer",
+"walk": false,
+"asset": "P03Tee",
+"room": "Tee"
+},
+{
+"pos": [
+0.95,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P03Tee",
+"room": "Tee"
+},
+{
+"pos": [
+0.95,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P03Tee",
+"room": "Tee"
+},
+{
+"pos": [
+24.0,
+-0.5,
+-40.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": -90.0,
+"part": "Flags",
+"walk": true,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+24.0,
+5.5,
+-32.5
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Wall",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+31.5,
+5.5,
+-40.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Wall",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+24.0,
+5.5,
+-47.5
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+16.5,
+5.5,
+-33.0
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+16.5,
+5.5,
+-47.0
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+25.5,
+0.6,
+-44.0
+],
+"size": [
+2.6,
+1.2,
+1.4
+],
+"yaw_deg": -90.0,
+"part": "Saint",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+25.5,
+0.6,
+-36.0
+],
+"size": [
+2.6,
+1.2,
+1.4
+],
+"yaw_deg": -90.0,
+"part": "Saint",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+28.2,
+0.5,
+-40.0
+],
+"size": [
+10.0,
+1.0,
+4.4
+],
+"yaw_deg": -90.0,
+"part": "Saint",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+28.4,
+4.5,
+-40.0
+],
+"size": [
+2.8,
+9.0,
+2.6
+],
+"yaw_deg": -90.0,
+"part": "Saint",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+16.95,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+16.95,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+31.05,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+31.05,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P04Shrine",
+"room": "Shrine"
+},
+{
+"pos": [
+8.0,
+-0.5,
+-56.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P05Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.5,
+5.5,
+-56.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Sluice",
+"walk": false,
+"asset": "P05Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.5,
+5.5,
+-56.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P05Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.95,
+5.5,
+-48.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P05Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.05,
+5.5,
+-48.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P05Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.05,
+5.5,
+-63.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P05Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.95,
+5.5,
+-63.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P05Straight",
+"room": "Straight"
+},
+{
+"pos": [
+8.0,
+-0.55,
+-72.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flooded",
+"walk": true,
+"asset": "P06Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+15.5,
+5.5,
+-72.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Ruin",
+"walk": false,
+"asset": "P06Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+0.5,
+5.5,
+-72.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P06Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+0.95,
+5.5,
+-64.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P06Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+15.05,
+5.5,
+-64.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P06Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+15.05,
+5.5,
+-79.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P06Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+0.95,
+5.5,
+-79.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P06Moonwell",
+"room": "Moonwell"
+},
+{
+"pos": [
+8.0,
+-0.55,
+-88.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flooded",
+"walk": true,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.5,
+5.5,
+-88.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Wall",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.5,
+5.5,
+-88.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.0,
+5.5,
+-80.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+1.0,
+5.5,
+-80.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.95,
+5.5,
+-80.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.05,
+5.5,
+-80.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+15.05,
+5.5,
+-95.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+0.95,
+5.5,
+-95.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P07Straight",
+"room": "Straight"
+},
+{
+"pos": [
+-8.0,
+-0.55,
+-104.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flooded",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-8.0,
+-0.5,
+-120.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-8.0,
+-0.5,
+-136.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+-0.5,
+-104.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+-0.5,
+-120.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+-0.5,
+-129.5
+],
+"size": [
+16.0,
+1.0,
+2.6
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+-0.5,
+-143.0
+],
+"size": [
+16.0,
+1.0,
+2.0
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+0.8,
+-0.5,
+-136.3
+],
+"size": [
+1.6,
+1.0,
+10.6
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+15.2,
+-0.5,
+-136.3
+],
+"size": [
+1.6,
+1.0,
+10.6
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+0.0,
+-131.0
+],
+"size": [
+12.8,
+1.4,
+0.8
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+0.0,
+-141.6
+],
+"size": [
+12.8,
+1.4,
+0.8
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+2.0,
+0.0,
+-136.3
+],
+"size": [
+0.8,
+1.4,
+10.6
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+14.0,
+0.0,
+-136.3
+],
+"size": [
+0.8,
+1.4,
+10.6
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+-1.45,
+-136.3
+],
+"size": [
+12.0,
+0.5,
+10.6
+],
+"yaw_deg": 0.0,
+"part": "Pool",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+24.0,
+-0.55,
+-104.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flooded",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+24.0,
+-0.5,
+-120.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+24.0,
+-0.5,
+-136.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-8.0,
+10.0,
+-96.5
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-8.0,
+10.0,
+-143.5
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.5,
+10.0,
+-104.0
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.5,
+10.0,
+-104.0
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+15.0,
+10.0,
+-96.5
+],
+"size": [
+2.0,
+20.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "HighDoor",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+1.0,
+10.0,
+-96.5
+],
+"size": [
+2.0,
+20.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "HighDoor",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+10.0,
+-143.5
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.5,
+10.0,
+-120.0
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "HighWallLit",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.5,
+10.0,
+-120.0
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "HighWallLit",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+24.0,
+10.0,
+-96.5
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+24.0,
+10.0,
+-143.5
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.5,
+10.0,
+-136.0
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.5,
+10.0,
+-136.0
+],
+"size": [
+16.0,
+20.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "HighWall",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.05,
+10.0,
+-96.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-0.95,
+10.0,
+-96.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.05,
+10.0,
+-111.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.05,
+10.0,
+-112.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.05,
+10.0,
+-127.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.05,
+10.0,
+-128.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-0.95,
+10.0,
+-143.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-15.05,
+10.0,
+-143.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+0.95,
+10.0,
+-96.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+15.05,
+10.0,
+-96.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+15.05,
+10.0,
+-143.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+0.95,
+10.0,
+-143.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+16.95,
+10.0,
+-96.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.05,
+10.0,
+-96.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.05,
+10.0,
+-111.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.05,
+10.0,
+-112.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.05,
+10.0,
+-127.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.05,
+10.0,
+-128.95
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+31.05,
+10.0,
+-143.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+16.95,
+10.0,
+-143.05
+],
+"size": [
+1.9,
+20.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "HighInner",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+0.0,
+10.0,
+-112.0
+],
+"size": [
+3.2,
+20.0,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Pillar",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+16.0,
+10.0,
+-112.0
+],
+"size": [
+3.2,
+20.0,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Pillar",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+0.0,
+10.0,
+-128.0
+],
+"size": [
+3.2,
+20.0,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Pillar",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+16.0,
+10.0,
+-128.0
+],
+"size": [
+3.2,
+20.0,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Pillar",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+8.0,
+2.5,
+-137.2
+],
+"size": [
+8.6,
+5.0,
+7.4
+],
+"yaw_deg": 0.0,
+"part": "Bell",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-10.5,
+2.45,
+-101.5
+],
+"size": [
+3.2,
+3.7,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Brazier",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+26.5,
+2.45,
+-101.5
+],
+"size": [
+3.2,
+3.7,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Brazier",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+-5.0,
+2.45,
+-132.0
+],
+"size": [
+3.2,
+3.7,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Brazier",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+21.0,
+2.45,
+-132.0
+],
+"size": [
+3.2,
+3.7,
+3.2
+],
+"yaw_deg": 0.0,
+"part": "Brazier",
+"walk": false,
+"asset": "P08Sanctum",
+"room": "Sanctum"
+},
+{
+"pos": [
+72.0,
+-0.5,
+-40.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Grate",
+"walk": true,
+"asset": "P09Cross",
+"room": "Cross"
+},
+{
+"pos": [
+64.95,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Outer",
+"walk": false,
+"asset": "P09Cross",
+"room": "Cross"
+},
+{
+"pos": [
+79.05,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Outer",
+"walk": false,
+"asset": "P09Cross",
+"room": "Cross"
+},
+{
+"pos": [
+79.05,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Outer",
+"walk": false,
+"asset": "P09Cross",
+"room": "Cross"
+},
+{
+"pos": [
+64.95,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Outer",
+"walk": false,
+"asset": "P09Cross",
+"room": "Cross"
+},
+{
+"pos": [
+72.0,
+-0.5,
+-56.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": 0.0,
+"part": "Flags",
+"walk": true,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+79.5,
+5.5,
+-56.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+72.0,
+5.5,
+-63.5
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "Wall",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+64.5,
+5.5,
+-56.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+79.0,
+5.5,
+-48.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+65.0,
+5.5,
+-48.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+67.3,
+1.1,
+-58.6
+],
+"size": [
+2.6,
+1.2,
+1.4
+],
+"yaw_deg": 0.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+76.7,
+1.1,
+-58.6
+],
+"size": [
+2.6,
+1.2,
+1.4
+],
+"yaw_deg": 0.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+72.0,
+0.5,
+-60.0
+],
+"size": [
+11.0,
+1.0,
+4.8
+],
+"yaw_deg": 0.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+72.0,
+2.3,
+-60.2
+],
+"size": [
+7.0,
+3.0,
+3.3
+],
+"yaw_deg": 0.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+64.95,
+5.5,
+-48.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+79.05,
+5.5,
+-48.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+79.05,
+5.5,
+-63.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+64.95,
+5.5,
+-63.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P10Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+88.0,
+-0.5,
+-40.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": -180.0,
+"part": "Flags",
+"walk": true,
+"asset": "P11Turn",
+"room": "Turn"
+},
+{
+"pos": [
+88.0,
+5.5,
+-47.5
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "Wall",
+"walk": false,
+"asset": "P11Turn",
+"room": "Turn"
+},
+{
+"pos": [
+95.5,
+5.5,
+-40.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P11Turn",
+"room": "Turn"
+},
+{
+"pos": [
+95.05,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P11Turn",
+"room": "Turn"
+},
+{
+"pos": [
+80.95,
+5.5,
+-47.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P11Turn",
+"room": "Turn"
+},
+{
+"pos": [
+80.95,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Outer",
+"walk": false,
+"asset": "P11Turn",
+"room": "Turn"
+},
+{
+"pos": [
+95.05,
+5.5,
+-32.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P11Turn",
+"room": "Turn"
+},
+{
+"pos": [
+88.0,
+-0.5,
+-24.0
+],
+"size": [
+16.0,
+1.0,
+16.0
+],
+"yaw_deg": -180.0,
+"part": "Flags",
+"walk": true,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+80.5,
+5.5,
+-24.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": 90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+88.0,
+5.5,
+-16.5
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -180.0,
+"part": "Wall",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+95.5,
+5.5,
+-24.0
+],
+"size": [
+16.0,
+11.0,
+1.0
+],
+"yaw_deg": -90.0,
+"part": "Ossuary",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+81.0,
+5.5,
+-31.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+95.0,
+5.5,
+-31.5
+],
+"size": [
+2.0,
+11.0,
+1.0
+],
+"yaw_deg": 0.0,
+"part": "Lancet",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+92.7,
+1.1,
+-21.4
+],
+"size": [
+2.6,
+1.2,
+1.4
+],
+"yaw_deg": -180.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+83.3,
+1.1,
+-21.4
+],
+"size": [
+2.6,
+1.2,
+1.4
+],
+"yaw_deg": -180.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+88.0,
+0.5,
+-20.0
+],
+"size": [
+11.0,
+1.0,
+4.8
+],
+"yaw_deg": -180.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+88.0,
+2.3,
+-19.8
+],
+"size": [
+7.0,
+3.0,
+3.3
+],
+"yaw_deg": -180.0,
+"part": "Sarcophagus",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+95.05,
+5.5,
+-31.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -180.0,
+"part": "Inner",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+80.95,
+5.5,
+-31.05
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": -90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+80.95,
+5.5,
+-16.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 0.0,
+"part": "Inner",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+},
+{
+"pos": [
+95.05,
+5.5,
+-16.95
+],
+"size": [
+1.9,
+11.0,
+1.9
+],
+"yaw_deg": 90.0,
+"part": "Inner",
+"walk": false,
+"asset": "P12Tomb",
+"room": "Tomb"
+}
+]
+}
