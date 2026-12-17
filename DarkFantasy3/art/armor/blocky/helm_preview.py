@@ -12,6 +12,8 @@ NIGHT = (14 / 255, 11 / 255, 22 / 255)
 # shot: (yaw deg from the face, pitch deg, distance, lens, look-at offset from the Head centre (Roblox y), res)
 SHOTS = {"close": (35, 4, 4.2, 60, 0.0, (900, 900)),
          "waist": (28, 6, 6.6, 50, -0.85, (900, 900))}
+SKY = False        # True: violet sky over a near-black ground (what Roblox's PBR plates mirror), not a flat world
+PREFIX = "helm"     # output name prefix; gorget_preview.py reuses render() with its own SHOTS / PREFIX
 
 
 def render(export_dir, tag):
@@ -34,6 +36,22 @@ def render(export_dir, tag):
     bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
     bg.inputs["Color"].default_value = (*[c ** 2.2 for c in NIGHT], 1)
     bg.inputs["Strength"].default_value = 1.0
+    if SKY:     # the camera sees the flat night colour; reflections see sky above the horizon, ground below
+        nt = w.node_tree
+        tc, sep = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeSeparateXYZ")
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+        nt.links.new(sep.outputs["Z"], ramp.inputs[0])
+        ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.47, 0.53
+        ramp.color_ramp.elements[0].color = (0.004, 0.003, 0.006, 1)          # ground
+        ramp.color_ramp.elements[1].color = (0.10, 0.06, 0.22, 1)             # violet night sky
+        lp, mix = nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeMixRGB")
+        mix.inputs[1].default_value = (*[c ** 2.2 for c in NIGHT], 1)
+        nt.links.new(ramp.outputs["Color"], mix.inputs[1])
+        mix.inputs[2].default_value = (*[c ** 2.2 for c in NIGHT], 1)
+        nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+        nt.links.new(mix.outputs[0], bg.inputs["Color"])
+        bg.inputs["Strength"].default_value = 2.0
     sc.view_settings.view_transform = "AgX"
     skin = bpy.data.materials.new("Skin")
     skin.use_nodes = True
@@ -83,9 +101,9 @@ def render(export_dir, tag):
         # the avatar faces Roblox -Z = Blender +Y after the import mapping, so the camera sits on +Y
         cam.location = look + V((math.sin(y) * math.cos(pp), math.cos(y) * math.cos(pp), math.sin(pp))) * dist
         cam.rotation_euler = (look - cam.location).to_track_quat("-Z", "Y").to_euler()
-        sc.render.filepath = os.path.join(TMP, f"helm_{tag}_{shot}.png")
+        sc.render.filepath = os.path.join(TMP, f"{PREFIX}_{tag}_{shot}.png")
         bpy.ops.render.render(write_still=True)
-    print("@@ helm preview", tag)
+    print("@@", PREFIX, "preview", tag)
 
 
 def sheet():

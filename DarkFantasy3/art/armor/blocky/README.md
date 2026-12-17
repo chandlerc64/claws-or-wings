@@ -121,3 +121,31 @@ The Ironbound helm read as a blank block in close shots. `fit_blocky.py fit` now
 Run order: `fit`, then `bake Ironbound`, then `git checkout` every Ironbound GLB except `Ironbound_Head_1.glb` if only the helm
 should ship. Preview: `blender -b ... -P helm_preview.py -- <export_dir> <tag>`, then `python helm_preview.py sheet` writes
 `renders/IronboundHelm_before_after.png`.
+
+## Chest plate (2026-12-17): lens plackart -> 3 shingled lames (`gorget_detail.py`)
+
+In Roblox the pass-3 plackart (a domed, bent lens plate right under the helm) read as a second face with a
+"frowning mouth" (Atlas, run 872). There were two causes:
+- The helm's mail aventail hem (in the Head GLB, front at y −0.831, down to z 3.383) crossed the plate as a thin dark
+  curve, and the bake printed it into the albedo as a slash under two rivets.
+- The plate's bent lower half mirrored the dark ground, and the sky/ground horizon made a jagged dark crescent.
+
+`fit_blocky.py fit` now calls `gorget_detail.apply()` after `helm_detail`. It replaces `IB_Plackart`'s mesh with a
+bib of 3 overlapping lames:
+- The lames are shingled top-over-bottom and each flares out at its lower edge, so its normal tilts up and it mirrors the sky.
+- The bottom lame has a turned lower edge. Rivets sit only at the lame ends, and wear is scaled 0.5.
+- The top lame starts behind the aventail hem (z 3.42), so the mail laps over the plate.
+
+Asserts:
+- Nothing of the helm crosses the plates below the hem.
+- The chest stays at least 0.02 behind the plate front on a dense ray grid. It uses the chest's most-forward envelope,
+  because a thin rib pokes through a merely smoothed surface.
+- Tris stay within budget.
+- The `Ironbound_UpperTorso_2` bbox drift is under 1e-4. The piece is shifted in y so its front equals the old plate's.
+
+Ship `Ironbound_UpperTorso_2.glb` and also `Ironbound_UpperTorso_1.glb`, because its baked AO had the old lens shadow.
+Restore the other GLBs with `git checkout`.
+
+Preview: `blender -b ... -P gorget_preview.py -- <export_dir> <tag>`, then `python gorget_preview.py sheet` writes
+`renders/IronboundGorget_before_after.png`. It uses `helm_preview.render` with `SKY = True` (violet sky over dark
+ground, so the plates mirror what they mirror in Roblox).

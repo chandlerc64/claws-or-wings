@@ -1702,3 +1702,13 @@ Class, Settings and Gear windows end at y ~315, above the potions (~320) and vit
   - Not changed (cosmetic): the grade starts tweening before the portal fade, and returns up to 1 s after arriving home.
 - **Listing check** (Gemini failed on its CLI setup; done here): pass/fail table in PUBLISH.md. **Icon** is now a waist-up visored Ironbound at the gate; the old icon is `icon_512_alt_party_gate.png`.
 - Pushed scripts this session (len:hash): CombatFxConfig 14786:947680748, CombatFxController 6913:1739854061, IconPicksConfig 7382:51090456, DungeonService 34858:2055323372, AvatarController 3939:1686564091.
+
+## Session 22r (2026-12-17): Ironbound chest plate "frowning mouth" fix (Forge, branch `forge/ironbound-gorget`)
+
+- `art/armor/blocky/gorget_detail.py` replaces the lens plackart (`IB_Plackart`) with 3 shingled lames, tucked under the helm's mail hem. It is called from `fit_blocky.py fit`. The causes and checks are in the README section "Chest plate".
+- Changed GLBs:
+  - `export/Ironbound/Ironbound_UpperTorso_2.glb`: the new plates. `parts.json` tris 3181 -> 7329.
+  - `export/Ironbound/Ironbound_UpperTorso_1.glb`: the same geometry, re-baked so the old lens AO shadow is gone.
+  - The GLB position bounds of both are bit-identical to v96, so `outfit_data` needs no edit.
+- Render: `art/armor/blocky/renders/IronboundGorget_before_after.png`.
+- **TODO Atlas**: re-upload both GLBs, swap the ids (`roblox_ids.json` / outfit), check posErr, then retake the icon.

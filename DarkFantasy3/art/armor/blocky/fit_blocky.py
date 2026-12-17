@@ -268,6 +268,12 @@ def fit():
         import helm_detail
         hd = helm_detail.apply(bpy.data.objects["IB_Helm"])
         report.setdefault("Ironbound", {}).setdefault("IB_Helm", {}).update(tris=hd["tris1"], helm_detail=True)
+    # Ironbound upper chest: the pass-3 lens plackart read as a frowning mouth under the helm -> 3 shingled lames
+    if "IB_Plackart" in bpy.data.objects:
+        sys.path.insert(0, HERE)
+        import gorget_detail
+        gd = gorget_detail.apply(bpy.data.objects["IB_Plackart"])
+        report.setdefault("Ironbound", {}).setdefault("IB_Plackart", {}).update(tris=gd["tris1"], gorget_detail=True)
     # drop the custom body, its rig and the raid-boss extras (they stay in the souls file)
     for name in ("Body", "R15"):
         bpy.data.objects.remove(bpy.data.objects[name])

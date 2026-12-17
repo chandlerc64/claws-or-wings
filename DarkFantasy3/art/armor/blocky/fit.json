@@ -153,8 +153,9 @@
   },
   "IB_Plackart": {
    "part": "UpperTorso",
-   "tris": 2312,
-   "from": "IB_Plackart"
+   "tris": 6460,
+   "from": "IB_Plackart",
+   "gorget_detail": true
   },
   "IB_MailSkirt_LowerTorso": {
    "part": "LowerTorso",
