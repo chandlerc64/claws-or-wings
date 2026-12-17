@@ -933,3 +933,39 @@ Class, pick Wizard + rejoin keeps it, vitals, 2-player run shows the party panel
   - **Vitals checked with Drive.** Player attribute `PerfStats = "Drive"` makes the Scheduler run Render jobs on Heartbeat, so it works in a minimized Studio. As a Wizard the bars read Health 90 / 90, Mana 100 / 100 and Stamina (no number), group at bottom centre (0.5, 0.98). After a hit + spend: fill 0.51 / 0.40 / 0.25 with text 46 / 90, 40 / 100.
   - **Chip bug fixed (VitalsController `Set`).** Health regen ticks the fill up every frame, and the old "rise ≥ Chipped → chip = share" branch snapped the chip to the fill 0.35 s after a hit. With frames it would also have fought the drain tween. Now a rise only moves the chip when it passes the chip (a heal), and a new drop or heal cancels a running drain. Re-test: the chip holds at 1.00 while the fill regens 0.33 → 0.36.
   - Still frozen here: tweens (the chip slide, the HUD gold count-up). A multiplayer test client renders 0 frames too (TweenService value stuck at 0 after 2 s).
+
+## Session 20 (2026-12-17): Drowned Ossuary, the second dungeon (plan item 9, Atlas, run 787), place **v69**
+
+- **Import.** Forge's kit is forge/town-photoreal 2f2b366, `art/dungeon/drowned/`. It is in `Workspace.DrownedOssuary` {Geometry, Colliders, Lights}, source Origin (400, -300, 800), which is 100 studs under the crypt.
+  - 14 GLBs went through `glb_zero_metal.py` and were uploaded as Models. The ids are in `tools/studio_import/drowned_assets.json`.
+  - They were fitted with `fit_glb` (err <= 0.0001, scale 1.0). There was no half-turn: the P04Shrine mesh centres match the GLB node bboxes exactly.
+  - 187 colliders and 28 lights, plus 6 cold fills in cells without a light.
+  - Rebuild: `tools/studio_import/drowned_data.py` -> `DrownedImportData`, then `drowned_import.luau` `M.build()` (push_rbxm route).
+- **Kits.** `DungeonConfig.Kits` = SunkenCrypt + DrownedOssuary. A kit reads the top-level settings through a fallback. DungeonService has no new generator.
+  - Every spare port now takes any `Role = "Side"` room (Shrine or Tomb).
+  - The Ossuary adds Turn (5,2), Cross (4,2) and Tomb (4,3) to the crypt set. MainRooms 5-7, MaxRooms 12. Tomb (5,1) faces N, so it is not a variant.
+- **Entry.**
+  - The crypt keeps the walk-in `CryptGate`.
+  - The Ossuary is a "Descend deeper" prompt pad (`DrownedOssuaryEntry`, PortalId `OssuaryGate`) on the south jamb of the gate arch at the top landing. It sits at gate-local (15.6, 2.14, -22.5) = world (-147.5, 9.5, 115.6).
+  - It is locked until `data.Dungeons.SunkenCrypt > 0`; anyone in the player's party unlocking it is enough. `data.Dungeons = {[kit] = clears}`, set up in OnPrepare. The first crypt clear toasts "Drowned Ossuary unlocked".
+- **Ossuary enemies (EnemyConfig).** These are crypt bodies scaled up until Forge's piece 1344 lands:
+
+| Type | Base | HP |
+|---|---|---|
+| DrownedGhoul | ghoul x1.1 | 240 |
+| DrownedArcher | archer | 110 |
+| DrownedWraith | wraith | 85 |
+| **Bellwarden** (boss) | ghoul x1.75 | 1500 |
+
+  - Rewards: 240 gold + 15 per room, and one Cursed piece.
+- **The client** shows the kit's banner, its "Cleared" title (results window + banner) and its death toast from the payload.
+- **4462d0c (archer death fix)** was already uploaded in v64 (death 102471528444819 in EnemyConfig). No re-upload.
+- **Tests (v69 code, Studio minimized):**
+  - 300 layouts per kit: 0 fails, 0 overlaps. The crypt has 6-10 rooms, the Ossuary 7-12. All 300 Ossuary layouts have every port meeting a facing port.
+  - Locked entry: no run starts.
+  - Solo: landed at the descent, untouched for 20 s (nearest enemy 35 studs). A wraith fight took the player 106 -> 30 HP. The Bellwarden hit for 96. After the boss kill: Results "OSSUARY CLEARED", 345 gold, Robe_Cursed, back at GateArrival, run destroyed.
+  - Lane walk with `Humanoid:MoveTo` through all 7 main rooms (Cross, Tee, Turn) into the Sanctum: no stalls. Ray probes found all 20 doorways open; the only hits are the Descent's own stair flights.
+  - 2 players (public group): same run, 2.5 studs apart, boss scaled to 2400 HP, both got 360 gold and both came back.
+  - A crypt run still builds. No script errors on the server or either client.
+- **Gotcha:** `execute_luau` (the Roblox_Studio MCP) on the Server datamodel runs in plugin context, so `require` there returns a fresh, unstarted copy of a module. `DataService.Get` is nil and a test that waits on it hangs for 300 s. Drive live services with `mcp__robloxstudio__eval_server_runtime` (the real require cache), and run long tests in `task.spawn` with results in `_G`.
+- **Not done:** no screenshots (Studio minimized: capture times out). The Ossuary enemies are placeholders until 1344. The TexturePack "Asset 27..67 NOT found" errors in the Edit log are old; the place now holds no short ids (scanned).
