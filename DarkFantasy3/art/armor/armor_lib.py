@@ -695,67 +695,123 @@ def new_mat(name):
     return m
 
 
-def mat_metal(name, base, edge, rough, rough_edge, rust=None, scratch=0.25, tint_cavity=(0.0, 0.0, 0.0)):
-    """worn plate metal: dark base, pale worn convex edges, darker crevices, roughness breakup, fine scratches,
-    optional rust in the crevices. All textures read the 'rest' attribute so they never swim on the rig."""
+# ------------------------------------------------------------------------------------------------ scanned textures
+SCAN = os.path.join(HERE, "textures", "scan")  # Poly Haven CC0 scans, 1k (see README)
+
+
+def scan_img(file, noncolor):
+    im = bpy.data.images.load(os.path.join(SCAN, file), check_existing=True)
+    im.colorspace_settings.name = "Non-Color" if noncolor else "sRGB"
+    return im
+
+
+def scan(mat, file, vec, studs, x, y, noncolor=True):
+    """box-projected scan on the swim-free 'rest' coordinates; `studs` = studs per tile"""
+    mp = N(mat, "ShaderNodeMapping", x - 200, y)
+    L(mat, vec, mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = (1.0 / studs,) * 3
+    t = N(mat, "ShaderNodeTexImage", x, y)
+    t.image = scan_img(file, noncolor)
+    t.projection = "BOX"
+    t.projection_blend = 0.3
+    L(mat, mp.outputs[0], t.inputs["Vector"])
+    return t
+
+
+def mat_metal(name, base, edge, rough, rough_edge, rust=None, scratch=0.25, tint_cavity=(0.0, 0.0, 0.0), aniso=0.0, pit=1.0):
+    """Worn plate metal (Cycles). Base/edge are F0 reflectance (metals are never dark: the night makes them dark).
+    - pitting + roughness breakup from the rusty_metal_02 scan, re-levelled around `rough` (+-0.12, never flat)
+    - pale polished worn edges ('wear' convexity x noise), fine directional scratches
+    - grime in the crevices ('cavity'): darker, rougher, part dielectric
+    - rust (optional): the scan's real rust colour, only in crevices and where the scan is rusty
+    - aniso: brushed finish (radial tangent around the part)"""
     m = new_mat(name)
     p = principled(m)
-    rest = attr(m, "rest", -1400, 200).outputs["Vector"]
-    wear = attr(m, "wear", -1400, -100).outputs["Fac"]
-    cav = attr(m, "cavity", -1400, -300).outputs["Fac"]
+    rest = attr(m, "rest", -1600, 200).outputs["Vector"]
+    wear = attr(m, "wear", -1600, -100).outputs["Fac"]
+    cav = attr(m, "cavity", -1600, -300).outputs["Fac"]
     n1 = noise(m, rest, 9.0, -1150, 300, detail=4)
     n2 = noise(m, rest, 46.0, -1150, 100, detail=2)
     sc = stretched_noise(m, rest, 60.0, (1.0, 1.0, 18.0), -1150, -500)
-    # worn edges: convexity pushed by noise so the wear is broken, not a clean outline
+    sdisp = scan(m, "rusty_metal_02_disp.jpg", rest, 2.2, -1150, -800)
+    srough = scan(m, "rusty_metal_02_rough.jpg", rest, 2.2, -1150, -1100)
     wmask = maprange(m, mathn(m, "MULTIPLY", wear, maprange(m, n2, 0.35, 0.65, 0.4, 1.6, -950, 0), -800, -50), 0.18, 0.55, 0, 1, -650, -50)
     scr = maprange(m, sc, 0.47, 0.5, 0, scratch, -950, -500)
     edgem = mathn(m, "MAXIMUM", wmask, scr, -500, -100, clamp=True)
-    base_v = mixc(m, maprange(m, n1, 0.3, 0.7, 0.0, 1.0, -950, 300), tuple(c * 0.8 for c in base), tuple(min(1, c * 1.2) for c in base), -650, 300)
+    base_v = mixc(m, maprange(m, n1, 0.3, 0.7, 0.0, 1.0, -950, 300), tuple(c * 0.85 for c in base), tuple(min(1, c * 1.12) for c in base), -650, 300)
     col = mixc(m, edgem, base_v, edge, -350, 250)
-    col = mixc(m, maprange(m, cav, 0.1, 0.6, 0, 0.75, -650, -300), col, tint_cavity, -150, 200)
-    rough_v = maprange(m, n1, 0.3, 0.7, rough - 0.07, rough + 0.07, -650, 100)
+    grime = maprange(m, cav, 0.08, 0.55, 0, 0.85, -650, -300)
+    col = mixc(m, grime, col, tint_cavity, -150, 200)
+    rough_v = maprange(m, srough.outputs["Color"], 0.15, 0.85, rough - 0.12, rough + 0.12, -650, -1000)
+    rough_v = mathn(m, "ADD", rough_v, maprange(m, n1, 0.3, 0.7, -0.05, 0.05, -650, 100), -450, -900)
     rgh = mathn(m, "ADD", mathn(m, "MULTIPLY", edgem, rough_edge - rough, -350, 0), rough_v, -150, 0)
-    met = 1.0
+    rgh = mathn(m, "ADD", rgh, mathn(m, "MULTIPLY", grime, 0.25, -150, -150), 0, -50, clamp=True)
+    met = mathn(m, "SUBTRACT", 1.0, mathn(m, "MULTIPLY", grime, 0.6, -150, -250), 50, -250)
     if rust:
-        rmask = maprange(m, mathn(m, "ADD", mathn(m, "MULTIPLY", cav, 1.4, -950, -700), mathn(m, "MULTIPLY", noise(m, rest, 5.0, -1150, -750, detail=5), 0.9, -950, -800), -800, -750), 1.0, 1.3, 0, 1, -650, -750)
-        rcol = mixc(m, noise(m, rest, 22, -650, -900), rust, tuple(c * 0.55 for c in rust), -450, -800)
+        sdiff = scan(m, "rusty_metal_02_diff.jpg", rest, 2.2, -1150, -1400, noncolor=False)
+        sep = N(m, "ShaderNodeSeparateColor", -900, -1400)
+        L(m, sdiff.outputs["Color"], sep.inputs[0])
+        rusty = maprange(m, mathn(m, "SUBTRACT", sep.outputs[0], sep.outputs[2], -750, -1400), 0.12, 0.36, 0, 1, -600, -1400)
+        where = maprange(m, mathn(m, "ADD", mathn(m, "MULTIPLY", cav, 1.4, -950, -700),
+                                  mathn(m, "MULTIPLY", noise(m, rest, 5.0, -1150, -750, detail=5), 0.9, -950, -800), -800, -750),
+                         1.3, 1.6, 0, 1, -650, -750)
+        rmask = mathn(m, "MULTIPLY", mathn(m, "MULTIPLY", where, rusty, -500, -900), 0.75, -450, -900, clamp=True)
+        rcol = mixc(m, 0.35, sdiff.outputs["Color"], rust, -450, -1200)
         col = mixc(m, rmask, col, rcol, 50, 200)
-        rgh = mathn(m, "MAXIMUM", rgh, mathn(m, "MULTIPLY", rmask, 0.9, 50, -700), 200, 0)
-        met = mathn(m, "SUBTRACT", 1.0, rmask, 200, -200)
+        rgh = mathn(m, "MAXIMUM", rgh, mathn(m, "MULTIPLY", rmask, 0.92, 50, -700), 200, 0)
+        met = mathn(m, "MULTIPLY", met, mathn(m, "SUBTRACT", 1.0, rmask, 200, -400), 300, -250)
     L(m, col, p.inputs["Base Color"])
     L(m, rgh, p.inputs["Roughness"])
-    if isinstance(met, float):
-        p.inputs["Metallic"].default_value = met
-    else:
-        L(m, met, p.inputs["Metallic"])
+    L(m, met, p.inputs["Metallic"])
+    if aniso:
+        p.inputs["Anisotropic"].default_value = aniso
+        tg = N(m, "ShaderNodeTangent", 0, -700)
+        tg.direction_type = "RADIAL"
+        tg.axis = "Z"
+        L(m, tg.outputs[0], p.inputs["Tangent"])
     bump = N(m, "ShaderNodeBump", 200, -400)
-    bump.inputs["Strength"].default_value = 0.18
-    bump.inputs["Distance"].default_value = 0.002
-    L(m, mathn(m, "ADD", mathn(m, "MULTIPLY", n2, 0.4, -150, -500), mathn(m, "MULTIPLY", sc, 0.3, -150, -600), 0, -550), bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.35
+    bump.inputs["Distance"].default_value = 0.004
+    h = mathn(m, "ADD", mathn(m, "MULTIPLY", sdisp.outputs["Color"], 0.8 * pit, -150, -800),
+              mathn(m, "ADD", mathn(m, "MULTIPLY", n2, 0.25, -150, -500), mathn(m, "MULTIPLY", sc, 0.3, -150, -600), 0, -550), 50, -700)
+    L(m, h, bump.inputs["Height"])
     L(m, bump.outputs[0], p.inputs["Normal"])
     return m
 
 
 def mat_leather(name, base, edge):
+    """Leather on the brown_leather scan: its grain (height + roughness) and its tone variation, re-coloured to `base`"""
     m = new_mat(name)
     p = principled(m)
-    rest = attr(m, "rest", -1200, 200).outputs["Vector"]
-    wear = attr(m, "wear", -1200, -100).outputs["Fac"]
-    cav = attr(m, "cavity", -1200, -300).outputs["Fac"]
-    n1 = noise(m, rest, 14.0, -950, 300, detail=6, rough=0.65)
-    vor = N(m, "ShaderNodeTexVoronoi", -950, 0)
-    L(m, rest, vor.inputs["Vector"])
-    vor.inputs["Scale"].default_value = 140
-    col = mixc(m, maprange(m, n1, 0.3, 0.7, 0, 1, -700, 300), tuple(c * 0.75 for c in base), tuple(min(1, c * 1.3) for c in base), -450, 300)
-    col = mixc(m, maprange(m, wear, 0.35, 0.9, 0, 0.5, -700, 0), col, edge, -250, 200)  # thin straps are all "edge": keep wear light
-    col = mixc(m, maprange(m, cav, 0.1, 0.6, 0, 0.7, -700, -300), col, (0.02, 0.012, 0.008), -50, 200)
-    L(m, col, p.inputs["Base Color"])
-    p.inputs["Roughness"].default_value = 0.74
-    p.inputs["Coat Weight"].default_value = 0.04
-    bump = N(m, "ShaderNodeBump", -250, -350)
-    bump.inputs["Strength"].default_value = 0.35
-    bump.inputs["Distance"].default_value = 0.002
-    L(m, mathn(m, "ADD", vor.outputs["Distance"], mathn(m, "MULTIPLY", n1, 0.6, -700, -500), -450, -450), bump.inputs["Height"])
+    rest = attr(m, "rest", -1400, 200).outputs["Vector"]
+    wear = attr(m, "wear", -1400, -100).outputs["Fac"]
+    cav = attr(m, "cavity", -1400, -300).outputs["Fac"]
+    sd = scan(m, "brown_leather_diff.jpg", rest, 0.9, -1100, 400, noncolor=False)
+    sr = scan(m, "brown_leather_rough.jpg", rest, 0.9, -1100, 100)
+    sh = scan(m, "brown_leather_disp.jpg", rest, 0.9, -1100, -200)
+    n1 = noise(m, rest, 6.0, -950, -500, detail=5, rough=0.6)
+    bw = N(m, "ShaderNodeRGBToBW", -850, 400)
+    L(m, sd.outputs["Color"], bw.inputs[0])
+    tone = mathn(m, "MULTIPLY", mathn(m, "DIVIDE", bw.outputs[0], 0.085, -700, 400),
+                 maprange(m, n1, 0.3, 0.7, 0.8, 1.2, -700, 250), -550, 350)
+    cr = N(m, "ShaderNodeCombineColor", -400, 200)
+    for k in range(3):
+        L(m, tone, cr.inputs[k])
+    mul = N(m, "ShaderNodeMix", -250, 300)
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
+    mul.inputs[6].default_value = base + (1.0,)
+    L(m, cr.outputs[0], mul.inputs[7])
+    c = mixc(m, maprange(m, wear, 0.35, 0.9, 0, 0.45, -400, 0), mul.outputs[2], edge, -100, 300)
+    c = mixc(m, maprange(m, cav, 0.1, 0.6, 0, 0.7, -400, -300), c, (0.015, 0.010, 0.007), 50, 300)
+    L(m, c, p.inputs["Base Color"])
+    L(m, maprange(m, sr.outputs["Color"], 0.2, 0.9, 0.52, 0.86, -700, 100), p.inputs["Roughness"])
+    p.inputs["Sheen Weight"].default_value = 0.15
+    bump = N(m, "ShaderNodeBump", -100, -350)
+    bump.inputs["Strength"].default_value = 0.55
+    bump.inputs["Distance"].default_value = 0.0025
+    L(m, mathn(m, "ADD", sh.outputs["Color"], mathn(m, "MULTIPLY", n1, 0.4, -700, -500), -450, -400), bump.inputs["Height"])
     L(m, bump.outputs[0], p.inputs["Normal"])
     return m
 
@@ -795,23 +851,31 @@ def mat_cloth(name, base, quilt=0.0, quilt_scale=10.0):
 
 
 def mat_crystal(name, core, glow, strength):
+    """Amethyst (Cycles): clear refractive skin, a violet absorbing body with cloudy inclusions, an inner glow that is
+    strongest in the inclusions, and a faint frosting on the facets. Not a flat emissive."""
     m = new_mat(name)
     p = principled(m)
-    p.inputs["Base Color"].default_value = core + (1.0,)
-    p.inputs["Roughness"].default_value = 0.06
-    p.inputs["Transmission Weight"].default_value = 0.35
-    p.inputs["IOR"].default_value = 1.55
-    p.inputs["Coat Weight"].default_value = 0.6
-    p.inputs["Coat Roughness"].default_value = 0.03
-    # glow brighter toward the facet edges (layer weight fresnel) so the shard reads faceted, not flat neon
-    lw = N(m, "ShaderNodeLayerWeight", -700, -300)
-    lw.inputs["Blend"].default_value = 0.35
-    rest = attr(m, "rest", -900, -500).outputs["Vector"]
-    nz = noise(m, rest, 6.0, -700, -550, detail=2)
-    s = mathn(m, "ADD", mathn(m, "MULTIPLY", lw.outputs["Facing"], strength * 0.9, -450, -300),
-              mathn(m, "MULTIPLY", nz, strength * 0.5, -450, -500), -250, -400)
+    rest = attr(m, "rest", -1100, -500).outputs["Vector"]
+    p.inputs["Base Color"].default_value = (0.78, 0.58, 1.0, 1.0)
+    p.inputs["Transmission Weight"].default_value = 1.0
+    p.inputs["IOR"].default_value = 1.54
+    L(m, maprange(m, noise(m, rest, 24.0, -800, 100, detail=4), 0.4, 0.75, 0.01, 0.09, -550, 100), p.inputs["Roughness"])
+    lw = N(m, "ShaderNodeLayerWeight", -700, -250)
+    lw.inputs["Blend"].default_value = 0.25
     p.inputs["Emission Color"].default_value = glow + (1.0,)
-    L(m, mathn(m, "ADD", s, strength * 0.25, -100, -400), p.inputs["Emission Strength"])
+    L(m, mathn(m, "MULTIPLY", lw.outputs["Facing"], strength * 0.25, -450, -250), p.inputs["Emission Strength"])
+    out = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
+    vol = N(m, "ShaderNodeVolumePrincipled", 0, -600)
+    inc = noise(m, rest, 9.0, -800, -650, detail=8, rough=0.7)
+    streak = stretched_noise(m, rest, 14.0, (1.0, 1.0, 6.0), -800, -850)
+    cloud = maprange(m, mathn(m, "MAXIMUM", inc, streak, -600, -700), 0.52, 0.72, 0, 1, -450, -700)
+    vol.inputs["Color"].default_value = core + (1.0,)
+    vol.inputs["Absorption Color"].default_value = core + (1.0,)
+    L(m, maprange(m, cloud, 0, 1, 5.0, 55.0, -250, -650), vol.inputs["Density"])
+    vol.inputs["Anisotropy"].default_value = 0.3
+    vol.inputs["Emission Color"].default_value = glow + (1.0,)
+    L(m, maprange(m, cloud, 0, 1, strength * 6.0, strength * 30.0, -250, -800), vol.inputs["Emission Strength"])
+    L(m, vol.outputs[0], out.inputs["Volume"])
     return m
 
 
@@ -848,6 +912,12 @@ def mat_rune(name, img, metal_base, glow, strength, glyphs=16):
     bw = N(m, "ShaderNodeRGBToBW", -450, -200)
     L(m, mask, bw.inputs[0])
     L(m, mathn(m, "MULTIPLY", bw.outputs[0], strength, -250, -200), p.inputs["Emission Strength"])
+    eng = N(m, "ShaderNodeBump", -100, -400)
+    eng.inputs["Strength"].default_value = 0.8
+    eng.inputs["Distance"].default_value = 0.004
+    eng.invert = True
+    L(m, bw.outputs[0], eng.inputs["Height"])
+    L(m, eng.outputs[0], p.inputs["Normal"])
     return m
 
 
@@ -859,8 +929,9 @@ def mat_skin(name):
     n1 = noise(m, rest, 30.0, -700, -100, detail=5)
     L(m, mixc(m, maprange(m, n1, 0.3, 0.7, 0.0, 0.18, -500, 0), col, (0.30, 0.17, 0.13), -300, 200), p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = 0.55
-    p.inputs["Subsurface Weight"].default_value = 0.12
-    p.inputs["Subsurface Radius"].default_value = (0.03, 0.012, 0.008)
+    p.inputs["Subsurface Weight"].default_value = 0.6
+    p.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.2)
+    p.inputs["Subsurface Scale"].default_value = 0.012
     bump = N(m, "ShaderNodeBump", -300, -300)
     bump.inputs["Strength"].default_value = 0.08
     bump.inputs["Distance"].default_value = 0.002

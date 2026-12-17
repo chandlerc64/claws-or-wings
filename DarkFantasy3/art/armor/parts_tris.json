@@ -29,11 +29,11 @@
    "rides": "RightLowerArm"
   },
   "IB_GauntletL": {
-   "tris": 4148,
+   "tris": 8450,
    "rides": "LeftHand"
   },
   "IB_GauntletR": {
-   "tris": 4148,
+   "tris": 8450,
    "rides": "RightHand"
   },
   "IB_Belt": {
@@ -99,11 +99,11 @@
    "rides": "RightLowerArm"
   },
   "VC_GauntletL": {
-   "tris": 7832,
+   "tris": 8700,
    "rides": "LeftHand"
   },
   "VC_GauntletR": {
-   "tris": 7832,
+   "tris": 8700,
    "rides": "RightHand"
   },
   "VC_Belt": {

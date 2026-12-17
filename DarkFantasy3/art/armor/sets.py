@@ -68,6 +68,11 @@ def make(piece, mats, coll, rig, subd=0, sharp=None):
         ob.data.materials.append(mats[k])
     if sharp is not None:
         ob.data.set_sharp_from_angle(angle=math.radians(sharp))
+    if "crystal" in piece.mats:  # crystals are cut stone: flat facets, never smooth-shaded
+        ci = piece.m("crystal")
+        for poly in ob.data.polygons:
+            if poly.material_index == ci:
+                poly.use_smooth = False
     AL.finish(ob, subd=subd)
     fit_budget(ob)
     AL.rigid_to(ob, piece.bone)
@@ -207,17 +212,67 @@ def linv(a, b, n):
     return list(np.linspace(a, b, n))
 
 
+def plate_gauntlet(bvh, p, glove, cuff_flare, runes=False, claws=False, crystal=False, strap=None):
+    """First-person hero piece (seen every frame): a leather glove with articulated plate over it.
+    Cuff -> hand plate -> ridged knuckle plate -> three overlapping lames per finger (two on the thumb), riveted."""
+    Wr, T = J["wrist"], J["tip"]
+    shell(bvh, p, glove, axial(Wr, T, lambda u, v: -0.10 + 0.62 * u, theta=lambda u, v: v * 360), linv(0, 1, 10), linv(0, 1, 25)[:-1],
+          gap=0.006, thick=0.012, closed=True, rim=0.0, smooth=3)
+    cf = shell(bvh, p, "metal", axial(Wr, T, lambda u, v: -0.42 + 0.47 * u, theta=lambda u, v: v * 360), dense(7), linv(0, 1, 29)[:-1],
+               gap=0.03, thick=0.04, closed=True, rim=0.02, smooth=4, grow=lambda u, v: cuff_flare * (1 - u) ** 1.6)
+    if runes:
+        cf.strip(p.bm, 0.40, 0.55, 35 / 360, 145 / 360, 0.003, 0.006, nu=4, nv=20, mat=p.m("rune"), uv_layer=p.uv)
+    for th in range(15, 360, 45):
+        q, n, _, _ = cf.at(0.12, th / 360)
+        AL.rivet(p.bm, q, n, r=0.016, h=0.010, mat=p.m("trim"))
+    hb = shell(bvh, p, "metal", axial(Wr, T, lambda u, v: 0.02 + 0.48 * u, theta=lambda u, v: 22 + 146 * v), dense(6), linv(0, 1, 17),
+               gap=0.024, thick=0.032, rim=0.016, smooth=3, shape=lambda u, v: 0.012 * gauss(v - 0.5, 0.15))
+    for v in (0.12, 0.88):
+        for uu in (0.25, 0.75):
+            q, n, _, _ = hb.at(uu, v)
+            AL.rivet(p.bm, q, n, r=0.014, h=0.009, mat=p.m("trim"))
+    kn = shell(bvh, p, "metal", axial(Wr, T, lambda u, v: 0.45 + 0.15 * u, theta=lambda u, v: 18 + 154 * v), dense(3), linv(0, 1, 21),
+               gap=0.038, thick=0.03, rim=0.014, smooth=3, shape=lambda u, v: 0.016 * max(0.0, math.cos(v * 4 * 2 * math.pi)))
+    for v in (0.06, 0.94):
+        q, n, _, _ = kn.at(0.5, v)
+        AL.rivet(p.bm, q, n, r=0.015, h=0.010, mat=p.m("trim"))
+    fingers, thumb = hand_lines()
+    for k, (a, b) in enumerate(fingers + [thumb]):
+        segs = ((0.0, 0.36), (0.34, 0.68), (0.66, 0.97)) if k < 4 else ((0.05, 0.5), (0.47, 0.95))
+        for (t0, t1) in segs:
+            shell(bvh, p, "metal", axial(a, b, (lambda t0, t1: lambda u, v: t0 + (t1 - t0) * u)(t0, t1), front=V((1, 0, 0)), theta=lambda u, v: v * 360),
+                  linv(0, 1, 5), linv(0, 1, 11)[:-1], gap=0.008, thick=0.016, closed=True, rim=0.006, smooth=2,
+                  grow=lambda u, v: 0.008 * (1 - u))
+        tipp = a + (b - a) * 0.97
+        dd = (b - a).normalized()
+        if claws:
+            AL.horn(p.bm, tipp - dd * 0.03, tipp + dd * 0.04, tipp + dd * 0.09 + V((-0.03, 0, 0)), 0.026, seg=8, rings=8, mat=p.m("trim"))
+        else:  # rounded fingertip cap
+            AL.lathe(p.bm, tipp - dd * 0.025, dd, [(0.034, 0.0), (0.033, 0.02), (0.026, 0.04), (0.012, 0.052), (0.0, 0.055)], seg=10,
+                     mat=p.m("metal"), ref=V((1, 0, 0)))
+    if strap:  # wrist strap with a square iron buckle, over the glove under the cuff flare
+        st = shell(bvh, p, strap, axial(Wr, T, lambda u, v: -0.02 + 0.07 * u, theta=lambda u, v: v * 360), linv(0, 1, 4), linv(0, 1, 25)[:-1],
+                   gap=0.02, thick=0.012, closed=True, rim=0.003, smooth=3)
+        q, n, _, _ = st.at(0.5, 0.25)
+        AL.lathe(p.bm, q, n, [(0.034, 0.0), (0.034, 0.012), (0.022, 0.012), (0.022, 0.0)], seg=4, mat=p.m("trim"), ref=V((0, 0, 1)), smooth=False)
+    if crystal:
+        q, n, _, _ = hb.at(0.45, 0.5)
+        AL.lathe(p.bm, q - n * 0.005, n, [(0.05, -0.01), (0.055, 0.015), (0.045, 0.025)], seg=12, mat=p.m("trim"))
+        AL.crystal(p.bm, q, n * 0.6 + (T - Wr).normalized() * -0.2, 0.16, 0.035, sides=5, seed=300, mat=p.m("crystal"), sink=0.03)
+
+
+
 # ------------------------------------------------------------------------------------------------ VOIDCRYSTAL KNIGHT
 def voidcrystal(body, rig, bvh):
     coll = AL.collection("Voidcrystal")
     rune = AL.rune_image("VC_Runes", seed=11)
     mats = {
-        "metal": AL.mat_metal("VC_Metal", (0.17, 0.16, 0.215), (0.60, 0.58, 0.68), 0.40, 0.26, tint_cavity=(0.008, 0.004, 0.016)),
-        "trim": AL.mat_metal("VC_Trim", (0.17, 0.155, 0.21), (0.62, 0.60, 0.70), 0.34, 0.22, tint_cavity=(0.01, 0.005, 0.02)),
-        "crystal": AL.mat_crystal("VC_Crystal", (0.20, 0.04, 0.62), (0.46, 0.12, 1.0), 1.1),
+        "metal": AL.mat_metal("VC_Metal", (0.30, 0.29, 0.345), (0.66, 0.65, 0.71), 0.32, 0.20, tint_cavity=(0.025, 0.02, 0.035), aniso=0.55, pit=0.5),
+        "trim": AL.mat_metal("VC_Trim", (0.40, 0.38, 0.45), (0.76, 0.75, 0.80), 0.26, 0.16, tint_cavity=(0.03, 0.02, 0.04), pit=0.4),
+        "crystal": AL.mat_crystal("VC_Crystal", (0.42, 0.12, 0.95), (0.50, 0.14, 1.0), 1.0),
         "glow": AL.mat_glow("VC_Glow", (1.0, 0.10, 0.62), 7.0),
         "rune": AL.mat_rune("VC_Rune", rune, (0.025, 0.022, 0.035), (0.62, 0.22, 1.0), 4.0),
-        "leather": AL.mat_leather("VC_Leather", (0.035, 0.028, 0.032), (0.12, 0.10, 0.11)),
+        "leather": AL.mat_leather("VC_Leather", (0.030, 0.024, 0.028), (0.10, 0.085, 0.09)),
         "cloth": AL.mat_cloth("VC_Cloth", (0.035, 0.028, 0.045)),
     }
     out = []
@@ -361,31 +416,9 @@ def voidcrystal(body, rig, bvh):
     vl = make(p, mats, coll, rig, subd=1)
     out += [vl, mirror_obj(vl, coll, rig)]
 
-    # ---- gauntlet (LeftHand): leather glove, flared cuff, hand + knuckle plates, articulated finger lames, claws, gem
+    # ---- gauntlet (LeftHand): leather glove, flared rune cuff, hand + knuckle plates, articulated finger lames, claws, gem
     p = Piece("GauntletL", "LeftHand", MK)
-    T = J["tip"]
-    shell(bvh, p, "leather", axial(Wr, T, lambda u, v: -0.10 + 0.62 * u, theta=lambda u, v: v * 360), linv(0, 1, 10), linv(0, 1, 25)[:-1],
-          gap=0.006, thick=0.012, closed=True, rim=0.0, smooth=3)
-    cf = shell(bvh, p, "metal", axial(Wr, T, lambda u, v: -0.42 + 0.47 * u, theta=lambda u, v: v * 360), dense(7), linv(0, 1, 29)[:-1],
-               gap=0.03, thick=0.04, closed=True, rim=0.02, smooth=4, grow=lambda u, v: 0.10 * (1 - u) ** 1.6)
-    cf.strip(p.bm, 0.40, 0.55, 35 / 360, 145 / 360, 0.003, 0.006, nu=4, nv=20, mat=p.m("rune"), uv_layer=p.uv)
-    hb = shell(bvh, p, "metal", axial(Wr, T, lambda u, v: 0.02 + 0.48 * u, theta=lambda u, v: 22 + 146 * v), dense(6), linv(0, 1, 17),
-               gap=0.024, thick=0.032, rim=0.016, smooth=3, shape=lambda u, v: 0.012 * gauss(v - 0.5, 0.15))
-    shell(bvh, p, "metal", axial(Wr, T, lambda u, v: 0.45 + 0.15 * u, theta=lambda u, v: 18 + 154 * v), dense(3), linv(0, 1, 21),
-          gap=0.038, thick=0.03, rim=0.014, smooth=3, shape=lambda u, v: 0.016 * max(0.0, math.cos(v * 4 * 2 * math.pi)))
-    fingers, thumb = hand_lines()
-    for k, (a, b) in enumerate(fingers + [thumb]):
-        segs = ((0.0, 0.36), (0.34, 0.68), (0.66, 0.97)) if k < 4 else ((0.05, 0.5), (0.47, 0.95))
-        for (t0, t1) in segs:
-            shell(bvh, p, "metal", axial(a, b, (lambda t0, t1: lambda u, v: t0 + (t1 - t0) * u)(t0, t1), front=V((1, 0, 0)), theta=lambda u, v: v * 360),
-                  linv(0, 1, 5), linv(0, 1, 11)[:-1], gap=0.008, thick=0.016, closed=True, rim=0.006, smooth=2,
-                  grow=lambda u, v: 0.008 * (1 - u))
-        tipp = a + (b - a) * 0.97
-        dd = (b - a).normalized()
-        AL.horn(p.bm, tipp - dd * 0.03, tipp + dd * 0.04, tipp + dd * 0.09 + V((-0.03, 0, 0)), 0.026, seg=8, rings=8, mat=p.m("trim"))
-    q, n, _, _ = hb.at(0.45, 0.5)
-    AL.lathe(p.bm, q - n * 0.005, n, [(0.05, -0.01), (0.055, 0.015), (0.045, 0.025)], seg=12, mat=p.m("trim"))
-    AL.crystal(p.bm, q, n * 0.6 + (T - Wr).normalized() * -0.2 + V((0, 0, 0.0)), 0.16, 0.035, sides=5, seed=300, mat=p.m("crystal"), sink=0.03)
+    plate_gauntlet(bvh, p, glove="leather", cuff_flare=0.10, runes=True, claws=True, crystal=True)
     gl = make(p, mats, coll, rig, subd=0, sharp=55)
     out += [gl, mirror_obj(gl, coll, rig)]
 
@@ -524,11 +557,11 @@ def sabaton(bvh, coll, rig, mats, MK, metal, trim, lames=3, pointed=True, leathe
 def ironbound(body, rig, bvh):
     coll = AL.collection("Ironbound")
     mats = {
-        "metal": AL.mat_metal("IB_Iron", (0.10, 0.10, 0.105), (0.50, 0.49, 0.48), 0.55, 0.35, rust=(0.21, 0.10, 0.045), scratch=0.35,
+        "metal": AL.mat_metal("IB_Iron", (0.36, 0.35, 0.34), (0.62, 0.61, 0.59), 0.50, 0.30, rust=(0.21, 0.10, 0.045), scratch=0.35,
                               tint_cavity=(0.03, 0.02, 0.015)),
-        "trim": AL.mat_metal("IB_Rivet", (0.16, 0.15, 0.14), (0.55, 0.53, 0.50), 0.45, 0.3, rust=(0.21, 0.10, 0.045)),
+        "trim": AL.mat_metal("IB_Rivet", (0.40, 0.38, 0.35), (0.64, 0.62, 0.58), 0.42, 0.26, rust=(0.21, 0.10, 0.045)),
         "leather": AL.mat_leather("IB_Leather", (0.072, 0.050, 0.030), (0.15, 0.105, 0.065)),
-        "dark": AL.mat_leather("IB_DarkLeather", (0.05, 0.035, 0.025), (0.15, 0.10, 0.07)),
+        "dark": AL.mat_leather("IB_DarkLeather", (0.045, 0.030, 0.020), (0.12, 0.08, 0.055)),
         "mail": mat_mail("IB_Mail"),
         "gambeson": AL.mat_cloth("IB_Gambeson", (0.105, 0.095, 0.078), quilt=0.6, quilt_scale=9.0),
         "trousers": AL.mat_cloth("IB_Trousers", (0.075, 0.06, 0.045)),
@@ -616,21 +649,9 @@ def ironbound(body, rig, bvh):
     vl = make(p, mats, coll, rig, subd=1)
     out += [vl, mirror_obj(vl, coll, rig)]
 
-    # leather glove + iron cuff + knuckle plate (LeftHand)
+    # articulated iron gauntlet over a leather glove: cuff, hand plate, ridged knuckle plate, finger lames, wrist strap
     p = Piece("GauntletL", "LeftHand", MK)
-    shell(bvh, p, "dark", axial(Wr, T, lambda u, v: -0.12 + 0.64 * u, theta=lambda u, v: v * 360), linv(0, 1, 10), linv(0, 1, 25)[:-1],
-          gap=0.008, thick=0.014, closed=True, rim=0.0, smooth=3)
-    fingers, thumb = hand_lines()
-    for a, b in fingers + [thumb]:
-        shell(bvh, p, "dark", axial(a, b, lambda u, v: 0.0 + 0.98 * u, front=V((1, 0, 0)), theta=lambda u, v: v * 360),
-              linv(0, 1, 7), linv(0, 1, 11)[:-1], gap=0.006, thick=0.012, closed=True, rim=0.0, smooth=2)
-    shell(bvh, p, "metal", axial(Wr, T, lambda u, v: -0.30 + 0.32 * u, theta=lambda u, v: v * 360), dense(5), linv(0, 1, 25)[:-1],
-          gap=0.03, thick=0.035, closed=True, rim=0.016, smooth=4, grow=lambda u, v: 0.06 * (1 - u) ** 1.6)
-    kn = shell(bvh, p, "metal", axial(Wr, T, lambda u, v: 0.40 + 0.18 * u, theta=lambda u, v: 22 + 146 * v), dense(3), linv(0, 1, 17),
-               gap=0.026, thick=0.03, rim=0.014, smooth=3)
-    for v in (0.2, 0.8):
-        q, n, _, _ = kn.at(0.5, v)
-        AL.rivet(p.bm, q, n, r=0.016, h=0.01, mat=p.m("trim"))
+    plate_gauntlet(bvh, p, glove="dark", cuff_flare=0.065, strap="leather")
     gl = make(p, mats, coll, rig, subd=0, sharp=55)
     out += [gl, mirror_obj(gl, coll, rig)]
 
