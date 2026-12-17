@@ -57,6 +57,40 @@ return {
 	},
 	DefaultOutfit = "Ironbound", -- every spawned character wears this until `outfit <class>` (Cmdr) changes it
 
+	-- Under-suit: the rigid pieces leave gaps (waist, thighs, shins, neck) that would show the player's own skin and
+	-- classic Shirt/Pants. While a class outfit is worn, AvatarService paints the body parts listed in Parts to that
+	-- class's colour (through the character's BodyColors; the head is left alone, so the face and skin tone stay) and
+	-- strips the Shirt, Pants and ShirtGraphic. ShopService gives the shopkeepers the same suit. It is reapplied on
+	-- every outfit change and respawn, so nothing is restored. Grim, desaturated, never pure black.
+	UnderSuit = {
+		Enabled = true,
+		Colors = {
+			Ironbound = Color3.fromRGB(58, 54, 52), -- dark iron-grey leather
+			Wizard = Color3.fromRGB(28, 26, 36), -- near-black cloth, faint violet
+			Rogue = Color3.fromRGB(46, 38, 32), -- dark oiled leather
+		},
+		-- Body part -> BodyColors property that paints it. Hands and feet are included: the sets' gloves and boots cover
+		-- them, and bare skin at a cuff would break the look as well.
+		Parts = {
+			UpperTorso = "TorsoColor3",
+			LowerTorso = "TorsoColor3",
+			LeftUpperArm = "LeftArmColor3",
+			LeftLowerArm = "LeftArmColor3",
+			LeftHand = "LeftArmColor3",
+			RightUpperArm = "RightArmColor3",
+			RightLowerArm = "RightArmColor3",
+			RightHand = "RightArmColor3",
+			LeftUpperLeg = "LeftLegColor3",
+			LeftLowerLeg = "LeftLegColor3",
+			LeftFoot = "LeftLegColor3",
+			RightUpperLeg = "RightLegColor3",
+			RightLowerLeg = "RightLegColor3",
+			RightFoot = "RightLegColor3",
+		},
+		-- Classic clothing instance classes removed from the character (their textures wrap the body parts).
+		RemoveClasses = { "Shirt", "Pants", "ShirtGraphic" },
+	},
+
 	-- Character attribute holding the outfit name (AvatarService writes it, AvatarController reads it).
 	OutfitAttribute = "Outfit",
 	-- Attribute put on each worn outfit piece with its piece name (AvatarService takes the old outfit off by it,

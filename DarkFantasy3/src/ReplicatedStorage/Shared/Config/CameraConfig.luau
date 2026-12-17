@@ -11,4 +11,12 @@ return {
 		Gamepad = Enum.KeyCode.ButtonR3,
 	},
 	Attribute = "CameraView", -- local player attribute mirroring the current view ("First"/"Third")
+	-- LockFirstPerson pins the mouse to the screen centre, so an open window's buttons could never be clicked.
+	-- While any ClientState menu is open (Gear, Class, Smith, Inn, Apothecary, Results...), CameraController shows a
+	-- zero-size Modal button, which frees the mouse; it locks again when the menu closes.
+	FreeMouseInMenus = true,
+	-- Holding this key frees the mouse as well, for on-screen buttons that are not windows (the tutorial's SKIP pill, the
+	-- TopbarPlus icons). A click while it is held is not a swing (CombatController asks CameraController.MouseFree).
+	-- nil = off. FreeMouseInMenus must be on: both use the same Modal button.
+	FreeMouseKey = Enum.KeyCode.LeftAlt,
 }

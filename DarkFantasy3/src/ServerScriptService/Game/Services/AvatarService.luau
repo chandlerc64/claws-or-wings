@@ -12,6 +12,7 @@
 	Outfits: every character spawns wearing AvatarConfig.DefaultOutfit. Each piece of ServerStorage[OutfitsFolder]
 	[<Outfit>] is a rigid MeshPart for one blocky body part (attributes Part and Offset); it is cloned and welded to
 	that part at Offset, so it moves exactly with the joint. The character's Outfit attribute names what it wears.
+	AvatarService.ApplyUnderSuit(character, name) paints the body parts under the pieces (AvatarConfig.UnderSuit).
 
 	Body parts and scales are never taken from the player, so every armour or clothing piece fitted to the blocky
 	reference (art/avatar_fit/reference/r15_blocky_official.json) fits every character.
@@ -40,6 +41,37 @@ local AvatarService = {}
 local descriptions: { [Player]: HumanoidDescription } = {}
 local outfits: { [Player]: string } = {}
 
+-- Under-suit (AvatarConfig.UnderSuit): paint the body parts in the class colour and strip the classic clothing, so the
+-- gaps between the rigid pieces show armour padding, not the player's skin or shirt. Safe to call again.
+function AvatarService.ApplyUnderSuit(character: Model, outfitName: string)
+	local suit = AvatarConfig.UnderSuit
+	local color = suit.Colors[outfitName]
+	if not suit.Enabled or not color then
+		return
+	end
+	for _, child in character:GetChildren() do
+		for _, class in suit.RemoveClasses do
+			if child:IsA(class) then
+				child:Destroy()
+				break
+			end
+		end
+	end
+	local bodyColors = character:FindFirstChildOfClass("BodyColors")
+	if bodyColors then
+		for _, property in suit.Parts do
+			bodyColors[property] = color
+		end
+	end
+	-- BodyColors repaints the parts itself; setting them directly as well covers a character without one.
+	for partName in suit.Parts do
+		local part = character:FindFirstChild(partName)
+		if part and part:IsA("BasePart") then
+			part.Color = color
+		end
+	end
+end
+
 -- Take off the outfit the character wears (pieces tagged with ItemAttribute) and weld the named one on.
 local function wearOutfit(character: Model, outfitName: string)
 	character:WaitForChild("Humanoid")
@@ -62,6 +94,7 @@ local function wearOutfit(character: Model, outfitName: string)
 		weld.Parent = piece
 		piece.Parent = character
 	end
+	AvatarService.ApplyUnderSuit(character, outfitName)
 	character:SetAttribute(AvatarConfig.OutfitAttribute, outfitName)
 end
 
@@ -124,6 +157,12 @@ function AvatarService.Respawn(player: Player)
 		return
 	end
 	player:LoadCharacterWithHumanoidDescriptionAsync(description)
+	-- The description's clothing and colours can land after CharacterAdded ran wearOutfit: paint the suit again now
+	-- that the character is fully loaded.
+	local character, outfit = player.Character, outfits[player]
+	if character and outfit then
+		AvatarService.ApplyUnderSuit(character, outfit)
+	end
 end
 
 local warnedRig = false

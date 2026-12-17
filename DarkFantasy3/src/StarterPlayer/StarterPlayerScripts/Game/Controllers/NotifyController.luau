@@ -13,7 +13,8 @@
 	With the Loading system, a toast made while the join screen is up waits (hidden, silent, its timer not started)
 	for LoadingController.WhenDone, so join-time toasts (offline cash, daily streak) are seen, not timed out unseen.
 	While a window is open sticky toasts hide (never over its title) and, on phones, the stack drops under the
-	window's header (NotifyConfig.MenuTop).
+	window's header (NotifyConfig.MenuTop). While a game's objective line shows (ClientState "Objective"), the stack
+	starts under it (NotifyConfig.ObjectiveGap).
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
@@ -225,6 +226,22 @@ function NotifyController.Start()
 	place(N.Top)
 	Ui.List(stack, { Padding = UDim.new(0, N.Gap), HorizontalAlignment = Enum.HorizontalAlignment.Center })
 	buildBanner()
+	local objective: GuiObject? = nil -- a game's top objective line (ClientState "Objective"); toasts stack under it
+	local function restack(time: number?)
+		local menu = ClientState.MenuOpen()
+		local compact = workspace.CurrentCamera.ViewportSize.Y < UiPackConfig.Windows.CompactHeight
+		local top = if menu and compact then N.MenuTop else N.Top
+		if objective and objective.Visible and holder.AbsoluteSize.Y > 0 then
+			local scale = holder.AbsoluteSize.Y / N.Holder.Y -- design px -> screen px (Fit)
+			local bottom = objective.AbsolutePosition.Y + objective.AbsoluteSize.Y - holder.AbsolutePosition.Y
+			top = math.max(top, bottom / scale + N.ObjectiveGap)
+		end
+		place(top, time)
+	end
+	ClientState.On("Objective", function(frame: GuiObject?)
+		objective = frame
+		restack(N.MenuMove)
+	end)
 	ClientState.On("Menu", function(menu)
 		-- MenuHide: sticky toasts (tutorial steps) hide while a menu window is open, so they never cover its title
 		for _, toast in stack:GetChildren() do
@@ -232,8 +249,7 @@ function NotifyController.Start()
 				toast.Visible = menu == nil
 			end
 		end
-		local compact = workspace.CurrentCamera.ViewportSize.Y < UiPackConfig.Windows.CompactHeight
-		place(if menu and compact then N.MenuTop else N.Top, N.MenuMove)
+		restack(N.MenuMove)
 	end)
 end
 

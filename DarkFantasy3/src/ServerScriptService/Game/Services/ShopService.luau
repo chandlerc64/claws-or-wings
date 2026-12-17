@@ -25,6 +25,7 @@ local DataConfig = require(ReplicatedStorage.Shared.Config.DataConfig)
 local Emphasis = require(ReplicatedStorage.Shared.Modules.Emphasis)
 local Items = require(ReplicatedStorage.Shared.Modules.Items)
 local Net = require(ReplicatedStorage.Shared.Modules.Net)
+local AvatarService = require(script.Parent.AvatarService)
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
 local GearService = require(script.Parent.GearService)
@@ -174,6 +175,7 @@ local function dress(model: Model, set: string)
 		weld.Parent = piece
 		piece.Parent = model
 	end
+	AvatarService.ApplyUnderSuit(model, set)
 end
 
 local function play(animator: Animator, id: string, looped: boolean): AnimationTrack

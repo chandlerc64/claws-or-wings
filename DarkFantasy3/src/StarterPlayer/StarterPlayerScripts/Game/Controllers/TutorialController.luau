@@ -7,7 +7,9 @@
 	  The pointer: the GuidePointer (GuidePointerConfig) to the step's Target (TutorialConfig.Targets), resolved every
 	  frame because keepers, the dummy and the gate stream in; hidden while the target's Hide attribute is set (inside a
 	  dungeon run) and while you stand on it.
-	Nothing shows until the server sends a step, and nothing once the tutorial is done or skipped.
+	Nothing shows until the server sends a step, and nothing once the tutorial is done or skipped. The line hides while a
+	menu window is open (Ui.HideInMenus); every change emits ClientState "Objective" (the group, or nil when hidden) so
+	NotifyController stacks toasts under it instead of over it.
 ]]
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -22,6 +24,7 @@ local Scheduler = require(ReplicatedStorage.Shared.Modules.Scheduler)
 local Ui = require(ReplicatedStorage.Shared.Modules.Ui)
 local UiPack = require(ReplicatedStorage.Shared.Modules.UiPack)
 local HudController = require(script.Parent.HudController)
+local ClientState = require(script.Parent.Parent.State.ClientState)
 
 local TutorialController = {}
 
@@ -123,10 +126,19 @@ local function build()
 	pointer = GuidePointer.new("Tutorial")
 end
 
+-- Shown when there is a step and (Ui.HideInMenus) no menu window is open; tells NotifyController where it is.
+local function refresh()
+	local visible = current ~= nil and not (U.HideInMenus and ClientState.MenuOpen() ~= nil)
+	if group.Visible ~= visible then
+		group.Visible = visible
+		ClientState.Emit("Objective", if visible then group else nil)
+	end
+end
+
 local function show(step)
 	local fresh = current ~= step
 	current = step
-	group.Visible = step ~= nil
+	refresh()
 	if not step then
 		pointer:Update(nil)
 		return
@@ -160,6 +172,7 @@ end
 function TutorialController.Start()
 	Net.Get("Tutorial"):Connect(onStep) -- (before anything that yields: the Ready resend must find it)
 	build()
+	ClientState.On("Menu", refresh)
 	player:GetAttributeChangedSignal(Config.TallyAttribute):Connect(function()
 		if current and current.Goal then
 			line.Text = stepText()
